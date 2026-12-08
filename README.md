@@ -77,13 +77,19 @@ npx skills add parasjaveri/flawgate
 ```
 Or install the Antigravity plugin bundle in [`plugin/`](./plugin/).
 
-### 4. Remote MCP Connector (Cloudflare Workers Free Tier — ChatGPT & Claude Connectors)
-`wrangler.toml` is pre-configured to deploy `mcp/worker.mjs` globally in one command:
+### 4. Remote MCP Connector (Live Hosted URL — ChatGPT, Claude, Cursor, Antigravity)
+Connect immediately — zero hosting or API key required:
+```text
+https://flawgate-mcp.parasjaveri.workers.dev/mcp
+```
+* **Health & Arena Directory:** `https://flawgate-mcp.parasjaveri.workers.dev/health`
+* **Raw Zero-Install Protocols (for web-search AI chat):** `https://flawgate-mcp.parasjaveri.workers.dev/<arena>.txt` (e.g. `mens-shopping.txt`, `real-estate-residential.txt`, `saas-vendor.txt`)
+
+Want to self-host on your own Cloudflare Workers free tier? `wrangler.toml` is pre-configured:
 ```bash
 npx wrangler login
 npm run deploy:mcp
 ```
-Connect the resulting `https://flawgate-mcp.<your-subdomain>.workers.dev/mcp` URL in **ChatGPT Connectors**, **Claude Remote MCP**, **Cursor**, or **Antigravity**.
 
 For local stdio MCP (`mcp_config.json`):
 ```json
