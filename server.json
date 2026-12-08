@@ -3,7 +3,7 @@
   "name": "io.github.parasjaveri/flawgate",
   "title": "FlawGate — Deterministic Decision-Audit Engine",
   "description": "Deterministic pre-LLM micro-calculators and <=250-word red-flag audit rubrics across 13 dev, finance, and consumer arenas.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "websiteUrl": "https://parasjaveri.com/flawgate/",
   "repository": {
     "url": "https://github.com/parasjaveri/flawgate",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "flawgate",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

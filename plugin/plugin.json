@@ -1,7 +1,7 @@
 {
   "name": "flawgate",
   "displayName": "FlawGate",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Deterministic decision-audit engine with 13 pre-LLM micro-calculators (SaaS, negotiation, career bets, research, residential/land/commercial real estate, investing, shopping, travel, gadgets, cars, health) in <=250 words.",
   "author": {
     "name": "Paras Javeri",
