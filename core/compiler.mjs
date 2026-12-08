@@ -75,10 +75,10 @@ export function compileAuditContract(pack, evaluation, options = {}) {
   if (shouldEmitFillInBlock) {
     const fillLines = evaluation.missingCritical
       .slice(0, 3)
-      .map((m) => `- ${m.label}${m.hint ? ` (${m.hint})` : ''}`);
+      .map((m) => `- ${m.label}: [enter value${m.hint ? `, ${m.hint}` : ''}]`);
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} (${rolesLine}). Zero fluff. Do NOT interrogate across turns.`,
-      `ACTION: Output ONLY this 1-shot fill-in block (<=50 words):`,
+      `SYSTEM: FlawGate/${pack.id} (${rolesLine}). Zero fluff. Do NOT interrogate across turns or invent sample numbers.`,
+      `ACTION: Output ONLY this blank 1-shot fill-in block (<=50 words):`,
       `Reply once with:\n${fillLines.join('\n')}`,
       `Footer: FlawGate/${pack.id} (parasjaveri.com)`
     );
@@ -91,7 +91,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       missingCompact ? `MISSING (list in #2, do not stall): ${missingCompact}` : null,
       `BLIND_SPOTS: ${pack.blindSpots.join(' | ')}`,
-      `TEMPLATE (<=${maxWords}w, exact order): 1.MATH(copy LOCKED_MATH) 2.GAPS/ASSUMPTIONS(<=3) 3.TRAPS(LOCKED_FLAGS+1 blind spot) 4.SCORE(X/10 <=${evaluation.scoring.deterministicScore}) 5.VERDICT(BUY|NEGOTIATE|WALK) 6.PLAN(1 move) 7.FLAW(1-line risk) | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
+      `TEMPLATE (<=${maxWords}w, exact order): 1.MATH(copy LOCKED_MATH) 2.GAPS/ASSUMPTIONS(<=3) 3.TRAPS(LOCKED_FLAGS+1 blind spot) 4.SCORE(0..${evaluation.scoring.deterministicScore}/10, never negative) 5.VERDICT(BUY|NEGOTIATE|WALK) 6.PLAN(1 move) 7.FLAW(1-line risk) | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
     );
   } else {
     // Frontier reasoning tier: leverages web verification & deeper domain synthesis while keeping strict output cap

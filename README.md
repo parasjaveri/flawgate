@@ -10,6 +10,22 @@ Most AI advice fails for two structural reasons:
 
 ---
 
+## Verified Weak-Model Benchmark (`gemini-3.5-flash-lite`, 17 Real Cases)
+
+Reproducible via `npm run eval:live` across all 13 arenas in [`evals/cases.json`](./evals/cases.json) (Baseline raw prompt vs. FlawGate `tier: small`):
+
+| Metric (17 Cases, `gemini-3.5-flash-lite`) | Baseline (Raw Prompt) | **FlawGate (`tier: small`)** | Impact |
+| :--- | :---: | :---: | :---: |
+| **Ground-Truth Math Metrics Present & Exact** | `18 / 41` (`43.9%`) | **`40 / 41` (`97.6%`)** | **+53.7 pts accuracy** |
+| **Output Length (Total / Avg per Audit)** | `8,759` words (`515` avg) | **`2,379` words (`140` avg)** | **-73% output bloat** |
+| **`<=250`-Word Cap Compliance** | `0 / 17` (`0%`) | **`17 / 17` (`100%`)** | **Zero rambling** |
+| **Missing-Input Case (`saas-03`) Words / Tokens** | `424` words · `628` tok | **`15` words · `160` tok** | **-75% total tokens** |
+| **Total Tokens (Input + Output, 17 Cases)** | `15,317` (`901` avg) | **`15,083` (`887` avg)** | **Net lower total tokens** *(and ~70% lower output token bill)* |
+
+> **Real Baseline Error Caught:** On `saas-01-shelfware-trap` (`50 seats × $49 = $2,450/mo`, `30 active`), the raw model hallucinated *"True cost per active user: $98/month"* (+20% arithmetic error) across 645 words. With FlawGate, the exact same model locked `$81.67/active seat`, `tco_3yr = $101,314`, and `build_payback = 6.1 mo` in **134 words**.
+
+---
+
 ## Architecture (Single Source of Truth, Zero Runtime Dependencies)
 
 One zero-dependency Node (`>=18`) ESM core powers four surfaces with zero duplication:

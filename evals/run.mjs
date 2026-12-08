@@ -259,37 +259,49 @@ async function runOfflineSuite(cases) {
   if (failed > 0) process.exitCode = 1;
 }
 
+async function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function callChatCompletion({ baseUrl, apiKey, model, prompt }) {
-  const resp = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.2,
-      messages: [{ role: 'user', content: prompt }],
-    }),
-  });
-  if (!resp.ok) {
-    const body = await resp.text();
-    throw new Error(`HTTP ${resp.status}: ${body.slice(0, 200)}`);
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    const resp = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+    if (resp.status === 429 && attempt < 4) {
+      const waitMs = attempt * 8000;
+      console.log(`  [429 rate limit] waiting ${waitMs / 1000}s before retry ${attempt}/3...`);
+      await sleep(waitMs);
+      continue;
+    }
+    if (!resp.ok) {
+      const body = await resp.text();
+      throw new Error(`HTTP ${resp.status}: ${body.slice(0, 240)}`);
+    }
+    const data = await resp.json();
+    return {
+      text: data.choices?.[0]?.message?.content || '',
+      usage: data.usage || {},
+    };
   }
-  const data = await resp.json();
-  return {
-    text: data.choices?.[0]?.message?.content || '',
-    usage: data.usage || {},
-  };
 }
 
 async function runLiveBenchmark(cases) {
-  const apiKey = process.env.FLAWGATE_API_KEY || process.env.OPENAI_API_KEY;
-  const baseUrl = process.env.FLAWGATE_BASE_URL || 'https://api.openai.com/v1';
-  const model = process.env.FLAWGATE_MODEL || 'gpt-4o-mini';
+  const apiKey = (process.env.FLAWGATE_API_KEY || process.env.OPENAI_API_KEY || '').trim();
+  const baseUrl = (process.env.FLAWGATE_BASE_URL || 'https://api.openai.com/v1').trim();
+  const model = (process.env.FLAWGATE_MODEL || 'gpt-4o-mini').trim();
 
-  if (!apiKey) {
-    console.error('Set FLAWGATE_API_KEY (or OPENAI_API_KEY) to run --live benchmark.');
+  if (!apiKey || apiKey === 'PASTE_YOUR_KEY_HERE') {
+    console.error('Set a real FLAWGATE_API_KEY (starts with "AIza..." for Google AI Studio or "gsk_..." for Groq) before running --live.');
     process.exitCode = 1;
     return;
   }
@@ -306,7 +318,9 @@ async function runLiveBenchmark(cases) {
     });
 
     const baseline = await callChatCompletion({ baseUrl, apiKey, model, prompt: tc.baselinePrompt });
+    await sleep(1500);
     const flawgate = await callChatCompletion({ baseUrl, apiKey, model, prompt: compiled.prompt });
+    await sleep(1500);
 
     results.push({
       id: tc.id,
