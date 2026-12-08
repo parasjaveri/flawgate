@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.parasjaveri/flawgate",
+  "title": "FlawGate — Deterministic Decision-Audit Engine",
+  "description": "Deterministic pre-LLM micro-calculators and <=250-word red-flag audit rubrics across 13 dev, finance, and consumer arenas.",
+  "version": "1.1.0",
+  "websiteUrl": "https://parasjaveri.com/flawgate/",
+  "repository": {
+    "url": "https://github.com/parasjaveri/flawgate",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://flawgate-mcp.parasjaveri.workers.dev/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "flawgate",
+      "version": "1.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ],
+  "capabilities": {
+    "tools": true,
+    "resources": true,
+    "prompts": true
+  }
+}

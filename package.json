@@ -1,5 +1,6 @@
 {
   "name": "flawgate",
+  "mcpName": "io.github.parasjaveri/flawgate",
   "version": "1.1.0",
   "description": "Deterministic decision-audit engine, 13 pre-LLM micro-calculators, and token-saving MCP/CLI rubrics for brutally rated 1-turn AI audits — even on small models.",
   "type": "module",
