@@ -50,13 +50,13 @@ const TOOLS = [
   {
     name: 'list_arenas',
     description:
-      'Discover available FlawGate decision-audit arenas (SaaS/vendor, residential real estate, men\'s shopping). Pass an optional natural-language query to filter.',
+      'Discover all 13 FlawGate decision-audit arenas (SaaS/vendor, negotiation, career bets, deep research, residential/land/commercial real estate, investing, shopping, travel, gadgets, cars, health). Pass an optional query to filter.',
     inputSchema: {
       type: 'object',
       properties: {
         query: {
           type: 'string',
-          description: 'Optional 2-5 word search query (e.g. "buying a flat", "saas contract", "linen shirt").',
+          description: 'Optional 2-5 word search query (e.g. "buying a flat", "saas contract", "linen shirt", "car tco").',
         },
       },
       additionalProperties: false,
@@ -72,11 +72,11 @@ const TOOLS = [
       properties: {
         arena: {
           type: 'string',
-          description: 'Arena pack id or alias (e.g. "saas-vendor", "real-estate-residential", "mens-shopping").',
+          description: 'Arena pack id or alias (e.g. "saas-vendor", "real-estate-residential", "land-plots", "real-estate-commercial", "investing-portfolio", "mens-shopping", "travel-planning", "gadgets-gear", "cars-motorcycles", "negotiation-war-room", "health-fitness", "career-business-bet", "deep-research").',
         },
         inputs: {
           type: 'object',
-          description: 'Partial or complete numeric/string fields for the arena (e.g. quoted_price, carpet_sqft, seats, synthetic_pct).',
+          description: 'Partial or complete numeric/string fields for the arena.',
           additionalProperties: true,
         },
       },
@@ -93,7 +93,7 @@ const TOOLS = [
       properties: {
         arena: {
           type: 'string',
-          description: 'Arena pack id or alias ("saas-vendor", "real-estate-residential", "mens-shopping").',
+          description: 'Arena pack id or alias (call list_arenas to discover all 13 arenas).',
         },
         inputs: {
           type: 'object',

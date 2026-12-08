@@ -1,9 +1,9 @@
 # FlawGate
 
-**Deterministic decision-audit engine, pre-LLM micro-calculators, and token-saving MCP/CLI rubrics — engineered by [Paras Javeri](https://parasjaveri.com).**
+**Deterministic decision-audit engine, 13 pre-LLM micro-calculators, and token-saving MCP/CLI rubrics — engineered by [Paras Javeri](https://parasjaveri.com).**
 
 Most AI advice fails for two structural reasons:
-1. **LLMs flatter your premise and botch arithmetic** (loading %, compounding renewal uplifts, cost-per-wear, rental yield vs. risk-free hurdles).
+1. **LLMs flatter your premise and botch arithmetic** (loading %, compounding renewal uplifts, cost-per-wear, net commercial rental yield, post-tax CAGR, 5-yr car TCO).
 2. **Open-ended prompting burns thousands of tokens across 4–6 turns** — especially on smaller, cheaper models (`Flash-Lite`, `GPT-4o-mini`, `Haiku`, local 8B models).
 
 **FlawGate flips the pipeline:** deterministic JavaScript runs **first** (computing exact deal math, firing explicit numerical red-flag thresholds, and locking a score ceiling), then compiles a compact **`<=250`-word `Compute → Attack → Verdict`** execution contract that finishes in **1 turn**.
@@ -15,20 +15,31 @@ Most AI advice fails for two structural reasons:
 One zero-dependency Node (`>=18`) ESM core powers four surfaces with zero duplication:
 
 ```text
-core/                 -> Schema validator, deterministic engine, weak/frontier compiler, domain packs
+core/                 -> Schema validator, deterministic engine, weak/frontier compiler, 13 domain packs
 cli/                  -> `npx flawgate` (list | search | calc | audit | mcp | serve | export-wiki)
 mcp/                  -> JSON-RPC 2.0 MCP Server (stdio + local HTTP + Cloudflare Worker edge connector)
 skills/ + plugin/     -> Progressive-disclosure Agent Skill (`SKILL.md`) + Antigravity plugin bundle
-wiki-gen/             -> Static ~200-token `.txt` protocols + `llms.txt` index for zero-install web chat
-evals/                -> Offline deterministic test suite + reproducible live LLM benchmark harness
+wiki-gen/             -> Static compact `.txt` protocols + `llms.txt` index for zero-install web chat
+evals/                -> Offline deterministic test suite (29 assertions) + live LLM benchmark harness
 ```
 
-### Flagship v1 Packs
-| Pack ID | Category | Deterministic Pre-LLM Math | Hard Red-Flag Thresholds |
+### All 13 Deterministic Domain Packs (`v1.1.0`)
+
+| Pack ID | Category | Pre-LLM Deterministic Math | Hard Red-Flag / Disqualifier Gates |
 | :--- | :--- | :--- | :--- |
-| **`saas-vendor`** | Dev / Founder | 3-yr TCO with annual uplift, active-seat cost, unused shelfware waste, in-house build payback months | `unused_seat_pct > 25%` (`-2`), `annual_uplift_pct > 7%` (`-2.5`), `auto_renewal_notice > 30d` (`-1.5`), `export_lock_in_fee > 0` (`-2`), `build_payback <= 6m` (`-1.5`) |
-| **`real-estate-residential`** | Money / Assets | Builder loading % of SBU, all-in landed cost, true carpet ₹/sqft, gross rental yield %, 5-yr FD hurdle | `oc_cc_status == missing` (**DISQUALIFIER**, cap `3/10`), `loading_pct > 35%` (`-3`), `carpet_rate_premium > 55%` (`-2`), `gross_yield < 2.5%` (`-1.5`), under-construction GST drag (`-1.5`) |
-| **`mens-shopping`** | Consumer / Life | Landed cost (price + tailoring), exact cost-per-wear, tailoring ratio %, natural fiber % | `hot_humid && synthetic > 20%` (`-3`), `hyped_logo && synthetic > 15%` (`-2.5`), `cpw > cap` (`-2`), `tailoring_ratio > 35%` (`-1.5`), `summer shirt > 190 GSM` (`-1.5`) |
+| **`saas-vendor`** | Dev / Founder | 3-yr TCO with annual uplift, active-seat cost, unused shelfware waste, in-house build payback | `unused_seats > 25%`, `uplift > 7%`, `notice > 30d`, `export_fee > 0`, `build_payback <= 6m` |
+| **`negotiation-war-room`** | Dev / Founder | Offer-vs-target gap, opening anchor, BATNA delta % | Below walk-away BATNA, urgency disadvantage, uncapped scope/auto-renew, `>Net-45` float |
+| **`career-business-bet`** | Dev / Founder | 12-mo cash + foregone time-value risk, break-even buyer count, first-10-buyer revenue | `warm_buyers < 10` + paid ads, `>200` buyers needed, `>25 hrs/wk` burnout |
+| **`deep-research`** | Dev / Founder | Primary-vs-secondary source ratio %, unverified claim load, data age | `0` primary sources (**DISQUALIFIER**), `<30%` primary ratio, sponsor conflict, `>18mo` stale |
+| **`real-estate-residential`** | Money / Assets | Builder loading % of SBU, landed cost, carpet ₹/sqft, gross rental yield, 5-yr FD hurdle | Missing OC/CC (**DISQUALIFIER**), `loading > 35%`, carpet premium `>55%`, yield `<2.5%`, GST drag |
+| **`land-plots`** | Money / Assets | Landed cost, required exit rate vs FD, circle-rate vs cash gap % | Unconverted/green-belt (**DISQUALIFIER**), `<30yr` title (**DISQUALIFIER**), `<30ft` road, `>35%` cash gap |
+| **`real-estate-commercial`** | Money / Assets | Net Operating Income, true net yield after vacancy/opex, spread vs FD & loan | Assured-return pitch (cap `4/10`), net yield `< FD`, negative debt leverage |
+| **`investing-portfolio`** | Money / Assets | Post-fee & post-tax CAGR, alpha vs index/FD, crash portfolio hit % | Negative alpha, fee `>1.5%`, position `>20%` net worth, drawdown mismatch, `>=3yr` lock-in |
+| **`mens-shopping`** | Consumer / Life | Landed cost (price + tailoring), cost-per-wear, tailoring ratio %, natural fiber % | Hot-humid `>20%` synthetic, hyped logo + synthetic, CPW over cap, tailoring `>35%`, `>190 GSM` summer shirt |
+| **`travel-planning`** | Consumer / Life | Days/base pace, fixed flight+hotel share %, daily spendable cash, transit % of awake hours | `<2.2` days/base marathon, fixed costs `>72%`, transit `>22%`, peak-season surge |
+| **`gadgets-gear`** | Consumer / Life | 3-yr net TCO (price + 36mo sub - resale), monthly burn, prev-gen savings % | Prev-gen saves `>=25%`, 3-yr sub `>15%` of hardware, resale `<25%`, sealed battery |
+| **`cars-motorcycles`** | Consumer / Life | 5-yr TCO (depreciation + city fuel + service + loan interest), true ₹/km, dealer insurance bloat | Insurance markup `>30%`, low-km new-car burn, depreciation `>50%`, loan interest `>15%` |
+| **`health-fitness`** | Consumer / Life | Protein g/kg, weekly sleep debt, annual supplement burn | Concerning labs/symptoms (**DISQUALIFIER — see physician**), sleep `<6.5h`, protein `<1.4 g/kg`, pricey supps on weak basics |
 
 ---
 
@@ -36,28 +47,27 @@ evals/                -> Offline deterministic test suite + reproducible live LL
 
 ### 1. Run Deterministic Calculators Directly (No LLM Required)
 ```bash
-# SaaS renewal / buy-vs-build audit
-npx -y flawgate@latest calc saas-vendor \
-  --seats 50 --active_seats 30 --monthly_price_per_seat 49 \
-  --annual_uplift_pct 10 --auto_renewal_notice_days 60 \
-  --export_lock_in_fee 4000 --build_eng_weeks 6
+npx -y flawgate@latest list
 
 # Residential flat audit (supports shorthand like 1.45cr, 5L, 7%)
 npx -y flawgate@latest calc real-estate-residential \
   --quoted_price 1.45cr --super_built_up_sqft 1850 --carpet_sqft 1120 \
   --extras_cost 5L --monthly_rent_est 28000 --oc_cc_status missing
 
-# Men's wardrobe value-per-wear audit
-npx -y flawgate@latest calc mens-shopping \
-  --price 12000 --tailoring_cost 1000 --synthetic_pct 35 \
-  --fabric_gsm 210 --climate hot_humid --brand_tier hyped_logo
+# SaaS renewal / buy-vs-build audit
+npx -y flawgate@latest calc saas-vendor \
+  --seats 50 --active_seats 30 --monthly_price_per_seat 49 \
+  --annual_uplift_pct 10 --auto_renewal_notice_days 60 --export_lock_in_fee 4000 --build_eng_weeks 6
+
+# Car TCO & dealer insurance bloat audit
+npx -y flawgate@latest calc cars-motorcycles \
+  --on_road_price 22L --monthly_km 450 --dealer_insurance_quote 78000 --market_insurance_quote 42000 --loan_amount 15L
 ```
 
-### 2. Compile a Token-Budgeted Audit Prompt (`small` or `frontier` tier)
+### 2. Compile a Token-Budgeted Audit Contract (`small` or `frontier` tier)
 ```bash
 npx -y flawgate@latest audit mens-shopping \
-  --tier small \
-  --price 12000 --synthetic_pct 35 --climate hot_humid --brand_tier hyped_logo \
+  --tier small --price 12000 --synthetic_pct 35 --climate hot_humid --brand_tier hyped_logo \
   --input "Thinking of buying this designer summer shirt for Ahmedabad heat"
 ```
 
@@ -67,8 +77,15 @@ npx skills add parasjaveri/flawgate
 ```
 Or install the Antigravity plugin bundle in [`plugin/`](./plugin/).
 
-### 4. Connect via MCP (Local Stdio or Remote Cloudflare Worker)
-**Local stdio MCP (`mcp_config.json`):**
+### 4. Remote MCP Connector (Cloudflare Workers Free Tier — ChatGPT & Claude Connectors)
+`wrangler.toml` is pre-configured to deploy `mcp/worker.mjs` globally in one command:
+```bash
+npx wrangler login
+npm run deploy:mcp
+```
+Connect the resulting `https://flawgate-mcp.<your-subdomain>.workers.dev/mcp` URL in **ChatGPT Connectors**, **Claude Remote MCP**, **Cursor**, or **Antigravity**.
+
+For local stdio MCP (`mcp_config.json`):
 ```json
 {
   "mcpServers": {
@@ -79,24 +96,10 @@ Or install the Antigravity plugin bundle in [`plugin/`](./plugin/).
   }
 }
 ```
-**Deploy free Remote Streamable HTTP MCP Connector on Cloudflare Workers:**
+
+### 5. Reproducible Verification & Live Weak-Model Benchmarks
 ```bash
-npx wrangler deploy mcp/worker.mjs --name flawgate-mcp --compatibility-date 2026-01-01
-```
-Then connect `https://<your-worker>.workers.dev/mcp` in ChatGPT Connectors, Claude Remote MCP, Cursor, or Antigravity.
-
-### 5. Zero-Install Web Chat Invocation (Static `.txt` Protocols)
-```bash
-npm run wiki:build
-```
-Generates ~200-token `.txt` protocols (`saas-vendor.txt`, `real-estate-residential.txt`, `mens-shopping.txt`) plus `index.html` and an `llms.txt` block for `parasjaveri.com/flawgate/`.
-
----
-
-## Reproducible Verification & Benchmarks
-
-```bash
-# Offline deterministic math, red-flag threshold, token-budget & MCP protocol test suite (0 API keys)
+# Zero-API-key deterministic math, red-flag, token-budget, MCP & Worker suite
 npm test
 
 # Live Baseline vs. FlawGate LLM benchmark on any OpenAI-compatible / Gemini / Ollama endpoint

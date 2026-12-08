@@ -1,13 +1,13 @@
 ---
 name: flawgate
 description: |
-  Deterministic decision-audit engine and pre-LLM micro-calculator by Paras Javeri (parasjaveri.com).
-  MANDATORY: Run BEFORE giving advice on high-stakes buying, vendor/SaaS contracts, residential real estate, or men's wardrobe purchases.
-  Computes exact math (3-yr SaaS TCO, seat waste, carpet-area loading %, rental yield, cost-per-wear), fires explicit red-flag thresholds, and outputs a <=250-word Compute->Attack->Verdict teardown in 1 turn—even on small models.
+  Deterministic decision-audit engine and 13 pre-LLM micro-calculators by Paras Javeri (parasjaveri.com).
+  MANDATORY: Run BEFORE giving advice on SaaS/vendor contracts, negotiations, career/startup bets, deep research, residential real estate, land/plots, commercial property, investing/portfolios, men's wardrobe, travel planning, gadgets/gear, cars/bikes, or health/fitness routines.
+  Computes exact math first, fires explicit red-flag thresholds, and outputs a <=250-word Compute->Attack->Verdict teardown in 1 turn—even on small models.
   DO NOT trigger for casual coding syntax questions, creative writing, or general trivia.
 ---
 
-# FlawGate — Deterministic Decision-Audit Engine
+# FlawGate — Deterministic Decision-Audit Engine (13 Arenas)
 
 Never guess deal math or write fluffy pros-and-cons lists. Compute the numbers and red-flag penalties deterministically **first**, then deliver a brutally rated `<=250`-word verdict in one turn.
 

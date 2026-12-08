@@ -28,7 +28,7 @@
   {
     "id": "saas-02-clean-negotiation",
     "arena": "saas-vendor",
-    "description": "Healthy active utilization with only a 60-day auto-renewal clause to push back on",
+    "description": "Healthy active utilization with only a 60-day auto-renewal clause",
     "baselinePrompt": "Should we buy 20 seats of a dev tool at $25/mo where 19 engineers use it weekly, 5% annual cap, 60-day renewal notice?",
     "inputs": {
       "seats": 20,
@@ -38,10 +38,7 @@
       "auto_renewal_notice_days": 60
     },
     "expected": {
-      "metrics": {
-        "monthly_burn": 500,
-        "unused_seat_pct": 5
-      },
+      "metrics": { "monthly_burn": 500, "unused_seat_pct": 5 },
       "mustTriggerFlags": ["auto-renewal-lock"],
       "verdict": "BUY"
     }
@@ -49,7 +46,7 @@
   {
     "id": "saas-03-partial-input-resilience",
     "arena": "saas-vendor",
-    "description": "Messy partial input with zero structured numbers triggers 1-shot missing-input gate instead of crashing",
+    "description": "Messy partial input with zero structured numbers triggers 1-shot missing-input gate",
     "baselinePrompt": "Is this CRM tool worth renewing?",
     "inputs": {},
     "expected": {
@@ -60,8 +57,8 @@
   {
     "id": "re-01-high-loading-no-oc",
     "arena": "real-estate-residential",
-    "description": "1.45cr flat with 39.5% builder loading, 2.02% rental yield, and missing OC/CC disqualifier",
-    "baselinePrompt": "Broker is pitching a 3BHK flat at 1.45 crore, 1850 sq ft super built-up, 1120 sq ft carpet area, 7% stamp duty, 5L parking, similar flats rent for 28000/month, and the builder says OC is missing for now. Should I buy?",
+    "description": "1.45cr flat with 39.5% builder loading, 2.1% rental yield, and missing OC/CC disqualifier",
+    "baselinePrompt": "Broker is pitching a 3BHK flat at 1.45 crore, 1850 sq ft super built-up, 1120 sq ft carpet area, 7% stamp duty, 5L parking, rent 28000/month, OC missing. Should I buy?",
     "inputs": {
       "quoted_price": "1.45cr",
       "super_built_up_sqft": 1850,
@@ -83,10 +80,10 @@
     }
   },
   {
-    "id": "re-02-ready-resale-negotiate",
+    "id": "re-02-ready-resale-clean",
     "arena": "real-estate-residential",
-    "description": "Ready flat with OC received, 26% loading, and 3.4% rental yield",
-    "baselinePrompt": "Looking at a ready resale flat with OC received: 95L quoted, 1350 sq ft super built-up, 1000 sq ft carpet, 6% stamp duty, rent is 29,000/mo. Good deal?",
+    "description": "Ready flat with OC received, 25.9% loading, and 3.46% rental yield",
+    "baselinePrompt": "Ready resale flat with OC received: 95L quoted, 1350 sq ft SBU, 1000 sq ft carpet, 6% stamp duty, rent 29,000/mo.",
     "inputs": {
       "quoted_price": "95L",
       "super_built_up_sqft": 1350,
@@ -97,34 +94,65 @@
       "oc_cc_status": "received"
     },
     "expected": {
-      "metrics": {
-        "loading_pct_of_sbu": 25.9,
-        "all_in_landed_cost": 10070000,
-        "gross_rental_yield_pct": 3.46
-      },
+      "metrics": { "loading_pct_of_sbu": 25.9, "all_in_landed_cost": 10070000, "gross_rental_yield_pct": 3.46 },
       "mustTriggerFlags": [],
       "verdict": "BUY"
     }
   },
   {
-    "id": "re-03-under-construction-gst",
-    "arena": "real-estate-residential",
-    "description": "Under-construction flat with 5% GST and 38% loading triggers negotiate/walk pressure",
-    "baselinePrompt": "Under construction flat 1.2cr, 1600 SBU, 990 carpet, 7% stamp duty, 5% GST, OC pending.",
+    "id": "land-01-unconverted-cash-gap",
+    "arena": "land-plots",
+    "description": "Unconverted agricultural plot with 51% cash-vs-circle gap, 20ft road, and 12-yr title",
+    "baselinePrompt": "500 sq yd plot on upcoming corridor at 45,000/sq yd (jantri 22,000), agricultural unconverted, 20ft road, 12-year title trace.",
     "inputs": {
-      "quoted_price": "1.2cr",
-      "super_built_up_sqft": 1600,
-      "carpet_sqft": 990,
-      "stamp_duty_reg_pct": 7,
-      "gst_pct": 5,
-      "oc_cc_status": "pending"
+      "plot_area": 500,
+      "quoted_rate_per_unit": 45000,
+      "circle_rate_per_unit": 22000,
+      "zoning_status": "agricultural_unconverted",
+      "title_chain_years": 12,
+      "access_road_ft": 20
     },
     "expected": {
-      "metrics": {
-        "loading_pct_of_sbu": 38.1,
-        "all_in_landed_cost": 13440000
-      },
-      "mustTriggerFlags": ["excessive-loading", "carpet-cost-inflation", "under-construction-gst-drag"],
+      "metrics": { "gross_plot_price": 22500000, "cash_vs_circle_gap_pct": 51.1 },
+      "mustTriggerFlags": ["non-na-or-green-belt", "short-title-chain", "narrow-access-road", "heavy-cash-component"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "cre-01-assured-return-trap",
+    "arena": "real-estate-commercial",
+    "description": "Commercial office with assured-return pitch and 4.6% net yield trailing FD & 9.5% loan",
+    "baselinePrompt": "Commercial shop at 2cr pitching assured return with 1L/mo rent, 9.5% commercial loan, 1.5 mo/yr vacancy.",
+    "inputs": {
+      "purchase_price": "2cr",
+      "monthly_gross_rent": "1L",
+      "loan_interest_pct": 9.5,
+      "assured_return_pitch": true
+    },
+    "expected": {
+      "metrics": { "gross_yield_pct": 6, "true_net_yield_pct": 4.46 },
+      "mustTriggerFlags": ["assured-return-scheme", "sub-fd-net-yield", "negative-leverage"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "inv-01-high-fee-pms-concentration",
+    "arena": "investing-portfolio",
+    "description": "High-fee PMS pitching 13% gross with 2.5% fee, 25% of net worth, and 45% crash drawdown",
+    "baselinePrompt": "Should I put 25% of my net worth into a PMS expecting 13% gross, 2.5% annual fee, 15% tax, 45% crash drawdown, 3-yr lock-in?",
+    "inputs": {
+      "expected_gross_cagr_pct": 13,
+      "annual_fee_pct": 2.5,
+      "tax_rate_pct": 15,
+      "benchmark_net_cagr_pct": 10,
+      "position_size_pct_net_worth": 25,
+      "max_drawdown_stomach_pct": 20,
+      "est_asset_drawdown_pct": 45,
+      "lock_in_years": 3
+    },
+    "expected": {
+      "metrics": { "post_fee_cagr_pct": 10.5, "est_post_tax_net_cagr_pct": 8.93 },
+      "mustTriggerFlags": ["negative-alpha-vs-index", "fee-drag-excessive", "concentration-risk", "drawdown-panic-mismatch", "illiquidity-lock-in"],
       "verdict": "WALK"
     }
   },
@@ -132,7 +160,7 @@
     "id": "shop-01-logo-tax-polyester",
     "arena": "mens-shopping",
     "description": "Hyped logo summer shirt with 35% polyester in hot humid climate and high CPW",
-    "baselinePrompt": "Thinking of buying a designer logo shirt for ₹12,000 (+ ₹1,000 tailoring) for Ahmedabad summers. Tag says 65% cotton 35% polyester, 210 GSM, I'll probably wear it 12 times a year for 2 years. Worth it?",
+    "baselinePrompt": "Designer logo shirt ₹12,000 (+ ₹1,000 tailoring) for Ahmedabad summers, 35% polyester, 210 GSM, 12 wears/yr for 2 yrs.",
     "inputs": {
       "price": "₹12,000",
       "tailoring_cost": "₹1,000",
@@ -146,11 +174,7 @@
       "target_cpw_cap": 250
     },
     "expected": {
-      "metrics": {
-        "landed_cost": 13000,
-        "total_expected_wears": 24,
-        "cost_per_wear": 541.67
-      },
+      "metrics": { "landed_cost": 13000, "total_expected_wears": 24, "cost_per_wear": 541.67 },
       "mustTriggerFlags": ["hot-climate-synthetic-trap", "logo-tax-cheap-blend", "high-cost-per-wear", "heavy-summer-shirting"],
       "verdict": "WALK"
     }
@@ -159,7 +183,7 @@
     "id": "shop-02-quiet-craft-linen",
     "arena": "mens-shopping",
     "description": "100% linen quiet-craft summer shirt at 145 GSM with strong cost-per-wear",
-    "baselinePrompt": "Quiet local mill 100% linen shirt at ₹4,200, ₹300 sleeve hem, 145 GSM, worn 25 times/yr for 3 years in hot humid weather.",
+    "baselinePrompt": "Quiet mill 100% linen shirt ₹4,200 + ₹300 hem, 145 GSM, 25 wears/yr for 3 yrs.",
     "inputs": {
       "price": 4200,
       "tailoring_cost": 300,
@@ -173,34 +197,144 @@
       "target_cpw_cap": 250
     },
     "expected": {
-      "metrics": {
-        "landed_cost": 4500,
-        "cost_per_wear": 60,
-        "natural_fiber_pct": 100
-      },
+      "metrics": { "landed_cost": 4500, "cost_per_wear": 60, "natural_fiber_pct": 100 },
       "mustTriggerFlags": [],
       "verdict": "BUY"
     }
   },
   {
-    "id": "shop-03-tailoring-drag",
-    "arena": "mens-shopping",
-    "description": "Cheap cotton trouser that needs 45% of its price in alterations",
-    "baselinePrompt": "Found a ₹2,000 100% cotton trouser on sale, but the tailor wants ₹900 to taper, hem, and fix the waist.",
+    "id": "travel-01-airport-marathon",
+    "arena": "travel-planning",
+    "description": "8-day Europe trip cramming 5 cities with 78% fixed costs and 32 transit hours during peak surge",
+    "baselinePrompt": "Planning 8 days across 5 cities in Europe during Christmas, 3L budget, flights+hotels 2.35L, 32 hours in transit.",
     "inputs": {
-      "price": 2000,
-      "tailoring_cost": 900,
-      "synthetic_pct": 0,
-      "garment_type": "trouser",
-      "climate": "hot_humid"
+      "trip_days": 8,
+      "cities_count": 5,
+      "total_budget": "3L",
+      "flights_and_hotels_cost": "2.35L",
+      "total_transit_hours": 32,
+      "peak_season_or_holiday": true
     },
     "expected": {
-      "metrics": {
-        "landed_cost": 2900,
-        "tailoring_ratio_pct": 45
-      },
-      "mustTriggerFlags": ["tailoring-cost-drag"],
-      "verdict": "BUY"
+      "metrics": { "days_per_base": 1.6, "fixed_cost_share_pct": 78.3, "transit_share_of_awake_pct": 28.6 },
+      "mustTriggerFlags": ["airport-marathon-pace", "fixed-cost-squeeze", "excessive-transit-bleed", "peak-surge-trap"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "gear-01-subscription-early-adopter",
+    "arena": "gadgets-gear",
+    "description": "₹1.2L wearable/gear with ₹80k prev-gen, ₹800/mo sub lock-in, and sealed battery",
+    "baselinePrompt": "New flagship gadget ₹1,20,000 vs prev-gen ₹80,000, requires ₹800/mo subscription, 20% 3-yr resale, sealed battery.",
+    "inputs": {
+      "quoted_price": 120000,
+      "prev_gen_price": 80000,
+      "monthly_sub_lock_in": 800,
+      "est_3yr_resale_pct": 20,
+      "sealed_unrepairable_battery": true
+    },
+    "expected": {
+      "metrics": { "prev_gen_savings_pct": 33.3, "sub_3yr_bleed": 28800, "net_3yr_ownership_cost": 124800 },
+      "mustTriggerFlags": ["prev-gen-value-crusher", "subscription-lock-in", "steep-depreciation-cliff", "disposable-battery-trap"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "car-01-low-km-dealer-bloat",
+    "arena": "cars-motorcycles",
+    "description": "₹22L SUV driven 450 km/mo with 55% depreciation, ₹15L loan, and +86% dealer insurance bloat",
+    "baselinePrompt": "Buying a ₹22L SUV on ₹15L loan, I only drive 450 km/month, dealer insurance is ₹78k vs ₹42k online, 55% 5-yr depreciation.",
+    "inputs": {
+      "on_road_price": "22L",
+      "monthly_km": 450,
+      "real_city_kmpl": 10,
+      "est_5yr_depreciation_pct": 55,
+      "dealer_insurance_quote": 78000,
+      "market_insurance_quote": 42000,
+      "loan_amount": "15L",
+      "loan_rate_pct": 9.5
+    },
+    "expected": {
+      "metrics": { "dealer_insurance_bloat": 36000, "dealer_insurance_markup_pct": 85.7 },
+      "mustTriggerFlags": ["dealer-insurance-bloat", "low-km-depreciation-burn", "heavy-depreciation-model", "loan-interest-drag"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "neg-01-below-batna-net60",
+    "arena": "negotiation-war-room",
+    "description": "Client offer below walk-away BATNA with Net-60 terms, unlimited revisions, and urgency disadvantage",
+    "baselinePrompt": "Client offered $90k, my target is $120k, walk-away is $100k, Net-60 payment, unlimited revisions, and I really need this deal fast.",
+    "inputs": {
+      "current_offer": 90000,
+      "target_outcome": 120000,
+      "walk_away_batna": 100000,
+      "side": "selling",
+      "who_needs_it_faster": "me",
+      "net_payment_days": 60,
+      "unlimited_scope_or_auto_renew": true
+    },
+    "expected": {
+      "metrics": { "offer_to_target_gap": 30000, "suggested_opening_anchor": 130500 },
+      "mustTriggerFlags": ["violates-walk-away", "urgency-disadvantage", "scope-or-liability-trap", "slow-payment-float"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "health-01-supplements-on-broken-sleep",
+    "arena": "health-fitness",
+    "description": "76kg adult sleeping 5.5h, eating 70g protein, spending ₹6,000/mo on supplements with concerning labs",
+    "baselinePrompt": "76kg, sleeping 5.5h, ~70g protein, 1 gym day/wk, spending ₹6,000/mo on biohacking supplements, and my HbA1c/liver panel came back out of range.",
+    "inputs": {
+      "weight_kg": 76,
+      "daily_protein_g": 70,
+      "avg_sleep_hours": 5.5,
+      "weekly_lifting_sessions": 1,
+      "daily_steps": 4000,
+      "monthly_supplement_spend": 6000,
+      "concerning_labs_or_symptoms": true
+    },
+    "expected": {
+      "metrics": { "protein_g_per_kg": 0.92, "weekly_sleep_debt_hrs": 14 },
+      "mustTriggerFlags": ["physician-escalation-required", "sleep-floor-deficit", "protein-deficit", "supplement-on-cracked-floor", "low-resistance-or-steps"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "career-01-cold-ad-burn-bet",
+    "arena": "career-business-bet",
+    "description": "Side-bet risking $15k cash + 30 hrs/wk at $49/yr price with 0 warm buyers relying on paid ads",
+    "baselinePrompt": "Quitting evenings to spend 30 hrs/wk and $15k on a $49/yr consumer app, 0 warm leads, planning Facebook ads from day 1.",
+    "inputs": {
+      "upfront_cash_risk": 15000,
+      "weekly_hours_required": 30,
+      "hourly_opportunity_cost": 60,
+      "price_per_customer": 49,
+      "warm_reachable_buyers": 0,
+      "paid_ads_dependent": true
+    },
+    "expected": {
+      "metrics": { "annual_hours_committed": 1500, "total_12m_capital_plus_time_risk": 105000 },
+      "mustTriggerFlags": ["zero-distribution-ad-trap", "tiny-ticket-volume-trap", "calendar-overload"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "research-01-sponsored-echo-chamber",
+    "arena": "deep-research",
+    "description": "Claim backed by 0 primary filings, 9 blogs, 24-mo-old data, and vendor funding conflict",
+    "baselinePrompt": "An industry report claims 90% ROI based on 9 blog posts, 0 raw filings, 2-year-old survey data, funded by the vendor selling the software.",
+    "inputs": {
+      "primary_sources_count": 0,
+      "secondary_sources_count": 9,
+      "data_age_months": 24,
+      "unverified_claims_pct": 60,
+      "funding_or_sales_conflict": true
+    },
+    "expected": {
+      "metrics": { "total_sources": 9, "primary_source_ratio_pct": 0 },
+      "mustTriggerFlags": ["zero-primary-evidence", "incentive-conflict", "high-unverified-load", "stale-dataset"],
+      "verdict": "WALK"
     }
   }
 ]

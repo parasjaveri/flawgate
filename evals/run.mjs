@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { getPack, evaluatePack, compileAuditContract, listPacks, searchPacks } from '../core/index.mjs';
 import { handleMcpMessage } from '../mcp/protocol.mjs';
+import worker from '../mcp/worker.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const CASES_PATH = path.join(DIR, 'cases.json');
@@ -116,10 +117,10 @@ async function runOfflineSuite(cases) {
     }
   }
 
-  // Verify registry search + MCP JSON-RPC 2.0 end-to-end
-  console.log('\n=== Registry & MCP Protocol Checks ===\n');
+  // Verify registry search + MCP JSON-RPC 2.0 + Cloudflare Worker end-to-end
+  console.log('\n=== Registry, MCP Protocol & Edge Worker Checks ===\n');
   const checks = [
-    ['registry.listPacks returns 3 flagship packs', () => assert.equal(listPacks().length, 3)],
+    ['registry.listPacks returns all 13 domain packs', () => assert.equal(listPacks().length, 13)],
     [
       'registry.searchPacks("linen shirt") hits mens-shopping',
       () => assert.equal(searchPacks('linen shirt')[0]?.id, 'mens-shopping'),
@@ -127,6 +128,10 @@ async function runOfflineSuite(cases) {
     [
       'registry.searchPacks("buying a 3bhk flat") hits real-estate-residential',
       () => assert.equal(searchPacks('buying a 3bhk flat')[0]?.id, 'real-estate-residential'),
+    ],
+    [
+      'registry.searchPacks("suv dealer insurance") hits cars-motorcycles',
+      () => assert.equal(searchPacks('suv dealer insurance')[0]?.id, 'cars-motorcycles'),
     ],
     [
       'MCP initialize returns serverInfo.name === flawgate',
@@ -191,11 +196,56 @@ async function runOfflineSuite(cases) {
         assert.ok(res.result.contents[0].text.includes('FlawGate Protocol'));
       },
     ],
+    [
+      'Cloudflare Worker GET /health returns all 13 arenas',
+      async () => {
+        const resp = await worker.fetch(new Request('https://flawgate-mcp.workers.dev/health'));
+        assert.equal(resp.status, 200);
+        const body = await resp.json();
+        assert.equal(body.ok, true);
+        assert.equal(body.arenas.length, 13);
+      },
+    ],
+    [
+      'Cloudflare Worker POST /mcp executes calculate_deal_math over Streamable HTTP',
+      async () => {
+        const resp = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/mcp', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              jsonrpc: '2.0',
+              id: 99,
+              method: 'tools/call',
+              params: {
+                name: 'calculate_deal_math',
+                arguments: {
+                  arena: 'real-estate-commercial',
+                  inputs: { purchase_price: '2cr', monthly_gross_rent: '1L', assured_return_pitch: true },
+                },
+              },
+            }),
+          })
+        );
+        assert.equal(resp.status, 200);
+        const body = await resp.json();
+        assert.equal(body.result.structuredContent.metrics.true_net_yield_pct, 4.46);
+      },
+    ],
+    [
+      'Cloudflare Worker GET /mens-shopping.txt serves compact plain-text protocol',
+      async () => {
+        const resp = await worker.fetch(new Request('https://flawgate-mcp.workers.dev/mens-shopping.txt'));
+        assert.equal(resp.status, 200);
+        const txt = await resp.text();
+        assert.ok(txt.includes('FlawGate Protocol:'));
+      },
+    ],
   ];
 
   for (const [label, fn] of checks) {
     try {
-      fn();
+      await fn();
       passed += 1;
       console.log(`  PASS  ${label}`);
     } catch (err) {

@@ -1,15 +1,39 @@
 /**
  * FlawGate Pack Registry (`core/registry.mjs`)
- * Single source of truth for all validated domain packs.
+ * Single source of truth for all 13 validated domain packs.
  * Pure ESM with zero filesystem reads so it runs identically in Node, CLI, MCP, and Cloudflare Workers.
  */
 
 import { validatePack } from './schema.mjs';
 import { saasVendorPack } from './packs/saas-vendor.mjs';
 import { realEstateResidentialPack } from './packs/real-estate-residential.mjs';
+import { landPlotsPack } from './packs/land-plots.mjs';
+import { realEstateCommercialPack } from './packs/real-estate-commercial.mjs';
+import { investingPortfolioPack } from './packs/investing-portfolio.mjs';
 import { mensShoppingPack } from './packs/mens-shopping.mjs';
+import { travelPlanningPack } from './packs/travel-planning.mjs';
+import { gadgetsGearPack } from './packs/gadgets-gear.mjs';
+import { carsMotorcyclesPack } from './packs/cars-motorcycles.mjs';
+import { negotiationWarRoomPack } from './packs/negotiation-war-room.mjs';
+import { healthFitnessPack } from './packs/health-fitness.mjs';
+import { careerBusinessBetPack } from './packs/career-business-bet.mjs';
+import { deepResearchPack } from './packs/deep-research.mjs';
 
-const RAW_PACKS = [saasVendorPack, realEstateResidentialPack, mensShoppingPack];
+const RAW_PACKS = [
+  saasVendorPack,
+  negotiationWarRoomPack,
+  careerBusinessBetPack,
+  deepResearchPack,
+  realEstateResidentialPack,
+  landPlotsPack,
+  realEstateCommercialPack,
+  investingPortfolioPack,
+  mensShoppingPack,
+  travelPlanningPack,
+  gadgetsGearPack,
+  carsMotorcyclesPack,
+  healthFitnessPack,
+];
 
 const PACKS = RAW_PACKS.map((p) => Object.freeze(validatePack(p)));
 const PACK_MAP = new Map(PACKS.map((p) => [p.id, p]));
@@ -31,7 +55,7 @@ export function listPacks() {
 }
 
 /**
- * Retrieve a single validated pack by id (or close alias).
+ * Retrieve a single validated pack by id (or common alias).
  *
  * @param {string} idOrAlias
  */
@@ -45,13 +69,47 @@ export function getPack(idOrAlias) {
     vendor: 'saas-vendor',
     software: 'saas-vendor',
     'real-estate': 'real-estate-residential',
+    residential: 'real-estate-residential',
     property: 'real-estate-residential',
     flat: 'real-estate-residential',
     house: 'real-estate-residential',
+    land: 'land-plots',
+    plot: 'land-plots',
+    plots: 'land-plots',
+    commercial: 'real-estate-commercial',
+    cre: 'real-estate-commercial',
+    office: 'real-estate-commercial',
+    investing: 'investing-portfolio',
+    invest: 'investing-portfolio',
+    stock: 'investing-portfolio',
+    portfolio: 'investing-portfolio',
     shopping: 'mens-shopping',
     wardrobe: 'mens-shopping',
     clothes: 'mens-shopping',
     menswear: 'mens-shopping',
+    travel: 'travel-planning',
+    trip: 'travel-planning',
+    gadgets: 'gadgets-gear',
+    gadget: 'gadgets-gear',
+    gear: 'gadgets-gear',
+    tech: 'gadgets-gear',
+    cars: 'cars-motorcycles',
+    car: 'cars-motorcycles',
+    bike: 'cars-motorcycles',
+    vehicle: 'cars-motorcycles',
+    negotiation: 'negotiation-war-room',
+    negotiate: 'negotiation-war-room',
+    salary: 'negotiation-war-room',
+    deal: 'negotiation-war-room',
+    health: 'health-fitness',
+    fitness: 'health-fitness',
+    bloodwork: 'health-fitness',
+    career: 'career-business-bet',
+    startup: 'career-business-bet',
+    business: 'career-business-bet',
+    venture: 'career-business-bet',
+    research: 'deep-research',
+    factcheck: 'deep-research',
   };
   const resolved = aliases[key];
   return resolved ? PACK_MAP.get(resolved) || null : null;

@@ -1,8 +1,8 @@
 {
   "name": "flawgate",
   "displayName": "FlawGate",
-  "version": "1.0.0",
-  "description": "Deterministic decision-audit engine and pre-LLM micro-calculators for SaaS/vendor buy-vs-build, residential real estate, and wardrobe value-per-wear audits in <=250 words.",
+  "version": "1.1.0",
+  "description": "Deterministic decision-audit engine with 13 pre-LLM micro-calculators (SaaS, negotiation, career bets, research, residential/land/commercial real estate, investing, shopping, travel, gadgets, cars, health) in <=250 words.",
   "author": {
     "name": "Paras Javeri",
     "url": "https://parasjaveri.com"
