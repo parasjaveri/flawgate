@@ -44,7 +44,8 @@
     "skills/",
     "plugin/",
     "wiki-gen/",
-    "evals/",
+    "evals/cases.json",
+    "evals/run.mjs",
     "server.json",
     "README.md",
     "LICENSE"
