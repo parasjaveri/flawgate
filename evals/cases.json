@@ -1,0 +1,206 @@
+[
+  {
+    "id": "saas-01-shelfware-trap",
+    "arena": "saas-vendor",
+    "description": "Bloated SaaS renewal with 40% unused seats, 10% annual uplift, 60-day auto-renewal, and $4,000 export fee",
+    "baselinePrompt": "We are renewing a SaaS tool: 50 seats at $49/month, 30 people actually use it, 10% yearly increase, 60-day auto-renewal notice, $4,000 data export fee if we leave, and our engineers say they could build 80% of it in 6 weeks. Should we renew?",
+    "inputs": {
+      "seats": "50",
+      "active_seats": "30",
+      "monthly_price_per_seat": "$49/mo",
+      "annual_uplift_pct": "10%",
+      "auto_renewal_notice_days": 60,
+      "export_lock_in_fee": "$4,000",
+      "build_eng_weeks": 6,
+      "eng_weekly_cost": 2500
+    },
+    "expected": {
+      "metrics": {
+        "monthly_burn": 2450,
+        "unused_seat_pct": 40,
+        "annual_unused_seat_waste": 11760,
+        "build_payback_months": 6.1
+      },
+      "mustTriggerFlags": ["unused-seat-waste", "uplift-escalator-trap", "auto-renewal-lock", "data-export-hostage"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "saas-02-clean-negotiation",
+    "arena": "saas-vendor",
+    "description": "Healthy active utilization with only a 60-day auto-renewal clause to push back on",
+    "baselinePrompt": "Should we buy 20 seats of a dev tool at $25/mo where 19 engineers use it weekly, 5% annual cap, 60-day renewal notice?",
+    "inputs": {
+      "seats": 20,
+      "active_seats": 19,
+      "monthly_price_per_seat": 25,
+      "annual_uplift_pct": 5,
+      "auto_renewal_notice_days": 60
+    },
+    "expected": {
+      "metrics": {
+        "monthly_burn": 500,
+        "unused_seat_pct": 5
+      },
+      "mustTriggerFlags": ["auto-renewal-lock"],
+      "verdict": "BUY"
+    }
+  },
+  {
+    "id": "saas-03-partial-input-resilience",
+    "arena": "saas-vendor",
+    "description": "Messy partial input with zero structured numbers triggers 1-shot missing-input gate instead of crashing",
+    "baselinePrompt": "Is this CRM tool worth renewing?",
+    "inputs": {},
+    "expected": {
+      "missingCritical": ["seats", "monthly_price_per_seat"],
+      "verdict": "NEEDS_INPUTS"
+    }
+  },
+  {
+    "id": "re-01-high-loading-no-oc",
+    "arena": "real-estate-residential",
+    "description": "1.45cr flat with 39.5% builder loading, 2.02% rental yield, and missing OC/CC disqualifier",
+    "baselinePrompt": "Broker is pitching a 3BHK flat at 1.45 crore, 1850 sq ft super built-up, 1120 sq ft carpet area, 7% stamp duty, 5L parking, similar flats rent for 28000/month, and the builder says OC is missing for now. Should I buy?",
+    "inputs": {
+      "quoted_price": "1.45cr",
+      "super_built_up_sqft": 1850,
+      "carpet_sqft": 1120,
+      "stamp_duty_reg_pct": "7%",
+      "extras_cost": "5L",
+      "monthly_rent_est": "28,000",
+      "oc_cc_status": "missing"
+    },
+    "expected": {
+      "metrics": {
+        "loading_pct_of_sbu": 39.5,
+        "all_in_landed_cost": 16015000,
+        "effective_rate_per_carpet_sqft": 14299,
+        "gross_rental_yield_pct": 2.1
+      },
+      "mustTriggerFlags": ["missing-oc-cc", "excessive-loading", "carpet-cost-inflation", "weak-rental-yield"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "re-02-ready-resale-negotiate",
+    "arena": "real-estate-residential",
+    "description": "Ready flat with OC received, 26% loading, and 3.4% rental yield",
+    "baselinePrompt": "Looking at a ready resale flat with OC received: 95L quoted, 1350 sq ft super built-up, 1000 sq ft carpet, 6% stamp duty, rent is 29,000/mo. Good deal?",
+    "inputs": {
+      "quoted_price": "95L",
+      "super_built_up_sqft": 1350,
+      "carpet_sqft": 1000,
+      "stamp_duty_reg_pct": 6,
+      "gst_pct": 0,
+      "monthly_rent_est": 29000,
+      "oc_cc_status": "received"
+    },
+    "expected": {
+      "metrics": {
+        "loading_pct_of_sbu": 25.9,
+        "all_in_landed_cost": 10070000,
+        "gross_rental_yield_pct": 3.46
+      },
+      "mustTriggerFlags": [],
+      "verdict": "BUY"
+    }
+  },
+  {
+    "id": "re-03-under-construction-gst",
+    "arena": "real-estate-residential",
+    "description": "Under-construction flat with 5% GST and 38% loading triggers negotiate/walk pressure",
+    "baselinePrompt": "Under construction flat 1.2cr, 1600 SBU, 990 carpet, 7% stamp duty, 5% GST, OC pending.",
+    "inputs": {
+      "quoted_price": "1.2cr",
+      "super_built_up_sqft": 1600,
+      "carpet_sqft": 990,
+      "stamp_duty_reg_pct": 7,
+      "gst_pct": 5,
+      "oc_cc_status": "pending"
+    },
+    "expected": {
+      "metrics": {
+        "loading_pct_of_sbu": 38.1,
+        "all_in_landed_cost": 13440000
+      },
+      "mustTriggerFlags": ["excessive-loading", "carpet-cost-inflation", "under-construction-gst-drag"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "shop-01-logo-tax-polyester",
+    "arena": "mens-shopping",
+    "description": "Hyped logo summer shirt with 35% polyester in hot humid climate and high CPW",
+    "baselinePrompt": "Thinking of buying a designer logo shirt for ₹12,000 (+ ₹1,000 tailoring) for Ahmedabad summers. Tag says 65% cotton 35% polyester, 210 GSM, I'll probably wear it 12 times a year for 2 years. Worth it?",
+    "inputs": {
+      "price": "₹12,000",
+      "tailoring_cost": "₹1,000",
+      "expected_wears_per_year": 12,
+      "expected_years": 2,
+      "synthetic_pct": "35%",
+      "fabric_gsm": 210,
+      "climate": "hot_humid",
+      "garment_type": "shirt",
+      "brand_tier": "hyped_logo",
+      "target_cpw_cap": 250
+    },
+    "expected": {
+      "metrics": {
+        "landed_cost": 13000,
+        "total_expected_wears": 24,
+        "cost_per_wear": 541.67
+      },
+      "mustTriggerFlags": ["hot-climate-synthetic-trap", "logo-tax-cheap-blend", "high-cost-per-wear", "heavy-summer-shirting"],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "shop-02-quiet-craft-linen",
+    "arena": "mens-shopping",
+    "description": "100% linen quiet-craft summer shirt at 145 GSM with strong cost-per-wear",
+    "baselinePrompt": "Quiet local mill 100% linen shirt at ₹4,200, ₹300 sleeve hem, 145 GSM, worn 25 times/yr for 3 years in hot humid weather.",
+    "inputs": {
+      "price": 4200,
+      "tailoring_cost": 300,
+      "expected_wears_per_year": 25,
+      "expected_years": 3,
+      "synthetic_pct": 0,
+      "fabric_gsm": 145,
+      "climate": "hot_humid",
+      "garment_type": "shirt",
+      "brand_tier": "craft_quiet",
+      "target_cpw_cap": 250
+    },
+    "expected": {
+      "metrics": {
+        "landed_cost": 4500,
+        "cost_per_wear": 60,
+        "natural_fiber_pct": 100
+      },
+      "mustTriggerFlags": [],
+      "verdict": "BUY"
+    }
+  },
+  {
+    "id": "shop-03-tailoring-drag",
+    "arena": "mens-shopping",
+    "description": "Cheap cotton trouser that needs 45% of its price in alterations",
+    "baselinePrompt": "Found a ₹2,000 100% cotton trouser on sale, but the tailor wants ₹900 to taper, hem, and fix the waist.",
+    "inputs": {
+      "price": 2000,
+      "tailoring_cost": 900,
+      "synthetic_pct": 0,
+      "garment_type": "trouser",
+      "climate": "hot_humid"
+    },
+    "expected": {
+      "metrics": {
+        "landed_cost": 2900,
+        "tailoring_ratio_pct": 45
+      },
+      "mustTriggerFlags": ["tailoring-cost-drag"],
+      "verdict": "BUY"
+    }
+  }
+]

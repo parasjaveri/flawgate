@@ -1,0 +1,58 @@
+{
+  "name": "flawgate",
+  "version": "1.0.0",
+  "description": "Deterministic decision-audit engine, pre-LLM micro-calculators, and token-saving MCP/CLI rubrics for brutally rated 1-turn AI audits — even on small models.",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Paras Javeri",
+    "url": "https://parasjaveri.com"
+  },
+  "homepage": "https://parasjaveri.com/flawgate/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/parasjaveri/flawgate.git"
+  },
+  "keywords": [
+    "mcp",
+    "ai-skill",
+    "agent-skills",
+    "decision-engine",
+    "red-team",
+    "prompt-engineering",
+    "token-optimization",
+    "calculators",
+    "cli",
+    "flawgate"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "flawgate": "./cli/index.mjs"
+  },
+  "exports": {
+    ".": "./core/index.mjs",
+    "./mcp": "./mcp/protocol.mjs",
+    "./packs": "./core/registry.mjs"
+  },
+  "files": [
+    "core/",
+    "cli/",
+    "mcp/",
+    "skills/",
+    "plugin/",
+    "wiki-gen/",
+    "evals/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node evals/run.mjs --offline",
+    "eval:live": "node evals/run.mjs --live",
+    "wiki:build": "node wiki-gen/build.mjs",
+    "mcp:stdio": "node mcp/stdio.mjs",
+    "mcp:http": "node mcp/http.mjs",
+    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check wiki-gen/build.mjs && node --check evals/run.mjs"
+  }
+}

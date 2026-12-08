@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "flawgate_mcp": {
+      "command": "npx",
+      "args": ["-y", "flawgate@latest", "mcp"]
+    }
+  }
+}

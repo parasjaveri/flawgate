@@ -1,0 +1,18 @@
+{
+  "name": "flawgate",
+  "displayName": "FlawGate",
+  "version": "1.0.0",
+  "description": "Deterministic decision-audit engine and pre-LLM micro-calculators for SaaS/vendor buy-vs-build, residential real estate, and wardrobe value-per-wear audits in <=250 words.",
+  "author": {
+    "name": "Paras Javeri",
+    "url": "https://parasjaveri.com"
+  },
+  "homepage": "https://parasjaveri.com/flawgate/",
+  "repository": "https://github.com/parasjaveri/flawgate",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Audit this SaaS renewal: 50 seats at $49/mo, 30 active, 10% annual uplift, 60-day auto-renewal",
+    "Run FlawGate on a ₹1.45cr flat with 1850 sq ft super built-up and 1120 sq ft carpet area",
+    "Audit a ₹8,500 summer shirt with 35% polyester from a hyped logo brand"
+  ]
+}
