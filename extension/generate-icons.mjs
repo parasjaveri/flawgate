@@ -1,7 +1,7 @@
 /**
  * Zero-dependency PNG + SVG icon generator for FlawGate Chrome Extension.
  * Produces pixel-exact 16x16, 48x48, and 128x128 RGBA PNG files matching
- * FlawGate's Prussian Steel (#1B4378) + Chalk (#F6F6F3) + Crimson (#C93B35) logo.
+ * FlawGate's Obsidian (#0F172A) + Pure White (#FFFFFF) + Nike Chicago Red (#CE1141) mark.
  */
 
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -12,11 +12,11 @@ import { dirname, join } from 'node:path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ICONS_DIR = join(__dirname, 'icons');
 
-// Palette
-const STEEL = [0x1b, 0x43, 0x78, 0xff];       // #1B4378 Prussian Steel
-const STEEL_DARK = [0x13, 0x31, 0x58, 0xff];  // #133158 Border depth
-const CHALK = [0xf6, 0xf6, 0xf3, 0xff];       // #F6F6F3 Chalk
-const CRIMSON = [0xc8, 0x37, 0x33, 0xff];     // High-legibility FlawGate Crimson dot
+// Palette — Braun / Leica Obsidian + Pure White + Surgical Chicago Red dot
+const OBSIDIAN = [0x0f, 0x17, 0x2a, 0xff];       // #0F172A Obsidian Black
+const OBSIDIAN_RIM = [0x09, 0x0e, 0x1a, 0xff];   // #090E1A Subtle border depth
+const WHITE = [0xff, 0xff, 0xff, 0xff];          // #FFFFFF Pure White
+const CHICAGO_RED = [0xce, 0x11, 0x41, 0xff];    // #CE1141 Nike Chicago Red dot
 
 // Precompute CRC32 table for PNG chunk integrity
 const CRC_TABLE = new Uint32Array(256);
@@ -98,26 +98,26 @@ function sampleIcon(u, v) {
     return [0, 0, 0, 0];
   }
 
-  // Subtle architectural dark steel rim
+  // Subtle dark obsidian rim
   if (outerDist > -0.045) {
-    return STEEL_DARK;
+    return OBSIDIAN_RIM;
   }
 
-  // Geometric architectural "F" gate monogram in Chalk
+  // Geometric architectural "F" gate monogram in Pure White
   const inStem = u >= 0.27 && u <= 0.41 && v >= 0.22 && v <= 0.78;
   const inTopBar = u >= 0.27 && u <= 0.74 && v >= 0.22 && v <= 0.355;
   const inMidBar = u >= 0.27 && u <= 0.63 && v >= 0.45 && v <= 0.575;
   if (inStem || inTopBar || inMidBar) {
-    return CHALK;
+    return WHITE;
   }
 
-  // Signature FlawGate Crimson diagnostic dot (bottom-right quadrant)
+  // Signature FlawGate Chicago Red diagnostic dot (bottom-right quadrant)
   const dotDist = Math.hypot(u - 0.695, v - 0.695);
   if (dotDist <= 0.115) {
-    return CRIMSON;
+    return CHICAGO_RED;
   }
 
-  return STEEL;
+  return OBSIDIAN;
 }
 
 function renderIconRgba(size) {
@@ -166,9 +166,9 @@ function renderIconRgba(size) {
 
 function generateSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <rect x="5" y="5" width="118" height="118" rx="22" fill="#1B4378" stroke="#133158" stroke-width="5"/>
-  <path d="M35 28 H95 V45 H52 V58 H81 V74 H52 V100 H35 Z" fill="#F6F6F3"/>
-  <circle cx="89" cy="89" r="14.5" fill="#C83733"/>
+  <rect x="5" y="5" width="118" height="118" rx="22" fill="#0F172A" stroke="#090E1A" stroke-width="5"/>
+  <path d="M35 28 H95 V45 H52 V58 H81 V74 H52 V100 H35 Z" fill="#FFFFFF"/>
+  <circle cx="89" cy="89" r="14.5" fill="#CE1141"/>
 </svg>
 `;
 }
