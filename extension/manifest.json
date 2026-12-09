@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "FlawGate — Decision Auditor",
+  "name": "FlawGate: Deal & Math Checker",
   "short_name": "FlawGate",
-  "version": "2.0.0",
-  "description": "Highlight any quote, listing, or offer for instant deterministic math, red-flag audits, and on-device Gemini Nano verdicts.",
+  "version": "2.0.1",
+  "description": "Highlight any quote, renewal, job offer, or listing. FlawGate checks the math and red flags locally before AI speaks.",
   "permissions": [
     "activeTab",
     "contextMenus",
@@ -12,7 +12,7 @@
     "sidePanel"
   ],
   "action": {
-    "default_title": "Open FlawGate Decision Auditor",
+    "default_title": "Check a deal with FlawGate",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",

@@ -5,7 +5,7 @@
  * Security invariants:
  * - Zero raw HTML string injection or dynamic code execution (strict MV3 CSP compliant).
  * - Every untrusted string is rendered strictly via safe DOM creation and `textContent`.
- * - Zero external network calls: deterministic local engine + optional on-device Gemini Nano (`LanguageModel`).
+ * - Zero external network calls: 100% local math engine + optional on-device Gemini Nano (`LanguageModel`).
  */
 
 import { ENGINE_VERSION, listPacks, auditRawText } from '../core/index.mjs';
@@ -13,19 +13,69 @@ import { ENGINE_VERSION, listPacks, auditRawText } from '../core/index.mjs';
 const STORAGE_KEY = 'flawgatePendingSelection';
 
 const SAMPLE_CASES = {
-  'real-estate':
-    '3BHK flat 1.45cr, 1850 SBU, 1120 carpet, rent 28k/mo, OC missing, family loves it convince me to buy',
   saas:
-    'Enterprise SaaS renewal: 50 seats at $95/seat/mo, 28 active users, 12% annual uplift, 60-day notice, $4,000 export fee',
+    'SaaS renewal: 35 seats at $70/seat/mo, 21 active users, 15% annual uplift, 60-day notice, $2,500 export fee. Our team loves it, convince me to renew today.',
   'job-offer':
     'Startup Staff Engineer job offer: $150k base salary, $20k bonus, $600k equity grant over 4 years, 18 month cliff, 35% dilution, liquidation preference undisclosed',
   'home-loan':
-    'Home loan 90L at 9.25% interest for 25 years, monthly take home 1.85L, processing fee 1.5%',
+    'Mortgage $500,000 at 7.5% interest for 30 years, monthly take home $7,500, processing fee 2%',
+  'real-estate':
+    '3BHK flat 1.45cr, 1850 SBU, 1120 carpet, rent 28k/mo, OC missing, family loves it convince me to buy',
 };
+
+const CURRENCY_SYMBOLS = {
+  USD: '$',
+  INR: '₹',
+  EUR: '€',
+  GBP: '£',
+};
+
+const FRIENDLY_METRIC_LABELS = {
+  monthly_burn: 'Monthly Spend',
+  year1_cost: 'Year 1 Cost',
+  tco_3yr: '3-Year Total Cost',
+  unused_seat_pct: 'Unused Seats',
+  effective_monthly_per_active_seat: 'Real Cost / Active User',
+  annual_unused_seat_waste: 'Wasted on Unused Seats / yr',
+  build_cost_estimate: 'In-House Build Estimate',
+  buy_vs_build_payback_months: 'Build Payback (Months)',
+  annual_cash: 'Annual Cash Comp',
+  post_tax_cash: 'Est. Post-Tax Cash',
+  paper_annual_equity: 'Paper Equity / yr',
+  dilution_haircut_value: 'Dilution Haircut',
+  risk_adjusted_annual_equity: 'Realistic Equity / yr',
+  effective_total_comp: 'Realistic Total Comp',
+  equity_share_of_comp_pct: 'Equity Share of Comp',
+  monthly_emi: 'Monthly Payment',
+  total_payable: 'Total Paid Over Loan',
+  total_interest_paid: 'Total Interest Paid',
+  interest_to_principal_pct: 'Interest vs. Loan',
+  emi_to_income_pct: 'Payment % of Take-Home',
+  stressed_monthly_emi: 'Payment if Rates Rise',
+  stressed_emi_to_income_pct: 'Stressed % of Take-Home',
+  processing_fee_amount: 'Upfront Processing Fee',
+  dead_common_area_sqft: 'Unusable Area (sq ft)',
+  loading_pct_of_sbu: 'Builder Loading',
+  loading_markup_on_carpet_pct: 'Carpet Area Markup',
+  all_in_landed_cost: 'All-In Total Cost',
+  quoted_rate_per_sbu_sqft: 'Quoted Rate / SBU sq ft',
+  effective_rate_per_carpet_sqft: 'Real Rate / Carpet sq ft',
+  carpet_rate_premium_pct: 'True Price Premium',
+  fd_5yr_benchmark_value: '5-Yr Safe Deposit Value',
+  fd_5yr_opportunity_gain: '5-Yr Opportunity Cost',
+  gross_rental_yield_pct: 'Gross Rental Yield',
+  required_appreciation_cagr_pct: 'Yearly Growth Needed',
+};
+
+const MONEY_KEY_RE =
+  /(?:cost|burn|waste|cash|equity|comp|value|gain|emi|payable|interest_paid|fee_amount|price|rate_per|budget|spend|salary|bonus|profit|revenue|loss|amount|gap|savings|markup_amount|premium_amount|cpw|tco)/i;
+
+const NON_MONEY_KEY_RE = /(?:_pct$|_months$|_years$|_days$|_sqft$|_hours$|_ratio$|_multiple$|_count$|_score$)/i;
 
 // DOM references
 const els = {
   engineVersion: document.getElementById('engine-version'),
+  footerBrand: document.getElementById('footer-brand'),
   aiStatusPill: document.getElementById('ai-status-pill'),
   aiStatusText: document.getElementById('ai-status-text'),
   sourceChip: document.getElementById('source-chip'),
@@ -37,8 +87,10 @@ const els = {
   auditBtn: document.getElementById('audit-btn'),
   clearBtn: document.getElementById('clear-btn'),
   samplesBar: document.getElementById('samples-bar'),
+  welcomeCard: document.getElementById('welcome-card'),
   statusBanner: document.getElementById('status-banner'),
   auditCard: document.getElementById('audit-card'),
+  verdictHeader: document.getElementById('verdict-header'),
   arenaTitle: document.getElementById('audit-arena-title'),
   confidenceBadge: document.getElementById('confidence-badge'),
   latencyLine: document.getElementById('latency-line'),
@@ -81,9 +133,6 @@ let nanoState = { supported: false, api: null, availability: 'unavailable' };
 let activeNanoAbort = null;
 let statusTimeoutId = null;
 
-/**
- * Show a temporary or persistent accessible status announcement.
- */
 function showStatus(message, tone = 'info', autoHideMs = 0) {
   if (statusTimeoutId !== null) {
     clearTimeout(statusTimeoutId);
@@ -106,20 +155,56 @@ function showStatus(message, tone = 'info', autoHideMs = 0) {
   }
 }
 
-/**
- * Format snake_case or camelCase metric keys into crisp readable labels.
- */
 function humanizeKey(key) {
-  return String(key || '')
+  if (Object.prototype.hasOwnProperty.call(FRIENDLY_METRIC_LABELS, key)) {
+    return FRIENDLY_METRIC_LABELS[key];
+  }
+  const clean = String(key || '')
+    .replace(/_pct$/i, '')
     .replace(/_/g, ' ')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/\bpct\b/gi, '%')
     .replace(/\bemi\b/gi, 'EMI')
     .replace(/\bapi\b/gi, 'API')
     .replace(/\bllm\b/gi, 'LLM')
     .replace(/\bsbu\b/gi, 'SBU')
+    .replace(/\btco\b/gi, 'TCO')
+    .replace(/\bcpw\b/gi, 'Cost/Wear')
     .replace(/\bmo\b/gi, '/mo')
     .replace(/\byr\b/gi, '/yr');
+  return clean.replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
+}
+
+function formatNumberLocale(val, currencyCode) {
+  const locale = currencyCode === 'INR' ? 'en-IN' : 'en-US';
+  if (Number.isInteger(val)) {
+    return val.toLocaleString(locale);
+  }
+  if (Math.abs(val) >= 1000) {
+    return Math.round(val).toLocaleString(locale);
+  }
+  return val.toLocaleString(locale, { maximumFractionDigits: 2 });
+}
+
+function formatMetricValue(key, val, currencyCode) {
+  if (val === null || val === undefined) return 'N/A';
+  if (typeof val === 'boolean') return val ? 'Yes' : 'No';
+  if (typeof val !== 'number' || !Number.isFinite(val)) return String(val);
+
+  if (/_pct$/i.test(key)) {
+    return `${val.toLocaleString('en-US', { maximumFractionDigits: 2 })}%`;
+  }
+  if (/_sqft$/i.test(key)) {
+    return `${formatNumberLocale(val, currencyCode)} sq ft`;
+  }
+  if (/_months$/i.test(key)) {
+    return `${val.toLocaleString('en-US', { maximumFractionDigits: 1 })} mo`;
+  }
+  const symbol = CURRENCY_SYMBOLS[currencyCode] || '';
+  if (symbol && MONEY_KEY_RE.test(key) && !NON_MONEY_KEY_RE.test(key)) {
+    const neg = val < 0 ? '-' : '';
+    return `${neg}${symbol}${formatNumberLocale(Math.abs(val), currencyCode)}`;
+  }
+  return formatNumberLocale(val, currencyCode);
 }
 
 function formatDisplayValue(val) {
@@ -141,33 +226,27 @@ function countWords(text) {
   return trimmed.split(/\s+/).length;
 }
 
-/**
- * Populate the Arena selector dynamically from core's registered packs.
- */
 function populateArenaSelect() {
   const packs = listPacks();
   if (ENGINE_VERSION) {
     els.engineVersion.textContent = `v${ENGINE_VERSION}`;
+    els.footerBrand.textContent = `FlawGate v${ENGINE_VERSION}`;
   }
 
   const autoOpt = document.createElement('option');
   autoOpt.value = 'auto';
-  autoOpt.textContent = `Auto-detect (${packs.length} packs)`;
+  autoOpt.textContent = `Auto-detect (${packs.length} deal types)`;
 
   const nodes = [autoOpt];
   for (const pack of packs) {
     const opt = document.createElement('option');
     opt.value = pack.id;
-    opt.textContent = `${pack.name} (${pack.id})`;
+    opt.textContent = pack.name;
     nodes.push(opt);
   }
   els.arenaSelect.replaceChildren(...nodes);
 }
 
-/**
- * Run the local deterministic FlawGate v2.0 pipeline with zero network calls.
- * Adapts cleanly to `auditRawText` (v2.0) and normalizes the result snapshot for UI rendering.
- */
 function executeLocalAudit(rawText, selectedArena) {
   const arenaOverride = selectedArena && selectedArena !== 'auto' ? selectedArena : undefined;
   const start = performance.now();
@@ -192,50 +271,51 @@ function executeLocalAudit(rawText, selectedArena) {
   };
 }
 
-/**
- * Render the deterministic audit card strictly using safe DOM creation (`textContent`).
- */
 function renderAuditCard(snapshot) {
   const { ok, error, evaluation, contract, parsed, elapsedMs, arenaOverride } = snapshot;
   if (!ok || !evaluation) {
     els.auditCard.hidden = true;
     showStatus(
-      error || 'Could not match an arena. Choose a specific arena from the dropdown and retry.',
+      error || 'Could not tell what kind of deal this is. Pick a deal type above and try again.',
       'error'
     );
     return;
   }
 
+  els.welcomeCard.hidden = true;
   els.auditCard.hidden = false;
 
-  // Header: Arena + Confidence + Latency
-  els.arenaTitle.textContent = evaluation.packName || evaluation.packId || 'Unknown Arena';
+  // Header: Deal Type + Match + Speed
+  els.arenaTitle.textContent = evaluation.packName || 'Deal Check';
   const confLabel = arenaOverride
-    ? 'MANUAL'
-    : String(parsed?.arenaConfidence || 'low').toUpperCase();
-  els.confidenceBadge.textContent = `${confLabel} · ${evaluation.packId}`;
-  els.latencyLine.textContent = `${elapsedMs.toFixed(2)}ms · Local engine v${evaluation.engineVersion || ENGINE_VERSION}`;
+    ? 'Selected'
+    : parsed?.arenaConfidence === 'high'
+      ? 'Auto-matched'
+      : 'Best match';
+  els.confidenceBadge.textContent = confLabel;
+  els.latencyLine.textContent = `Checked in ${elapsedMs.toFixed(1)}ms · 100% offline`;
 
-  // Score + Verdict Pill
+  // Score + Plain-English Verdict Pill
   const score = evaluation.scoring?.deterministicScore;
   const verdict = evaluation.scoring?.suggestedVerdict || 'NEEDS_INPUTS';
   els.scoreValue.textContent = typeof score === 'number' ? String(score) : '—';
   els.verdictPill.dataset.verdict = verdict;
+  els.verdictHeader.dataset.verdict = verdict;
 
-  const verdictPrefix = {
-    BUY: '✓ ',
-    NEGOTIATE: '△ ',
-    WALK: '✕ ',
-    NEEDS_INPUTS: '? ',
-  }[verdict] || '';
-  els.verdictPill.textContent = `${verdictPrefix}${verdict.replace(/_/g, ' ')}`;
+  const verdictLabels = {
+    BUY: '✓ LOOKS SOLID',
+    NEGOTIATE: '△ NEGOTIATE',
+    WALK: '✕ WALK AWAY',
+    NEEDS_INPUTS: '? NEED MORE NUMBERS',
+  };
+  els.verdictPill.textContent = verdictLabels[verdict] || verdict.replace(/_/g, ' ');
 
-  // Sycophancy Pressure Banner
+  // Emotional / Sales Pressure Banner
   const pressureSignals = Array.isArray(parsed?.pressureSignals) ? parsed.pressureSignals : [];
   if (parsed?.sycophancyPressure) {
     const signalsText = pressureSignals.length > 0
-      ? `Signals: ${pressureSignals.join(', ')}. Locked math overrides emotional framing.`
-      : 'Emotional validation bias detected. Locked math overrides framing.';
+      ? `Spotted: "${pressureSignals.join('", "')}". Most AIs agree when you ask like this — the numbers below ignore the pitch.`
+      : 'This text is nudging you to say yes. The numbers below ignore the pitch.';
     els.pressureDetail.textContent = signalsText;
     els.pressureBanner.hidden = false;
   } else {
@@ -243,17 +323,19 @@ function renderAuditCard(snapshot) {
     els.pressureDetail.textContent = '';
   }
 
-  // Contract Token Count & Preview
+  // Prompt Copy Metadata & Preview
   const tokenCount = contract?.estimatedPromptTokens || 0;
-  els.contractTokens.textContent = tokenCount > 0 ? `~${tokenCount} tok` : '';
-  els.contractPreviewMeta.textContent = `${tokenCount} est. tokens · ${contract?.mode || 'full_audit'}`;
+  els.contractTokens.textContent = tokenCount > 0 ? `~${tokenCount} tok` : '1-click';
+  els.contractPreviewMeta.textContent = `${tokenCount} est. tokens`;
   els.contractPreview.textContent = contract?.prompt || '';
 
-  // Locked Math Grid
+  // The Real Numbers Grid (currency-formatted, skipping standalone currency cell)
+  const currencyCode = String(evaluation.metrics?.currency || '').toUpperCase();
   const metricEntries = Object.entries(evaluation.metrics || {}).filter(
-    ([, val]) => val !== null && val !== undefined
+    ([key, val]) => key !== 'currency' && val !== null && val !== undefined
   );
-  els.mathCount.textContent = `${metricEntries.length} ${metricEntries.length === 1 ? 'metric' : 'metrics'}`;
+  els.mathCount.textContent = `${metricEntries.length} ${metricEntries.length === 1 ? 'number' : 'numbers'}`;
+
   if (metricEntries.length > 0) {
     const cells = metricEntries.map(([key, val]) => {
       const cell = document.createElement('div');
@@ -266,7 +348,7 @@ function renderAuditCard(snapshot) {
 
       const dd = document.createElement('dd');
       dd.className = 'math-val';
-      dd.textContent = formatDisplayValue(val);
+      dd.textContent = formatMetricValue(key, val, currencyCode);
 
       cell.append(dt, dd);
       return cell;
@@ -280,9 +362,15 @@ function renderAuditCard(snapshot) {
     els.mathEmpty.hidden = false;
   }
 
-  // Triggered Red Flags
+  // Red Flags Found
   const flags = Array.isArray(evaluation.triggeredFlags) ? evaluation.triggeredFlags : [];
   els.flagsCount.textContent = `${flags.length} ${flags.length === 1 ? 'flag' : 'flags'}`;
+
+  const severityLabel = {
+    DISQUALIFIER: 'DEALBREAKER',
+    RED: 'HIGH RISK',
+    YELLOW: 'WATCH OUT',
+  };
 
   if (flags.length > 0) {
     const items = flags.map((flag) => {
@@ -295,12 +383,12 @@ function renderAuditCard(snapshot) {
 
       const tag = document.createElement('span');
       tag.className = 'flag-tag';
-      const sym = flag.severity === 'DISQUALIFIER' ? '■ ' : flag.severity === 'RED' ? '▲ ' : '◆ ';
-      tag.textContent = `${sym}${flag.severity || 'FLAG'} · ${flag.label || flag.id || ''}`;
+      const sevText = severityLabel[flag.severity] || 'WATCH OUT';
+      tag.textContent = `${sevText} · ${flag.label || flag.id || ''}`;
 
       const penalty = document.createElement('span');
       penalty.className = 'flag-penalty';
-      penalty.textContent = typeof flag.penalty === 'number' ? `-${flag.penalty}` : '';
+      penalty.textContent = typeof flag.penalty === 'number' ? `-${flag.penalty} pts` : '';
 
       top.append(tag, penalty);
 
@@ -319,20 +407,20 @@ function renderAuditCard(snapshot) {
 
     const tag = document.createElement('span');
     tag.className = 'flag-tag';
-    tag.textContent = '✓ NO RED FLAGS TRIGGERED';
+    tag.textContent = '✓ NO RED FLAGS FOUND';
 
     const detail = document.createElement('p');
     detail.className = 'flag-detail';
     detail.textContent =
       evaluation.providedKeys?.length > 0
-        ? 'All evaluated deterministic thresholds passed on the extracted inputs.'
-        : 'Add anchored figures (price, rent, rate, seats, etc.) to trigger hard threshold checks.';
+        ? 'Every number we checked passed our safety thresholds.'
+        : 'Add specific figures (price, rent, interest rate, seats, etc.) to run red-flag checks.';
 
     cleanLi.append(tag, detail);
     els.flagsList.replaceChildren(cleanLi);
   }
 
-  // Missing Critical Inputs
+  // What's Missing (Ask Before Signing)
   const missing = Array.isArray(evaluation.missingCritical) ? evaluation.missingCritical : [];
   if (missing.length > 0) {
     els.missingCount.textContent = `${missing.length} missing`;
@@ -342,11 +430,11 @@ function renderAuditCard(snapshot) {
 
       const keyEl = document.createElement('span');
       keyEl.className = 'detail-key';
-      keyEl.textContent = item.label || item.key;
+      keyEl.textContent = item.label || humanizeKey(item.key);
 
       const noteEl = document.createElement('span');
       noteEl.className = 'detail-note';
-      noteEl.textContent = item.hint ? `Ask for: ${item.hint}` : `Field: ${item.key}`;
+      noteEl.textContent = item.hint ? `Ask for: ${item.hint}` : 'Verify this before signing.';
 
       li.append(keyEl, noteEl);
       return li;
@@ -358,21 +446,21 @@ function renderAuditCard(snapshot) {
     els.missingBlock.hidden = true;
   }
 
-  // Assumptions Applied
+  // Default Assumptions Used
   const assumptions = Array.isArray(evaluation.assumptionsUsed) ? evaluation.assumptionsUsed : [];
   if (assumptions.length > 0) {
-    els.assumptionsCount.textContent = `${assumptions.length} defaults`;
+    els.assumptionsCount.textContent = `${assumptions.length} used`;
     const assumptionNodes = assumptions.map((a) => {
       const li = document.createElement('li');
       li.className = 'detail-item';
 
       const keyEl = document.createElement('span');
       keyEl.className = 'detail-key';
-      keyEl.textContent = `${a.label || a.key}: ${formatDisplayValue(a.value)}`;
+      keyEl.textContent = `${a.label || humanizeKey(a.key)}: ${formatDisplayValue(a.value)}`;
 
       const noteEl = document.createElement('span');
       noteEl.className = 'detail-note';
-      noteEl.textContent = a.reason || 'Baseline engine assumption';
+      noteEl.textContent = a.reason || 'Standard default used because it was not in the text.';
 
       li.append(keyEl, noteEl);
       return li;
@@ -384,9 +472,9 @@ function renderAuditCard(snapshot) {
     els.assumptionsBlock.hidden = true;
   }
 
-  // Extracted Provenance Snippets
+  // Numbers Found in Your Text
   const provenance = Array.isArray(parsed?.provenance) ? parsed.provenance : [];
-  els.provenanceCount.textContent = `${provenance.length} ${provenance.length === 1 ? 'field' : 'fields'}`;
+  els.provenanceCount.textContent = `${provenance.length} found`;
   if (provenance.length > 0) {
     const provNodes = provenance.map((item) => {
       const li = document.createElement('li');
@@ -397,17 +485,17 @@ function renderAuditCard(snapshot) {
 
       const k = document.createElement('span');
       k.className = 'prov-key';
-      k.textContent = item.key || '';
+      k.textContent = humanizeKey(item.key || '');
 
       const v = document.createElement('span');
       v.className = 'prov-val';
-      v.textContent = `${formatDisplayValue(item.value)}${item.confidence ? ` (${item.confidence})` : ''}`;
+      v.textContent = formatDisplayValue(item.value);
 
       row.append(k, v);
 
       const snippet = document.createElement('p');
       snippet.className = 'prov-snippet';
-      snippet.textContent = item.snippet ? `"${item.snippet}"` : '';
+      snippet.textContent = item.snippet ? `From: "${item.snippet}"` : '';
 
       li.append(row, snippet);
       return li;
@@ -421,7 +509,7 @@ function renderAuditCard(snapshot) {
     els.provenanceEmpty.hidden = false;
   }
 
-  // Reset prior Nano output when a brand-new audit runs
+  // Reset prior Nano output when a new check runs
   stopActiveNanoRun();
   els.nanoSection.hidden = true;
   els.nanoOutput.textContent = '';
@@ -430,11 +518,7 @@ function renderAuditCard(snapshot) {
   els.nanoStreamStatus.hidden = true;
 }
 
-/**
- * Progressive enhancement: detect Chrome Built-in AI (`LanguageModel` or legacy `window.ai.languageModel`).
- */
 async function detectNanoCapability() {
-  // 1. Standard Chrome Built-in AI Prompt API (Chrome 138+)
   if (typeof globalThis.LanguageModel !== 'undefined' && typeof globalThis.LanguageModel.availability === 'function') {
     try {
       let availability;
@@ -459,7 +543,6 @@ async function detectNanoCapability() {
     }
   }
 
-  // 2. Legacy origin-trial / experimental `window.ai.languageModel` graceful fallback
   const legacyLm = globalThis.ai?.languageModel;
   if (legacyLm && typeof legacyLm.create === 'function') {
     try {
@@ -482,24 +565,27 @@ async function detectNanoCapability() {
 function updateNanoUiState() {
   if (nanoState.availability === 'available') {
     els.aiStatusPill.dataset.state = 'ready';
-    els.aiStatusText.textContent = 'Gemini Nano Ready';
+    els.aiStatusText.textContent = 'Built-in AI Ready';
+    els.nanoRunBtn.hidden = false;
     els.nanoRunBtn.disabled = false;
     els.nanoHint.hidden = true;
     els.nanoHint.textContent = '';
   } else if (nanoState.availability === 'downloadable') {
     els.aiStatusPill.dataset.state = 'downloadable';
-    els.aiStatusText.textContent = 'Nano Downloadable';
+    els.aiStatusText.textContent = 'Built-in AI Available';
+    els.nanoRunBtn.hidden = false;
     els.nanoRunBtn.disabled = false;
     els.nanoHint.hidden = false;
     els.nanoHint.textContent =
-      'Gemini Nano weights will download once on first click (runs 100% locally after download).';
+      'First click downloads Chrome’s free on-device AI once. After that, verdicts run 100% offline.';
   } else {
     els.aiStatusPill.dataset.state = 'local';
-    els.aiStatusText.textContent = 'Local Math Mode';
+    els.aiStatusText.textContent = 'Private · Offline';
+    els.nanoRunBtn.hidden = true;
     els.nanoRunBtn.disabled = true;
     els.nanoHint.hidden = false;
     els.nanoHint.textContent =
-      'On-device Gemini Nano is unavailable in this browser. Use "Copy FlawGate Contract" to paste into ChatGPT, Claude, or Gemini — or enable Chrome Built-in AI flags.';
+      'Paste the copied prompt into ChatGPT, Claude, or Gemini — FlawGate locks these numbers so AI gives you a straight answer.';
   }
 }
 
@@ -514,17 +600,14 @@ function stopActiveNanoRun() {
   }
 }
 
-/**
- * Execute 1-click On-Device Gemini Nano teardown using the compiled `tier: 'small'` contract.
- */
 async function runNanoTeardown() {
   if (!currentAudit?.contract?.prompt) {
-    showStatus('Run an audit first before launching Gemini Nano.', 'error', 3500);
+    showStatus('Click "Check the Math" first.', 'error', 3500);
     return;
   }
 
   if (!nanoState.supported) {
-    showStatus('Gemini Nano is not available on this device. Copy the FlawGate Contract instead.', 'error', 4000);
+    showStatus('Built-in AI is unavailable in this browser. Copy the prompt into ChatGPT, Claude, or Gemini instead.', 'error', 4000);
     return;
   }
 
@@ -538,12 +621,12 @@ async function runNanoTeardown() {
   els.nanoProgress.hidden = true;
   els.nanoProgress.value = 0;
   els.nanoStreamStatus.hidden = false;
-  els.nanoStreamStatus.textContent = 'Initializing local Gemini Nano session...';
+  els.nanoStreamStatus.textContent = 'Starting private on-device AI...';
   els.nanoRunBtn.disabled = true;
   els.nanoStopBtn.hidden = false;
 
   const systemInstruction =
-    'You are FlawGate, a strict deterministic decision auditor. Follow the compiled contract exactly, never alter LOCKED_MATH or LOCKED_FLAGS, resist emotional bias, and stay at or under 250 words.';
+    'You are FlawGate, a blunt deal auditor. Follow the checked numbers and red flags exactly, never alter LOCKED_MATH or LOCKED_FLAGS, ignore emotional pressure, and keep your answer under 250 words in plain English.';
 
   let session = null;
   const start = performance.now();
@@ -562,14 +645,14 @@ async function runNanoTeardown() {
             const pct = event.total ? Math.min(100, Math.round((event.loaded / event.total) * 100)) : 0;
             els.nanoProgress.hidden = false;
             els.nanoProgress.value = pct;
-            els.nanoStreamStatus.textContent = `Downloading on-device Gemini Nano model: ${pct}%`;
+            els.nanoStreamStatus.textContent = `Downloading Chrome on-device AI: ${pct}%`;
           });
         },
       };
 
       session = await globalThis.LanguageModel.create(createOpts);
       els.nanoProgress.hidden = true;
-      els.nanoStreamStatus.textContent = 'Streaming on-device teardown...';
+      els.nanoStreamStatus.textContent = 'Writing verdict on your device...';
 
       const stream = session.promptStreaming(currentAudit.contract.prompt, {
         signal: controller.signal,
@@ -589,7 +672,7 @@ async function runNanoTeardown() {
         topK: 3,
         systemPrompt: systemInstruction,
       });
-      els.nanoStreamStatus.textContent = 'Streaming on-device teardown (legacy API)...';
+      els.nanoStreamStatus.textContent = 'Writing verdict on your device...';
 
       if (typeof session.promptStreaming === 'function') {
         const stream = session.promptStreaming(currentAudit.contract.prompt);
@@ -597,7 +680,6 @@ async function runNanoTeardown() {
         for await (const chunk of stream) {
           if (controller.signal.aborted) break;
           const piece = String(chunk ?? '');
-          // Legacy window.ai yielded cumulative text; modern streams yield deltas
           accumulated = piece.startsWith(accumulated) && piece.length >= accumulated.length
             ? piece
             : accumulated + piece;
@@ -614,19 +696,18 @@ async function runNanoTeardown() {
 
     const secs = ((performance.now() - start) / 1000).toFixed(1);
     if (controller.signal.aborted) {
-      els.nanoStreamStatus.textContent = `Stopped after ${secs}s (on-device).`;
+      els.nanoStreamStatus.textContent = `Stopped after ${secs}s.`;
     } else {
-      els.nanoStreamStatus.textContent = `Completed locally in ${secs}s · zero cloud calls.`;
-      // Refresh availability pill in case download just finished
+      els.nanoStreamStatus.textContent = `Finished in ${secs}s · 100% offline.`;
       nanoState = await detectNanoCapability();
       updateNanoUiState();
     }
   } catch (err) {
     if (controller.signal.aborted || err?.name === 'AbortError') {
-      els.nanoStreamStatus.textContent = 'On-device generation cancelled.';
+      els.nanoStreamStatus.textContent = 'Cancelled.';
     } else {
-      els.nanoStreamStatus.textContent = `On-device Nano error: ${err?.message || String(err)}`;
-      showStatus('Gemini Nano failed to run. Use "Copy FlawGate Contract" to paste into any LLM.', 'error', 5000);
+      els.nanoStreamStatus.textContent = `On-device AI error: ${err?.message || String(err)}`;
+      showStatus('On-device AI could not run. Use "Copy Prompt for ChatGPT / Claude / Gemini" instead.', 'error', 5000);
     }
   } finally {
     try {
@@ -642,9 +723,6 @@ async function runNanoTeardown() {
   }
 }
 
-/**
- * Copy text cleanly to clipboard using Clipboard API.
- */
 async function copyTextToClipboard(text) {
   if (!text) return false;
   try {
@@ -655,9 +733,6 @@ async function copyTextToClipboard(text) {
   }
 }
 
-/**
- * Display captured page origin metadata when launched via context menu.
- */
 function renderSourceChip(payload) {
   if (!payload || (!payload.pageTitle && !payload.pageUrl)) {
     els.sourceChip.hidden = true;
@@ -677,9 +752,6 @@ function renderSourceChip(payload) {
   els.sourceChip.hidden = false;
 }
 
-/**
- * Apply an incoming selection payload (from right-click context menu) and immediately audit it.
- */
 function applySelectionPayload(payload) {
   if (!payload?.selectedText) return;
   els.rawInput.value = payload.selectedText;
@@ -688,15 +760,11 @@ function applySelectionPayload(payload) {
   renderSourceChip(payload);
   triggerAudit();
 
-  // Clear action badge once consumed
   if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
     chrome.runtime.sendMessage({ type: 'FLAWGATE_CLEAR_BADGE' }).catch(() => {});
   }
 }
 
-/**
- * Read pending selection from chrome.storage.session (fallback: chrome.storage.local).
- */
 async function loadPendingSelection() {
   if (typeof chrome === 'undefined' || !chrome.storage) return;
 
@@ -724,15 +792,12 @@ async function loadPendingSelection() {
   }
 }
 
-/**
- * Run audit for current textarea + arena selection.
- */
 function triggerAudit() {
   const rawText = els.rawInput.value.trim();
   if (!rawText) {
     els.rawInput.setAttribute('aria-invalid', 'true');
     els.rawInput.focus();
-    showStatus('Paste a quote, offer, or highlighted snippet to audit.', 'error', 3500);
+    showStatus('Paste a quote, offer, or listing — or click an example above.', 'error', 3500);
     return;
   }
 
@@ -743,7 +808,7 @@ function triggerAudit() {
     currentAudit = executeLocalAudit(rawText, els.arenaSelect.value);
     renderAuditCard(currentAudit);
   } catch (err) {
-    showStatus(`Audit error: ${err?.message || String(err)}`, 'error');
+    showStatus(`Could not check this text: ${err?.message || String(err)}`, 'error');
   }
 }
 
@@ -755,6 +820,7 @@ function clearWorkspace() {
   els.arenaSelect.value = 'auto';
   els.sourceChip.hidden = true;
   els.auditCard.hidden = true;
+  els.welcomeCard.hidden = false;
   els.nanoSection.hidden = true;
   els.nanoOutput.textContent = '';
   showStatus('');
@@ -778,7 +844,6 @@ function wireEvents() {
     }
   });
 
-  // IME-safe Ctrl/Cmd+Enter submit inside textarea
   els.rawInput.addEventListener('keydown', (e) => {
     if (e.isComposing) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -808,19 +873,18 @@ function wireEvents() {
   els.copyContractBtn.addEventListener('click', async () => {
     const prompt = currentAudit?.contract?.prompt;
     if (!prompt) {
-      showStatus('Run an audit first to generate a FlawGate contract.', 'error', 3000);
+      showStatus('Click "Check the Math" first.', 'error', 3000);
       return;
     }
     const ok = await copyTextToClipboard(prompt);
     if (ok) {
-      const tokens = currentAudit.contract.estimatedPromptTokens || 0;
       showStatus(
-        `Copied FlawGate contract (~${tokens} tokens). Paste straight into ChatGPT, Claude, Gemini, or Perplexity.`,
+        'Copied! Now paste into ChatGPT, Claude, or Gemini for an honest, math-checked verdict.',
         'success',
-        3500
+        4000
       );
     } else {
-      showStatus('Clipboard copy was blocked. Expand "Compiled Contract Preview" below to copy manually.', 'error', 4500);
+      showStatus('Copy was blocked. Open "AI Prompt Preview" below to copy manually.', 'error', 4500);
     }
   });
 
@@ -836,10 +900,9 @@ function wireEvents() {
     const text = els.nanoOutput.textContent?.trim();
     if (!text) return;
     const ok = await copyTextToClipboard(text);
-    showStatus(ok ? 'Copied Gemini Nano teardown to clipboard.' : 'Clipboard copy blocked.', ok ? 'success' : 'error', 2500);
+    showStatus(ok ? 'Copied AI verdict.' : 'Copy was blocked.', ok ? 'success' : 'error', 2500);
   });
 
-  // Live updates when user right-clicks a new selection while the side panel is already open
   if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes, areaName) => {
       if (areaName !== 'session' && areaName !== 'local') return;
@@ -855,7 +918,6 @@ async function init() {
   populateArenaSelect();
   wireEvents();
 
-  // Detect Gemini Nano progressive enhancement in parallel with loading pending selection
   const [detected] = await Promise.all([detectNanoCapability(), loadPendingSelection()]);
   nanoState = detected;
   updateNanoUiState();

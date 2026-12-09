@@ -1,7 +1,7 @@
 /**
  * FlawGate MV3 Background Service Worker (`extension/background.js`)
  * Privacy-first: zero host permissions, zero network calls, zero persistent global state.
- * - Registers right-click context menu: "Audit with FlawGate" on text selections.
+ * - Registers right-click context menu: "Check deal with FlawGate" on text selections.
  * - Saves selection metadata to chrome.storage.session (fallback: chrome.storage.local).
  * - Opens the Chrome Side Panel on context menu click and extension toolbar click.
  */
@@ -48,7 +48,7 @@ async function registerContextMenus() {
     await chrome.contextMenus.removeAll();
     chrome.contextMenus.create({
       id: MENU_ID,
-      title: 'Audit with FlawGate',
+      title: 'Check deal with FlawGate',
       contexts: ['selection'],
     });
   } catch (err) {
@@ -62,7 +62,7 @@ async function registerContextMenus() {
 async function flashCaptureBadge(tabId) {
   try {
     if (!chrome.action?.setBadgeText) return;
-    await chrome.action.setBadgeBackgroundColor({ color: '#1B4378' });
+    await chrome.action.setBadgeBackgroundColor({ color: '#0F172A' });
     await chrome.action.setBadgeText({ text: 'FG', tabId });
   } catch {
     // Non-fatal UI enhancement

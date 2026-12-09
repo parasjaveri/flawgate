@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FlawGate — Decision Auditor</title>
+  <title>FlawGate: Deal &amp; Math Checker</title>
   <link rel="stylesheet" href="panel.css">
 </head>
 <body>
@@ -11,101 +11,110 @@
     <header class="topbar">
       <div class="brand">
         <svg class="brand-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
-          <rect x="1.5" y="1.5" width="29" height="29" rx="6" fill="#1B4378" stroke="#133158" stroke-width="1.5"></rect>
-          <path d="M9 7.5 H23.5 V11.5 H13 V14.8 H20 V18.5 H13 V24.5 H9 Z" fill="#F6F6F3"></path>
-          <circle cx="22" cy="22" r="3.4" fill="#C83733"></circle>
+          <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"></rect>
+          <path d="M9 7.5 H23.5 V11.5 H13 V14.8 H20 V18.5 H13 V24.5 H9 Z" fill="#FFFFFF"></path>
+          <circle cx="22" cy="22" r="3.4" fill="#DC2626"></circle>
         </svg>
         <div class="brand-text">
           <h1 class="brand-title">FlawGate</h1>
-          <span class="brand-version" id="engine-version">v2.0</span>
+          <span class="brand-version" id="engine-version">v2.0.1</span>
         </div>
       </div>
-      <div class="ai-pill" id="ai-status-pill" data-state="local" title="On-device execution mode">
+      <div class="ai-pill" id="ai-status-pill" data-state="local" title="Everything runs locally in your browser">
         <span class="ai-dot" aria-hidden="true"></span>
-        <span id="ai-status-text">Local Math Mode</span>
+        <span id="ai-status-text">Private · Offline</span>
       </div>
     </header>
 
     <main class="main">
       <div class="source-chip" id="source-chip" hidden>
         <div class="source-meta">
-          <span class="source-label">Captured selection</span>
+          <span class="source-label">Highlighted from page</span>
           <span class="source-origin" id="source-origin"></span>
         </div>
-        <button type="button" class="btn-icon" id="dismiss-source-btn" aria-label="Clear source metadata">×</button>
+        <button type="button" class="btn-icon" id="dismiss-source-btn" aria-label="Clear page source">×</button>
       </div>
 
       <form id="audit-form" class="audit-form" novalidate>
         <div class="field">
           <div class="field-header">
-            <label for="raw-input" class="field-label">Quote, listing, offer, or pitch</label>
-            <span class="field-hint" id="raw-input-hint">100% local math · zero network calls</span>
+            <label for="raw-input" class="field-label">Paste or highlight any deal</label>
+            <span class="field-hint" id="raw-input-hint">100% private · stays on your device</span>
           </div>
           <textarea
             id="raw-input"
             name="raw_input"
             class="raw-textarea"
-            rows="5"
+            rows="4"
             aria-describedby="raw-input-hint"
-            placeholder="Highlight text on any page -> right-click 'Audit with FlawGate', or paste any WhatsApp quote, SaaS renewal, job offer, or loan terms here..."
+            placeholder="Paste a SaaS renewal, job offer, mortgage quote, or property listing — or highlight text on any site, right-click, and pick 'Check deal with FlawGate'."
             required
           ></textarea>
         </div>
 
-        <div class="samples-bar" id="samples-bar" aria-label="Quick sample cases">
-          <span class="samples-label">Try sample:</span>
-          <button type="button" class="sample-pill" data-sample="real-estate">3BHK Flat</button>
+        <div class="samples-bar" id="samples-bar" aria-label="Try an example">
+          <span class="samples-label">Try 1-click example:</span>
           <button type="button" class="sample-pill" data-sample="saas">SaaS Renewal</button>
           <button type="button" class="sample-pill" data-sample="job-offer">Job Offer</button>
           <button type="button" class="sample-pill" data-sample="home-loan">Home Loan</button>
+          <button type="button" class="sample-pill" data-sample="real-estate">3BHK Flat</button>
         </div>
 
         <div class="controls-grid">
           <div class="field field-compact">
-            <label for="arena-select" class="field-label">Arena</label>
+            <label for="arena-select" class="field-label">Deal type</label>
             <select id="arena-select" name="arena" class="arena-select">
-              <option value="auto">Auto-detect (16 packs)</option>
+              <option value="auto">Auto-detect (16 deal types)</option>
             </select>
           </div>
           <div class="form-actions">
-            <button type="submit" id="audit-btn" class="btn btn-primary">Audit Now</button>
+            <button type="submit" id="audit-btn" class="btn btn-primary">Check the Math</button>
             <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
           </div>
         </div>
       </form>
 
+      <section id="welcome-card" class="welcome-card" aria-label="How FlawGate works">
+        <p class="welcome-kicker">Check the math before AI speaks</p>
+        <ol class="welcome-steps">
+          <li><strong>Highlight &amp; right-click</strong> any quote, offer, or listing on the web — or click an example above.</li>
+          <li><strong>See the real numbers &amp; red flags</strong> instantly on your device, with zero cloud tracking.</li>
+          <li><strong>Copy the checked prompt</strong> into ChatGPT, Claude, or Gemini so AI gives you the truth instead of telling you what you want to hear.</li>
+        </ol>
+      </section>
+
       <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
 
       <section id="audit-card" class="audit-card" aria-labelledby="audit-arena-title" hidden>
-        <div class="verdict-header">
+        <div class="verdict-header" id="verdict-header" data-verdict="NEEDS_INPUTS">
           <div class="verdict-meta">
             <div class="arena-row">
-              <h2 id="audit-arena-title" class="arena-title">Arena</h2>
+              <h2 id="audit-arena-title" class="arena-title">Deal Check</h2>
               <span id="confidence-badge" class="meta-badge">AUTO</span>
             </div>
-            <p class="latency-line" id="latency-line">0.0ms · Local deterministic engine</p>
+            <p class="latency-line" id="latency-line">Checked in 0.0ms · 100% offline</p>
           </div>
           <div class="score-cluster">
-            <div class="score-box" aria-label="Deterministic score">
+            <div class="score-box" aria-label="Deal score out of 10">
               <span class="score-value" id="score-value">—</span>
               <span class="score-denom">/10</span>
             </div>
-            <span class="verdict-pill" id="verdict-pill" data-verdict="NEEDS_INPUTS">NEEDS INPUTS</span>
+            <span class="verdict-pill" id="verdict-pill" data-verdict="NEEDS_INPUTS">NEED MORE NUMBERS</span>
           </div>
         </div>
 
         <div id="pressure-banner" class="pressure-banner" role="alert" hidden>
-          <strong class="pressure-title">! Sycophancy Pressure Detected</strong>
+          <strong class="pressure-title">Sales or emotional pressure spotted</strong>
           <p class="pressure-detail" id="pressure-detail"></p>
         </div>
 
         <div class="cta-strip">
-          <button type="button" id="copy-contract-btn" class="btn btn-steel">
-            <span>Copy FlawGate Contract</span>
-            <span class="btn-meta" id="contract-tokens"></span>
+          <button type="button" id="copy-contract-btn" class="btn btn-blue">
+            <span>Copy Prompt for ChatGPT / Claude / Gemini</span>
+            <span class="btn-meta" id="contract-tokens">1-click</span>
           </button>
-          <button type="button" id="nano-run-btn" class="btn btn-nano">
-            <span>Run On-Device Nano Teardown</span>
+          <button type="button" id="nano-run-btn" class="btn btn-nano" hidden>
+            <span>Get Instant AI Verdict (Free · On-Device)</span>
           </button>
           <button type="button" id="nano-stop-btn" class="btn btn-crimson" hidden>Stop</button>
         </div>
@@ -113,7 +122,7 @@
 
         <section id="nano-section" class="card-block nano-block" aria-labelledby="nano-heading" hidden>
           <div class="block-header">
-            <h3 id="nano-heading" class="block-title">On-Device Gemini Nano Teardown</h3>
+            <h3 id="nano-heading" class="block-title">On-Device AI Verdict (Gemini Nano)</h3>
             <div class="nano-header-right">
               <span class="meta-badge" id="nano-word-count">0w</span>
               <button type="button" id="copy-nano-btn" class="btn-inline">Copy</button>
@@ -126,16 +135,16 @@
 
         <div class="card-block" id="math-block">
           <div class="block-header">
-            <h3 class="block-title">Locked Math</h3>
-            <span class="block-count" id="math-count">0 metrics</span>
+            <h3 class="block-title">The Real Numbers</h3>
+            <span class="block-count" id="math-count">0 numbers</span>
           </div>
           <dl id="math-grid" class="math-grid"></dl>
-          <p id="math-empty" class="empty-note" hidden>No anchored numeric fields extracted yet. Paste specific numbers or select an arena above.</p>
+          <p id="math-empty" class="empty-note" hidden>No specific numbers found yet. Paste prices, rates, or seat counts — or pick a deal type above.</p>
         </div>
 
         <div class="card-block" id="flags-block">
           <div class="block-header">
-            <h3 class="block-title">Triggered Red Flags</h3>
+            <h3 class="block-title">Red Flags Found</h3>
             <span class="block-count" id="flags-count">0 flags</span>
           </div>
           <ul id="flags-list" class="flags-list"></ul>
@@ -143,7 +152,7 @@
 
         <div class="card-block" id="missing-block" hidden>
           <div class="block-header">
-            <h3 class="block-title">Missing Critical Inputs</h3>
+            <h3 class="block-title">What's Missing (Ask Before Signing)</h3>
             <span class="block-count" id="missing-count"></span>
           </div>
           <ul id="missing-list" class="detail-list"></ul>
@@ -151,7 +160,7 @@
 
         <div class="card-block" id="assumptions-block" hidden>
           <div class="block-header">
-            <h3 class="block-title">Assumptions Applied</h3>
+            <h3 class="block-title">Default Assumptions Used</h3>
             <span class="block-count" id="assumptions-count"></span>
           </div>
           <ul id="assumptions-list" class="detail-list"></ul>
@@ -159,18 +168,18 @@
 
         <details id="provenance-details" class="disclosure">
           <summary class="disclosure-summary">
-            <span>Extracted Provenance</span>
-            <span class="block-count" id="provenance-count">0 fields</span>
+            <span>Numbers Found in Your Text</span>
+            <span class="block-count" id="provenance-count">0 found</span>
           </summary>
           <div class="disclosure-body">
             <ul id="provenance-list" class="provenance-list"></ul>
-            <p id="provenance-empty" class="empty-note" hidden>No anchored values were matched in the raw text.</p>
+            <p id="provenance-empty" class="empty-note" hidden>No specific numbers were matched in your text.</p>
           </div>
         </details>
 
         <details id="contract-details" class="disclosure">
           <summary class="disclosure-summary">
-            <span>Compiled Contract Preview (Small Tier)</span>
+            <span>AI Prompt Preview</span>
             <span class="block-count" id="contract-preview-meta"></span>
           </summary>
           <div class="disclosure-body">
@@ -181,8 +190,8 @@
     </main>
 
     <footer class="footer">
-      <span>100% Local · Zero Cloud Calls · Strict MV3</span>
-      <span>FlawGate</span>
+      <span>100% Private · Zero Tracking · Works Offline</span>
+      <span id="footer-brand">FlawGate</span>
     </footer>
   </div>
 
