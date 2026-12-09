@@ -98,7 +98,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       missingCompact ? `MISSING (#2, no stall): ${missingCompact}` : null,
       `BLIND_SPOTS: ${pack.blindSpots.join(' | ')}`,
-      `TEMPLATE (<=${maxWords}w): 1.MATH(LOCKED_MATH) 2.GAPS(<=3) 3.TRAPS(LOCKED_FLAGS+1 blindspot) 4.SCORE(0..${evaluation.scoring.deterministicScore}/10) 5.VERDICT(BUY|NEGOTIATE|WALK) 6.PLAN(1 move) 7.FLAW(1-line) | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
+      `TEMPLATE (<=${maxWords}w): 1.MATH: LOCKED_MATH | 2.GAPS: <=3 | 3.TRAPS: LOCKED_FLAGS+1 blindspot | 4.SCORE: 0..${evaluation.scoring.deterministicScore}/10 | 5.VERDICT: BUY|NEGOTIATE|WALK | 6.PLAN: 1 move | 7.FLAW: 1-line | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
     );
   } else {
     // Frontier reasoning tier: leverages web verification & deeper domain synthesis while keeping strict output cap
