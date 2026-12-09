@@ -508,15 +508,26 @@ async function callChatCompletion({ baseUrl, apiKey, model, prompt, reasoningEff
   }
 
   for (let attempt = 1; attempt <= 6; attempt += 1) {
-    const resp = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(120_000),
-    });
+    let resp;
+    try {
+      resp = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(120_000),
+      });
+    } catch (netErr) {
+      if (attempt < 6) {
+        const waitMs = attempt * 10000;
+        console.log(`\n  [Network error on ${model}: ${netErr.message}] waiting ${waitMs / 1000}s before retry ${attempt}/5...`);
+        await sleep(waitMs);
+        continue;
+      }
+      throw netErr;
+    }
     if (resp.status === 429 || resp.status === 502 || resp.status === 503 || resp.status === 504) {
       const body = await resp.text();
       // Fail fast ONLY when a model truly has zero quota (`limit: 0`, e.g. Paid-tier-only Neon/Carbon on Free key)

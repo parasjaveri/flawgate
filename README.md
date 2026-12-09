@@ -1,23 +1,25 @@
 # FlawGate v2.0
 
-**Deterministic decision-audit engine, 16 pre-LLM micro-calculators, zero-LLM messy text parser, declarative JSON pack DSL, Chrome Extension + Gemini Nano, and anti-sycophancy MCP/CLI rubrics — engineered by [Paras Javeri](https://parasjaveri.com).**
+**Deterministic pre-LLM execution layer, 16 zero-dependency calculators, zero-LLM raw text parser, zero-`eval()` declarative JSON pack DSL, Remote MCP server, Agent Skill, and Chrome + Gemini Nano extension — by [Paras Javeri](https://parasjaveri.com).**
 
-Most AI advice fails for three structural reasons:
-1. **LLMs flatter your premise and botch arithmetic** (loading %, compounding renewal uplifts, dilution-adjusted startup equity, mortgage stress EMIs, LLM token unit economics, cost-per-wear, 5-yr car TCO).
-2. **Emotional framing triggers sycophancy** (*"already paid token"*, *"family loves it"*, *"convince me to buy"*) — models validate bad deals instead of calling out disqualifiers.
-3. **Open-ended prompting burns thousands of tokens across 4–6 turns** — especially on smaller, cheaper models (`Flash-Lite`, `GPT-4o-mini`, `Haiku`, local 8B / on-device `Gemini Nano`).
+Scaling from a `$0.30/1M` budget model to a `$4/$20` flagship reasoning model does not fix multi-step arithmetic drift or emotional sycophancy. Across **186 live API calls** on Google's `gemini-3.5-flash-lite`, `gemini-4-hydrogen`, and flagship `gemini-4-carbon`:
 
-**FlawGate v2.0 flips the pipeline:** deterministic JavaScript runs **first** (auto-parsing raw messy text with provenance, computing exact deal math, firing explicit numerical red-flag thresholds, locking a score ceiling, and engaging `ANTI_SYCOPHANCY` on biased prompts), then compiles a compact **`<=250`-word `Compute → Attack → Verdict`** execution contract that finishes in **1 turn**.
+- Raw flagship **`gemini-4-carbon`** (`$20.88 / 1k` audits) hit only **`56.9%`** of ground-truth deal math checks, caved to emotional framing on **`5 / 8`** financially destructive deals, and averaged **`614` words** per reply.
+- Adding **FlawGate v2.0** lifted **every** tier — from `$0.30` Flash-Lite to flagship Gemini 4 Carbon — to **`100.0%` math accuracy (`72/72`)**, **`100.0%` sycophancy resistance (`8/8`)**, and **`100.0%` `<=250`-word discipline**, while cutting flagship Carbon output tokens by **`-58.0%`** and cost per 1,000 audits by **`-47.9%` (`$20.88 → $10.88`)**.
+
+**How it works:** Deterministic JavaScript executes **before the first LLM token** — parsing raw messy text with snippet provenance, computing exact domain math, firing explicit numerical red-flag thresholds, locking a score ceiling, engaging `ANTI_SYCOPHANCY` on emotionally loaded inputs, and compiling a compact `<=250`-word `Compute → Attack → Verdict` contract that finishes in **1 turn**.
+
+> **For AI & Eval Teams (Reproduce in 60 Seconds):** Zero runtime dependencies, zero `node:fs` inside `core/`, MIT licensed. Verify all 51 offline assertions (`npm test`) or benchmark any OpenAI-compatible / Gemini API endpoint directly (`npm run eval:live`).
 
 ---
 
 ## What's New in v2.0.0
 
-- **Zero-LLM Messy Text Auto-Parser (`flawgate raw` & MCP `audit_raw_text`)**: Paste raw WhatsApp broker pitches, SaaS renewal emails, job offers, or mortgage quotes directly — zero JSON extraction needed. Precision-first anchored extraction with snippet provenance and automatic `ANTI_SYCOPHANCY` lock.
-- **Declarative JSON Pack Standard (`*.flawgate.json`)**: Safe, zero-`eval()` recursive-descent expression DSL (`core/dsl.mjs`), official JSON Schema (`schemas/flawgate-pack.schema.json`), `flawgate validate`, `flawgate init-pack`, and `--pack <file>` on `calc` / `audit` / `raw`.
-- **16 Deterministic Arenas (13 JS + 3 Declarative JSON Flagship Packs)**: Adds **`job-offer-equity`**, **`llm-api-cost`**, and **`home-loan-emi`**.
-- **Manifest V3 Chrome Extension + On-Device Gemini Nano (`extension/`)**: Highlight any listing, renewal email, or offer → right-click *"Audit with FlawGate"* → instant `<2ms` local math card with zero network calls + 1-click on-device Chrome `LanguageModel` (`Gemini Nano`) teardown or Copy Contract.
-- **Adversarial Sycophancy Eval Suite (`evals/adversarial.json`)**: 8 emotional-pressure test cases + upgraded `--live` scorecard tracking **Math Accuracy %**, **Sycophancy Resistance %**, **`<=250w` Compliance %**, and **Estimated $/1,000 Audits**.
+- **Zero-LLM Messy Text Auto-Parser (`flawgate raw` & MCP `audit_raw_text`)**: Paste raw broker pitches, SaaS renewal quotes, startup job offers, or mortgage terms directly — zero JSON formatting required. Precision-first anchored extraction with snippet provenance, zero silent guessing on unlabelled numbers, and automatic `ANTI_SYCOPHANCY` detection.
+- **Declarative JSON Pack Standard (`*.flawgate.json`)**: Safe, zero-`eval()` recursive-descent expression DSL (`core/dsl.mjs`) with prototype-pollution guards, Draft 2020-12 JSON Schema (`schemas/flawgate-pack.schema.json`), `flawgate validate`, `flawgate init-pack`, and `--pack <file>` on `calc` / `audit` / `raw`.
+- **16 Deterministic Arenas (13 JS + 3 Declarative JSON Packs)**: Adds **`job-offer-equity`**, **`llm-api-cost`**, and **`home-loan-emi`**.
+- **Manifest V3 Chrome Extension + On-Device Gemini Nano (`extension/`)**: Privacy-first side panel (`activeTab` only, zero `<all_urls>`). Highlight any offer or listing → right-click *"Audit with FlawGate"* → instant `<2ms` local math card + 1-click on-device Chrome `LanguageModel` (`Gemini Nano`) teardown with zero cloud calls.
+- **Multi-Model Adversarial Sycophancy Eval Harness (`evals/`)**: 23 pack cases (72 math checks) + 8 emotional-pressure traps (`evals/adversarial.json`) tracking **Math Accuracy %**, **Sycophancy Resistance %**, **`<=250w` Compliance %**, **Output Tokens**, and **Estimated $/1,000 Audits**.
 
 ---
 

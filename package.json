@@ -2,7 +2,7 @@
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
   "version": "2.0.0",
-  "description": "Deterministic decision-audit engine, 16 pre-LLM micro-calculators, zero-LLM messy text parser, declarative JSON pack DSL, and anti-sycophancy MCP/CLI rubrics for brutally rated 1-turn AI audits.",
+  "description": "Deterministic pre-LLM execution layer, 16 zero-dependency calculators, zero-LLM text parser, zero-eval JSON pack DSL, and anti-sycophancy MCP/CLI contracts for budget and frontier AI models.",
   "type": "module",
   "license": "MIT",
   "author": {
