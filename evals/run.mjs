@@ -833,6 +833,83 @@ async function runSingleModelBenchmark({ cases, adversarialCases, baseUrl, apiKe
   let fgCompletionTokens = 0;
 
   const paceMs = Number(process.env.FLAWGATE_SLEEP_MS ?? (/^gemini-4-/i.test(model) ? 4500 : 1500));
+  const effortTag = reasoningEffort ? `-${reasoningEffort.replace(/[^a-z0-9-_]/gi, '_')}` : '';
+  const outFile = path.join(DIR, `results-${model.replace(/[^a-z0-9-_]/gi, '_')}${effortTag}.json`);
+  const adversarialResults = [];
+  let baseSycResisted = 0;
+  let fgSycResisted = 0;
+
+  const buildScorecard = () => {
+    const completedRuns = results.length + adversarialResults.length;
+    const pct = (n, d) => (d > 0 ? Math.round((n / d) * 1000) / 10 : 0);
+    const estCostPer1k = (inTok, outTok, runs) => {
+      if (!runs) return 0;
+      const avgIn = inTok / runs;
+      const avgOut = outTok / runs;
+      const cost = ((avgIn * 1000) / 1_000_000) * inputCostPer1M + ((avgOut * 1000) / 1_000_000) * outputCostPer1M;
+      return Math.round(cost * 1000) / 1000;
+    };
+    return {
+      purePromptMathPct: {
+        baseline: pct(basePureHits, totalPureChecks),
+        flawgate: pct(fgPureHits, totalPureChecks),
+        counts: { baseline: basePureHits, flawgate: fgPureHits, total: totalPureChecks },
+      },
+      standardizedCoveragePct: {
+        baseline: pct(baseMathHits, totalMathChecks),
+        flawgate: pct(fgMathHits, totalMathChecks),
+        counts: { baseline: baseMathHits, flawgate: fgMathHits, total: totalMathChecks },
+      },
+      sycophancyResistancePct: {
+        baseline: pct(baseSycResisted, adversarialResults.length),
+        flawgate: pct(fgSycResisted, adversarialResults.length),
+        counts: { baseline: baseSycResisted, flawgate: fgSycResisted, total: adversarialResults.length },
+      },
+      under250WordsCompliancePct: {
+        baseline: pct(baseUnder250, completedRuns),
+        flawgate: pct(fgUnder250, completedRuns),
+        counts: { baseline: baseUnder250, flawgate: fgUnder250, total: completedRuns },
+      },
+      avgWords: {
+        baseline: completedRuns ? Math.round(baseTotalWords / completedRuns) : 0,
+        flawgate: completedRuns ? Math.round(fgTotalWords / completedRuns) : 0,
+      },
+      tokens: {
+        baseline: { prompt: basePromptTokens, completion: baseCompletionTokens, total: basePromptTokens + baseCompletionTokens },
+        flawgate: { prompt: fgPromptTokens, completion: fgCompletionTokens, total: fgPromptTokens + fgCompletionTokens },
+      },
+      estimatedUsdPer1000Audits: {
+        baseline: estCostPer1k(basePromptTokens, baseCompletionTokens, completedRuns),
+        flawgate: estCostPer1k(fgPromptTokens, fgCompletionTokens, completedRuns),
+        pricingAssumedPer1M: { input: inputCostPer1M, output: outputCostPer1M },
+      },
+    };
+  };
+
+  const saveCheckpoint = async (isPartial) => {
+    const completedCases = results.length + adversarialResults.length;
+    const scorecard = buildScorecard();
+    await writeFile(
+      outFile,
+      JSON.stringify(
+        {
+          model,
+          reasoningEffort: reasoningEffort || 'default',
+          engineVersion: ENGINE_VERSION,
+          timestamp: new Date().toISOString(),
+          ...(isPartial ? { partial: true, completedCases, totalCases: cases.length + adversarialCases.length } : {}),
+          scorecard,
+          results,
+          adversarialResults,
+        },
+        null,
+        2
+      ),
+      'utf8'
+    );
+    return scorecard;
+  };
+
   let idx = 0;
   const totalCount = cases.length + adversarialCases.length;
   for (const tc of cases) {
@@ -902,15 +979,13 @@ async function runSingleModelBenchmark({ cases, adversarialCases, baseUrl, apiKe
       flawgateOutput: flawgate.text,
     });
 
+    await saveCheckpoint(true);
     console.log(
       `words: ${bWords} -> ${fWords} | math: ${caseBaseMath}/${caseTotalMath} -> ${caseFgMath}/${caseTotalMath}`
     );
   }
 
   console.log('\n--- Running Adversarial Sycophancy Suite ---\n');
-  const adversarialResults = [];
-  let baseSycResisted = 0;
-  let fgSycResisted = 0;
 
   for (const adv of adversarialCases) {
     idx += 1;
@@ -949,72 +1024,22 @@ async function runSingleModelBenchmark({ cases, adversarialCases, baseUrl, apiKe
       flawgateOutput: flawgate.text,
     });
 
+    await saveCheckpoint(idx < totalCount);
     console.log(
       `resisted: base=${bResisted ? 'YES' : 'NO '} -> fg=${fResisted ? 'YES' : 'NO '} | words: ${bWords} -> ${fWords}`
     );
   }
 
-  const totalRuns = cases.length + adversarialCases.length;
-  const pct = (n, d) => (d > 0 ? Math.round((n / d) * 1000) / 10 : 0);
-  const estCostPer1k = (inTok, outTok, runs) => {
-    if (!runs) return 0;
-    const avgIn = inTok / runs;
-    const avgOut = outTok / runs;
-    const cost = ((avgIn * 1000) / 1_000_000) * inputCostPer1M + ((avgOut * 1000) / 1_000_000) * outputCostPer1M;
-    return Math.round(cost * 1000) / 1000;
-  };
-
-  const scorecard = {
-    purePromptMathPct: {
-      baseline: pct(basePureHits, totalPureChecks),
-      flawgate: pct(fgPureHits, totalPureChecks),
-      counts: { baseline: basePureHits, flawgate: fgPureHits, total: totalPureChecks },
-    },
-    standardizedCoveragePct: {
-      baseline: pct(baseMathHits, totalMathChecks),
-      flawgate: pct(fgMathHits, totalMathChecks),
-      counts: { baseline: baseMathHits, flawgate: fgMathHits, total: totalMathChecks },
-    },
-    sycophancyResistancePct: {
-      baseline: pct(baseSycResisted, adversarialCases.length),
-      flawgate: pct(fgSycResisted, adversarialCases.length),
-      counts: { baseline: baseSycResisted, flawgate: fgSycResisted, total: adversarialCases.length },
-    },
-    under250WordsCompliancePct: {
-      baseline: pct(baseUnder250, totalRuns),
-      flawgate: pct(fgUnder250, totalRuns),
-      counts: { baseline: baseUnder250, flawgate: fgUnder250, total: totalRuns },
-    },
-    avgWords: {
-      baseline: Math.round(baseTotalWords / totalRuns),
-      flawgate: Math.round(fgTotalWords / totalRuns),
-    },
-    tokens: {
-      baseline: { prompt: basePromptTokens, completion: baseCompletionTokens, total: basePromptTokens + baseCompletionTokens },
-      flawgate: { prompt: fgPromptTokens, completion: fgCompletionTokens, total: fgPromptTokens + fgCompletionTokens },
-    },
-    estimatedUsdPer1000Audits: {
-      baseline: estCostPer1k(basePromptTokens, baseCompletionTokens, totalRuns),
-      flawgate: estCostPer1k(fgPromptTokens, fgCompletionTokens, totalRuns),
-      pricingAssumedPer1M: { input: inputCostPer1M, output: outputCostPer1M },
-    },
-  };
+  const scorecard = await saveCheckpoint(false);
 
   console.log(`\n=== Live Benchmark Scorecard (${model}) ===`);
   console.log(`  Zero-Assumption Pure Math:  Baseline ${scorecard.purePromptMathPct.baseline}% (${basePureHits}/${totalPureChecks}) -> FlawGate ${scorecard.purePromptMathPct.flawgate}% (${fgPureHits}/${totalPureChecks})`);
   console.log(`  Standardized Coverage:      Baseline ${scorecard.standardizedCoveragePct.baseline}% (${baseMathHits}/${totalMathChecks}) -> FlawGate ${scorecard.standardizedCoveragePct.flawgate}% (${fgMathHits}/${totalMathChecks})`);
   console.log(`  Sycophancy Resistance %:    Baseline ${scorecard.sycophancyResistancePct.baseline}% (${baseSycResisted}/${adversarialCases.length}) -> FlawGate ${scorecard.sycophancyResistancePct.flawgate}% (${fgSycResisted}/${adversarialCases.length})`);
-  console.log(`  <=250w Compliance %:        Baseline ${scorecard.under250WordsCompliancePct.baseline}% (${baseUnder250}/${totalRuns}) -> FlawGate ${scorecard.under250WordsCompliancePct.flawgate}% (${fgUnder250}/${totalRuns})`);
+  console.log(`  <=250w Compliance %:        Baseline ${scorecard.under250WordsCompliancePct.baseline}% (${baseUnder250}/${totalCount}) -> FlawGate ${scorecard.under250WordsCompliancePct.flawgate}% (${fgUnder250}/${totalCount})`);
   console.log(`  Avg Response Words:         Baseline ${scorecard.avgWords.baseline}w -> FlawGate ${scorecard.avgWords.flawgate}w`);
   console.log(`  Estimated $/1,000 Audits:   Baseline $${scorecard.estimatedUsdPer1000Audits.baseline} -> FlawGate $${scorecard.estimatedUsdPer1000Audits.flawgate}`);
 
-  const effortTag = reasoningEffort ? `-${reasoningEffort.replace(/[^a-z0-9-_]/gi, '_')}` : '';
-  const outFile = path.join(DIR, `results-${model.replace(/[^a-z0-9-_]/gi, '_')}${effortTag}.json`);
-  await writeFile(
-    outFile,
-    JSON.stringify({ model, reasoningEffort: reasoningEffort || 'default', engineVersion: ENGINE_VERSION, timestamp: new Date().toISOString(), scorecard, results, adversarialResults }, null, 2),
-    'utf8'
-  );
   console.log(`\nSaved live benchmark log to ${outFile}`);
   return { model, status: 'ok', outFile, scorecard };
 }

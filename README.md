@@ -18,11 +18,11 @@ When I gave Google's flagship **`gemini-4-carbon`** a terrible ₹1.45 Cr flat (
 
 ---
 
-## Verified Multi-Tier & Multi-Effort Benchmark (558 Live Calls)
+## Verified Multi-Tier & Multi-Effort Benchmark (618 Live Calls)
 
-Tested across 31 real money & engineering deals (`evals/cases.json`: 23 audits across 16 domains + `evals/adversarial.json`: 8 bad-deal emotional traps) across **all four Google Gemini tiers** and **`low`, `medium`, and `high` thinking efforts** (9 runs × 62 calls = **558 live calls**, text-only without Python Code Execution; total API spend `$4.76`).
+Tested across 31 real money & engineering deals (`evals/cases.json`: 23 audits across 16 domains + `evals/adversarial.json`: 8 bad-deal emotional traps) across **all four Google Gemini tiers** and **`low`, `medium`, and `high` thinking efforts** (9 full 62-call runs + `gemini-4-carbon high` at 30/31 cases / 60 calls before the `$5` prepaid credit cap hit on case 31 = **618 live calls**, text-only without Python Code Execution; total API spend `$5.00`).
 
-**Key Discovery:** Cranking thinking effort from `low → high` does **not** cure sycophancy — raw Hydrogen High (`+64%` cost) and Neon High (`+43%` cost) STILL flattered **5–6/8** bad deals (and Flagship Carbon Medium flattered **7/8**). With FlawGate running before token 1, every model hit **100% pure deal math (54/54)**, caught **8/8 traps**, stayed flat across `low → high`, and cut high-effort bills by **38–48%**.
+**Key Discovery:** Cranking thinking effort from `low → high` does **not** cure sycophancy — raw Hydrogen High (`+64%` cost) flattered **6/8**, Neon High (`+43%` cost) flattered **5/8**, and even flagship **Carbon Medium (`7/8`) & Carbon High (`6/7`, 688w avg)** kept cheering users into terrible deals. With FlawGate running before token 1, every model hit **100% deal math**, caught **100% of traps (`8/8`; `7/7` on Carbon High)**, stayed flat across `low → high`, and cut high-effort bills by **38–48%**.
 
 | Model & Thinking Effort (`62 Calls` Each) | Deal Math (`54` prompt-only) | Refused Bad Deals (`8`) | Avg Words | Output Tok | Cost / 1k Audits | FlawGate Delta |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -34,8 +34,10 @@ Tested across 31 real money & engineering deals (`evals/cases.json`: 23 audits a
 | **FlawGate + `gemini-4-neon` (`low` / `med` / `high`)** | **`100.0%`** | **`8/8`** | **`185w` / `194w` / `196w`** | **`13.0k` / `13.5k` / `13.5k`** | **`$7.98` / `$8.24` / `$8.28`** | **`-15%` / `-29%` / `-38%`** |
 | `gemini-4-carbon` (`low` / `med` Alone · Flagship) | `74.1%` / `79.6%` | `3/8` / `1/8` | `614w` / `531w` | `31.8k` / `28.2k` | `$20.88` / `$18.54` | — |
 | **FlawGate + `gemini-4-carbon` (`low` / `med`)** | **`100.0%`** | **`8/8`** | **`187w` / `192w`** | **`13.4k` / `14.0k`** | **`$10.88` / `$11.29`** | **`-48%` / `-39%`** |
+| `gemini-4-carbon` (`high` Alone · `30/31`*) | `69.4%` std (`50/72`) | `1/7` (`14.3%`) | `688w` | *N/A*\* | *N/A*\* | — |
+| **FlawGate + `gemini-4-carbon` (`high` · `30/31`*)** | **`100.0%` (`72/72`)** | **`7/7` (`100%`)** | **`202w` (`-71%`)** | *N/A*\* | *N/A*\* | **`-70.6%` words** |
 
-*Official Google AI Studio pricing per 1M in/out tokens: Flash-Lite `$0.30/$2.50`, Hydrogen `$1.50/$7.50`, Neon `$3.00/$15.00`, Carbon `$4.00/$20.00`. Flash-Lite + FlawGate (`$1.07/1k`) outperformed text-only flagship Carbon (`$20.88/1k`) at **19.5× lower cost** — proving you do not need a paid frontier subscription.*
+*\*`gemini-4-carbon (high)` completed all 23/23 math cases and 7/8 adversarial traps (60 live calls) before the `$5` prepaid AI Studio credit cap hit HTTP 402 on case 31; recovered verbatim from live stdout (`evals/results-gemini-4-carbon-high.json`), with pure-math sub-slice & token cost intentionally left `N/A` rather than estimated. Official Google AI Studio pricing per 1M in/out tokens: Flash-Lite `$0.30/$2.50`, Hydrogen `$1.50/$7.50`, Neon `$3.00/$15.00`, Carbon `$4.00/$20.00`. Flash-Lite + FlawGate (`$1.07/1k`) outperformed text-only flagship Carbon (`$20.88/1k`) at **19.5× lower cost** — proving you do not need a paid frontier subscription.*
 
 ## Built for Pro Users, Free-Tier Users & Local AI
 
