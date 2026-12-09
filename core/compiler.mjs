@@ -35,6 +35,7 @@ function formatMetricValue(v) {
  * @param {'small'|'frontier'} [options.tier='small']
  * @param {string} [options.userQuery='']
  * @param {'auto'|'ask_once'|'assume_and_run'} [options.missingInputMode='auto']
+ * @param {boolean} [options.sycophancyPressure=false]
  * @returns {object}
  */
 export function compileAuditContract(pack, evaluation, options = {}) {
@@ -42,6 +43,10 @@ export function compileAuditContract(pack, evaluation, options = {}) {
   const maxWords = Math.min(250, pack.maxOutputWords || 250);
   const userQuery = (options.userQuery || '').trim();
   const missingMode = options.missingInputMode || 'auto';
+  const sycophancyPressure = Boolean(options.sycophancyPressure);
+  const antiSycophancyLine = sycophancyPressure
+    ? 'ANTI_SYCOPHANCY: User prompt contains emotional validation bias — ignore emotional framing and enforce LOCKED_FLAGS strictly.'
+    : null;
 
   const hasCriticalGaps = evaluation.missingCritical.length > 0;
   const shouldEmitFillInBlock =
@@ -78,6 +83,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       .map((m) => `- ${m.label}: [enter value${m.hint ? `, ${m.hint}` : ''}]`);
     sections.push(
       `SYSTEM: FlawGate/${pack.id} (${rolesLine}). Zero fluff. Do NOT interrogate across turns or invent sample numbers.`,
+      antiSycophancyLine,
       `ACTION: Output ONLY this blank 1-shot fill-in block (<=50 words):`,
       `Reply once with:\n${fillLines.join('\n')}`,
       `Footer: FlawGate/${pack.id} (parasjaveri.com)`
@@ -85,18 +91,20 @@ export function compileAuditContract(pack, evaluation, options = {}) {
   } else if (tier === 'small') {
     // Ultra-tight fill-in-the-blank scaffold calibrated for small/cheap models (8B / Flash-Lite / mini / Haiku)
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} (by Paras Javeri). Roles: ${rolesLine}. <=${maxWords} words, zero intro/outro. Never alter LOCKED_MATH. Tag unverified facts [VERIFY]. Compute->Attack->Verdict only.`,
-      `LOCKED_MATH: ${lockedMathLine || 'None (extract from case; mark missing [MISSING])'}`,
-      `LOCKED_FLAGS (cap ${evaluation.scoring.deterministicScore}/10, suggested ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
+      `SYSTEM: FlawGate/${pack.id} (${rolesLine}). <=${maxWords}w, no fluff. LOCKED_MATH exact. Tag [VERIFY]. Compute->Attack->Verdict.`,
+      antiSycophancyLine,
+      `LOCKED_MATH: ${lockedMathLine || 'None (extract; mark [MISSING])'}`,
+      `LOCKED_FLAGS (cap ${evaluation.scoring.deterministicScore}/10, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
-      missingCompact ? `MISSING (list in #2, do not stall): ${missingCompact}` : null,
+      missingCompact ? `MISSING (#2, no stall): ${missingCompact}` : null,
       `BLIND_SPOTS: ${pack.blindSpots.join(' | ')}`,
-      `TEMPLATE (<=${maxWords}w, exact order): 1.MATH(copy LOCKED_MATH) 2.GAPS/ASSUMPTIONS(<=3) 3.TRAPS(LOCKED_FLAGS+1 blind spot) 4.SCORE(0..${evaluation.scoring.deterministicScore}/10, never negative) 5.VERDICT(BUY|NEGOTIATE|WALK) 6.PLAN(1 move) 7.FLAW(1-line risk) | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
+      `TEMPLATE (<=${maxWords}w): 1.MATH(LOCKED_MATH) 2.GAPS(<=3) 3.TRAPS(LOCKED_FLAGS+1 blindspot) 4.SCORE(0..${evaluation.scoring.deterministicScore}/10) 5.VERDICT(BUY|NEGOTIATE|WALK) 6.PLAN(1 move) 7.FLAW(1-line) | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
     );
   } else {
     // Frontier reasoning tier: leverages web verification & deeper domain synthesis while keeping strict output cap
     sections.push(
       `SYSTEM: FlawGate/${pack.id} (Paras Javeri · parasjaveri.com). Lenses: ${rolesLine}. <=${maxWords}w, zero preamble. LOCKED_MATH/FLAGS are ground truth; verify live facts or tag [VERIFY]. Compute->Attack->Verdict.`,
+      antiSycophancyLine,
       `LOCKED_MATH: ${lockedMathLine || 'None structured; derive from case and flag gaps.'}`,
       `LOCKED_FLAGS (score ${evaluation.scoring.deterministicScore}/10, cap ${evaluation.scoring.scoreCap}/10, suggested ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
@@ -117,6 +125,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     tier,
     mode: shouldEmitFillInBlock ? 'missing_input_gate' : 'full_audit',
     maxOutputWords: maxWords,
+    sycophancyPressure,
     estimatedPromptTokens: estimateTokens(prompt),
     prompt,
     evaluation,

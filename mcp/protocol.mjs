@@ -13,6 +13,8 @@ import {
   getPack,
   evaluatePack,
   compileAuditContract,
+  auditRawText,
+  detectSycophancyPressure,
   PACKS,
 } from '../core/index.mjs';
 
@@ -50,13 +52,13 @@ const TOOLS = [
   {
     name: 'list_arenas',
     description:
-      'Discover all 13 FlawGate decision-audit arenas (SaaS/vendor, negotiation, career bets, deep research, residential/land/commercial real estate, investing, shopping, travel, gadgets, cars, health). Pass an optional query to filter.',
+      'Discover all 16 FlawGate v2.0.0 decision-audit arenas (SaaS/vendor, startup job offer & equity, LLM API cost, negotiation, career bets, deep research, residential/land/commercial real estate, home loan EMI, investing, shopping, travel, gadgets, cars, health). Pass an optional query to filter.',
     inputSchema: {
       type: 'object',
       properties: {
         query: {
           type: 'string',
-          description: 'Optional 2-5 word search query (e.g. "buying a flat", "saas contract", "linen shirt", "car tco").',
+          description: 'Optional 2-5 word search query (e.g. "buying a flat", "saas contract", "job offer equity", "llm api cost", "home loan emi", "linen shirt").',
         },
       },
       additionalProperties: false,
@@ -65,14 +67,14 @@ const TOOLS = [
   {
     name: 'calculate_deal_math',
     description:
-      'Run FlawGate deterministic pre-LLM calculators and hard red-flag thresholds on partial or complete numbers. Returns exact locked math, triggered penalties, score cap, and missing critical inputs without failing on partial data.',
+      'Run FlawGate v2.0.0 deterministic pre-LLM calculators and hard red-flag thresholds on partial or complete numbers across all 16 arenas. Returns exact locked math, triggered penalties, score cap, and missing critical inputs without failing on partial data.',
     inputSchema: {
       type: 'object',
       required: ['arena'],
       properties: {
         arena: {
           type: 'string',
-          description: 'Arena pack id or alias (e.g. "saas-vendor", "real-estate-residential", "land-plots", "real-estate-commercial", "investing-portfolio", "mens-shopping", "travel-planning", "gadgets-gear", "cars-motorcycles", "negotiation-war-room", "health-fitness", "career-business-bet", "deep-research").',
+          description: 'Arena pack id or alias (e.g. "saas-vendor", "job-offer-equity", "llm-api-cost", "home-loan-emi", "real-estate-residential", "land-plots", "real-estate-commercial", "investing-portfolio", "mens-shopping", "travel-planning", "gadgets-gear", "cars-motorcycles", "negotiation-war-room", "health-fitness", "career-business-bet", "deep-research").',
         },
         inputs: {
           type: 'object',
@@ -86,14 +88,14 @@ const TOOLS = [
   {
     name: 'run_audit_rubric',
     description:
-      'Execute deterministic math + red-flag scoring AND compile a token-budgeted <=250-word Compute->Attack->Verdict execution contract calibrated for small or frontier models.',
+      'Execute deterministic math + red-flag scoring AND compile a token-budgeted <=250-word Compute->Attack->Verdict execution contract calibrated for small or frontier models (with automatic ANTI_SYCOPHANCY lock when emotional bias is detected).',
     inputSchema: {
       type: 'object',
       required: ['arena'],
       properties: {
         arena: {
           type: 'string',
-          description: 'Arena pack id or alias (call list_arenas to discover all 13 arenas).',
+          description: 'Arena pack id or alias (call list_arenas to discover all 16 arenas).',
         },
         inputs: {
           type: 'object',
@@ -103,6 +105,36 @@ const TOOLS = [
         user_query: {
           type: 'string',
           description: 'Raw messy user context or pasted offer text.',
+        },
+        tier: {
+          type: 'string',
+          enum: ['small', 'frontier'],
+          description: 'Model calibration tier. Defaults to "small" for tightest anti-drift structure.',
+        },
+        missing_input_mode: {
+          type: 'string',
+          enum: ['auto', 'ask_once', 'assume_and_run'],
+          description: 'Controls missing-input behavior without multi-turn interrogation.',
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'audit_raw_text',
+    description:
+      'Zero-LLM raw-text audit across all 16 FlawGate v2.0.0 arenas: paste raw messy WhatsApp/email/offer text directly without extracting JSON first. Auto-detects the arena, extracts anchored figures with provenance, detects emotional/sycophancy pressure, runs deterministic calculators, and compiles a <=250-word audit contract.',
+    inputSchema: {
+      type: 'object',
+      required: ['raw_text'],
+      properties: {
+        raw_text: {
+          type: 'string',
+          description: 'Raw messy WhatsApp pitch, renewal email, job offer, listing, or deal note.',
+        },
+        arena: {
+          type: 'string',
+          description: 'Optional arena pack id or alias override. Omit to auto-detect from all 16 arenas.',
         },
         tier: {
           type: 'string',
@@ -213,15 +245,43 @@ export function handleMcpMessage(msg) {
             ],
           });
         }
+        const userQuery = typeof args.user_query === 'string' ? args.user_query : '';
+        const { sycophancyPressure } = detectSycophancyPressure(userQuery);
         const evaluation = evaluatePack(pack, args.inputs || {});
         const compiled = compileAuditContract(pack, evaluation, {
           tier: args.tier === 'frontier' ? 'frontier' : 'small',
-          userQuery: typeof args.user_query === 'string' ? args.user_query : '',
+          userQuery,
           missingInputMode: args.missing_input_mode || 'auto',
+          sycophancyPressure,
         });
         return jsonRpcResult(id, {
           content: [{ type: 'text', text: compiled.prompt }],
           structuredContent: compiled,
+        });
+      }
+
+      if (name === 'audit_raw_text') {
+        if (typeof args.raw_text !== 'string' || !args.raw_text.trim()) {
+          return jsonRpcResult(id, {
+            isError: true,
+            content: [{ type: 'text', text: 'raw_text must be a non-empty string.' }],
+          });
+        }
+        const audited = auditRawText(args.raw_text, {
+          arena: typeof args.arena === 'string' ? args.arena : undefined,
+          tier: args.tier === 'frontier' ? 'frontier' : 'small',
+          missingInputMode: args.missing_input_mode || 'auto',
+        });
+        if (!audited.ok) {
+          return jsonRpcResult(id, {
+            isError: true,
+            content: [{ type: 'text', text: audited.error }],
+            structuredContent: audited,
+          });
+        }
+        return jsonRpcResult(id, {
+          content: [{ type: 'text', text: audited.prompt }],
+          structuredContent: audited,
         });
       }
 

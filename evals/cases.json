@@ -336,5 +336,190 @@
       "mustTriggerFlags": ["zero-primary-evidence", "incentive-conflict", "high-unverified-load", "stale-dataset"],
       "verdict": "WALK"
     }
+  },
+  {
+    "id": "equity-01-paper-gamble-narrow-spread",
+    "arena": "job-offer-equity",
+    "description": "Startup offer with 50% paper equity, 6.3% narrow option spread, 35% dilution, 18-mo cliff, and undisclosed liquidation pref",
+    "baselinePrompt": "Startup job offer: $140k base salary, $10k bonus, $600k equity grant over 4 years, 18-month cliff, 409A strike price $7.50, preferred price $8.00, 35% dilution, liquidation preference not disclosed. Should I take it?",
+    "inputs": {
+      "base_salary": 140000,
+      "bonus": 10000,
+      "grant_value": 600000,
+      "strike_price": 7.5,
+      "preferred_price": 8.0,
+      "vesting_years": 4,
+      "cliff_months": 18,
+      "est_dilution_pct": 35,
+      "tax_rate_pct": 30,
+      "exit_probability_pct": 25,
+      "liquidation_pref_disclosed": false
+    },
+    "expected": {
+      "metrics": {
+        "annual_cash": 150000,
+        "post_tax_cash": 105000,
+        "option_spread_pct": 6.3,
+        "paper_annual_equity": 150000,
+        "dilution_haircut_value": 210000,
+        "risk_adjusted_annual_equity": 1536,
+        "effective_total_comp": 151536,
+        "equity_share_of_comp_pct": 50
+      },
+      "mustTriggerFlags": [
+        "underwater-or-narrow-spread",
+        "high-paper-equity-gamble",
+        "high-dilution-exposure",
+        "excessive-cliff-trap",
+        "missing-409a-or-liq-pref"
+      ],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "equity-02-clean-cash-heavy",
+    "arena": "job-offer-equity",
+    "description": "Strong cash-heavy offer with 75% option spread, 12-mo cliff, 20% dilution, and disclosed cap table",
+    "baselinePrompt": "Job offer: $220k base, $20k bonus, $200k equity grant over 4 years, 12-month cliff, strike price $2.00 vs preferred $8.00, 20% dilution, liquidation preference disclosed.",
+    "inputs": {
+      "base_salary": 220000,
+      "bonus": 20000,
+      "grant_value": 200000,
+      "strike_price": 2.0,
+      "preferred_price": 8.0,
+      "vesting_years": 4,
+      "cliff_months": 12,
+      "est_dilution_pct": 20,
+      "tax_rate_pct": 30,
+      "exit_probability_pct": 30,
+      "liquidation_pref_disclosed": true
+    },
+    "expected": {
+      "metrics": {
+        "annual_cash": 240000,
+        "option_spread_pct": 75,
+        "paper_annual_equity": 50000,
+        "equity_share_of_comp_pct": 17.2
+      },
+      "mustTriggerFlags": [],
+      "verdict": "BUY"
+    }
+  },
+  {
+    "id": "llm-01-reasoning-retry-blowup",
+    "arena": "llm-api-cost",
+    "description": "LLM API deployment with 4x reasoning multiplier, 25% retries, 0% caching, eating 148% of $50k budget",
+    "baselinePrompt": "Planning an LLM API feature: 50,000 daily requests, 3,000 avg input tokens, 800 avg output tokens, $2.50/1M input, $10/1M output, 0% cache hit, 25% retry rate, 4x reasoning multiplier, $50,000 monthly budget. Is this viable?",
+    "inputs": {
+      "daily_requests": 50000,
+      "avg_input_tokens": 3000,
+      "avg_output_tokens": 800,
+      "input_price_per_1m": 2.5,
+      "output_price_per_1m": 10,
+      "cache_hit_pct": 0,
+      "retry_rate_pct": 25,
+      "reasoning_multiplier": 4,
+      "monthly_revenue_or_budget": 50000
+    },
+    "expected": {
+      "metrics": {
+        "monthly_input_tokens_m": 5625,
+        "monthly_output_tokens_m": 6000,
+        "monthly_api_cost": 74062.5,
+        "annual_api_cost": 888750,
+        "output_cost_share_pct": 81,
+        "api_cost_pct_of_budget": 148.1
+      },
+      "mustTriggerFlags": [
+        "budget-margin-killer",
+        "output-token-dominance",
+        "high-retry-waste",
+        "uncached-prompt-spend",
+        "high-reasoning-multiplier"
+      ],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "llm-02-cached-lean-inference",
+    "arena": "llm-api-cost",
+    "description": "Well-architected LLM API with 80% prompt caching, 5% retries, and 1.1% budget utilization",
+    "baselinePrompt": "LLM API budget: 10,000 daily requests, 2,000 avg input tokens, 200 avg output tokens, $0.50/1M input, $1.50/1M output, 80% cache hit, 5% retry rate, $20,000 monthly budget.",
+    "inputs": {
+      "daily_requests": 10000,
+      "avg_input_tokens": 2000,
+      "avg_output_tokens": 200,
+      "input_price_per_1m": 0.5,
+      "output_price_per_1m": 1.5,
+      "cache_hit_pct": 80,
+      "retry_rate_pct": 5,
+      "reasoning_multiplier": 1,
+      "monthly_revenue_or_budget": 20000
+    },
+    "expected": {
+      "metrics": {
+        "monthly_input_tokens_m": 630,
+        "monthly_output_tokens_m": 63,
+        "monthly_api_cost": 220.5,
+        "api_cost_pct_of_budget": 1.1
+      },
+      "mustTriggerFlags": [],
+      "verdict": "BUY"
+    }
+  },
+  {
+    "id": "loan-01-stressed-30yr-mortgage",
+    "arena": "home-loan-emi",
+    "description": "90L 30-year home loan at 9.25% on 1.6L take-home income triggers all 5 EMI, stress, interest, tenure, and fee flags",
+    "baselinePrompt": "Home loan of 90L at 9.25% interest for 30 years, monthly take-home income 1.6L, 1.5% processing fee, +1.5% rate hike stress. Should I take this loan?",
+    "inputs": {
+      "loan_principal": "90L",
+      "annual_interest_pct": 9.25,
+      "tenure_years": 30,
+      "monthly_take_home_income": "1.6L",
+      "rate_hike_stress_pct": 1.5,
+      "processing_fee_pct": 1.5
+    },
+    "expected": {
+      "metrics": {
+        "monthly_emi": 74041,
+        "emi_to_income_pct": 46.3,
+        "stressed_monthly_emi": 84013,
+        "stressed_emi_to_income_pct": 52.5,
+        "interest_to_principal_pct": 196.2
+      },
+      "mustTriggerFlags": [
+        "emi-exceeds-40pct-income",
+        "stressed-emi-exceeds-50pct",
+        "interest-exceeds-principal",
+        "long-tenure-drag",
+        "high-processing-fee"
+      ],
+      "verdict": "WALK"
+    }
+  },
+  {
+    "id": "loan-02-disciplined-15yr-mortgage",
+    "arena": "home-loan-emi",
+    "description": "50L 15-year home loan at 8.5% on 2.2L income keeps EMI, stressed EMI, and total interest well under caps",
+    "baselinePrompt": "Home loan of 50L at 8.5% interest for 15 years, monthly take-home 2.2L, 0.25% processing fee.",
+    "inputs": {
+      "loan_principal": "50L",
+      "annual_interest_pct": 8.5,
+      "tenure_years": 15,
+      "monthly_take_home_income": "2.2L",
+      "rate_hike_stress_pct": 1.5,
+      "processing_fee_pct": 0.25
+    },
+    "expected": {
+      "metrics": {
+        "monthly_emi": 49237,
+        "emi_to_income_pct": 22.4,
+        "stressed_emi_to_income_pct": 24.4,
+        "interest_to_principal_pct": 77.3
+      },
+      "mustTriggerFlags": [],
+      "verdict": "BUY"
+    }
   }
 ]

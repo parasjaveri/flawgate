@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://parasjaveri.com/flawgate/schemas/flawgate-pack.schema.json",
+  "title": "FlawGate Declarative Domain Pack",
+  "description": "Official JSON Schema (Draft 2020-12) for *.flawgate.json declarative decision-audit packs compiled by core/dsl.mjs.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "name",
+    "category",
+    "tagline",
+    "summary",
+    "keywords",
+    "archetypes",
+    "inputs",
+    "metrics",
+    "thresholds",
+    "blindSpots"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional URI or relative path to the FlawGate pack JSON Schema."
+    },
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Declarative pack DSL schema version."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Unique lowercase kebab-case pack identifier (e.g. 'home-loan-emi')."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$",
+      "description": "Semantic version of the pack."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Human-readable pack title."
+    },
+    "category": {
+      "type": "string",
+      "enum": ["dev-founder", "money-assets", "consumer-life"],
+      "description": "FlawGate top-level domain category."
+    },
+    "tagline": {
+      "type": "string",
+      "minLength": 5,
+      "description": "Single-line summary of the calculator and red-flag focus."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Concise description of what this deterministic audit evaluates."
+    },
+    "keywords": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 2
+      },
+      "description": "Search and discovery keywords for registry and arena detection."
+    },
+    "maxOutputWords": {
+      "type": "integer",
+      "minimum": 50,
+      "maximum": 250,
+      "default": 250,
+      "description": "Hard upper bound on LLM output words (must be <= 250)."
+    },
+    "archetypes": {
+      "type": "object",
+      "required": ["optimizer", "verifier", "skeptic"],
+      "additionalProperties": false,
+      "properties": {
+        "optimizer": {
+          "type": "string",
+          "minLength": 2
+        },
+        "verifier": {
+          "type": "string",
+          "minLength": 2
+        },
+        "skeptic": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/inputField"
+      },
+      "description": "Structured input schema normalized by core/engine.mjs."
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/metricDefinition"
+      },
+      "description": "Ordered derived metric expressions evaluated sequentially by core/dsl.mjs."
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "required": ["text"],
+            "additionalProperties": false,
+            "properties": {
+              "when": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional DSL guard expression."
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Note text supporting {{expr}} DSL interpolation."
+              }
+            }
+          }
+        ]
+      },
+      "description": "Optional derived notes emitted alongside calculated metrics."
+    },
+    "thresholds": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/thresholdRule"
+      },
+      "description": "Explicit deterministic red-flag and disqualifier rules."
+    },
+    "blindSpots": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 5
+      },
+      "description": "Domain-specific hidden risks surfaced during the skeptic pass."
+    }
+  },
+  "$defs": {
+    "safeIdentifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "not": {
+        "enum": [
+          "__proto__",
+          "constructor",
+          "prototype",
+          "__defineGetter__",
+          "__defineSetter__",
+          "__lookupGetter__",
+          "__lookupSetter__"
+        ]
+      }
+    },
+    "inputField": {
+      "type": "object",
+      "required": ["key", "label", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/safeIdentifier"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2
+        },
+        "type": {
+          "type": "string",
+          "enum": ["number", "string", "boolean", "enum"]
+        },
+        "critical": {
+          "type": "boolean",
+          "default": false
+        },
+        "hint": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "defaultValue": {
+          "type": ["number", "string", "boolean"]
+        },
+        "defaultNote": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "enum"
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["options"]
+          }
+        }
+      ]
+    },
+    "metricDefinition": {
+      "type": "object",
+      "required": ["key", "expr"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/safeIdentifier"
+        },
+        "expr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "Safe FlawGate DSL expression evaluated against { inputs, metrics }."
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "Optional DSL guard; metric is omitted when falsy or null."
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Optional decimal precision applied when result is numeric."
+        },
+        "hidden": {
+          "type": "boolean",
+          "default": false,
+          "description": "When true, metric is available to downstream metrics/notes during calculation but omitted from public output."
+        }
+      }
+    },
+    "thresholdRule": {
+      "type": "object",
+      "required": ["id", "severity", "label", "penalty", "ruleText", "condition"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["YELLOW", "RED", "DISQUALIFIER"]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 3
+        },
+        "penalty": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "scoreCap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "ruleText": {
+          "type": "string",
+          "minLength": 5
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "Optional DSL applicability guard; if falsy/null the check is skipped."
+        },
+        "condition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "DSL boolean expression; null skips check, true triggers flag, false passes."
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 5,
+          "description": "Triggered explanation supporting {{expr}} DSL interpolation."
+        }
+      }
+    }
+  }
+}

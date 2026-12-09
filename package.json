@@ -1,8 +1,8 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "1.1.1",
-  "description": "Deterministic decision-audit engine, 13 pre-LLM micro-calculators, and token-saving MCP/CLI rubrics for brutally rated 1-turn AI audits — even on small models.",
+  "version": "2.0.0",
+  "description": "Deterministic decision-audit engine, 16 pre-LLM micro-calculators, zero-LLM messy text parser, declarative JSON pack DSL, and anti-sycophancy MCP/CLI rubrics for brutally rated 1-turn AI audits.",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -20,6 +20,8 @@
     "agent-skills",
     "decision-engine",
     "red-team",
+    "anti-sycophancy",
+    "declarative-dsl",
     "prompt-engineering",
     "token-optimization",
     "calculators",
@@ -39,12 +41,14 @@
   },
   "files": [
     "core/",
+    "schemas/",
     "cli/",
     "mcp/",
     "skills/",
     "plugin/",
     "wiki-gen/",
     "evals/cases.json",
+    "evals/adversarial.json",
     "evals/run.mjs",
     "server.json",
     "README.md",
@@ -57,6 +61,6 @@
     "mcp:stdio": "node mcp/stdio.mjs",
     "mcp:http": "node mcp/http.mjs",
     "deploy:mcp": "npx wrangler deploy",
-    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check wiki-gen/build.mjs && node --check evals/run.mjs"
+    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/parser.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check wiki-gen/build.mjs && node --check evals/run.mjs"
   }
 }

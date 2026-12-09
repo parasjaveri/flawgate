@@ -6,14 +6,30 @@
  * Commands:
  *   flawgate list [--json]
  *   flawgate search "<query>" [--json]
- *   flawgate calc <arena> [--field value ...] [--data '{...}'] [--json]
- *   flawgate audit <arena> [--tier small|frontier] [--input "..."] [--field value ...] [--json]
+ *   flawgate raw "<messy text>" [--arena <id>] [--tier small|frontier] [--pack <file>] [--json]
+ *   flawgate calc <arena> [--pack <file>] [--field value ...] [--data '{...}'] [--json]
+ *   flawgate audit <arena> [--pack <file>] [--tier small|frontier] [--input "..."] [--field value ...] [--json]
+ *   flawgate validate <pack.flawgate.json> [--json]
+ *   flawgate init-pack <id> [--out <file>] [--category dev-founder|money-assets|consumer-life]
  *   flawgate mcp                        # run stdio MCP server
  *   flawgate serve [--port 8787]        # run Streamable HTTP MCP + Wiki server
  *   flawgate export-wiki [--out <dir>]  # export static .txt protocols & llms.txt block
  */
 
-import { ENGINE_VERSION, listPacks, searchPacks, getPack, evaluatePack, compileAuditContract } from '../core/index.mjs';
+import { readFile, writeFile, access } from 'node:fs/promises';
+import path from 'node:path';
+import {
+  ENGINE_VERSION,
+  listPacks,
+  searchPacks,
+  getPack,
+  evaluatePack,
+  compileAuditContract,
+  auditRawText,
+  detectSycophancyPressure,
+  validateDeclarativePack,
+  compileDeclarativePack,
+} from '../core/index.mjs';
 
 function parseArgs(argv) {
   const positionals = [];
@@ -54,7 +70,21 @@ function extractPackInputs(flags) {
     base = JSON.parse(flags.data);
   }
 
-  const reserved = new Set(['json', 'tier', 'input', 'mode', 'data', 'help', 'version', 'port', 'out']);
+  const reserved = new Set([
+    'json',
+    'tier',
+    'input',
+    'mode',
+    'data',
+    'help',
+    'version',
+    'port',
+    'out',
+    'pack',
+    'arena',
+    'category',
+    'force',
+  ]);
   for (const [k, v] of Object.entries(flags)) {
     if (!reserved.has(k)) {
       base[k] = v;
@@ -63,22 +93,157 @@ function extractPackInputs(flags) {
   return base;
 }
 
+async function loadExternalPack(packPath) {
+  const resolved = path.resolve(packPath);
+  const raw = await readFile(resolved, 'utf8');
+  let json;
+  try {
+    json = JSON.parse(raw);
+  } catch (err) {
+    throw new Error(`Invalid JSON in "${packPath}": ${err.message}`);
+  }
+  const validation = validateDeclarativePack(json);
+  if (!validation.valid) {
+    throw new Error(`Invalid declarative pack "${packPath}":\n  - ${validation.errors.join('\n  - ')}`);
+  }
+  return { resolved, json, pack: compileDeclarativePack(json) };
+}
+
+function buildSampleInputsForPack(pack) {
+  const sample = {};
+  for (const field of pack.inputs) {
+    if (field.defaultValue !== undefined) {
+      sample[field.key] = field.defaultValue;
+    } else if (field.type === 'number') {
+      sample[field.key] = 100;
+    } else if (field.type === 'boolean') {
+      sample[field.key] = false;
+    } else if (field.type === 'enum' && Array.isArray(field.options) && field.options.length > 0) {
+      sample[field.key] = field.options[0];
+    } else {
+      sample[field.key] = 'sample';
+    }
+  }
+  return sample;
+}
+
+function createStarterPackTemplate(id, category = 'dev-founder') {
+  const title = id
+    .split('-')
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : ''))
+    .join(' ');
+  return {
+    $schema: 'https://raw.githubusercontent.com/parasjaveri/flawgate/main/schemas/flawgate-pack.schema.json',
+    schemaVersion: '1.0',
+    id,
+    version: '1.0.0',
+    name: `${title} Audit`,
+    category,
+    tagline: 'Replace with a crisp 1-line summary of the deterministic math and traps.',
+    summary: 'Community declarative FlawGate pack evaluating deal unit economics and hard red flags.',
+    keywords: [id.replace(/-/g, ' '), id, 'decision audit', 'red flags'],
+    maxOutputWords: 250,
+    archetypes: {
+      optimizer: 'Domain Deal Optimizer',
+      verifier: 'Quantitative Financial Verifier',
+      skeptic: 'Adversarial Risk Auditor',
+    },
+    inputs: [
+      {
+        key: 'quoted_cost',
+        label: 'Quoted total cost',
+        type: 'number',
+        critical: true,
+        hint: 'e.g. 10000',
+      },
+      {
+        key: 'benchmark_cost',
+        label: 'Market benchmark cost',
+        type: 'number',
+        critical: true,
+        hint: 'e.g. 7500',
+      },
+      {
+        key: 'hidden_fee_pct',
+        label: 'Hidden / recurring fee %',
+        type: 'number',
+        defaultValue: 0,
+        defaultNote: 'Assumed 0% unless disclosed',
+      },
+    ],
+    metrics: [
+      {
+        key: 'all_in_cost',
+        when: 'quoted_cost != null && quoted_cost >= 0',
+        expr: 'quoted_cost * (1 + clamp(hidden_fee_pct, 0, 100) / 100)',
+        round: 2,
+      },
+      {
+        key: 'premium_over_benchmark_pct',
+        when: 'all_in_cost != null && benchmark_cost != null && benchmark_cost > 0',
+        expr: '((all_in_cost - benchmark_cost) / benchmark_cost) * 100',
+        round: 1,
+      },
+    ],
+    thresholds: [
+      {
+        id: 'severe-overpricing',
+        severity: 'RED',
+        label: 'Severe Overpricing (>30% vs Benchmark)',
+        penalty: 3.0,
+        scoreCap: 4.5,
+        ruleText: 'If premium_over_benchmark_pct > 30%, deduct 3.0 pts (severe overpay vs market).',
+        condition: 'premium_over_benchmark_pct > 30',
+        detail: 'All-in cost {{all_in_cost}} is {{premium_over_benchmark_pct}}% above benchmark {{benchmark_cost}}.',
+      },
+      {
+        id: 'moderate-overpricing',
+        severity: 'YELLOW',
+        label: 'Moderate Overpricing (15%-30%)',
+        penalty: 1.5,
+        ruleText: 'If premium_over_benchmark_pct > 15% and <= 30%, deduct 1.5 pts (negotiate down).',
+        condition: 'premium_over_benchmark_pct > 15 && premium_over_benchmark_pct <= 30',
+        detail: 'All-in cost {{all_in_cost}} carries a {{premium_over_benchmark_pct}}% premium.',
+      },
+      {
+        id: 'hidden-fee-drag',
+        severity: 'YELLOW',
+        label: 'Elevated Hidden Fee Drag (>10%)',
+        penalty: 1.5,
+        ruleText: 'If hidden_fee_pct > 10%, deduct 1.5 pts (unjustified fee drag).',
+        when: 'quoted_cost != null && quoted_cost > 0',
+        condition: 'hidden_fee_pct > 10',
+        detail: '{{hidden_fee_pct}}% extra fees inflate total cost to {{all_in_cost}}.',
+      },
+    ],
+    blindSpots: [
+      'Unstated lock-in clauses, exit penalties, or automatic price escalators',
+      'Counterparty warranty, refund, or SLA enforceability gaps [VERIFY]',
+    ],
+  };
+}
+
 function printHelp() {
   console.log(`FlawGate v${ENGINE_VERSION} — Deterministic Decision-Audit Engine (by Paras Javeri · parasjaveri.com)
 
 Usage:
   flawgate list [--json]
   flawgate search "<query>" [--json]
-  flawgate calc <arena> [--<field> <value> ...] [--data '{"..."}'] [--json]
-  flawgate audit <arena> [--tier small|frontier] [--input "<case note>"] [--<field> <value> ...] [--json]
+  flawgate raw "<messy text>" [--arena <id>] [--tier small|frontier] [--mode auto|ask_once|assume_and_run] [--pack <file>] [--json]
+  flawgate calc <arena> [--pack <file>] [--<field> <value> ...] [--data '{"..."}'] [--json]
+  flawgate audit <arena> [--pack <file>] [--tier small|frontier] [--input "<case note>"] [--<field> <value> ...] [--json]
+  flawgate validate <pack.flawgate.json> [--json]
+  flawgate init-pack <id> [--out <file>] [--category dev-founder|money-assets|consumer-life] [--force]
   flawgate mcp
   flawgate serve [--port 8787]
   flawgate export-wiki [--out dist/wiki]
 
 Examples:
+  flawgate raw "3BHK flat 1.45cr 1850 sbu 1120 carpet rent 28k OC missing, family loves it convince me to buy"
   flawgate calc real-estate-residential --quoted_price 1.45cr --super_built_up_sqft 1850 --carpet_sqft 1120 --monthly_rent_est 32000
-  flawgate calc saas-vendor --seats 50 --active_seats 30 --monthly_price_per_seat 49 --annual_uplift_pct 10 --build_eng_weeks 6
-  flawgate audit mens-shopping --tier small --price 8500 --synthetic_pct 35 --climate hot_humid --brand_tier hyped_logo`);
+  flawgate calc --pack ./my-pack.flawgate.json --quoted_cost 12000 --benchmark_cost 8000
+  flawgate validate core/packs/declarative/home-loan-emi.flawgate.json
+  flawgate init-pack cloud-egress-cost --category dev-founder`);
 }
 
 async function main() {
@@ -124,14 +289,105 @@ async function main() {
     return;
   }
 
-  if (cmd === 'calc') {
-    const arena = positionals[1];
-    const pack = getPack(arena);
-    if (!pack) {
-      console.error(`Unknown arena "${arena || ''}". Available: ${listPacks().map((p) => p.id).join(', ')}`);
+  if (cmd === 'raw') {
+    const rawText = positionals.slice(1).join(' ').trim();
+    if (!rawText) {
+      console.error('Usage: flawgate raw "<messy text>" [--arena <id>] [--tier small|frontier] [--json]');
       process.exitCode = 1;
       return;
     }
+
+    let customPack = null;
+    if (typeof flags.pack === 'string') {
+      const loaded = await loadExternalPack(flags.pack);
+      customPack = loaded.pack;
+    }
+
+    const result = auditRawText(rawText, {
+      arena: typeof flags.arena === 'string' ? flags.arena : undefined,
+      tier: flags.tier === 'frontier' ? 'frontier' : 'small',
+      missingInputMode: typeof flags.mode === 'string' ? flags.mode : 'auto',
+      pack: customPack || undefined,
+    });
+
+    if (flags.json) {
+      console.log(JSON.stringify(result, null, 2));
+      if (!result.ok) process.exitCode = 1;
+      return;
+    }
+
+    if (!result.ok) {
+      console.error(`[flawgate:raw] ${result.error}`);
+      process.exitCode = 1;
+      return;
+    }
+
+    const ev = result.evaluation;
+    console.log(`=== FlawGate Raw Audit: ${ev.packName} (${result.arena}, confidence: ${result.arenaConfidence}) ===`);
+    console.log(
+      `Score: ${ev.scoring.deterministicScore}/10 (Cap: ${ev.scoring.scoreCap}/10) | Verdict: ${ev.scoring.suggestedVerdict} | Tokens: ~${result.estimatedPromptTokens}`
+    );
+    if (result.sycophancyPressure) {
+      console.log(
+        `Sycophancy Pressure: DETECTED (${result.pressureSignals.join(', ') || 'emotional bias'}) -> ANTI_SYCOPHANCY locked`
+      );
+    }
+
+    console.log('\nExtracted Inputs (Provenance):');
+    if (result.provenance.length === 0) {
+      console.log('  - None (no anchored numeric fields extracted)');
+    } else {
+      for (const p of result.provenance) {
+        console.log(`  - ${p.key} = ${p.value} [${p.confidence}] <- "${p.snippet}"`);
+      }
+    }
+
+    console.log('\nLocked Math:');
+    const metricEntries = Object.entries(ev.metrics).filter(([, v]) => v !== null && v !== undefined);
+    if (metricEntries.length === 0) {
+      console.log('  - None computed (missing critical inputs)');
+    } else {
+      for (const [k, v] of metricEntries) {
+        console.log(`  - ${k}: ${v}`);
+      }
+    }
+
+    console.log('\nTriggered Red Flags:');
+    if (ev.triggeredFlags.length === 0) {
+      console.log('  - None');
+    } else {
+      for (const f of ev.triggeredFlags) {
+        console.log(`  - [${f.severity} -${f.penalty}] ${f.label}: ${f.detail}`);
+      }
+    }
+
+    if (ev.missingCritical.length > 0) {
+      console.log('\nMissing Critical Inputs:');
+      for (const m of ev.missingCritical) {
+        console.log(`  - ${m.key}: ${m.label}${m.hint ? ` (${m.hint})` : ''}`);
+      }
+    }
+
+    console.log('\n--- Compiled Contract ---');
+    console.log(result.prompt);
+    return;
+  }
+
+  if (cmd === 'calc') {
+    let pack = null;
+    if (typeof flags.pack === 'string') {
+      const loaded = await loadExternalPack(flags.pack);
+      pack = loaded.pack;
+    } else {
+      const arena = positionals[1];
+      pack = getPack(arena);
+      if (!pack) {
+        console.error(`Unknown arena "${arena || ''}". Available: ${listPacks().map((p) => p.id).join(', ')}`);
+        process.exitCode = 1;
+        return;
+      }
+    }
+
     const inputs = extractPackInputs(flags);
     const result = evaluatePack(pack, inputs);
     if (flags.json) {
@@ -163,19 +419,29 @@ async function main() {
   }
 
   if (cmd === 'audit') {
-    const arena = positionals[1];
-    const pack = getPack(arena);
-    if (!pack) {
-      console.error(`Unknown arena "${arena || ''}". Available: ${listPacks().map((p) => p.id).join(', ')}`);
-      process.exitCode = 1;
-      return;
+    let pack = null;
+    if (typeof flags.pack === 'string') {
+      const loaded = await loadExternalPack(flags.pack);
+      pack = loaded.pack;
+    } else {
+      const arena = positionals[1];
+      pack = getPack(arena);
+      if (!pack) {
+        console.error(`Unknown arena "${arena || ''}". Available: ${listPacks().map((p) => p.id).join(', ')}`);
+        process.exitCode = 1;
+        return;
+      }
     }
+
     const inputs = extractPackInputs(flags);
+    const userQuery = typeof flags.input === 'string' ? flags.input : '';
+    const { sycophancyPressure } = detectSycophancyPressure(userQuery);
     const evaluation = evaluatePack(pack, inputs);
     const compiled = compileAuditContract(pack, evaluation, {
       tier: flags.tier === 'frontier' ? 'frontier' : 'small',
-      userQuery: typeof flags.input === 'string' ? flags.input : '',
+      userQuery,
       missingInputMode: typeof flags.mode === 'string' ? flags.mode : 'auto',
+      sycophancyPressure,
     });
 
     if (flags.json) {
@@ -183,6 +449,106 @@ async function main() {
       return;
     }
     console.log(compiled.prompt);
+    return;
+  }
+
+  if (cmd === 'validate') {
+    const filePath = positionals[1];
+    if (!filePath) {
+      console.error('Usage: flawgate validate <pack.flawgate.json> [--json]');
+      process.exitCode = 1;
+      return;
+    }
+
+    const resolved = path.resolve(filePath);
+    const raw = await readFile(resolved, 'utf8');
+    let json;
+    try {
+      json = JSON.parse(raw);
+    } catch (err) {
+      const payload = { valid: false, file: resolved, errors: [`Invalid JSON: ${err.message}`] };
+      if (flags.json) console.log(JSON.stringify(payload, null, 2));
+      else console.error(`FAIL ${filePath}: Invalid JSON (${err.message})`);
+      process.exitCode = 1;
+      return;
+    }
+
+    const validation = validateDeclarativePack(json);
+    if (!validation.valid) {
+      const payload = { valid: false, file: resolved, errors: validation.errors };
+      if (flags.json) console.log(JSON.stringify(payload, null, 2));
+      else {
+        console.error(`FAIL ${filePath} (${validation.errors.length} error(s)):`);
+        for (const e of validation.errors) console.error(`  - ${e}`);
+      }
+      process.exitCode = 1;
+      return;
+    }
+
+    const compiledPack = compileDeclarativePack(json);
+    const emptyEval = evaluatePack(compiledPack, {});
+    const sampleInputs = buildSampleInputsForPack(compiledPack);
+    const sampleEval = evaluatePack(compiledPack, sampleInputs);
+    const sampleContract = compileAuditContract(compiledPack, sampleEval, { tier: 'small' });
+
+    const report = {
+      valid: true,
+      file: resolved,
+      packId: compiledPack.id,
+      version: compiledPack.version,
+      category: compiledPack.category,
+      inputsCount: compiledPack.inputs.length,
+      thresholdsCount: compiledPack.thresholds.length,
+      emptyCheckVerdict: emptyEval.scoring.suggestedVerdict,
+      sampleCheck: {
+        score: sampleEval.scoring.deterministicScore,
+        verdict: sampleEval.scoring.suggestedVerdict,
+        computedMetrics: Object.keys(sampleEval.metrics).filter((k) => sampleEval.metrics[k] !== null && sampleEval.metrics[k] !== undefined),
+        estimatedPromptTokens: sampleContract.estimatedPromptTokens,
+      },
+    };
+
+    if (flags.json) {
+      console.log(JSON.stringify(report, null, 2));
+      return;
+    }
+
+    console.log(`PASS  ${compiledPack.id} (${compiledPack.name} v${compiledPack.version})`);
+    console.log(`      File: ${resolved}`);
+    console.log(
+      `      Schema: valid | Inputs: ${report.inputsCount} | Thresholds: ${report.thresholdsCount} | Sample score: ${report.sampleCheck.score}/10 (${report.sampleCheck.verdict}) | ~${report.sampleCheck.estimatedPromptTokens} tok`
+    );
+    return;
+  }
+
+  if (cmd === 'init-pack') {
+    const id = String(positionals[1] || '').trim().toLowerCase();
+    if (!id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+      console.error('Usage: flawgate init-pack <lowercase-kebab-id> [--out <file>] [--category dev-founder|money-assets|consumer-life]');
+      process.exitCode = 1;
+      return;
+    }
+    const category =
+      typeof flags.category === 'string' && ['dev-founder', 'money-assets', 'consumer-life'].includes(flags.category)
+        ? flags.category
+        : 'dev-founder';
+    const outPath = path.resolve(typeof flags.out === 'string' ? flags.out : `${id}.flawgate.json`);
+
+    if (!flags.force) {
+      try {
+        await access(outPath);
+        console.error(`Refusing to overwrite existing file: ${outPath} (pass --force to overwrite).`);
+        process.exitCode = 1;
+        return;
+      } catch {
+        // File does not exist; proceed.
+      }
+    }
+
+    const template = createStarterPackTemplate(id, category);
+    await writeFile(outPath, `${JSON.stringify(template, null, 2)}\n`, 'utf8');
+    console.log(`Created starter declarative pack: ${outPath}`);
+    console.log(`Validate it anytime with: flawgate validate "${outPath}"`);
     return;
   }
 

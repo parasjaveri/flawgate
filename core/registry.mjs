@@ -1,7 +1,7 @@
 /**
  * FlawGate Pack Registry (`core/registry.mjs`)
- * Single source of truth for all 13 validated domain packs.
- * Pure ESM with zero filesystem reads so it runs identically in Node, CLI, MCP, and Cloudflare Workers.
+ * Single source of truth for all 16 validated domain packs (13 JS + 3 declarative JSON DSL packs).
+ * Pure ESM with zero filesystem reads so it runs identically in Node, CLI, MCP, browsers, and Cloudflare Workers.
  */
 
 import { validatePack } from './schema.mjs';
@@ -18,13 +18,21 @@ import { negotiationWarRoomPack } from './packs/negotiation-war-room.mjs';
 import { healthFitnessPack } from './packs/health-fitness.mjs';
 import { careerBusinessBetPack } from './packs/career-business-bet.mjs';
 import { deepResearchPack } from './packs/deep-research.mjs';
+import {
+  jobOfferEquityPack,
+  llmApiCostPack,
+  homeLoanEmiPack,
+} from './packs/declarative/index.mjs';
 
 const RAW_PACKS = [
   saasVendorPack,
+  jobOfferEquityPack,
+  llmApiCostPack,
   negotiationWarRoomPack,
   careerBusinessBetPack,
   deepResearchPack,
   realEstateResidentialPack,
+  homeLoanEmiPack,
   landPlotsPack,
   realEstateCommercialPack,
   investingPortfolioPack,
@@ -73,6 +81,7 @@ export function getPack(idOrAlias) {
     property: 'real-estate-residential',
     flat: 'real-estate-residential',
     house: 'real-estate-residential',
+    apartment: 'real-estate-residential',
     land: 'land-plots',
     plot: 'land-plots',
     plots: 'land-plots',
@@ -110,6 +119,22 @@ export function getPack(idOrAlias) {
     venture: 'career-business-bet',
     research: 'deep-research',
     factcheck: 'deep-research',
+    equity: 'job-offer-equity',
+    'job-offer': 'job-offer-equity',
+    job: 'job-offer-equity',
+    esop: 'job-offer-equity',
+    rsu: 'job-offer-equity',
+    options: 'job-offer-equity',
+    'llm-cost': 'llm-api-cost',
+    'api-cost': 'llm-api-cost',
+    llm: 'llm-api-cost',
+    tokens: 'llm-api-cost',
+    inference: 'llm-api-cost',
+    'home-loan': 'home-loan-emi',
+    mortgage: 'home-loan-emi',
+    emi: 'home-loan-emi',
+    'housing-loan': 'home-loan-emi',
+    loan: 'home-loan-emi',
   };
   const resolved = aliases[key];
   return resolved ? PACK_MAP.get(resolved) || null : null;

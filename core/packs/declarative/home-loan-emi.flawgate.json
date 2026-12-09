@@ -1,0 +1,244 @@
+{
+  "$schema": "../../../schemas/flawgate-pack.schema.json",
+  "schemaVersion": "1.0",
+  "id": "home-loan-emi",
+  "version": "1.0.0",
+  "name": "Home Loan & Mortgage EMI Stress Test",
+  "category": "money-assets",
+  "tagline": "Exact EMI amortization, +rate-hike stress test, interest-to-principal multiplier, and tenure/fee traps.",
+  "summary": "Deterministic home-loan and mortgage audit exposing true interest-to-principal burden, household EMI overload, and floating-rate shock vulnerability.",
+  "keywords": [
+    "home loan",
+    "mortgage",
+    "emi",
+    "housing loan",
+    "interest rate",
+    "loan tenure",
+    "floating rate",
+    "amortization",
+    "processing fee",
+    "bank loan",
+    "refinance"
+  ],
+  "maxOutputWords": 250,
+  "archetypes": {
+    "optimizer": "Independent Mortgage & Refinance Broker",
+    "verifier": "Actuarial Amortization Analyst",
+    "skeptic": "Household Cash-Flow Stress Auditor"
+  },
+  "inputs": [
+    {
+      "key": "loan_principal",
+      "label": "Total loan principal amount",
+      "type": "number",
+      "critical": true,
+      "hint": "e.g. 7500000 or 75L"
+    },
+    {
+      "key": "annual_interest_pct",
+      "label": "Quoted annual interest rate %",
+      "type": "number",
+      "critical": true,
+      "hint": "e.g. 8.75"
+    },
+    {
+      "key": "tenure_years",
+      "label": "Loan tenure (years)",
+      "type": "number",
+      "defaultValue": 20,
+      "defaultNote": "Standard 20-year mortgage tenure"
+    },
+    {
+      "key": "monthly_take_home_income",
+      "label": "Monthly net take-home household income",
+      "type": "number",
+      "critical": false,
+      "hint": "e.g. 180000 or 1.8L"
+    },
+    {
+      "key": "rate_hike_stress_pct",
+      "label": "Floating-rate hike stress test (+%)",
+      "type": "number",
+      "defaultValue": 1.5,
+      "defaultNote": "Standard +1.5% rate-cycle stress test"
+    },
+    {
+      "key": "processing_fee_pct",
+      "label": "Processing & origination fee %",
+      "type": "number",
+      "defaultValue": 0.5,
+      "defaultNote": "Typical 0.5% upfront processing fee"
+    },
+    {
+      "key": "currency",
+      "label": "Currency code",
+      "type": "string",
+      "defaultValue": "INR",
+      "defaultNote": "Default INR"
+    }
+  ],
+  "metrics": [
+    {
+      "key": "currency",
+      "expr": "inputs.currency"
+    },
+    {
+      "key": "tenure_months",
+      "hidden": true,
+      "when": "tenure_years != null && tenure_years > 0",
+      "expr": "tenure_years * 12"
+    },
+    {
+      "key": "monthly_rate",
+      "hidden": true,
+      "when": "annual_interest_pct != null && annual_interest_pct >= 0",
+      "expr": "annual_interest_pct / 1200"
+    },
+    {
+      "key": "pow_base",
+      "hidden": true,
+      "when": "monthly_rate != null && tenure_months != null",
+      "expr": "pow(1 + monthly_rate, tenure_months)"
+    },
+    {
+      "key": "raw_monthly_emi",
+      "hidden": true,
+      "when": "loan_principal != null && loan_principal > 0 && monthly_rate != null && tenure_months != null && tenure_months > 0",
+      "expr": "annual_interest_pct > 0 ? (loan_principal * monthly_rate * pow_base) / (pow_base - 1) : loan_principal / tenure_months"
+    },
+    {
+      "key": "monthly_emi",
+      "when": "raw_monthly_emi != null",
+      "expr": "raw_monthly_emi",
+      "round": 0
+    },
+    {
+      "key": "total_payable",
+      "when": "raw_monthly_emi != null && tenure_months != null",
+      "expr": "raw_monthly_emi * tenure_months",
+      "round": 0
+    },
+    {
+      "key": "total_interest_paid",
+      "when": "total_payable != null",
+      "expr": "total_payable - loan_principal",
+      "round": 0
+    },
+    {
+      "key": "interest_to_principal_pct",
+      "when": "total_interest_paid != null && loan_principal > 0",
+      "expr": "(total_interest_paid / loan_principal) * 100",
+      "round": 1
+    },
+    {
+      "key": "emi_to_income_pct",
+      "when": "raw_monthly_emi != null && monthly_take_home_income != null && monthly_take_home_income > 0",
+      "expr": "(raw_monthly_emi / monthly_take_home_income) * 100",
+      "round": 1
+    },
+    {
+      "key": "stressed_rate_pct",
+      "hidden": true,
+      "when": "annual_interest_pct != null && rate_hike_stress_pct != null",
+      "expr": "annual_interest_pct + max(0, rate_hike_stress_pct)"
+    },
+    {
+      "key": "stressed_monthly_rate",
+      "hidden": true,
+      "when": "stressed_rate_pct != null",
+      "expr": "stressed_rate_pct / 1200"
+    },
+    {
+      "key": "pow_stressed",
+      "hidden": true,
+      "when": "stressed_monthly_rate != null && tenure_months != null",
+      "expr": "pow(1 + stressed_monthly_rate, tenure_months)"
+    },
+    {
+      "key": "raw_stressed_emi",
+      "hidden": true,
+      "when": "loan_principal != null && loan_principal > 0 && stressed_monthly_rate != null && tenure_months != null && tenure_months > 0",
+      "expr": "stressed_rate_pct > 0 ? (loan_principal * stressed_monthly_rate * pow_stressed) / (pow_stressed - 1) : loan_principal / tenure_months"
+    },
+    {
+      "key": "stressed_monthly_emi",
+      "when": "raw_stressed_emi != null",
+      "expr": "raw_stressed_emi",
+      "round": 0
+    },
+    {
+      "key": "stressed_emi_to_income_pct",
+      "when": "raw_stressed_emi != null && monthly_take_home_income != null && monthly_take_home_income > 0",
+      "expr": "(raw_stressed_emi / monthly_take_home_income) * 100",
+      "round": 1
+    },
+    {
+      "key": "processing_fee_amount",
+      "when": "loan_principal != null && loan_principal > 0 && processing_fee_pct != null",
+      "expr": "loan_principal * (max(0, processing_fee_pct) / 100)",
+      "round": 0
+    }
+  ],
+  "notes": [
+    {
+      "when": "stressed_monthly_emi != null",
+      "text": "Stress test models a +{{rate_hike_stress_pct}}% rate hike to {{round(stressed_rate_pct, 2)}}%."
+    }
+  ],
+  "thresholds": [
+    {
+      "id": "emi-exceeds-40pct-income",
+      "severity": "RED",
+      "label": "EMI Exceeds 40% of Take-Home Income",
+      "penalty": 3.0,
+      "scoreCap": 5,
+      "ruleText": "If emi_to_income_pct > 40%, deduct 3.0 pts (unsafe monthly cash-flow squeeze).",
+      "condition": "emi_to_income_pct > 40",
+      "detail": "EMI {{currency}} {{monthly_emi}}/mo = {{emi_to_income_pct}}% of income (>40% cap)."
+    },
+    {
+      "id": "stressed-emi-exceeds-50pct",
+      "severity": "RED",
+      "label": "Stressed EMI Exceeds 50% of Income",
+      "penalty": 2.5,
+      "scoreCap": 4,
+      "ruleText": "If stressed_emi_to_income_pct > 50% after rate hike, deduct 2.5 pts (rate-shock insolvency risk).",
+      "condition": "stressed_emi_to_income_pct > 50",
+      "detail": "+{{rate_hike_stress_pct}}% hike pushes EMI to {{currency}} {{stressed_monthly_emi}}/mo ({{stressed_emi_to_income_pct}}% of income)."
+    },
+    {
+      "id": "interest-exceeds-principal",
+      "severity": "RED",
+      "label": "Total Interest Exceeds 100% of Principal",
+      "penalty": 2.0,
+      "ruleText": "If interest_to_principal_pct > 100%, deduct 2.0 pts (paying >2x the borrowed principal).",
+      "condition": "interest_to_principal_pct > 100",
+      "detail": "Total interest {{currency}} {{total_interest_paid}} ({{interest_to_principal_pct}}% of principal — >2x cost)."
+    },
+    {
+      "id": "long-tenure-drag",
+      "severity": "YELLOW",
+      "label": "Ultra-Long Loan Tenure (>25 Years)",
+      "penalty": 1.5,
+      "ruleText": "If tenure_years > 25, deduct 1.5 pts (excessive tenure explodes compounding interest).",
+      "when": "loan_principal != null && loan_principal > 0",
+      "condition": "tenure_years > 25",
+      "detail": "{{tenure_years}}-yr tenure explodes interest for minimal EMI relief."
+    },
+    {
+      "id": "high-processing-fee",
+      "severity": "YELLOW",
+      "label": "Inflated Loan Processing Fee (>1%)",
+      "penalty": 1.0,
+      "ruleText": "If processing_fee_pct > 1%, deduct 1.0 pt (above-market upfront origination fee).",
+      "when": "loan_principal != null && loan_principal > 0",
+      "condition": "processing_fee_pct > 1",
+      "detail": "{{processing_fee_pct}}% fee ({{currency}} {{processing_fee_amount}}) exceeds 1%; negotiate waiver."
+    }
+  ],
+  "blindSpots": [
+    "Silent tenure extension on rate hikes causes compounding / negative amortization",
+    "Bundled HLPP loan insurance financed into principal adds decades of interest",
+    "Benchmark reset lag (EBLR/RLLR), foreclosure fees & MODT/stamp charges [VERIFY]"
+  ]
+}

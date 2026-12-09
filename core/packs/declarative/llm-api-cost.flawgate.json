@@ -1,0 +1,240 @@
+{
+  "$schema": "../../../schemas/flawgate-pack.schema.json",
+  "schemaVersion": "1.0",
+  "id": "llm-api-cost",
+  "version": "1.0.0",
+  "name": "LLM API Cost & Token Unit-Economics Audit",
+  "category": "dev-founder",
+  "tagline": "Monthly/annual inference burn, reasoning-token blowups, retry tax, cache gaps, and budget share.",
+  "summary": "Deterministic FinOps calculator exposing hidden LLM output-token dominance, retry waste, uncached prompt spend, and AI gross-margin erosion.",
+  "keywords": [
+    "llm",
+    "api cost",
+    "tokens",
+    "openai",
+    "anthropic",
+    "gemini",
+    "inference",
+    "prompt caching",
+    "ai budget",
+    "unit economics",
+    "reasoning tokens",
+    "retries"
+  ],
+  "maxOutputWords": 250,
+  "archetypes": {
+    "optimizer": "Principal AI Infrastructure Architect",
+    "verifier": "FinOps & Token Economics Engineer",
+    "skeptic": "Unit-Economics Margin Auditor"
+  },
+  "inputs": [
+    {
+      "key": "daily_requests",
+      "label": "Daily LLM API requests",
+      "type": "number",
+      "critical": true,
+      "hint": "e.g. 50000"
+    },
+    {
+      "key": "avg_input_tokens",
+      "label": "Average input tokens per request",
+      "type": "number",
+      "critical": true,
+      "hint": "e.g. 3000"
+    },
+    {
+      "key": "avg_output_tokens",
+      "label": "Average output tokens per request",
+      "type": "number",
+      "critical": true,
+      "hint": "e.g. 800"
+    },
+    {
+      "key": "input_price_per_1m",
+      "label": "Input token price per 1M tokens",
+      "type": "number",
+      "critical": true,
+      "hint": "e.g. 2.50"
+    },
+    {
+      "key": "output_price_per_1m",
+      "label": "Output token price per 1M tokens",
+      "type": "number",
+      "critical": true,
+      "hint": "e.g. 10.00"
+    },
+    {
+      "key": "cache_hit_pct",
+      "label": "Prompt cache hit rate %",
+      "type": "number",
+      "defaultValue": 0,
+      "defaultNote": "Assumed 0% prompt caching unless configured"
+    },
+    {
+      "key": "retry_rate_pct",
+      "label": "Retry / fallback / malformed-output overhead %",
+      "type": "number",
+      "defaultValue": 10,
+      "defaultNote": "Baseline 10% retry/fallback token overhead"
+    },
+    {
+      "key": "reasoning_multiplier",
+      "label": "Reasoning / thinking token output multiplier",
+      "type": "number",
+      "defaultValue": 1,
+      "defaultNote": "1x for standard models; 3x-8x for reasoning models"
+    },
+    {
+      "key": "monthly_revenue_or_budget",
+      "label": "Monthly product revenue or AI budget cap",
+      "type": "number",
+      "critical": false,
+      "hint": "Optional: e.g. 15000"
+    },
+    {
+      "key": "currency",
+      "label": "Currency code",
+      "type": "string",
+      "defaultValue": "USD",
+      "defaultNote": "Default USD"
+    }
+  ],
+  "metrics": [
+    {
+      "key": "currency",
+      "expr": "inputs.currency"
+    },
+    {
+      "key": "monthly_requests",
+      "hidden": true,
+      "when": "daily_requests != null && daily_requests > 0",
+      "expr": "daily_requests * 30"
+    },
+    {
+      "key": "retry_factor",
+      "hidden": true,
+      "expr": "1 + clamp(retry_rate_pct, 0, 200) / 100"
+    },
+    {
+      "key": "eff_reasoning_mult",
+      "hidden": true,
+      "expr": "max(1, reasoning_multiplier)"
+    },
+    {
+      "key": "monthly_input_tokens_m",
+      "when": "monthly_requests != null && avg_input_tokens != null && avg_input_tokens >= 0",
+      "expr": "(monthly_requests * avg_input_tokens * retry_factor) / 1000000",
+      "round": 2
+    },
+    {
+      "key": "monthly_output_tokens_m",
+      "when": "monthly_requests != null && avg_output_tokens != null && avg_output_tokens >= 0",
+      "expr": "(monthly_requests * avg_output_tokens * eff_reasoning_mult * retry_factor) / 1000000",
+      "round": 2
+    },
+    {
+      "key": "monthly_input_cost",
+      "hidden": true,
+      "when": "monthly_input_tokens_m != null && input_price_per_1m != null && input_price_per_1m >= 0",
+      "expr": "monthly_input_tokens_m * input_price_per_1m * (1 - (clamp(cache_hit_pct, 0, 100) / 100) * 0.75)"
+    },
+    {
+      "key": "monthly_output_cost",
+      "hidden": true,
+      "when": "monthly_output_tokens_m != null && output_price_per_1m != null && output_price_per_1m >= 0",
+      "expr": "monthly_output_tokens_m * output_price_per_1m"
+    },
+    {
+      "key": "monthly_api_cost",
+      "when": "monthly_input_cost != null && monthly_output_cost != null",
+      "expr": "monthly_input_cost + monthly_output_cost",
+      "round": 2
+    },
+    {
+      "key": "annual_api_cost",
+      "when": "monthly_api_cost != null",
+      "expr": "monthly_api_cost * 12",
+      "round": 2
+    },
+    {
+      "key": "cost_per_1k_requests",
+      "when": "monthly_api_cost != null && monthly_requests > 0",
+      "expr": "(monthly_api_cost / monthly_requests) * 1000",
+      "round": 3
+    },
+    {
+      "key": "output_cost_share_pct",
+      "when": "monthly_api_cost != null && monthly_api_cost > 0",
+      "expr": "(monthly_output_cost / monthly_api_cost) * 100",
+      "round": 1
+    },
+    {
+      "key": "api_cost_pct_of_budget",
+      "when": "monthly_api_cost != null && monthly_revenue_or_budget != null && monthly_revenue_or_budget > 0",
+      "expr": "(monthly_api_cost / monthly_revenue_or_budget) * 100",
+      "round": 1
+    }
+  ],
+  "notes": [
+    {
+      "when": "monthly_api_cost != null",
+      "text": "Models 30-day volume, {{retry_rate_pct}}% retry overhead, {{reasoning_multiplier}}x output multiplier, and 75% discount on cached input tokens."
+    }
+  ],
+  "thresholds": [
+    {
+      "id": "budget-margin-killer",
+      "severity": "RED",
+      "label": "API Spend Exceeds 25% of Revenue/Budget",
+      "penalty": 3.0,
+      "scoreCap": 4.5,
+      "ruleText": "If api_cost_pct_of_budget > 25%, deduct 3.0 pts (inference bill destroys gross margin or blows budget).",
+      "condition": "api_cost_pct_of_budget > 25",
+      "detail": "API bill ({{currency}} {{monthly_api_cost}}/mo) eats {{api_cost_pct_of_budget}}% of {{currency}} {{monthly_revenue_or_budget}} budget."
+    },
+    {
+      "id": "output-token-dominance",
+      "severity": "RED",
+      "label": "Runaway Output-Token Cost Dominance",
+      "penalty": 2.0,
+      "ruleText": "If output_cost_share_pct > 70%, deduct 2.0 pts (verbose outputs or reasoning tokens dominate bill).",
+      "condition": "output_cost_share_pct > 70",
+      "detail": "Outputs drive {{output_cost_share_pct}}% of spend ({{monthly_output_tokens_m}}M out/mo at {{reasoning_multiplier}}x)."
+    },
+    {
+      "id": "high-retry-waste",
+      "severity": "RED",
+      "label": "Excessive Retry & Fallback Waste",
+      "penalty": 2.0,
+      "ruleText": "If retry_rate_pct > 15%, deduct 2.0 pts (retries and schema failures burn silent token tax).",
+      "when": "daily_requests != null && daily_requests > 0",
+      "condition": "retry_rate_pct > 15",
+      "detail": "{{retry_rate_pct}}% retry rate burns silent token tax on failed calls."
+    },
+    {
+      "id": "uncached-prompt-spend",
+      "severity": "YELLOW",
+      "label": "Uncached Repeated Prompt Spend",
+      "penalty": 1.5,
+      "ruleText": "If cache_hit_pct < 20% with avg_input_tokens >= 1500 and >= 50M input tokens/mo, deduct 1.5 pts (missed prompt caching).",
+      "when": "monthly_input_tokens_m != null && monthly_api_cost != null",
+      "condition": "cache_hit_pct < 20 && avg_input_tokens >= 1500 && monthly_input_tokens_m >= 50",
+      "detail": "{{cache_hit_pct}}% cache hits on {{monthly_input_tokens_m}}M input tokens/mo ({{avg_input_tokens}} tok/req)."
+    },
+    {
+      "id": "high-reasoning-multiplier",
+      "severity": "YELLOW",
+      "label": "Hidden Reasoning-Token Multiplier",
+      "penalty": 1.5,
+      "ruleText": "If reasoning_multiplier > 3, deduct 1.5 pts (hidden thinking tokens multiply bill and latency).",
+      "when": "daily_requests != null && daily_requests > 0",
+      "condition": "reasoning_multiplier > 3",
+      "detail": "{{reasoning_multiplier}}x reasoning multiplier inflates output to {{monthly_output_tokens_m}}M tok/mo."
+    }
+  ],
+  "blindSpots": [
+    "Multi-turn chat history causes quadratic input-token bloat without compaction",
+    "Long-context >128k/200k pricing cliffs and autonomous agent tool-call loops",
+    "Peak 429/529 fallbacks silently routing traffic to pricier backup models"
+  ]
+}

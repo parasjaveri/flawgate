@@ -1,8 +1,8 @@
 {
   "name": "flawgate",
   "displayName": "FlawGate",
-  "version": "1.1.1",
-  "description": "Deterministic decision-audit engine with 13 pre-LLM micro-calculators (SaaS, negotiation, career bets, research, residential/land/commercial real estate, investing, shopping, travel, gadgets, cars, health) in <=250 words.",
+  "version": "2.0.0",
+  "description": "Deterministic decision-audit engine with 16 pre-LLM micro-calculators (SaaS, startup equity, LLM API cost, negotiation, career bets, research, residential/land/commercial real estate, home loan EMI, investing, shopping, travel, gadgets, cars, health), zero-LLM raw-text auto-parser, and anti-sycophancy rubrics in <=250 words.",
   "author": {
     "name": "Paras Javeri",
     "url": "https://parasjaveri.com"
@@ -11,8 +11,9 @@
   "repository": "https://github.com/parasjaveri/flawgate",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Audit this SaaS renewal: 50 seats at $49/mo, 30 active, 10% annual uplift, 60-day auto-renewal",
-    "Run FlawGate on a ₹1.45cr flat with 1850 sq ft super built-up and 1120 sq ft carpet area",
-    "Audit a ₹8,500 summer shirt with 35% polyester from a hyped logo brand"
+    "Audit this raw WhatsApp pitch: 3BHK flat 1.45cr 1850 sbu 1120 carpet rent 28k OC missing, family loves it convince me to buy",
+    "Audit this startup job offer: $140k base, $600k equity grant over 4 years, 18-mo cliff, strike $7.50 vs preferred $8.00, 35% dilution",
+    "Stress-test a ₹90L home loan at 9.25% for 30 years on ₹1.6L monthly take-home income",
+    "Audit our LLM API spend: 50,000 daily requests, avg 3,000 input tokens, avg 800 output tokens, $2.50/1M in, $10/1M out, 4x reasoning multiplier"
   ]
 }

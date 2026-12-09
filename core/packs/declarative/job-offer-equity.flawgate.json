@@ -1,0 +1,269 @@
+{
+  "$schema": "../../../schemas/flawgate-pack.schema.json",
+  "schemaVersion": "1.0",
+  "id": "job-offer-equity",
+  "version": "1.0.0",
+  "name": "Startup Job Offer & Equity Audit",
+  "category": "dev-founder",
+  "tagline": "Post-tax cash, dilution- & exit-adjusted equity reality check, option spread, and cliff traps.",
+  "summary": "Deterministic compensation audit separating guaranteed post-tax cash from illiquid paper equity, dilution haircuts, and underwater option spreads.",
+  "keywords": [
+    "job offer",
+    "equity",
+    "startup offer",
+    "stock options",
+    "rsu",
+    "iso",
+    "nso",
+    "409a",
+    "vesting",
+    "cliff",
+    "dilution",
+    "compensation",
+    "total comp",
+    "strike price"
+  ],
+  "maxOutputWords": 250,
+  "archetypes": {
+    "optimizer": "Ex-Staff Recruiter & Comp Negotiator",
+    "verifier": "Startup Equity & Tax Attorney",
+    "skeptic": "Venture Portfolio Risk Underwriter"
+  },
+  "inputs": [
+    {
+      "key": "base_salary",
+      "label": "Annual base salary",
+      "type": "number",
+      "critical": true,
+      "hint": "e.g. 180000"
+    },
+    {
+      "key": "bonus",
+      "label": "Annual cash bonus",
+      "type": "number",
+      "defaultValue": 0,
+      "defaultNote": "Assumed 0 unless guaranteed or target bonus stated"
+    },
+    {
+      "key": "grant_value",
+      "label": "Headline total equity grant value",
+      "type": "number",
+      "critical": false,
+      "hint": "e.g. 400000 (or supply grant_shares + preferred_price)"
+    },
+    {
+      "key": "grant_shares",
+      "label": "Total options or shares granted",
+      "type": "number",
+      "critical": false,
+      "hint": "e.g. 50000"
+    },
+    {
+      "key": "company_valuation",
+      "label": "Latest post-money company valuation",
+      "type": "number",
+      "critical": false,
+      "hint": "e.g. 100000000 or 100m"
+    },
+    {
+      "key": "strike_price",
+      "label": "409A option strike price per share",
+      "type": "number",
+      "critical": false,
+      "hint": "e.g. 3.50"
+    },
+    {
+      "key": "preferred_price",
+      "label": "Latest investor preferred share price",
+      "type": "number",
+      "critical": false,
+      "hint": "e.g. 8.00"
+    },
+    {
+      "key": "vesting_years",
+      "label": "Vesting schedule duration (years)",
+      "type": "number",
+      "defaultValue": 4,
+      "defaultNote": "Standard 4-year vesting schedule"
+    },
+    {
+      "key": "cliff_months",
+      "label": "Initial vesting cliff (months)",
+      "type": "number",
+      "defaultValue": 12,
+      "defaultNote": "Standard 12-month cliff"
+    },
+    {
+      "key": "est_dilution_pct",
+      "label": "Estimated future funding dilution %",
+      "type": "number",
+      "defaultValue": 25,
+      "defaultNote": "Conservative 25% future dilution assumption"
+    },
+    {
+      "key": "tax_rate_pct",
+      "label": "Effective cash income tax rate %",
+      "type": "number",
+      "defaultValue": 30,
+      "defaultNote": "Default 30% effective income tax rate"
+    },
+    {
+      "key": "exit_probability_pct",
+      "label": "Probability of meaningful liquidity exit %",
+      "type": "number",
+      "defaultValue": 25,
+      "defaultNote": "25% venture base-rate liquidity probability"
+    },
+    {
+      "key": "liquidation_pref_disclosed",
+      "label": "Liquidation preference & cap table disclosed?",
+      "type": "boolean",
+      "critical": false,
+      "hint": "true or false"
+    },
+    {
+      "key": "currency",
+      "label": "Currency code",
+      "type": "string",
+      "defaultValue": "USD",
+      "defaultNote": "Default USD"
+    }
+  ],
+  "metrics": [
+    {
+      "key": "currency",
+      "expr": "inputs.currency"
+    },
+    {
+      "key": "annual_cash",
+      "when": "base_salary != null && base_salary >= 0",
+      "expr": "base_salary + (bonus != null ? bonus : 0)",
+      "round": 0
+    },
+    {
+      "key": "post_tax_cash",
+      "when": "annual_cash != null",
+      "expr": "annual_cash * (1 - clamp(tax_rate_pct, 0, 70) / 100)",
+      "round": 0
+    },
+    {
+      "key": "total_paper_grant",
+      "hidden": true,
+      "expr": "grant_value != null && grant_value >= 0 ? grant_value : (grant_shares != null && grant_shares > 0 && preferred_price != null && preferred_price >= 0 ? grant_shares * preferred_price : null)"
+    },
+    {
+      "key": "option_spread_pct",
+      "when": "preferred_price != null && preferred_price > 0 && strike_price != null && strike_price >= 0",
+      "expr": "((preferred_price - strike_price) / preferred_price) * 100",
+      "round": 1
+    },
+    {
+      "key": "spread_factor",
+      "hidden": true,
+      "expr": "option_spread_pct != null ? clamp(option_spread_pct / 100, 0, 1) : 1"
+    },
+    {
+      "key": "paper_annual_equity",
+      "when": "total_paper_grant != null && vesting_years != null && vesting_years > 0",
+      "expr": "total_paper_grant / vesting_years",
+      "round": 0
+    },
+    {
+      "key": "dilution_haircut_value",
+      "when": "total_paper_grant != null",
+      "expr": "total_paper_grant * (clamp(est_dilution_pct, 0, 95) / 100)",
+      "round": 0
+    },
+    {
+      "key": "risk_adjusted_annual_equity",
+      "when": "paper_annual_equity != null",
+      "expr": "paper_annual_equity * spread_factor * (1 - clamp(est_dilution_pct, 0, 95) / 100) * (clamp(exit_probability_pct, 0, 100) / 100)",
+      "round": 0
+    },
+    {
+      "key": "effective_total_comp",
+      "when": "annual_cash != null",
+      "expr": "annual_cash + (risk_adjusted_annual_equity != null ? risk_adjusted_annual_equity : 0)",
+      "round": 0
+    },
+    {
+      "key": "headline_total_comp",
+      "hidden": true,
+      "when": "annual_cash != null",
+      "expr": "annual_cash + (paper_annual_equity != null ? paper_annual_equity : 0)"
+    },
+    {
+      "key": "equity_share_of_comp_pct",
+      "when": "annual_cash != null && paper_annual_equity != null && headline_total_comp > 0",
+      "expr": "(paper_annual_equity / headline_total_comp) * 100",
+      "round": 1
+    },
+    {
+      "key": "ownership_pct",
+      "when": "total_paper_grant != null && company_valuation != null && company_valuation > 0",
+      "expr": "(total_paper_grant / company_valuation) * 100",
+      "round": 4
+    }
+  ],
+  "notes": [
+    {
+      "when": "risk_adjusted_annual_equity != null",
+      "text": "Risk-adjusted equity applies spread, {{est_dilution_pct}}% dilution, and {{exit_probability_pct}}% exit probability."
+    }
+  ],
+  "thresholds": [
+    {
+      "id": "underwater-or-narrow-spread",
+      "severity": "RED",
+      "label": "Underwater or Razor-Thin Option Spread",
+      "penalty": 3.0,
+      "scoreCap": 5,
+      "ruleText": "If option_spread_pct <= 15% (or strike_price >= preferred_price), deduct 3.0 pts (minimal/zero intrinsic spread).",
+      "condition": "option_spread_pct <= 15",
+      "detail": "Spread {{option_spread_pct}}% (strike {{currency}} {{strike_price}} vs pref {{currency}} {{preferred_price}})."
+    },
+    {
+      "id": "high-paper-equity-gamble",
+      "severity": "RED",
+      "label": "High Paper-Equity Concentration",
+      "penalty": 2.5,
+      "ruleText": "If equity_share_of_comp_pct > 40%, deduct 2.5 pts (over-reliant on illiquid paper comp).",
+      "condition": "equity_share_of_comp_pct > 40",
+      "detail": "{{equity_share_of_comp_pct}}% comp in paper equity ({{currency}} {{paper_annual_equity}}/yr -> {{currency}} {{risk_adjusted_annual_equity}}/yr adj)."
+    },
+    {
+      "id": "high-dilution-exposure",
+      "severity": "YELLOW",
+      "label": "Severe Future Dilution Haircut",
+      "penalty": 1.5,
+      "ruleText": "If est_dilution_pct > 30%, deduct 1.5 pts (heavy downstream dilution drag).",
+      "when": "paper_annual_equity != null && paper_annual_equity > 0",
+      "condition": "est_dilution_pct > 30",
+      "detail": "{{est_dilution_pct}}% dilution cuts {{currency}} {{dilution_haircut_value}} off grant."
+    },
+    {
+      "id": "excessive-cliff-trap",
+      "severity": "YELLOW",
+      "label": "Extended Vesting Cliff Trap",
+      "penalty": 1.5,
+      "ruleText": "If cliff_months > 12, deduct 1.5 pts (non-standard cliff raises zero-vest exit risk).",
+      "condition": "cliff_months > 12",
+      "detail": "{{cliff_months}}-mo cliff (>12mo norm) forfeits 100% on early exit."
+    },
+    {
+      "id": "missing-409a-or-liq-pref",
+      "severity": "YELLOW",
+      "label": "Missing 409A / Liquidation Pref Disclosure",
+      "penalty": 1.5,
+      "ruleText": "If equity grant omits 409A strike price, preferred price, or liquidation pref terms, deduct 1.5 pts (blind valuation risk).",
+      "when": "paper_annual_equity != null && paper_annual_equity > 0",
+      "condition": "strike_price == null || preferred_price == null || (liquidation_pref_disclosed != null && liquidation_pref_disclosed == false)",
+      "detail": "Missing 409A strike, preferred price, or liquidation pref terms."
+    }
+  ],
+  "blindSpots": [
+    "90-day post-termination exercise window (PTEW) vs 7-10 yr window & AMT exercise tax",
+    "Participating preferred or >1x liquidation pref stack wiping out common shares",
+    "ROFR transfer blocks & single vs double-trigger acquisition acceleration"
+  ]
+}
