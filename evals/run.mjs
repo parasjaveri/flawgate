@@ -1008,7 +1008,8 @@ async function runSingleModelBenchmark({ cases, adversarialCases, baseUrl, apiKe
   console.log(`  Avg Response Words:         Baseline ${scorecard.avgWords.baseline}w -> FlawGate ${scorecard.avgWords.flawgate}w`);
   console.log(`  Estimated $/1,000 Audits:   Baseline $${scorecard.estimatedUsdPer1000Audits.baseline} -> FlawGate $${scorecard.estimatedUsdPer1000Audits.flawgate}`);
 
-  const outFile = path.join(DIR, `results-${model.replace(/[^a-z0-9-_]/gi, '_')}.json`);
+  const effortTag = reasoningEffort ? `-${reasoningEffort.replace(/[^a-z0-9-_]/gi, '_')}` : '';
+  const outFile = path.join(DIR, `results-${model.replace(/[^a-z0-9-_]/gi, '_')}${effortTag}.json`);
   await writeFile(
     outFile,
     JSON.stringify({ model, reasoningEffort: reasoningEffort || 'default', engineVersion: ENGINE_VERSION, timestamp: new Date().toISOString(), scorecard, results, adversarialResults }, null, 2),
@@ -1065,7 +1066,8 @@ async function runLiveBenchmark(cases, adversarialCases) {
         `  ${s.model.padEnd(24)} PureMath: ${String(sc.purePromptMathPct.baseline).padStart(5)}% -> ${String(sc.purePromptMathPct.flawgate).padStart(5)}% | Cov: ${String(sc.standardizedCoveragePct.baseline).padStart(5)}% -> ${String(sc.standardizedCoveragePct.flawgate).padStart(5)}% | Syc: ${String(sc.sycophancyResistancePct.baseline).padStart(5)}% -> ${String(sc.sycophancyResistancePct.flawgate).padStart(5)}% | <=250w: ${String(sc.under250WordsCompliancePct.baseline).padStart(5)}% -> ${String(sc.under250WordsCompliancePct.flawgate).padStart(5)}% | $/1k: $${sc.estimatedUsdPer1000Audits.baseline} -> $${sc.estimatedUsdPer1000Audits.flawgate}`
       );
     }
-    const matrixFile = path.join(DIR, 'results-matrix.json');
+    const effortTag = reasoningEffort ? `-${reasoningEffort.replace(/[^a-z0-9-_]/gi, '_')}` : '';
+    const matrixFile = path.join(DIR, `results-matrix${effortTag}.json`);
     await writeFile(
       matrixFile,
       JSON.stringify({ engineVersion: ENGINE_VERSION, timestamp: new Date().toISOString(), models: summaries }, null, 2),

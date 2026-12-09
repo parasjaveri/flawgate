@@ -1,8 +1,7 @@
 {
   "mcpServers": {
-    "flawgate_mcp": {
-      "command": "npx",
-      "args": ["-y", "flawgate@latest", "mcp"]
+    "flawgate": {
+      "url": "https://flawgate-mcp.parasjaveri.workers.dev/mcp"
     }
   }
 }
