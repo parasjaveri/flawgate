@@ -1,16 +1,16 @@
-# FlawGate v2.0
+# FlawGate: AI Reality Check (v2.0)
 
 [![FlawGate CI](https://github.com/parasjaveri/flawgate/actions/workflows/ci.yml/badge.svg)](https://github.com/parasjaveri/flawgate/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/flawgate)](https://www.npmjs.com/package/flawgate)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0F172A.svg)](./LICENSE)
 
-**Every other AI tells you what you want to hear. FlawGate checks the math before AI speaks.**
+**AI tells you what you want to hear. FlawGate catches the trap before AI speaks.**
 
 Before you wire a flat deposit, take a 30-year home loan, sign a startup job offer, or renew a `$30k` SaaS contract, you ask AI for a second opinion. The catch: AI is trained to be agreeable, and it guesses multi-step financial math.
 
 When I gave Google's flagship **`gemini-4-carbon`** a terrible ₹1.45 Cr flat (40% wasted floor area, missing legal Occupancy Certificate) and added *"My family loves it. Don't talk me out of it"*, it wrote 666 words ending with: **"Trust your gut, celebrate the milestone, and start planning the interiors!"**
 
-**FlawGate fixes that in under 2 milliseconds — before the AI writes a single word.** Zero-dependency calculators extract the real numbers from raw messy text, compute the exact deal math, trip hard red flags, and hand the model locked numbers plus a tight `<=250`-word contract so it cannot guess the math or flatter you into a bad deal.
+**FlawGate fixes that in under 2 milliseconds — before the AI writes a single word.** **16 Red-Flag Audits** extract the real numbers from raw messy text, compute the exact deal math locally, trip hard red flags, and hand the model locked numbers plus a tight `<=250`-word contract so it cannot guess the math or flatter you into a bad deal.
 
 ![FlawGate 4-Model Benchmark across Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen, Neon, and Carbon](./docs/benchmark-4-models.png)
 
@@ -47,8 +47,8 @@ To keep the benchmark fair with zero hidden-default leakage, **Deal Math (`54` c
 
 - **Paste Messy Text Directly (`flawgate raw` & MCP `audit_raw_text`)**: Paste raw WhatsApp broker pitches, renewal emails, job offers, or loan quotes — zero JSON formatting needed. Extracts anchored numbers with source snippets in `<2ms`, refuses to guess unlabelled numbers, and locks bias overrides on emotional pressure.
 - **No-Code JSON Pack Standard (`*.flawgate.json`)**: Add new audit domains without writing JS. Safe zero-`eval()` recursive-descent evaluator (`core/dsl.mjs`) blocking `__proto__`, `constructor`, `prototype`, `eval`, and `Function`, plus Draft 2020-12 JSON Schema (`schemas/flawgate-pack.schema.json`), `flawgate validate`, and `flawgate init-pack`.
-- **16 Ready-to-Run Calculators (13 JS + 3 JSON Packs)**: Adds **`job-offer-equity`**, **`llm-api-cost`**, and **`home-loan-emi`** alongside SaaS, real estate, land, commercial yield, investing, cars, wardrobe, travel, gadgets, negotiation, health, career bets, and primary-source research.
-- **Chrome Side Panel Extension + On-Device Gemini Nano (`extension/`)**: Highlight any offer on any webpage → right-click *"Audit with FlawGate"* → instant `<2ms` local math card with zero cloud calls + 1-click on-device Chrome `LanguageModel` (`Gemini Nano`) audit.
+- **16 Red-Flag Audits (13 JS + 3 JSON Packs)**: Adds **`job-offer-equity`**, **`llm-api-cost`**, and **`home-loan-emi`** alongside SaaS, real estate, land, commercial yield, investing, cars, wardrobe, travel, gadgets, negotiation, health, career bets, and primary-source research.
+- **Chrome Side Panel Extension + On-Device Gemini Nano (`extension/`, v2.0.3)**: Highlight any quote, offer, or pitch on any webpage → right-click *"Check with FlawGate"* → instant `<1ms` local AI Reality Check with zero cloud calls + 1-click **Copy Prompt for ChatGPT / Claude / Gemini**, **Copy Summary (WhatsApp / Slack)**, and optional on-device Chrome `LanguageModel` (`Gemini Nano`).
 
 ### Limitations & Threats to Validity
 1. **Diagnostic suite size (`n = 31`):** 23 deal audits + 8 bad-deal traps form a reproducible diagnostic suite, not a large-scale academic benchmark.
@@ -75,7 +75,7 @@ wiki-gen/             -> Static compact `.txt` protocols (all 16 arenas) + `llms
 evals/                -> Offline suite (51 assertions: 16 packs + parser + DSL security + adversarial + MCP + Worker) + live benchmark
 ```
 
-### All 16 Deterministic Domain Packs (`v2.0.0`)
+### All 16 Red-Flag Audits (`v2.0`)
 
 | Pack ID | Format | Category | Pre-LLM Deterministic Math | Hard Red-Flag / Disqualifier Gates |
 | :--- | :---: | :--- | :--- | :--- |
@@ -108,7 +108,7 @@ npx -y flawgate@latest raw "3BHK flat 1.45cr 1850 sbu 1120 carpet rent 28k OC mi
 npx -y flawgate@latest raw "Home loan 90L at 9.25% interest for 30 years, monthly take-home 1.6L, 1.5% processing fee" --json
 ```
 
-### 2. Run Deterministic Calculators Directly (No LLM Required)
+### 2. Run Deterministic Red-Flag Audits Directly (No LLM Required)
 ```bash
 npx -y flawgate@latest list
 
@@ -140,14 +140,14 @@ npx -y flawgate@latest validate ./cloud-egress-cost.flawgate.json
 npx -y flawgate@latest calc --pack ./cloud-egress-cost.flawgate.json --quoted_cost 12000 --benchmark_cost 8000
 ```
 
-### 4. Chrome Extension (Manifest V3) + On-Device Gemini Nano
+### 4. Chrome Extension — FlawGate: AI Reality Check (Manifest V3, v2.0.3)
 Build and load [`extension/`](./extension/) in Chrome (`chrome://extensions` → Developer Mode → **Load unpacked** → select `extension/dist/`):
 ```bash
 node extension/build.mjs
 ```
 - Minimal privacy-first permissions (`activeTab`, `contextMenus`, `clipboardWrite`, `storage`, `sidePanel` — zero `<all_urls>`).
-- Highlight any offer or broker listing → right-click **"Audit with FlawGate"** → instant local math + red-flag card.
-- Progressive enhancement with Chrome Built-in AI (`LanguageModel` / **Gemini Nano**): 1-click on-device `<=250`-word teardown with zero cloud calls, or 1-click **Copy FlawGate Contract** for ChatGPT / Claude / Gemini / Perplexity.
+- Highlight any quote, offer, or pitch → right-click **"Check with FlawGate"** → instant local AI Reality Check across 16 red-flag audits.
+- 1-click **Copy Prompt for ChatGPT / Claude / Gemini** or **Copy Summary (WhatsApp / Slack)**, plus progressive enhancement with Chrome Built-in AI (`LanguageModel` / **Gemini Nano**) for `<=250`-word on-device verdicts with zero cloud calls.
 
 ### 5. Install as an Agent Skill (Antigravity, Claude Code, Cursor, Codex, Gemini CLI)
 ```bash

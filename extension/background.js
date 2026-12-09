@@ -1,7 +1,7 @@
 /**
  * FlawGate MV3 Background Service Worker (`extension/background.js`)
  * Privacy-first: zero host permissions, zero network calls, zero persistent global state.
- * - Registers right-click context menu: "Check deal with FlawGate" on text selections.
+ * - Registers right-click context menu: "Check with FlawGate" on text selections.
  * - Saves selection metadata to chrome.storage.session (fallback: chrome.storage.local).
  * - Opens the Chrome Side Panel on context menu click and extension toolbar click.
  */
@@ -48,7 +48,7 @@ async function registerContextMenus() {
     await chrome.contextMenus.removeAll();
     chrome.contextMenus.create({
       id: MENU_ID,
-      title: 'Check deal with FlawGate',
+      title: 'Check with FlawGate',
       contexts: ['selection'],
     });
   } catch (err) {

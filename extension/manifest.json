@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "FlawGate: Deal & Math Checker",
+  "name": "FlawGate: AI Reality Check",
   "short_name": "FlawGate",
-  "version": "2.0.1",
-  "description": "Highlight any quote, renewal, job offer, or listing. FlawGate checks the math and red flags locally before AI speaks.",
+  "version": "2.0.3",
+  "description": "Highlight any quote, offer, or pitch. FlawGate runs 16 red-flag audits locally to catch traps before AI speaks.",
   "permissions": [
     "activeTab",
     "contextMenus",
@@ -12,7 +12,7 @@
     "sidePanel"
   ],
   "action": {
-    "default_title": "Check a deal with FlawGate",
+    "default_title": "Run a FlawGate AI Reality Check",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",
