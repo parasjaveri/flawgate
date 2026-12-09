@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.parasjaveri/flawgate",
-  "title": "FlawGate — Deterministic Decision-Audit Engine",
-  "description": "Deterministic pre-LLM execution layer, 16 zero-dependency calculators, zero-LLM raw-text parser, declarative JSON pack DSL, and <=250-word anti-sycophancy contracts for budget and frontier AI models.",
+  "title": "FlawGate — Check the Math Before AI Speaks",
+  "description": "Every other AI tells you what you want to hear. FlawGate runs 16 zero-dependency deal calculators and red-flag checks before AI speaks — CLI, Remote MCP, JSON Pack DSL & Chrome + Gemini Nano.",
   "version": "2.0.1",
   "websiteUrl": "https://parasjaveri.com/flawgate/",
   "repository": {

@@ -2,7 +2,7 @@
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
   "version": "2.0.1",
-  "description": "Deterministic pre-LLM execution layer, 16 zero-dependency calculators, zero-LLM text parser, zero-eval JSON pack DSL, and anti-sycophancy MCP/CLI contracts for budget and frontier AI models.",
+  "description": "Every other AI tells you what you want to hear. FlawGate checks the math before AI speaks — 16 zero-dependency calculators, raw text parser, JSON pack DSL, Remote MCP, Agent Skill & Chrome + Gemini Nano.",
   "type": "module",
   "license": "MIT",
   "author": {
