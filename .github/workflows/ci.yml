@@ -1,0 +1,25 @@
+name: FlawGate CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Syntax check all ESM modules
+        run: npm run check
+      - name: Run 51 offline deterministic, parser, DSL security, MCP & Worker assertions
+        run: npm test
+      - name: Build static wiki protocols
+        run: npm run wiki:build
