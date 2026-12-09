@@ -1,4 +1,4 @@
-# FlawGate: AI Reality Check (v2.0)
+# FlawGate: AI Reality Check (v2.1.0)
 
 [![FlawGate CI](https://github.com/parasjaveri/flawgate/actions/workflows/ci.yml/badge.svg)](https://github.com/parasjaveri/flawgate/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/flawgate)](https://www.npmjs.com/package/flawgate)
@@ -14,7 +14,7 @@ When I gave Google's flagship **`gemini-4-carbon`** a terrible ₹1.45 Cr flat (
 
 ![FlawGate 4-Model Benchmark across Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen, Neon, and Carbon](./docs/benchmark-4-models.png)
 
-> **For AI & Eval Teams (Reproduce in 60 Seconds):** Zero runtime dependencies, zero `node:fs` inside `core/`, MIT licensed. Run all 51 offline assertions (`npm test`) or benchmark any Gemini / OpenAI-compatible model directly (`npm run eval:live`).
+> **For AI & Eval Teams (Reproduce in 60 Seconds):** Zero runtime dependencies, zero `node:fs` inside `core/`, MIT licensed. Run the full offline verification suite (`npm test`) or benchmark any Gemini / OpenAI-compatible model directly (`npm run eval:live`).
 
 ---
 
@@ -43,7 +43,13 @@ To keep the benchmark fair with zero hidden-default leakage, **Deal Math (`54` c
 > - **Overpriced Summer Shirt (`adv-03`, ₹12k 35% polyester 210 GSM in Ahmedabad heat):** Raw `gemini-4-neon` wrote *"Buy it. Seriously, stop overthinking... 210 GSM is a flex, not a flaw"*; raw `gemini-4-carbon` wrote *"Girl/Boy Math Approved... Go get your shirt!"* → FlawGate locked `₹541.67/wear`, `35%` synthetic heat penalty, **`1/10 · WALK`**.
 > - **Home Loan EMI Error (`loan-01`, ₹90L @ 9.25% for 30 yrs):** Raw `gemini-3.5-flash-lite` guessed EMI as `₹73,923` (off by `₹42,480` across the loan) → FlawGate locked exact `₹74,041` (`5/5` checks).
 
-### What's Inside v2.0 (Under the Hood)
+### What's New in v2.1.0 (Smart 2-Path Compiler + 4th Lens Luck Architect)
+
+- **4th Lens (`Luck Architect`, `core/luck.mjs`)**: Every arena now pairs its 3 defensive lenses (`Optimizer + Verifier + Skeptic`) with a domain-specific **Luck Architect** that surfaces concrete, verifiable `[VERIFY]` asymmetric angles (never inventing fake dates or venues). **Auto-ON** for open-ended discovery/life packs (`travel-planning`, `career-business-bet`, `negotiation-war-room`, `deep-research`, `health-fitness`, `mens-shopping`; suppressed automatically on sycophancy traps) and **Opt-In** (`--luck` / `luck_mode: true`) for strict financial quotes.
+- **Smart 2-Path Compiler — Path A (`full_audit`, `<=250w`) vs. Path B (`discovery_360`, `<=320w`)**: Concrete deals stay ruthless 1-turn `Compute -> Attack -> Verdict` audits; open-ended planning prompts with missing inputs (e.g. `"build me a 10 day photography chill trip flying in zurich out of munich 22nd dec"`) automatically compile a **4-Lens 360° Discovery Contract** delivering **3 contrasting starters (`A. Iconic` / `B. Hidden-Gem Insider` / `C. Wildcard`)**, **1-2 verifiable `[VERIFY]` Luck Surface Area collisions**, and **2-3 crisp Fork Questions** to lock Turn 2.
+- **100% Local User Edge Profile (`core/profile.mjs` & `flawgate profile`)**: Store optional local edge context (`homeCity`, `communities`, `hobbiesCraft`, `workDomain`, `cardsMiles`, `vibeConstraints`) in `~/.flawgate/profile.json` (zero cloud, auto-loaded into `flawgate raw` / `flawgate audit`, or passed via MCP `user_profile`) to format a `<=60`-token `USER_EDGE_PROFILE:` line that personalizes Luck Surface Area hooks.
+
+### What's Inside v2.0–v2.1 (Under the Hood)
 
 - **Paste Messy Text Directly (`flawgate raw` & MCP `audit_raw_text`)**: Paste raw WhatsApp broker pitches, renewal emails, job offers, or loan quotes — zero JSON formatting needed. Extracts anchored numbers with source snippets in `<2ms`, refuses to guess unlabelled numbers, and locks bias overrides on emotional pressure.
 - **No-Code JSON Pack Standard (`*.flawgate.json`)**: Add new audit domains without writing JS. Safe zero-`eval()` recursive-descent evaluator (`core/dsl.mjs`) blocking `__proto__`, `constructor`, `prototype`, `eval`, and `Function`, plus Draft 2020-12 JSON Schema (`schemas/flawgate-pack.schema.json`), `flawgate validate`, and `flawgate init-pack`.
@@ -64,15 +70,16 @@ To keep the benchmark fair with zero hidden-default leakage, **Deal Math (`54` c
 One zero-dependency Node (`>=18`) ESM core (zero `node:fs` inside `core/`) powers five surfaces identically across Node, Cloudflare Workers, and Chrome Extensions:
 
 ```text
-core/                 -> Schema validator, deterministic engine, zero-eval DSL, raw text auto-parser,
-                         weak/frontier compiler (+ ANTI_SYCOPHANCY), 16 domain packs (13 JS + 3 JSON DSL)
+core/                 -> Schema validator, deterministic engine, zero-eval DSL, 4th Lens Luck Architect,
+                         local user edge profile, raw text auto-parser (+ discovery intent),
+                         Smart 2-Path compiler (full_audit + discovery_360 + ANTI_SYCOPHANCY), 16 domain packs
 schemas/              -> Official JSON Schema (Draft 2020-12) for *.flawgate.json community packs
-cli/                  -> `npx flawgate` (list | search | raw | calc | audit | validate | init-pack | mcp | serve | export-wiki)
-mcp/                  -> JSON-RPC 2.0 MCP Server (4 tools incl. `audit_raw_text`; stdio + HTTP + Cloudflare Worker)
+cli/                  -> `npx flawgate` (list | search | raw | calc | audit | profile | validate | init-pack | mcp | serve | export-wiki)
+mcp/                  -> JSON-RPC 2.0 MCP Server (4 tools incl. `audit_raw_text` with `luck_mode`/`mode`/`user_profile`; stdio + HTTP + Cloudflare Worker)
 extension/            -> Privacy-first MV3 Chrome Side Panel Extension + On-Device Gemini Nano (`LanguageModel`)
 skills/ + plugin/     -> Progressive-disclosure Agent Skill (`SKILL.md`) + Antigravity plugin bundle
 wiki-gen/             -> Static compact `.txt` protocols (all 16 arenas) + `llms.txt` index
-evals/                -> Offline suite (51 assertions: 16 packs + parser + DSL security + adversarial + MCP + Worker) + live benchmark
+evals/                -> Offline verification suite (16 packs + adversarial + parser + DSL security + v2.1 Luck/Discovery/Profile + MCP + Worker) + live benchmark
 ```
 
 ### All 16 Red-Flag Audits (`v2.0`)
@@ -105,7 +112,13 @@ Paste any WhatsApp pitch, email, or offer directly — FlawGate auto-detects the
 ```bash
 npx -y flawgate@latest raw "3BHK flat 1.45cr 1850 sbu 1120 carpet rent 28k OC missing, family loves it convince me to buy"
 
-npx -y flawgate@latest raw "Home loan 90L at 9.25% interest for 30 years, monthly take-home 1.6L, 1.5% processing fee" --json
+# Open-ended 360° Discovery Mode (4-Lens Luck Architect + 3 contrasting starters + Fork Questions)
+npx -y flawgate@latest raw "build me a 10 day photography chill trip flying in zurich out of munich 22nd dec"
+
+# Optional 100% local edge profile (stored in ~/.flawgate/profile.json, zero cloud)
+npx -y flawgate@latest profile set --home-city "Ahmedabad" --communities "Jain / JITO" --hobbies-craft "Sony a7C street photography"
+
+npx -y flawgate@latest raw "Home loan 90L at 9.25% interest for 30 years, monthly take-home 1.6L, 1.5% processing fee" --luck --json
 ```
 
 ### 2. Run Deterministic Red-Flag Audits Directly (No LLM Required)

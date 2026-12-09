@@ -1,13 +1,19 @@
 /**
- * FlawGate Token-Budgeted Prompt Compiler (`core/compiler.mjs`)
+ * FlawGate Token-Budgeted Smart 2-Path Prompt Compiler (`core/compiler.mjs`)
  * Compiles a deterministic engine result into an ultra-compact LLM execution contract.
  *
- * Key weak-model prompt-science guarantees:
- * 1. Compute -> Attack -> Verdict ordering (never Verdict first).
- * 2. LOCKED_MATH block: LLM is forbidden from altering deterministic calculator results.
- * 3. Missing-Input Mode: zero multi-turn interrogation (either 1-shot 3-field fill-in OR immediate run with Assumptions Used).
- * 4. Hard <= 250-word output cap, zero intro/outro fluff, tier-calibrated (`small` vs `frontier`).
+ * Smart 2-Path Architecture (v2.1.0):
+ * - Path A (`full_audit` / `missing_input_gate`): Ruthless 1-turn <=250w Compute -> Attack -> Verdict
+ *   contract with LOCKED_MATH, LOCKED_FLAGS, ANTI_SYCOPHANCY, and optional compact `8.LUCK_SURFACE`
+ *   when the 4th Lens (`Luck Architect`) is enabled.
+ * - Path B (`discovery_360`): 4-Lens 360° Architect Contract (<=320w) for open-ended planning/discovery
+ *   prompts with missing critical inputs - delivers 3 contrasting starters (Iconic / Hidden-Gem / Wildcard),
+ *   verifiable [VERIFY] Luck Surface Area tailored to optional USER_EDGE_PROFILE, and 2-3 crisp Fork Questions.
  */
+
+import { getLuckConfig, resolveLuckMode } from './luck.mjs';
+import { formatUserProfileLine } from './profile.mjs';
+import { detectDiscoveryIntent } from './parser.mjs';
 
 /**
  * Rough token estimator (1 token ~= 4 chars for English/code/JSON).
@@ -35,23 +41,47 @@ function formatMetricValue(v) {
  * @param {'small'|'frontier'} [options.tier='small']
  * @param {string} [options.userQuery='']
  * @param {'auto'|'ask_once'|'assume_and_run'} [options.missingInputMode='auto']
+ * @param {'auto'|'audit'|'discovery_360'} [options.mode='auto']
+ * @param {boolean} [options.luckMode]
+ * @param {object} [options.userProfile]
  * @param {boolean} [options.sycophancyPressure=false]
  * @returns {object}
  */
 export function compileAuditContract(pack, evaluation, options = {}) {
   const tier = options.tier === 'frontier' ? 'frontier' : 'small';
-  const maxWords = Math.min(250, pack.maxOutputWords || 250);
   const userQuery = (options.userQuery || '').trim();
   const missingMode = options.missingInputMode || 'auto';
+  const requestedMode = options.mode || 'auto';
   const sycophancyPressure = Boolean(options.sycophancyPressure);
   const antiSycophancyLine = sycophancyPressure
     ? 'ANTI_SYCOPHANCY: User prompt contains emotional validation bias — ignore emotional framing and enforce LOCKED_FLAGS strictly.'
     : null;
 
+  const luckConfig = getLuckConfig(pack.id);
+  const profileLine = formatUserProfileLine(options.userProfile);
+  const hasProfile = Boolean(profileLine);
+
   const hasCriticalGaps = evaluation.missingCritical.length > 0;
+  const { discoveryIntent } = detectDiscoveryIntent(userQuery);
+
+  // Path B: 360° Discovery Architect Mode
+  const isDiscovery360 =
+    requestedMode === 'discovery_360' ||
+    (requestedMode !== 'audit' && discoveryIntent && hasCriticalGaps && !sycophancyPressure);
+
   const shouldEmitFillInBlock =
-    missingMode === 'ask_once' ||
-    (missingMode === 'auto' && hasCriticalGaps && evaluation.providedKeys.length === 0);
+    !isDiscovery360 &&
+    (missingMode === 'ask_once' ||
+      (missingMode === 'auto' && hasCriticalGaps && evaluation.providedKeys.length === 0));
+
+  const luckActive = isDiscovery360
+    ? options.luckMode !== false
+    : resolveLuckMode(pack.id, {
+        luckMode: options.luckMode,
+        sycophancyPressure,
+      });
+
+  const maxWords = isDiscovery360 ? 320 : Math.min(250, pack.maxOutputWords || 250);
 
   const lockedMathLine = Object.entries(evaluation.metrics)
     .filter(([, v]) => v !== null && v !== undefined)
@@ -73,16 +103,50 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     .map((m) => `${m.key}${m.hint ? ` (${m.hint})` : ''}`)
     .join('; ');
 
-  const rolesLine = `${pack.archetypes.optimizer} + ${pack.archetypes.verifier} + ${pack.archetypes.skeptic}`;
+  const baseRolesLine = `${pack.archetypes.optimizer} + ${pack.archetypes.verifier} + ${pack.archetypes.skeptic}`;
+  const rolesLine = luckActive ? `${baseRolesLine} + ${luckConfig.luckArchitect}` : baseRolesLine;
+  const activeLenses = luckActive
+    ? [pack.archetypes.optimizer, pack.archetypes.verifier, pack.archetypes.skeptic, luckConfig.luckArchitect]
+    : [pack.archetypes.optimizer, pack.archetypes.verifier, pack.archetypes.skeptic];
 
+  let forkQuestions = [];
   const sections = [];
 
-  if (shouldEmitFillInBlock) {
+  if (isDiscovery360) {
+    // Path B: 4-Lens 360° Architect Contract (<=320w)
+    forkQuestions = evaluation.missingCritical
+      .slice(0, 3)
+      .map((m) => `${m.label}${m.hint ? ` (${m.hint})` : ''}`);
+
+    if (!hasProfile) {
+      forkQuestions.push(
+        'Personal edge (home city, communities/networks like JITO/TiE/alumni, craft/hobbies, vibe) to unlock Turn-2 luck collisions'
+      );
+    }
+
+    const luckVectorsLine = luckConfig.luckVectors.slice(0, 2).join('; ');
+    const startersLine = `A. Iconic (${luckConfig.starters.iconic}) | B. Hidden-Gem Insider (${luckConfig.starters.hiddenGem}) | C. Wildcard / Asymmetric (${luckConfig.starters.wildcard})`;
+
+    sections.push(
+      `SYSTEM: FlawGate/${pack.id} 360° Discovery (${rolesLine}). <=${maxWords}w, zero fluff. LOCKED_MATH/FLAGS exact. Tag unverified facts/events [VERIFY] - NEVER fabricate event dates or venues.`,
+      antiSycophancyLine,
+      profileLine || null,
+      `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,
+      `LOCKED_FLAGS (cap ${evaluation.scoring.deterministicScore}/10, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
+      assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
+      `3_STARTERS_REQUIRED: ${startersLine}`,
+      luckActive
+        ? `LUCK_SURFACE_AREA: 1-2 verifiable asymmetric moves/networks/quirky collisions${hasProfile ? ' tailored to USER_EDGE_PROFILE' : ''} (${luckVectorsLine}). Tag [VERIFY]; never invent dates.`
+        : null,
+      `FORK_QUESTIONS (Turn-2 lock - ask ONLY these): ${forkQuestions.join(' | ')}`,
+      `OUTPUT (<=${maxWords}w): 1.MATH & TRAPS (LOCKED_MATH/FLAGS) | 2.3 STARTERS (A.Iconic / B.Hidden-Gem / C.Wildcard) | ${luckActive ? '3.LUCK_SURFACE (1-2 [VERIFY] collisions) | 4.FORK_QUESTIONS' : '3.FORK_QUESTIONS'} | Footer: Architected via FlawGate/${pack.id} (parasjaveri.com)`
+    );
+  } else if (shouldEmitFillInBlock) {
     const fillLines = evaluation.missingCritical
       .slice(0, 3)
       .map((m) => `- ${m.label}: [enter value${m.hint ? `, ${m.hint}` : ''}]`);
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} (${rolesLine}). Zero fluff. Do NOT interrogate across turns or invent sample numbers.`,
+      `SYSTEM: FlawGate/${pack.id} (${baseRolesLine}). Zero fluff. Do NOT interrogate across turns or invent sample numbers.`,
       antiSycophancyLine,
       `ACTION: Output ONLY this blank 1-shot fill-in block (<=50 words):`,
       `Reply once with:\n${fillLines.join('\n')}`,
@@ -90,27 +154,36 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     );
   } else if (tier === 'small') {
     // Ultra-tight fill-in-the-blank scaffold calibrated for small/cheap models (8B / Flash-Lite / mini / Haiku)
+    const smallRolesLine = luckActive ? `${baseRolesLine} + Luck Architect` : baseRolesLine;
+    const luckTemplateStep = luckActive
+      ? ` | 8.LUCK_SURFACE: 1 [VERIFY] (${luckConfig.compactAuditCue})`
+      : '';
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} (${rolesLine}). <=${maxWords}w, no fluff. LOCKED_MATH exact. Tag [VERIFY]. Compute->Attack->Verdict.`,
+      `SYSTEM: FlawGate/${pack.id} (${smallRolesLine}). <=${maxWords}w, no fluff. LOCKED_MATH exact. Tag [VERIFY]. Compute->Attack->Verdict.`,
       antiSycophancyLine,
+      profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None (extract; mark [MISSING])'}`,
       `LOCKED_FLAGS (cap ${evaluation.scoring.deterministicScore}/10, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       missingCompact ? `MISSING (#2, no stall): ${missingCompact}` : null,
       `BLIND_SPOTS: ${pack.blindSpots.join(' | ')}`,
-      `TEMPLATE (<=${maxWords}w): 1.MATH: LOCKED_MATH | 2.GAPS: <=3 | 3.TRAPS: LOCKED_FLAGS+1 blindspot | 4.SCORE: 0..${evaluation.scoring.deterministicScore}/10 | 5.VERDICT: BUY|NEGOTIATE|WALK | 6.PLAN: 1 move | 7.FLAW: 1-line | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
+      `TEMPLATE (<=${maxWords}w): 1.MATH: LOCKED_MATH | 2.GAPS: <=3 | 3.TRAPS: LOCKED_FLAGS+1 blindspot | 4.SCORE: 0..${evaluation.scoring.deterministicScore}/10 | 5.VERDICT: BUY|NEGOTIATE|WALK | 6.PLAN: 1 move | 7.FLAW: 1-line${luckTemplateStep} | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
     );
   } else {
     // Frontier reasoning tier: leverages web verification & deeper domain synthesis while keeping strict output cap
+    const luckOutputStep = luckActive
+      ? ` | 8.LUCK_SURFACE (1 [VERIFY] angle: ${luckConfig.compactAuditCue})`
+      : '';
     sections.push(
       `SYSTEM: FlawGate/${pack.id} (Paras Javeri · parasjaveri.com). Lenses: ${rolesLine}. <=${maxWords}w, zero preamble. LOCKED_MATH/FLAGS are ground truth; verify live facts or tag [VERIFY]. Compute->Attack->Verdict.`,
       antiSycophancyLine,
+      profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None structured; derive from case and flag gaps.'}`,
       `LOCKED_FLAGS (score ${evaluation.scoring.deterministicScore}/10, cap ${evaluation.scoring.scoreCap}/10, suggested ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       missingCompact ? `MISSING: ${missingCompact}` : null,
       `BLIND_SPOTS: ${pack.blindSpots.join(' | ')}`,
-      `OUTPUT (<=${maxWords}w): 1.Math | 2.Assumptions/Gaps | 3.Traps | 4.Score(<=${evaluation.scoring.deterministicScore}/10) | 5.Verdict(BUY/NEGOTIATE/WALK) | 6.One Clean Plan | 7.Flaw Teardown | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
+      `OUTPUT (<=${maxWords}w): 1.Math | 2.Assumptions/Gaps | 3.Traps | 4.Score(<=${evaluation.scoring.deterministicScore}/10) | 5.Verdict(BUY/NEGOTIATE/WALK) | 6.One Clean Plan | 7.Flaw Teardown${luckOutputStep} | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
     );
   }
 
@@ -120,11 +193,30 @@ export function compileAuditContract(pack, evaluation, options = {}) {
 
   const prompt = sections.filter(Boolean).join('\n');
 
+  const resolvedMode = isDiscovery360
+    ? 'discovery_360'
+    : shouldEmitFillInBlock
+      ? 'missing_input_gate'
+      : 'full_audit';
+
   return {
     packId: pack.id,
     tier,
-    mode: shouldEmitFillInBlock ? 'missing_input_gate' : 'full_audit',
+    mode: resolvedMode,
     maxOutputWords: maxWords,
+    luckActive,
+    luckAutoOn: luckConfig.luckAutoOn,
+    luckArchitect: luckConfig.luckArchitect,
+    activeLenses,
+    hasUserProfile: hasProfile,
+    userProfileLine: profileLine,
+    discovery: isDiscovery360
+      ? {
+          starters: luckConfig.starters,
+          luckVectors: luckConfig.luckVectors,
+          forkQuestions,
+        }
+      : null,
     sycophancyPressure,
     estimatedPromptTokens: estimateTokens(prompt),
     prompt,

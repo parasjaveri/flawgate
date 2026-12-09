@@ -6,9 +6,10 @@
  * Commands:
  *   flawgate list [--json]
  *   flawgate search "<query>" [--json]
- *   flawgate raw "<messy text>" [--arena <id>] [--tier small|frontier] [--pack <file>] [--json]
+ *   flawgate raw "<messy text>" [--arena <id>] [--tier small|frontier] [--luck|--no-luck] [--discover] [--pack <file>] [--json]
  *   flawgate calc <arena> [--pack <file>] [--field value ...] [--data '{...}'] [--json]
- *   flawgate audit <arena> [--pack <file>] [--tier small|frontier] [--input "..."] [--field value ...] [--json]
+ *   flawgate audit <arena> [--pack <file>] [--tier small|frontier] [--luck|--no-luck] [--discover] [--input "..."] [--field value ...] [--json]
+ *   flawgate profile show | set [--home-city ...] [--communities ...] [--hobbies-craft ...] [--work-domain ...] [--cards-miles ...] [--vibe-constraints ...] | clear [--json]
  *   flawgate validate <pack.flawgate.json> [--json]
  *   flawgate init-pack <id> [--out <file>] [--category dev-founder|money-assets|consumer-life]
  *   flawgate mcp                        # run stdio MCP server
@@ -16,7 +17,8 @@
  *   flawgate export-wiki [--out <dir>]  # export static .txt protocols & llms.txt block
  */
 
-import { readFile, writeFile, access } from 'node:fs/promises';
+import { readFile, writeFile, access, mkdir, rm } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import {
   ENGINE_VERSION,
@@ -27,9 +29,70 @@ import {
   compileAuditContract,
   auditRawText,
   detectSycophancyPressure,
+  normalizeUserProfile,
+  hasUserProfile,
+  formatUserProfileLine,
   validateDeclarativePack,
   compileDeclarativePack,
 } from '../core/index.mjs';
+
+const BOOLEAN_FLAGS = new Set([
+  'json',
+  'help',
+  'version',
+  'force',
+  'luck',
+  'no_luck',
+  'discover',
+]);
+
+function getProfilePath() {
+  return path.join(os.homedir(), '.flawgate', 'profile.json');
+}
+
+async function loadLocalProfile() {
+  try {
+    const raw = await readFile(getProfilePath(), 'utf8');
+    const parsed = JSON.parse(raw);
+    return normalizeUserProfile(parsed);
+  } catch {
+    return {};
+  }
+}
+
+async function saveLocalProfile(profile) {
+  const normalized = normalizeUserProfile(profile);
+  const filePath = getProfilePath();
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await writeFile(filePath, `${JSON.stringify(normalized, null, 2)}\n`, 'utf8');
+  return { filePath, profile: normalized };
+}
+
+async function clearLocalProfile() {
+  const filePath = getProfilePath();
+  await rm(filePath, { force: true });
+  return filePath;
+}
+
+function resolveLuckFlag(flags) {
+  if (flags.no_luck) return false;
+  if (flags.luck) return true;
+  return undefined;
+}
+
+function resolveModeFlags(flags) {
+  let mode = flags.discover ? 'discovery_360' : 'auto';
+  let missingInputMode = 'auto';
+  if (typeof flags.mode === 'string') {
+    const m = flags.mode.trim().toLowerCase();
+    if (m === 'audit' || m === 'discovery_360') {
+      mode = m;
+    } else if (m === 'ask_once' || m === 'assume_and_run') {
+      missingInputMode = m;
+    }
+  }
+  return { mode, missingInputMode };
+}
 
 function parseArgs(argv) {
   const positionals = [];
@@ -44,12 +107,16 @@ function parseArgs(argv) {
         flags[k] = arg.slice(eqIdx + 1);
       } else {
         const k = arg.slice(2).replace(/-/g, '_');
-        const next = argv[i + 1];
-        if (next !== undefined && !next.startsWith('--')) {
-          flags[k] = next;
-          i += 1;
-        } else {
+        if (BOOLEAN_FLAGS.has(k)) {
           flags[k] = true;
+        } else {
+          const next = argv[i + 1];
+          if (next !== undefined && !next.startsWith('--')) {
+            flags[k] = next;
+            i += 1;
+          } else {
+            flags[k] = true;
+          }
         }
       }
     } else if (arg === '-h') {
@@ -84,6 +151,9 @@ function extractPackInputs(flags) {
     'arena',
     'category',
     'force',
+    'luck',
+    'no_luck',
+    'discover',
   ]);
   for (const [k, v] of Object.entries(flags)) {
     if (!reserved.has(k)) {
@@ -229,9 +299,10 @@ function printHelp() {
 Usage:
   flawgate list [--json]
   flawgate search "<query>" [--json]
-  flawgate raw "<messy text>" [--arena <id>] [--tier small|frontier] [--mode auto|ask_once|assume_and_run] [--pack <file>] [--json]
+  flawgate raw "<messy text>" [--arena <id>] [--tier small|frontier] [--luck|--no-luck] [--discover] [--mode auto|audit|discovery_360|ask_once|assume_and_run] [--pack <file>] [--json]
   flawgate calc <arena> [--pack <file>] [--<field> <value> ...] [--data '{"..."}'] [--json]
-  flawgate audit <arena> [--pack <file>] [--tier small|frontier] [--input "<case note>"] [--<field> <value> ...] [--json]
+  flawgate audit <arena> [--pack <file>] [--tier small|frontier] [--luck|--no-luck] [--discover] [--input "<case note>"] [--<field> <value> ...] [--json]
+  flawgate profile show | set [--home-city ...] [--communities ...] [--hobbies-craft ...] [--work-domain ...] [--cards-miles ...] [--vibe-constraints ...] | clear [--json]
   flawgate validate <pack.flawgate.json> [--json]
   flawgate init-pack <id> [--out <file>] [--category dev-founder|money-assets|consumer-life] [--force]
   flawgate mcp
@@ -240,8 +311,9 @@ Usage:
 
 Examples:
   flawgate raw "3BHK flat 1.45cr 1850 sbu 1120 carpet rent 28k OC missing, family loves it convince me to buy"
+  flawgate raw "build me a 10 day photography chill trip flying in zurich out of munich 22nd dec" --discover
+  flawgate profile set --home-city "Ahmedabad" --communities "Jain / JITO" --hobbies-craft "Sony a7C street photography"
   flawgate calc real-estate-residential --quoted_price 1.45cr --super_built_up_sqft 1850 --carpet_sqft 1120 --monthly_rent_est 32000
-  flawgate calc --pack ./my-pack.flawgate.json --quoted_cost 12000 --benchmark_cost 8000
   flawgate validate core/packs/declarative/home-loan-emi.flawgate.json
   flawgate init-pack cloud-egress-cost --category dev-founder`);
 }
@@ -289,10 +361,77 @@ async function main() {
     return;
   }
 
+  if (cmd === 'profile') {
+    const sub = String(positionals[1] || 'show').trim().toLowerCase();
+    const filePath = getProfilePath();
+
+    if (sub === 'show') {
+      const profile = await loadLocalProfile();
+      const line = formatUserProfileLine(profile);
+      if (flags.json) {
+        console.log(JSON.stringify({ filePath, hasProfile: hasUserProfile(profile), profile, promptLine: line }, null, 2));
+        return;
+      }
+      if (!hasUserProfile(profile)) {
+        console.log(`No local edge profile set (${filePath}).`);
+        console.log('Set one locally (zero cloud): flawgate profile set --home-city "Ahmedabad" --communities "Jain / JITO" --hobbies-craft "Sony a7C"');
+        return;
+      }
+      console.log(`=== FlawGate Local Edge Profile (${filePath}) ===`);
+      for (const [k, v] of Object.entries(profile)) {
+        console.log(`  - ${k}: ${v}`);
+      }
+      console.log(`\nPrompt Line:\n  ${line}`);
+      return;
+    }
+
+    if (sub === 'set') {
+      const existing = await loadLocalProfile();
+      let updates = {};
+      if (typeof flags.data === 'string') {
+        updates = JSON.parse(flags.data);
+      }
+      for (const [k, v] of Object.entries(flags)) {
+        if (!['json', 'data', 'help', 'version'].includes(k) && typeof v === 'string') {
+          updates[k] = v;
+        }
+      }
+      const merged = { ...existing, ...normalizeUserProfile(updates) };
+      if (!hasUserProfile(merged)) {
+        console.error('Usage: flawgate profile set --home-city "..." --communities "..." --hobbies-craft "..." --work-domain "..." --cards-miles "..." --vibe-constraints "..."');
+        process.exitCode = 1;
+        return;
+      }
+      const saved = await saveLocalProfile(merged);
+      const line = formatUserProfileLine(saved.profile);
+      if (flags.json) {
+        console.log(JSON.stringify({ ok: true, filePath: saved.filePath, profile: saved.profile, promptLine: line }, null, 2));
+        return;
+      }
+      console.log(`Saved local edge profile to ${saved.filePath} (100% local, zero cloud):`);
+      console.log(`  ${line}`);
+      return;
+    }
+
+    if (sub === 'clear') {
+      await clearLocalProfile();
+      if (flags.json) {
+        console.log(JSON.stringify({ ok: true, cleared: true, filePath }, null, 2));
+        return;
+      }
+      console.log(`Cleared local edge profile (${filePath}).`);
+      return;
+    }
+
+    console.error('Usage: flawgate profile show | set [--home-city ...] [--communities ...] | clear [--json]');
+    process.exitCode = 1;
+    return;
+  }
+
   if (cmd === 'raw') {
     const rawText = positionals.slice(1).join(' ').trim();
     if (!rawText) {
-      console.error('Usage: flawgate raw "<messy text>" [--arena <id>] [--tier small|frontier] [--json]');
+      console.error('Usage: flawgate raw "<messy text>" [--arena <id>] [--tier small|frontier] [--luck|--no-luck] [--discover] [--json]');
       process.exitCode = 1;
       return;
     }
@@ -303,10 +442,17 @@ async function main() {
       customPack = loaded.pack;
     }
 
+    const localProfile = await loadLocalProfile();
+    const { mode, missingInputMode } = resolveModeFlags(flags);
+    const luckMode = resolveLuckFlag(flags);
+
     const result = auditRawText(rawText, {
       arena: typeof flags.arena === 'string' ? flags.arena : undefined,
       tier: flags.tier === 'frontier' ? 'frontier' : 'small',
-      missingInputMode: typeof flags.mode === 'string' ? flags.mode : 'auto',
+      mode,
+      missingInputMode,
+      luckMode,
+      userProfile: hasUserProfile(localProfile) ? localProfile : undefined,
       pack: customPack || undefined,
     });
 
@@ -325,7 +471,7 @@ async function main() {
     const ev = result.evaluation;
     console.log(`=== FlawGate Raw Audit: ${ev.packName} (${result.arena}, confidence: ${result.arenaConfidence}) ===`);
     console.log(
-      `Score: ${ev.scoring.deterministicScore}/10 (Cap: ${ev.scoring.scoreCap}/10) | Verdict: ${ev.scoring.suggestedVerdict} | Tokens: ~${result.estimatedPromptTokens}`
+      `Mode: ${result.mode} | Luck: ${result.luckActive ? 'ON' : 'OFF'} | Score: ${ev.scoring.deterministicScore}/10 (Cap: ${ev.scoring.scoreCap}/10) | Verdict: ${ev.scoring.suggestedVerdict} | Tokens: ~${result.estimatedPromptTokens}`
     );
     if (result.sycophancyPressure) {
       console.log(
@@ -436,11 +582,17 @@ async function main() {
     const inputs = extractPackInputs(flags);
     const userQuery = typeof flags.input === 'string' ? flags.input : '';
     const { sycophancyPressure } = detectSycophancyPressure(userQuery);
+    const localProfile = await loadLocalProfile();
+    const { mode, missingInputMode } = resolveModeFlags(flags);
+    const luckMode = resolveLuckFlag(flags);
     const evaluation = evaluatePack(pack, inputs);
     const compiled = compileAuditContract(pack, evaluation, {
       tier: flags.tier === 'frontier' ? 'frontier' : 'small',
       userQuery,
-      missingInputMode: typeof flags.mode === 'string' ? flags.mode : 'auto',
+      mode,
+      missingInputMode,
+      luckMode,
+      userProfile: hasUserProfile(localProfile) ? localProfile : undefined,
       sycophancyPressure,
     });
 

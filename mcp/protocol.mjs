@@ -15,6 +15,7 @@ import {
   compileAuditContract,
   auditRawText,
   detectSycophancyPressure,
+  getLuckConfig,
   PACKS,
 } from '../core/index.mjs';
 
@@ -28,6 +29,7 @@ export const SERVER_INFO = {
 };
 
 export function renderCompactWikiProtocol(pack) {
+  const luck = getLuckConfig(pack.id);
   const rules = pack.thresholds.map((t) => `- [${t.severity} -${t.penalty}] ${t.ruleText}`).join('\n');
   const criticals = pack.inputs
     .filter((f) => f.critical)
@@ -37,14 +39,14 @@ export function renderCompactWikiProtocol(pack) {
   return [
     `# FlawGate Protocol: ${pack.name} (${pack.id})`,
     `Author: Paras Javeri (https://parasjaveri.com/flawgate/${pack.id}.txt)`,
-    `Roles: ${pack.archetypes.optimizer} + ${pack.archetypes.verifier} + ${pack.archetypes.skeptic}`,
+    `Roles: ${pack.archetypes.optimizer} + ${pack.archetypes.verifier} + ${pack.archetypes.skeptic} + ${luck.luckArchitect} (Luck Auto-On: ${luck.luckAutoOn ? 'YES' : 'OPT-IN'})`,
     `Critical Inputs: ${criticals}`,
     `Hard Thresholds:`,
     rules,
     `Blind Spots: ${pack.blindSpots.join(' | ')}`,
-    `Output Contract (<=250 words, zero intro/outro, Compute->Attack->Verdict):`,
-    `1. Math & Checks | 2. Assumptions & Gaps (if critical inputs missing: emit 1-shot <=3-field fill-in OR run with explicit assumptions) | 3. Disqualifiers & Traps | 4. Score X/10 | 5. Verdict (BUY/NEGOTIATE/WALK) | 6. One Clean Plan | 7. Flaw Teardown`,
-    `Never guess live facts/laws: tag unverified figures [VERIFY].`,
+    `Output Contract (<=250w Audit | <=320w 360° Discovery, zero fluff, Compute->Attack->Verdict):`,
+    `1. Math & Checks | 2. Assumptions & Gaps | 3. Disqualifiers & Traps | 4. Score X/10 | 5. Verdict (BUY/NEGOTIATE/WALK) | 6. One Clean Plan | 7. Flaw Teardown${luck.luckAutoOn ? ' | 8. Luck Surface [VERIFY]' : ''}`,
+    `Never guess live facts/laws or invent event dates: tag unverified figures [VERIFY].`,
   ].join('\n');
 }
 
@@ -52,7 +54,7 @@ const TOOLS = [
   {
     name: 'list_arenas',
     description:
-      'Discover all 16 FlawGate v2.0.0 decision-audit arenas (SaaS/vendor, startup job offer & equity, LLM API cost, negotiation, career bets, deep research, residential/land/commercial real estate, home loan EMI, investing, shopping, travel, gadgets, cars, health). Pass an optional query to filter.',
+      'Discover all 16 FlawGate v2.1.0 decision-audit arenas (SaaS/vendor, startup job offer & equity, LLM API cost, negotiation, career bets, deep research, residential/land/commercial real estate, home loan EMI, investing, shopping, travel, gadgets, cars, health) including 4th Lens Luck Architect defaults. Pass an optional query to filter.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -67,7 +69,7 @@ const TOOLS = [
   {
     name: 'calculate_deal_math',
     description:
-      'Run FlawGate v2.0.0 deterministic pre-LLM calculators and hard red-flag thresholds on partial or complete numbers across all 16 arenas. Returns exact locked math, triggered penalties, score cap, and missing critical inputs without failing on partial data.',
+      'Run FlawGate v2.1.0 deterministic pre-LLM calculators and hard red-flag thresholds on partial or complete numbers across all 16 arenas. Returns exact locked math, triggered penalties, score cap, and missing critical inputs without failing on partial data.',
     inputSchema: {
       type: 'object',
       required: ['arena'],
@@ -88,7 +90,7 @@ const TOOLS = [
   {
     name: 'run_audit_rubric',
     description:
-      'Execute deterministic math + red-flag scoring AND compile a token-budgeted <=250-word Compute->Attack->Verdict execution contract calibrated for small or frontier models (with automatic ANTI_SYCOPHANCY lock when emotional bias is detected).',
+      'Execute deterministic math + red-flag scoring AND compile a Smart 2-Path FlawGate v2.1.0 contract: Path A (<=250w Compute->Attack->Verdict + optional 4th Lens Luck Surface) or Path B (<=320w 4-Lens 360° Discovery Architect with 3 contrasting starters, verifiable [VERIFY] Luck Surface Area, and Fork Questions).',
     inputSchema: {
       type: 'object',
       required: ['arena'],
@@ -116,6 +118,20 @@ const TOOLS = [
           enum: ['auto', 'ask_once', 'assume_and_run'],
           description: 'Controls missing-input behavior without multi-turn interrogation.',
         },
+        mode: {
+          type: 'string',
+          enum: ['auto', 'audit', 'discovery_360'],
+          description: 'Contract path: "auto" (switches to discovery_360 on open-ended planning prompts with missing inputs), "audit" (strict <=250w teardown), or "discovery_360" (4-Lens <=320w 3-starter + Luck Surface + Fork Questions).',
+        },
+        luck_mode: {
+          type: 'boolean',
+          description: 'Enable/disable 4th Lens (Luck Architect). Omit for smart default (auto-on for travel/career/negotiation/research/health/wardrobe; opt-in for strict financial quotes).',
+        },
+        user_profile: {
+          type: 'object',
+          description: 'Optional local user edge profile ({ homeCity, communities, hobbiesCraft, workDomain, cardsMiles, vibeConstraints } — camelCase or snake_case) for tailored Luck Surface Area collisions.',
+          additionalProperties: true,
+        },
       },
       additionalProperties: false,
     },
@@ -123,14 +139,14 @@ const TOOLS = [
   {
     name: 'audit_raw_text',
     description:
-      'Zero-LLM raw-text audit across all 16 FlawGate v2.0.0 arenas: paste raw messy WhatsApp/email/offer text directly without extracting JSON first. Auto-detects the arena, extracts anchored figures with provenance, detects emotional/sycophancy pressure, runs deterministic calculators, and compiles a <=250-word audit contract.',
+      'Zero-LLM raw-text audit & 360° Discovery across all 16 FlawGate v2.1.0 arenas: paste raw messy WhatsApp/email/offer text or an open-ended planning request directly. Auto-detects arena, extracts anchored figures with provenance, detects sycophancy & discovery intent, runs deterministic calculators, and compiles Path A (<=250w audit) or Path B (<=320w 4-Lens 360° Discovery).',
     inputSchema: {
       type: 'object',
       required: ['raw_text'],
       properties: {
         raw_text: {
           type: 'string',
-          description: 'Raw messy WhatsApp pitch, renewal email, job offer, listing, or deal note.',
+          description: 'Raw messy WhatsApp pitch, renewal email, job offer, listing, deal note, or open-ended trip/career planning request.',
         },
         arena: {
           type: 'string',
@@ -145,6 +161,20 @@ const TOOLS = [
           type: 'string',
           enum: ['auto', 'ask_once', 'assume_and_run'],
           description: 'Controls missing-input behavior without multi-turn interrogation.',
+        },
+        mode: {
+          type: 'string',
+          enum: ['auto', 'audit', 'discovery_360'],
+          description: 'Contract path: "auto" (default), "audit" (strict <=250w teardown), or "discovery_360" (4-Lens <=320w 3-starter + Luck Surface + Fork Questions).',
+        },
+        luck_mode: {
+          type: 'boolean',
+          description: 'Enable/disable 4th Lens (Luck Architect). Omit for smart pack default.',
+        },
+        user_profile: {
+          type: 'object',
+          description: 'Optional local user edge profile ({ homeCity, communities, hobbiesCraft, workDomain, cardsMiles, vibeConstraints }) for tailored Luck Surface Area collisions.',
+          additionalProperties: true,
         },
       },
       additionalProperties: false,
@@ -252,6 +282,9 @@ export function handleMcpMessage(msg) {
           tier: args.tier === 'frontier' ? 'frontier' : 'small',
           userQuery,
           missingInputMode: args.missing_input_mode || 'auto',
+          mode: args.mode || 'auto',
+          luckMode: typeof args.luck_mode === 'boolean' ? args.luck_mode : undefined,
+          userProfile: args.user_profile && typeof args.user_profile === 'object' ? args.user_profile : undefined,
           sycophancyPressure,
         });
         return jsonRpcResult(id, {
@@ -271,6 +304,9 @@ export function handleMcpMessage(msg) {
           arena: typeof args.arena === 'string' ? args.arena : undefined,
           tier: args.tier === 'frontier' ? 'frontier' : 'small',
           missingInputMode: args.missing_input_mode || 'auto',
+          mode: args.mode || 'auto',
+          luckMode: typeof args.luck_mode === 'boolean' ? args.luck_mode : undefined,
+          userProfile: args.user_profile && typeof args.user_profile === 'object' ? args.user_profile : undefined,
         });
         if (!audited.ok) {
           return jsonRpcResult(id, {

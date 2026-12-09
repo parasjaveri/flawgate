@@ -6,7 +6,19 @@
 import { getPack, listPacks, searchPacks, PACKS } from './registry.mjs';
 import { evaluatePack, normalizeInputs, parseLooseNumber, ENGINE_VERSION } from './engine.mjs';
 import { compileAuditContract, estimateTokens } from './compiler.mjs';
-import { parseRawText, detectArena, detectSycophancyPressure } from './parser.mjs';
+import {
+  parseRawText,
+  detectArena,
+  detectSycophancyPressure,
+  detectDiscoveryIntent,
+} from './parser.mjs';
+import { LUCK_AUTO_ON_PACKS, LUCK_PACKS, getLuckConfig, resolveLuckMode } from './luck.mjs';
+import {
+  PROFILE_FIELDS,
+  normalizeUserProfile,
+  hasUserProfile,
+  formatUserProfileLine,
+} from './profile.mjs';
 import {
   DSL_VERSION,
   ALLOWED_FUNCTIONS,
@@ -38,15 +50,18 @@ export function runAudit(arenaId, inputs = {}, options = {}) {
 
 /**
  * Zero-LLM raw-text deterministic audit pipeline:
- * parse messy text (auto-detect arena + extract anchored inputs with provenance + detect sycophancy bias)
+ * parse messy text (auto-detect arena + extract anchored inputs with provenance + detect sycophancy & discovery intent)
  * -> run deterministic calculator & thresholds
- * -> compile token-budgeted contract with ANTI_SYCOPHANCY directive when bias is detected.
+ * -> compile token-budgeted contract (Path A: full_audit | Path B: discovery_360) with Luck Architect & User Edge Profile.
  *
  * @param {string} rawText
  * @param {object} [options]
  * @param {string} [options.arena]
  * @param {'small'|'frontier'} [options.tier='small']
  * @param {'auto'|'ask_once'|'assume_and_run'} [options.missingInputMode='auto']
+ * @param {'auto'|'audit'|'discovery_360'} [options.mode='auto']
+ * @param {boolean} [options.luckMode]
+ * @param {object} [options.userProfile]
  * @param {object} [options.inputs] - optional manual overrides merged on top of parsed inputs
  * @param {object} [options.pack] - optional pre-compiled custom pack object
  * @param {Array<object>} [options.packsList]
@@ -77,12 +92,17 @@ export function auditRawText(rawText, options = {}) {
       tier: options.tier === 'frontier' ? 'frontier' : 'small',
       mode: 'unresolved_arena',
       maxOutputWords: 250,
+      luckActive: false,
+      luckAutoOn: false,
+      hasUserProfile: hasUserProfile(options.userProfile),
       estimatedPromptTokens: 0,
       prompt: null,
       parsed,
       provenance: parsed.provenance,
       sycophancyPressure,
       pressureSignals: parsed.pressureSignals,
+      discoveryIntent: Boolean(parsed.discoveryIntent),
+      discoverySignals: parsed.discoverySignals || [],
       evaluation: null,
       contract: null,
       error: parsed.arena
@@ -102,6 +122,9 @@ export function auditRawText(rawText, options = {}) {
     tier: options.tier === 'frontier' ? 'frontier' : 'small',
     userQuery: text,
     missingInputMode: options.missingInputMode || 'auto',
+    mode: options.mode || 'auto',
+    luckMode: options.luckMode,
+    userProfile: options.userProfile,
     sycophancyPressure,
   });
 
@@ -114,12 +137,21 @@ export function auditRawText(rawText, options = {}) {
     tier: contract.tier,
     mode: contract.mode,
     maxOutputWords: contract.maxOutputWords,
+    luckActive: contract.luckActive,
+    luckAutoOn: contract.luckAutoOn,
+    luckArchitect: contract.luckArchitect,
+    activeLenses: contract.activeLenses,
+    hasUserProfile: contract.hasUserProfile,
+    userProfileLine: contract.userProfileLine,
+    discovery: contract.discovery,
     estimatedPromptTokens: contract.estimatedPromptTokens,
     prompt: contract.prompt,
     parsed,
     provenance: parsed.provenance,
     sycophancyPressure,
     pressureSignals: parsed.pressureSignals,
+    discoveryIntent: Boolean(parsed.discoveryIntent),
+    discoverySignals: parsed.discoverySignals || [],
     evaluation,
     contract,
   };
@@ -132,6 +164,9 @@ export {
   PACKS,
   DECLARATIVE_PACKS,
   DECLARATIVE_PACK_SOURCES,
+  LUCK_AUTO_ON_PACKS,
+  LUCK_PACKS,
+  PROFILE_FIELDS,
   listPacks,
   getPack,
   searchPacks,
@@ -143,6 +178,12 @@ export {
   parseRawText,
   detectArena,
   detectSycophancyPressure,
+  detectDiscoveryIntent,
+  getLuckConfig,
+  resolveLuckMode,
+  normalizeUserProfile,
+  hasUserProfile,
+  formatUserProfileLine,
   parseExpression,
   evaluateExpression,
   interpolateTemplate,

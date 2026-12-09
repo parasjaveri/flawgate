@@ -138,6 +138,7 @@ const ARENA_SIGNALS = {
   ],
   'travel-planning': [
     [/\b(?:itinerary|days?\s+across\s+\d+\s+cit(?:y|ies)|flights?\s*(?:\+|and|&)\s*(?:hotels?|stays?)|transit\s+hours?|hours?\s+in\s+transit)\b/i, 6],
+    [/\b(?:flying\s+(?:in(?:to)?|out\s+of|to|from)|fly\s+(?:in(?:to)?|out\s+of)|[1-9]\d?[- ]?days?\s+(?:\w+\s+){0,4}trip)\b/i, 5],
     [/\b(?:open[- ]?jaw|peak\s+season|airline\s+miles?|miles\s+redemption|vacation|europe\s+trip|japan\s+trip)\b/i, 4.5],
     [/\b(?:trip|travel|holiday|cities|flights?|hotels?|rail|train|visa|passport)\b/i, 2],
   ],
@@ -323,6 +324,43 @@ export function detectSycophancyPressure(rawText) {
   return {
     sycophancyPressure: pressureSignals.length > 0,
     pressureSignals,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 2b. Open-Ended Discovery / Planning Intent Detection (v2.1.0)
+// ---------------------------------------------------------------------------
+
+const DISCOVERY_INTENT_PATTERNS = [
+  /\b(?:build\s+me|plan\s+(?:a|an|my|our)|where\s+should\s+(?:i|we)|help\s+me\s+(?:plan|choose|pick|design|build|find|map|decide)|ideas?\s+for|itinerary\b|suggest\s+(?:a|an|me|some)|recommend\s+(?:a|an|me|some)|design\s+(?:a|an|my|our))\b/gi,
+  /\b(?:create|craft|map\s+out|put\s+together)\s+(?:me\s+)?(?:a|an|my|our)\s+(?:\w+\s+){0,4}(?:trip|itinerary|plan|route|wardrobe|routine|strategy|roadmap|playbook|protocol|workout|portfolio)\b/gi,
+];
+
+/**
+ * Detect open-ended discovery / planning queries (e.g. "build me a 10 day photography trip...",
+ * "plan my Japan itinerary", "where should I...", "help me choose...", "ideas for...").
+ *
+ * @param {string} rawText
+ * @returns {{ discoveryIntent: boolean, discoverySignals: string[] }}
+ */
+export function detectDiscoveryIntent(rawText) {
+  const text = typeof rawText === 'string' ? rawText : '';
+  if (!text) return { discoveryIntent: false, discoverySignals: [] };
+
+  const found = new Set();
+  for (const pattern of DISCOVERY_INTENT_PATTERNS) {
+    pattern.lastIndex = 0;
+    let m;
+    while ((m = pattern.exec(text)) !== null) {
+      const phrase = m[0].trim().replace(/\s+/g, ' ');
+      if (phrase) found.add(phrase);
+    }
+  }
+
+  const discoverySignals = Array.from(found);
+  return {
+    discoveryIntent: discoverySignals.length > 0,
+    discoverySignals,
   };
 }
 
@@ -1239,7 +1277,7 @@ function extractTravelPlanning(ctx) {
 
   ctx.extractBoolean(
     'peak_season_or_holiday',
-    /\b(?:peak\s+season|christmas|new\s+year|diwali|school\s+holiday|golden\s+week|cherry\s+blossom|festival\s+surge|easter)\b/i
+    /\b(?:peak\s+season|christmas|new\s+year|diwali|school\s+holiday|golden\s+week|cherry\s+blossom|festival\s+surge|easter|(?:2[0-9]|3[01])(?:st|nd|rd|th)?\s*dec(?:ember)?|dec(?:ember)?\s*(?:2[0-9]|3[01])(?:st|nd|rd|th)?)\b/i
   );
 }
 
@@ -1838,6 +1876,7 @@ const ARENA_EXTRACTORS = {
 export function parseRawText(rawText, options = {}) {
   const text = typeof rawText === 'string' ? rawText.trim() : '';
   const { sycophancyPressure, pressureSignals } = detectSycophancyPressure(text);
+  const { discoveryIntent, discoverySignals } = detectDiscoveryIntent(text);
 
   if (!text) {
     return {
@@ -1847,6 +1886,8 @@ export function parseRawText(rawText, options = {}) {
       provenance: [],
       sycophancyPressure,
       pressureSignals,
+      discoveryIntent,
+      discoverySignals,
       extractedCount: 0,
     };
   }
@@ -1871,6 +1912,8 @@ export function parseRawText(rawText, options = {}) {
       provenance: [],
       sycophancyPressure,
       pressureSignals,
+      discoveryIntent,
+      discoverySignals,
       extractedCount: 0,
     };
   }
@@ -1897,6 +1940,8 @@ export function parseRawText(rawText, options = {}) {
     provenance: ctx.provenance,
     sycophancyPressure,
     pressureSignals,
+    discoveryIntent,
+    discoverySignals,
     extractedCount: ctx.provenance.length,
   };
 }

@@ -1,0 +1,318 @@
+/**
+ * FlawGate 4th Lens: Luck Surface Area Architect (`core/luck.mjs`)
+ * Defines the 4th Lens (`luckArchitect`), `luckAutoOn` defaults, 3 contrasting starter directions
+ * (`iconic`, `hiddenGem`, `wildcard`), and concrete verifiable `luckVectors` for all 16 domain packs.
+ *
+ * Pure ESM, zero runtime dependencies, zero `node:fs` imports - runs identically in
+ * Node >=18, Cloudflare Workers, and browsers / Chrome Extensions.
+ */
+
+export const LUCK_AUTO_ON_PACKS = Object.freeze([
+  'travel-planning',
+  'career-business-bet',
+  'negotiation-war-room',
+  'deep-research',
+  'health-fitness',
+  'mens-shopping',
+]);
+
+const RAW_LUCK_PACKS = {
+  // -------------------------------------------------------------------------
+  // Open-Ended / Life / Discovery Packs (`luckAutoOn: true`)
+  // -------------------------------------------------------------------------
+  'travel-planning': {
+    luckAutoOn: true,
+    luckArchitect: 'Serendipity & Local-Scene Luck Architect',
+    starters: {
+      iconic: 'Anchor 2-3 flagship bases with golden-hour timing and zero backtracking',
+      hiddenGem: 'Secondary regional rail towns or border-hub bases 40-60 min off tourist circuits',
+      wildcard: 'Build 1 unscheduled flex day + local craft/photo walk or diaspora community dinner',
+    },
+    luckVectors: [
+      'Local craft/hobby meetups (street photography walks, specialty coffee cuppings, analog film labs) [VERIFY]',
+      'Global community/business chapters in destination cities (e.g. JITO, TiE, YPO, alumni chapters) for insider recs [VERIFY]',
+      'Off-peak open-jaw border-hub flights & 1 intentionally unscheduled afternoon per base for serendipity [VERIFY]',
+    ],
+    compactAuditCue: 'flex slot, border hub, or hobby meetup',
+  },
+  'career-business-bet': {
+    luckAutoOn: true,
+    luckArchitect: 'Asymmetric Distribution & Luck Architect',
+    starters: {
+      iconic: 'High-ticket B2B concierge pilot sold to 5-10 warm buyers before writing code',
+      hiddenGem: 'Underserved boring vertical or regional niche where existing SaaS ignores local workflows',
+      wildcard: 'Public teardown/free micro-tool wedge that pulls inbound founders & decision-makers to you',
+    },
+    luckVectors: [
+      'Warm founder/trade networks (TiE, JITO, YPO, alumni Slack/WhatsApp groups) for 10 discovery calls this week [VERIFY]',
+      'Build-in-public benchmark or open-source wedge that creates asymmetric inbound luck surface area [VERIFY]',
+      'Co-distribution partnership with 1 non-competing agency/consultant already serving your buyer [VERIFY]',
+    ],
+    compactAuditCue: 'warm chapter intros or public wedge',
+  },
+  'negotiation-war-room': {
+    luckAutoOn: true,
+    luckArchitect: 'Asymmetric Deal-Structure Luck Architect',
+    starters: {
+      iconic: 'Clean anchor + scoped deliverables + milestone payment protection',
+      hiddenGem: 'Trade low-cost concessions (speed, case study, longer term) for cash/margin upside',
+      wildcard: 'Reframe into performance kicker, advisory equity, or warm referral clause beyond the base fee',
+    },
+    luckVectors: [
+      'Non-cash asymmetric clauses: named case-study rights, 2 executive warm intros, or performance upside kicker [VERIFY]',
+      'Back-channel market benchmark check via peer founder/community chapter before countering [VERIFY]',
+      'Expand the pie with phased pilot + automatic step-up rate to de-risk their yes [VERIFY]',
+    ],
+    compactAuditCue: 'non-cash kicker or warm-intro clause',
+  },
+  'deep-research': {
+    luckAutoOn: true,
+    luckArchitect: 'Primary-Signal & Contrarian Edge Architect',
+    starters: {
+      iconic: 'Direct primary filings, audited financials, court dockets, and raw datasets',
+      hiddenGem: 'Operator post-mortems, supplier/customer reviews, and obscure regional regulatory disclosures',
+      wildcard: '15-minute cold outreach to 2 domain practitioners or ex-employees for ground-truth disconfirmation',
+    },
+    luckVectors: [
+      'Direct cold DM/intro to 2 practitioners, niche subreddit/forum veterans, or trade chapter operators [VERIFY]',
+      'Unindexed primary sources: patent filings, import/export manifests, local municipal/court portals [VERIFY]',
+      'Steelman the exact opposite thesis via a contrarian subject-matter expert [VERIFY]',
+    ],
+    compactAuditCue: '2 practitioner DMs or raw filings',
+  },
+  'health-fitness': {
+    luckAutoOn: true,
+    luckArchitect: 'Habit-Environment & Longevity Luck Architect',
+    starters: {
+      iconic: 'Minimum-effective fundamentals: 7.5h sleep, 1.6g/kg protein, 3x progressive lifting, 8k steps',
+      hiddenGem: 'Frictionless environment design: home/nearby gym, pre-logged protein staples, morning sunlight walk',
+      wildcard: 'Social accountability upgrade: local run club, lifting partner, or racket-sport crew for compounding consistency',
+    },
+    luckVectors: [
+      'Local morning run clubs, strength gyms, or racket-sport communities that turn cardio into social collisions [VERIFY]',
+      'Preventive baseline bloodwork (ApoB, HbA1c, Vitamin D/B12, ferritin) via accredited local lab before stacking supps [VERIFY]',
+      'Walk-and-talk 1:1 meetings or post-dinner neighborhood loops that add 3,000 effortless steps/day [VERIFY]',
+    ],
+    compactAuditCue: 'local run/sport crew + baseline labs',
+  },
+  'mens-shopping': {
+    luckAutoOn: true,
+    luckArchitect: 'Quiet-Craft & Tailoring Arbitrage Architect',
+    starters: {
+      iconic: '100% natural-fiber capsule staples (linen/cotton/merino) in neutral, high-rotation cuts',
+      hiddenGem: 'Direct heritage mills, regional craft clusters, and unbranded export-surplus fabrics tailored locally',
+      wildcard: 'Buy deadstock/mill fabric by the meter and commission a master local tailor for bespoke fit at half retail',
+    },
+    luckVectors: [
+      'Local master tailor + direct mill fabric (linen/chambray/tropical wool) beats designer logo markups 3x [VERIFY]',
+      'Regional textile/craft hubs & off-season archive/sample sales for quiet-luxury materials [VERIFY]',
+      'Single signature texture or proportion detail (collar roll, pleated drape) that elevates plain basics [VERIFY]',
+    ],
+    compactAuditCue: 'direct mill fabric + master tailor',
+  },
+
+  // -------------------------------------------------------------------------
+  // Strict Financial / Quote Audits (`luckAutoOn: false`, opt-in via `luckMode: true`)
+  // -------------------------------------------------------------------------
+  'saas-vendor': {
+    luckAutoOn: false,
+    luckArchitect: 'Procurement Arbitrage & Leverage Architect',
+    starters: {
+      iconic: 'Right-size to active seats, cap annual uplift <=5%, strip auto-renewal & export fees',
+      hiddenGem: 'Quarter-end rep timing + open-source/competitor quote for 25-40% discount leverage',
+      wildcard: 'Startup/accelerator credits, annual prepay swap, or lightweight internal micro-tool replacement',
+    },
+    luckVectors: [
+      'Quarter-end (last 5 business days of vendor fiscal quarter) pricing concessions + multi-quote leverage [VERIFY]',
+      'Founder community/cloud-credit perks (AWS/GCP/founder chapters like TiE/YC/startup programs) for 50-90% yr-1 credits [VERIFY]',
+      'Negotiate free data-export SLA and 90-day true-down seat flexibility in writing [VERIFY]',
+    ],
+    compactAuditCue: 'quarter-end quote or startup credits',
+  },
+  'home-loan-emi': {
+    luckAutoOn: false,
+    luckArchitect: 'Rate-Arbitrage & Prepayment Luck Architect',
+    starters: {
+      iconic: 'Shorter tenure (<=20y) with repo-linked floating rate and <=35% EMI-to-income cap',
+      hiddenGem: 'Overdraft/offset home loan account (e.g. SBI Maxgain-style) to park idle liquidity tax-free',
+      wildcard: 'Annual 1-extra-EMI prepayment rule + annual spread-reset negotiation against competing PSU/bank quotes',
+    },
+    luckVectors: [
+      'Home-loan overdraft/offset facility to park emergency cash and cut effective interest without losing liquidity [VERIFY]',
+      'Written competing bank sanction letter to force existing lender spread reduction at minimal conversion fee [VERIFY]',
+      'Auto-route bonuses into 1 extra principal prepayment/yr to shave 4-6 years off tenure [VERIFY]',
+    ],
+    compactAuditCue: 'offset OD loan or bank rate reset',
+  },
+  'real-estate-residential': {
+    luckAutoOn: false,
+    luckArchitect: 'Off-Market & Micro-Location Luck Architect',
+    starters: {
+      iconic: 'OC-received resale flat with <=28% loading and verified RERA carpet rate',
+      hiddenGem: 'Older well-maintained society with high UDS/carpet ratio, renovated cleanly for 20-30% lower ₹/carpet sqft',
+      wildcard: 'Direct-owner or distressed/NRI resale via society noticeboards & local community networks (0% broker bloat)',
+    },
+    luckVectors: [
+      'Direct society-member / community network (alumni, JITO/local chapters) off-market resale leads with zero builder hype [VERIFY]',
+      'Upcoming metro/transit-corridor secondary pockets 1-2 stops away from hyped prime micro-markets [VERIFY]',
+      'Sub-registrar recent sale-deed comps check to anchor counter-offer 10-15% below broker ask [VERIFY]',
+    ],
+    compactAuditCue: 'off-market society/chapter resale',
+  },
+  'job-offer-equity': {
+    luckAutoOn: false,
+    luckArchitect: 'Asymmetric Comp & Career-Surface Architect',
+    starters: {
+      iconic: 'Higher base cash + transparent 409A/cap-table disclosure + standard 12-mo cliff',
+      hiddenGem: 'Negotiate extended post-termination exercise window (PTEW 5-10y) + early-exercise 83(b) / refreshers',
+      wildcard: 'Scope/title + public-facing ownership + advisor/angel network exposure that multiplies next-move value',
+    },
+    luckVectors: [
+      'Extended post-termination exercise window (7-10 yrs) turns illiquid options from golden handcuffs into real optionality [VERIFY]',
+      'Back-channel 2 former employees + 1 investor/customer via LinkedIn/alumni network before signing [VERIFY]',
+      'Negotiate signing bonus or 6-month performance cash step-up to offset unpriced paper equity [VERIFY]',
+    ],
+    compactAuditCue: 'extended PTEW or back-channel checks',
+  },
+  'llm-api-cost': {
+    luckAutoOn: false,
+    luckArchitect: 'Inference-Routing & Margin Luck Architect',
+    starters: {
+      iconic: 'Prompt caching + strict output token caps + deterministic pre-LLM validation',
+      hiddenGem: 'Cascaded model routing: 80% traffic on cheap flash/mini tier, escalate only hard edge cases',
+      wildcard: 'Batch API (50% off) for async jobs + startup cloud/API credit grants for 12-month zero-burn runway',
+    },
+    luckVectors: [
+      'Startup API/cloud credit programs (Google Cloud, AWS Activate, OpenAI/Anthropic startup perks) [VERIFY]',
+      'Async Batch API (typically 50% discount) + prompt prefix caching (50-90% input discount) [VERIFY]',
+      'Hybrid deterministic pre-compute + tiny router model to cut reasoning-token burn 5-10x [VERIFY]',
+    ],
+    compactAuditCue: 'cascaded routing or 50% Batch API',
+  },
+  'land-plots': {
+    luckAutoOn: false,
+    luckArchitect: 'Corridor-Asymmetry & Title-Edge Architect',
+    starters: {
+      iconic: 'Clear NA-approved plot, >=30yr title trace, >=30ft paved road, minimal cash gap',
+      hiddenGem: 'TP-scheme finalized peripheral pockets near approved industrial/ring-road nodes before retail hype',
+      wildcard: 'Co-invest syndicate with trusted local developer/community operators who handle approvals & fencing',
+    },
+    luckVectors: [
+      'Check published municipal TP-scheme / master-plan maps & ring-road gazettes directly before broker pitches [VERIFY]',
+      'Local land-lawyer + community chapter referral for verified NA title search & distress/bank-auction comps [VERIFY]',
+      'Corner or dual-road frontage plots command asymmetric liquidity and resale premium [VERIFY]',
+    ],
+    compactAuditCue: 'TP-scheme gazette or auction comps',
+  },
+  'real-estate-commercial': {
+    luckAutoOn: false,
+    luckArchitect: 'Tenant-Quality & Yield-Arbitrage Architect',
+    starters: {
+      iconic: 'Pre-leased Grade-A asset with blue-chip tenant, realistic net yield > FD + 2%, zero assured-return gimmicks',
+      hiddenGem: 'Strata-free high-street corner or last-mile urban logistics/dark-store space with sticky local tenant',
+      wildcard: 'Compare against liquid REITs/InvITs for zero-vacancy headache & instant liquidity at similar yield',
+    },
+    luckVectors: [
+      'Direct tenant-led lease sourcing (clinics, banks, QSRs, specialty retail) via local business chapters [VERIFY]',
+      'Benchmark net post-CAM yield directly against listed REITs/InvITs + sovereign debt before locking capital [VERIFY]',
+      'Negotiate tenant-funded fit-out with longer lock-in + 5% annual escalation clause [VERIFY]',
+    ],
+    compactAuditCue: 'REIT yield check or direct tenant',
+  },
+  'investing-portfolio': {
+    luckAutoOn: false,
+    luckArchitect: 'Asymmetric Convexity & Tax-Edge Architect',
+    starters: {
+      iconic: 'Low-cost broad index core (<0.25% ER) + transparent debt sleeve matching drawdown tolerance',
+      hiddenGem: 'Direct-plan index + tax-loss harvesting + automated SIP rebalancing during drawdowns',
+      wildcard: 'Barbell structure: 90% ultra-boring low-fee core + <=10% capped high-conviction asymmetric sleeve',
+    },
+    luckVectors: [
+      'Switch regular-plan/high-fee PMS to direct low-cost index funds to reclaim 1.5-2.5% compounding/yr [VERIFY]',
+      'Annual tax-gain/loss harvesting within LTCG exemption limits for risk-free post-tax alpha [VERIFY]',
+      'Keep dry-powder rebalance rule for >15% index drawdowns instead of chasing illiquid locked pitches [VERIFY]',
+    ],
+    compactAuditCue: 'direct index switch + tax-harvesting',
+  },
+  'gadgets-gear': {
+    luckAutoOn: false,
+    luckArchitect: 'Gear-Arbitrage & Resale-Floor Architect',
+    starters: {
+      iconic: 'Prev-gen flagship or open-box refurb at 25-35% off with 95% identical real-world performance',
+      hiddenGem: 'Zero-subscription repairable/modular gear with strong secondary-market resale floor',
+      wildcard: 'Rent/borrow for a weekend field test or buy Japan/duty-free/corporate-store arbitrage where warranty holds',
+    },
+    luckVectors: [
+      'Manufacturer certified-refurbished, corporate/student store, or card-milestone portal stack for 15-30% off [VERIFY]',
+      'Local enthusiast/photography forums & camera clubs for mint used gear with near-zero 2-yr depreciation [VERIFY]',
+      'Weekend rental trial before committing to flagship camera/audio/wearable hardware [VERIFY]',
+    ],
+    compactAuditCue: 'refurb, hobby club used, or trial',
+  },
+  'cars-motorcycles': {
+    luckAutoOn: false,
+    luckArchitect: 'Total-Cost Arbitrage & Mobility Luck Architect',
+    starters: {
+      iconic: 'Clean 2-3yr certified pre-owned model post initial depreciation cliff + outside zero-dep insurance',
+      hiddenGem: 'Month-end/quarter-end dealer inventory clearance + corporate/exchange bonus + external bank loan',
+      wildcard: 'For <500 km/mo driving: chauffeur/cab + weekend enthusiast rental beats new-car depreciation by lakhs',
+    },
+    luckVectors: [
+      'Cross-quote 3 dealers in final week of quarter/fiscal year + strip dealer insurance/handling bloat [VERIFY]',
+      'Enthusiast owner clubs (Team-BHP / marque groups) for transparent single-owner pre-owned finds [VERIFY]',
+      'Compare 5-yr TCO against chauffeured ride-hailing + curated road-trip rentals for low-km drivers [VERIFY]',
+    ],
+    compactAuditCue: 'quarter-end multi-dealer or club CPO',
+  },
+};
+
+export const LUCK_PACKS = Object.freeze(RAW_LUCK_PACKS);
+
+const FALLBACK_LUCK_CONFIG = Object.freeze({
+  luckAutoOn: false,
+  luckArchitect: 'Asymmetric Luck Architect',
+  starters: {
+    iconic: 'Proven high-signal baseline path with clean unit economics',
+    hiddenGem: 'Under-the-radar insider alternative avoiding mainstream markup/crowds',
+    wildcard: 'Asymmetric low-downside move that expands network/serendipity surface area',
+  },
+  luckVectors: [
+    'Leverage warm niche communities/chapters for off-market benchmarks & insider leads [VERIFY]',
+    'Leave 15-20% unallocated margin/time for high-upside opportunistic pivots [VERIFY]',
+  ],
+  compactAuditCue: 'warm chapter benchmark or upside angle',
+});
+
+/**
+ * Retrieve Luck Architect config for a pack id (or clean fallback for custom declarative packs).
+ *
+ * @param {string} packId
+ */
+export function getLuckConfig(packId) {
+  const key = String(packId || '').trim().toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(LUCK_PACKS, key)) {
+    return LUCK_PACKS[key];
+  }
+  return FALLBACK_LUCK_CONFIG;
+}
+
+/**
+ * Resolve whether the 4th Lens (`Luck Architect`) is active for a given pack + options.
+ *
+ * Rules:
+ * - Explicit `luckMode === true` -> ON
+ * - Explicit `luckMode === false` -> OFF
+ * - Auto (`luckMode === undefined`): ON iff `pack.luckAutoOn === true` AND NOT `sycophancyPressure`
+ *
+ * @param {string} packId
+ * @param {object} [options]
+ * @param {boolean} [options.luckMode]
+ * @param {boolean} [options.sycophancyPressure=false]
+ * @returns {boolean}
+ */
+export function resolveLuckMode(packId, options = {}) {
+  if (options.luckMode === true) return true;
+  if (options.luckMode === false) return false;
+  if (options.sycophancyPressure) return false;
+  return Boolean(getLuckConfig(packId).luckAutoOn);
+}

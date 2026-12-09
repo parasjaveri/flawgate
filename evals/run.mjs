@@ -23,13 +23,23 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import {
   ENGINE_VERSION,
+  PACKS,
+  LUCK_PACKS,
+  LUCK_AUTO_ON_PACKS,
   getPack,
   evaluatePack,
   compileAuditContract,
+  estimateTokens,
   listPacks,
   searchPacks,
   parseRawText,
   detectArena,
+  detectDiscoveryIntent,
+  getLuckConfig,
+  resolveLuckMode,
+  normalizeUserProfile,
+  hasUserProfile,
+  formatUserProfileLine,
   auditRawText,
   evaluateExpression,
   validateDeclarativePack,
@@ -502,6 +512,200 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.equal(resp.status, 200);
         const txt = await resp.text();
         assert.ok(txt.includes('FlawGate Protocol:'));
+      },
+    ],
+    // --- FlawGate v2.1.0 Tests: 4th Lens Luck Architect, 360° Discovery, Local Edge Profile & MCP v2.1 ---
+    [
+      'v2.1 luck: all 16 packs define luckArchitect, starters, verifiable luckVectors & correct luckAutoOn defaults',
+      () => {
+        assert.equal(Object.keys(LUCK_PACKS).length, 16);
+        const expectedAutoOn = new Set([
+          'travel-planning',
+          'career-business-bet',
+          'negotiation-war-room',
+          'deep-research',
+          'health-fitness',
+          'mens-shopping',
+        ]);
+        assert.equal(LUCK_AUTO_ON_PACKS.length, 6);
+        for (const pack of PACKS) {
+          const cfg = getLuckConfig(pack.id);
+          assert.ok(cfg.luckArchitect && cfg.luckArchitect.length > 5, `${pack.id}: missing luckArchitect`);
+          assert.ok(cfg.starters.iconic && cfg.starters.hiddenGem && cfg.starters.wildcard, `${pack.id}: missing starters`);
+          assert.ok(Array.isArray(cfg.luckVectors) && cfg.luckVectors.length >= 2, `${pack.id}: missing luckVectors`);
+          for (const vec of cfg.luckVectors) {
+            assert.ok(vec.includes('[VERIFY]'), `${pack.id}: luckVector missing [VERIFY] tag: ${vec}`);
+          }
+          assert.equal(
+            cfg.luckAutoOn,
+            expectedAutoOn.has(pack.id),
+            `${pack.id}: luckAutoOn expected ${expectedAutoOn.has(pack.id)}, got ${cfg.luckAutoOn}`
+          );
+        }
+      },
+    ],
+    [
+      'v2.1 luck: resolveLuckMode defaults ON for travel/career, OFF for SaaS, OFF on sycophancy, ON with explicit luckMode:true',
+      () => {
+        assert.equal(resolveLuckMode('travel-planning'), true);
+        assert.equal(resolveLuckMode('career-business-bet'), true);
+        assert.equal(resolveLuckMode('saas-vendor'), false);
+        assert.equal(resolveLuckMode('home-loan-emi'), false);
+        assert.equal(resolveLuckMode('mens-shopping', { sycophancyPressure: true }), false);
+        assert.equal(resolveLuckMode('saas-vendor', { luckMode: true }), true);
+        assert.equal(resolveLuckMode('travel-planning', { luckMode: false }), false);
+      },
+    ],
+    [
+      'v2.1 discovery_360: auto-triggers on Zurich-Munich 10-day photography chill trip prompt',
+      () => {
+        const query = 'build me a 10 day photography chill trip flying in zurich out of munich 22nd dec';
+        const intent = detectDiscoveryIntent(query);
+        assert.equal(intent.discoveryIntent, true);
+        const res = auditRawText(query, { tier: 'small' });
+        assert.equal(res.ok, true);
+        assert.equal(res.arena, 'travel-planning');
+        assert.equal(res.mode, 'discovery_360');
+        assert.equal(res.maxOutputWords, 320);
+        assert.equal(res.luckActive, true);
+        assert.equal(res.evaluation.inputs.trip_days, 10);
+        assert.equal(res.evaluation.inputs.peak_season_or_holiday, true);
+        assert.ok(res.prompt.includes('3_STARTERS_REQUIRED:'));
+        assert.ok(res.prompt.includes('LUCK_SURFACE_AREA:'));
+        assert.ok(res.prompt.includes('FORK_QUESTIONS'));
+        assert.ok(res.prompt.includes('Personal edge'), 'Expected personal-edge fork question when profile is empty');
+        assert.ok(res.prompt.includes('[VERIFY]'));
+      },
+    ],
+    [
+      'v2.1 discovery_360: mode="audit" keeps Path A strict; mode="discovery_360" forces Path B',
+      () => {
+        const query = 'build me a 10 day photography chill trip flying in zurich out of munich 22nd dec';
+        const auditForced = auditRawText(query, { mode: 'audit' });
+        assert.equal(auditForced.mode, 'full_audit');
+        assert.equal(auditForced.maxOutputWords, 250);
+        assert.ok(!auditForced.prompt.includes('3_STARTERS_REQUIRED:'));
+
+        const discForced = auditRawText('We are renewing 50 seats of a SaaS CRM at $49/mo, 30 active seats', {
+          mode: 'discovery_360',
+        });
+        assert.equal(discForced.mode, 'discovery_360');
+        assert.equal(discForced.maxOutputWords, 320);
+        assert.ok(discForced.prompt.includes('3_STARTERS_REQUIRED:'));
+      },
+    ],
+    [
+      'v2.1 luck opt-in: explicit luckMode:true adds <=25-token 8.LUCK_SURFACE to saas-vendor full_audit',
+      () => {
+        const pack = getPack('saas-vendor');
+        const ev = evaluatePack(pack, {
+          seats: 50,
+          active_seats: 30,
+          monthly_price_per_seat: 49,
+          annual_uplift_pct: 10,
+        });
+        const off = compileAuditContract(pack, ev, { tier: 'small' });
+        const on = compileAuditContract(pack, ev, { tier: 'small', luckMode: true });
+        assert.equal(off.luckActive, false);
+        assert.equal(on.luckActive, true);
+        assert.ok(!off.prompt.includes('8.LUCK_SURFACE'));
+        assert.ok(on.prompt.includes('8.LUCK_SURFACE'));
+        assert.ok(
+          on.estimatedPromptTokens - off.estimatedPromptTokens <= 25,
+          `Expected <=25 token delta, got ${on.estimatedPromptTokens - off.estimatedPromptTokens}`
+        );
+      },
+    ],
+    [
+      'v2.1 profile: normalizes camelCase & snake_case, formats <=60-token USER_EDGE_PROFILE, returns "" when blank',
+      () => {
+        assert.equal(formatUserProfileLine(null), '');
+        assert.equal(formatUserProfileLine({}), '');
+        assert.equal(hasUserProfile({}), false);
+
+        const snakeProfile = {
+          home_city: 'Ahmedabad',
+          communities: ['Jain', 'JITO'],
+          hobbies_craft: 'Sony a7C street photography',
+          work_domain: 'Industrial B2B + AI tools',
+          cards_miles: 'Amex / HDFC Infinia',
+          vibe_constraints: 'Quiet craft, vegetarian, slow pace',
+        };
+        const norm = normalizeUserProfile(snakeProfile);
+        assert.equal(norm.homeCity, 'Ahmedabad');
+        assert.equal(norm.communities, 'Jain, JITO');
+        assert.equal(norm.hobbiesCraft, 'Sony a7C street photography');
+
+        const line = formatUserProfileLine(snakeProfile);
+        assert.ok(line.startsWith('USER_EDGE_PROFILE: '));
+        assert.ok(line.includes('Jain, JITO'));
+        assert.ok(line.includes('Sony a7C'));
+        assert.ok(estimateTokens(line) <= 60, `Expected <=60 tokens, got ${estimateTokens(line)}`);
+
+        // Injecting profile into discovery_360 adds USER_EDGE_PROFILE and omits the redundant personal-edge fork question
+        const res = auditRawText(
+          'build me a 10 day photography chill trip flying in zurich out of munich 22nd dec',
+          { userProfile: snakeProfile }
+        );
+        assert.equal(res.hasUserProfile, true);
+        assert.ok(res.prompt.includes('USER_EDGE_PROFILE:'));
+        assert.ok(res.prompt.includes('Sony a7C'));
+        assert.ok(!res.prompt.includes('Personal edge (home city'));
+      },
+    ],
+    [
+      'v2.1 MCP & Worker: exposes luck_mode, mode, user_profile schemas and executes discovery_360 over Worker /mcp',
+      async () => {
+        const listRes = handleMcpMessage({ jsonrpc: '2.0', id: 210, method: 'tools/list' });
+        for (const toolName of ['audit_raw_text', 'run_audit_rubric']) {
+          const tool = listRes.result.tools.find((t) => t.name === toolName);
+          assert.ok(tool, `Missing tool ${toolName}`);
+          assert.ok(tool.inputSchema.properties.luck_mode, `${toolName}: missing luck_mode`);
+          assert.ok(tool.inputSchema.properties.mode, `${toolName}: missing mode`);
+          assert.ok(tool.inputSchema.properties.user_profile, `${toolName}: missing user_profile`);
+        }
+
+        const resp = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/mcp', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              jsonrpc: '2.0',
+              id: 211,
+              method: 'tools/call',
+              params: {
+                name: 'audit_raw_text',
+                arguments: {
+                  raw_text: 'build me a 10 day photography chill trip flying in zurich out of munich 22nd dec',
+                  user_profile: {
+                    home_city: 'Ahmedabad',
+                    communities: 'Jain / JITO',
+                    hobbies_craft: 'Sony a7C street photography',
+                  },
+                },
+              },
+            }),
+          })
+        );
+        assert.equal(resp.status, 200);
+        const body = await resp.json();
+        const sc = body.result.structuredContent;
+        assert.equal(sc.ok, true);
+        assert.equal(sc.engineVersion, '2.1.0');
+        assert.equal(sc.mode, 'discovery_360');
+        assert.equal(sc.luckActive, true);
+        assert.equal(sc.hasUserProfile, true);
+        assert.ok(body.result.content[0].text.includes('USER_EDGE_PROFILE:'));
+        assert.ok(body.result.content[0].text.includes('3_STARTERS_REQUIRED:'));
+      },
+    ],
+    [
+      'v2.1 edge-safety: zero node:fs imports inside core/luck.mjs, core/profile.mjs, core/compiler.mjs, core/parser.mjs',
+      async () => {
+        for (const rel of ['core/luck.mjs', 'core/profile.mjs', 'core/compiler.mjs', 'core/parser.mjs', 'core/index.mjs']) {
+          const src = await readFile(path.join(ROOT, rel), 'utf8');
+          assert.ok(!/from\s+['"]node:fs/i.test(src) && !/require\(['"]fs/i.test(src), `${rel} must not import node:fs`);
+        }
       },
     ],
   ];

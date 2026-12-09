@@ -5,6 +5,7 @@
  */
 
 import { validatePack } from './schema.mjs';
+import { getLuckConfig } from './luck.mjs';
 import { saasVendorPack } from './packs/saas-vendor.mjs';
 import { realEstateResidentialPack } from './packs/real-estate-residential.mjs';
 import { landPlotsPack } from './packs/land-plots.mjs';
@@ -50,16 +51,23 @@ const PACK_MAP = new Map(PACKS.map((p) => [p.id, p]));
  * Return lightweight metadata for all packs (keeps discovery token cost minimal).
  */
 export function listPacks() {
-  return PACKS.map((p) => ({
-    id: p.id,
-    version: p.version,
-    name: p.name,
-    category: p.category,
-    tagline: p.tagline,
-    archetypes: p.archetypes,
-    requiredInputs: p.inputs.filter((f) => f.critical).map((f) => f.key),
-    thresholdsCount: p.thresholds.length,
-  }));
+  return PACKS.map((p) => {
+    const luck = getLuckConfig(p.id);
+    return {
+      id: p.id,
+      version: p.version,
+      name: p.name,
+      category: p.category,
+      tagline: p.tagline,
+      archetypes: {
+        ...p.archetypes,
+        luckArchitect: luck.luckArchitect,
+      },
+      luckAutoOn: luck.luckAutoOn,
+      requiredInputs: p.inputs.filter((f) => f.critical).map((f) => f.key),
+      thresholdsCount: p.thresholds.length,
+    };
+  });
 }
 
 /**

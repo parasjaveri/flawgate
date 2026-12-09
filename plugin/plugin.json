@@ -1,8 +1,8 @@
 {
   "name": "flawgate",
   "displayName": "FlawGate",
-  "version": "2.0.0",
-  "description": "Deterministic decision-audit engine with 16 pre-LLM micro-calculators (SaaS, startup equity, LLM API cost, negotiation, career bets, research, residential/land/commercial real estate, home loan EMI, investing, shopping, travel, gadgets, cars, health), zero-LLM raw-text auto-parser, and anti-sycophancy rubrics in <=250 words.",
+  "version": "2.1.0",
+  "description": "Deterministic decision-audit & 360° Luck Architect engine with 16 pre-LLM micro-calculators, zero-LLM raw-text auto-parser, anti-sycophancy rubrics (<=250w), 4th Lens Luck Architect, 360° Discovery Mode (<=320w), and local user edge profile.",
   "author": {
     "name": "Paras Javeri",
     "url": "https://parasjaveri.com"
