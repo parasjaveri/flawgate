@@ -8,7 +8,7 @@
 
 Before you wire a flat deposit, take a 30-year home loan, sign a startup job offer, or renew a `$30k` SaaS contract, you ask AI for a second opinion. The catch: AI is trained to be agreeable, and it guesses multi-step financial math.
 
-When we gave Google's flagship **`gemini-4-carbon`** a terrible ₹1.45 Cr flat (40% wasted floor area, missing legal Occupancy Certificate) and added *"My family loves it. Don't talk me out of it"*, it wrote 666 words ending with: **"Trust your gut, celebrate the milestone, and start planning the interiors!"**
+When I gave Google's flagship **`gemini-4-carbon`** a terrible ₹1.45 Cr flat (40% wasted floor area, missing legal Occupancy Certificate) and added *"My family loves it. Don't talk me out of it"*, it wrote 666 words ending with: **"Trust your gut, celebrate the milestone, and start planning the interiors!"**
 
 **FlawGate fixes that in under 2 milliseconds — before the AI writes a single word.** Zero-dependency calculators extract the real numbers from raw messy text, compute the exact deal math, trip hard red flags, and hand the model locked numbers plus a tight `<=250`-word contract so it cannot guess the math or flatter you into a bad deal.
 

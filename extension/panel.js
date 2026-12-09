@@ -413,7 +413,7 @@ function renderAuditCard(snapshot) {
     detail.className = 'flag-detail';
     detail.textContent =
       evaluation.providedKeys?.length > 0
-        ? 'Every number we checked passed our safety thresholds.'
+        ? 'Every number checked passed all safety thresholds.'
         : 'Add specific figures (price, rent, interest rate, seats, etc.) to run red-flag checks.';
 
     cleanLi.append(tag, detail);
