@@ -350,6 +350,7 @@
       border-right: 1px solid var(--line);
     }
 
+    .metric-cell:first-child { padding-inline-start: 0; }
     .metric-cell:last-child { border-right: 0; }
 
     .metric-val {
@@ -1084,7 +1085,8 @@
       .hero { padding: 48px 0 36px; }
       .section { padding: 54px 0; scroll-margin-top: 64px; }
       .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .metric-cell { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .metric-cell { padding: 16px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .metric-cell:nth-child(odd) { padding-inline-start: 0; }
       .metric-cell:nth-child(2n) { border-right: 0; }
       .metric-cell:nth-last-child(-n+2) { border-bottom: 0; }
       .cards-grid { grid-template-columns: 1fr; }
