@@ -121,23 +121,24 @@ export function compileAuditContract(pack, evaluation, options = {}) {
   const sections = [];
 
   if (isExecutePlan) {
-    // Path C: Concrete Day / Execution Plan (<=380w, zero A/B/C stall, ground-truth verifier + anti-cliche luck)
+    // Path C: Concrete Day / Execution Plan (<=380w, zero A/B/C stall, topic-native headings & human voice)
     const luckVectorsLine = luckConfig.luckVectors.slice(0, 2).join('; ');
+    const [h1, h2, h3, h4] = luckConfig.headings.execute;
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} Execution Plan (${rolesLine}). <=${maxWords}w, zero fluff, ZERO redundant A/B/C brainstorming or interrogation. LOCKED_MATH/FLAGS exact. HUMAN_VOICE: Run thresholds silently; write like a sharp human advisor - NEVER print internal tags ("RED -2.5", "YELLOW -1.5", "Path A/B/C", "LOCKED_MATH", "[VERIFY]" brackets) in your reply; never invent dates/venues, just mention naturally when live schedules need checking.`,
+      `SYSTEM: FlawGate/${pack.id} Execution Plan (${rolesLine}). <=${maxWords}w, zero fluff, ZERO redundant A/B/C brainstorming or interrogation. LOCKED_MATH/FLAGS exact. HUMAN_VOICE: Run thresholds silently; write like a sharp human advisor using topic-specific headings tailored to the user's request - NEVER print generic/debug labels ("Math & Traps", "Disqualifiers", "Luck Surface", "Fork Questions", "RED -2.5", "YELLOW -1.5", "Path A/B/C", "LOCKED_MATH", "[VERIFY]" brackets); never invent dates/venues, mention naturally when live schedules need checking.`,
       antiSycophancyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,
       `LOCKED_FLAGS (cap ${evaluation.scoring.deterministicScore}/10, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
-      `VERIFIER_RULES: Budget the exact day against LOCKED_MATH daily cap | Flag seasonal timetable/closure/transit/gear failure points [VERIFY] | Include craft/gear tactical settings if present in USER_EDGE_PROFILE.`,
+      `VERIFIER_RULES: Budget the exact day against LOCKED_MATH daily cap | Flag seasonal timetable/closure/transit/gear failure points | Include craft/gear tactical settings if present in USER_EDGE_PROFILE.`,
       luckActive
         ? `LUCK_SURFACE_AREA: 2 concrete asymmetric moves (${luckVectorsLine}). ${LUCK_ANTI_CLICHE_RULE}`
         : null,
-      `OUTPUT (<=${maxWords}w): 1.DAY BUDGET & LOCKED MATH | 2.VERIFIER TRAPS (transit/season/gear) | 3.HOUR-BY-HOUR PLAN (+1 crisp optional swap, no questions) | ${luckActive ? '4.HIDDEN UPSIDE & SERENDIPITY (2 non-cliche moves weaving >=2 profile traits + date energy)' : '4.ONE CONTINGENCY BACKUP'} | Footer: Executed via FlawGate/${pack.id} (parasjaveri.com)`
+      `OUTPUT (<=${maxWords}w, adapt headings naturally to the user's exact topic): 1.${h1} | 2.${h2} | 3.${h3} (+1 crisp optional swap, no questions) | ${luckActive ? `4.${h4} (2 non-cliche moves weaving >=2 profile traits + date energy)` : '4.Backup Plan'} | Footer: FlawGate/${pack.id} (parasjaveri.com/flawgate)`
     );
   } else if (isDiscovery360) {
-    // Path B: 4-Lens 360° Architect Contract (<=320w)
+    // Path B: 4-Lens 360° Architect Contract (<=320w, topic-native headings & human voice)
     forkQuestions = evaluation.missingCritical
       .slice(0, 3)
       .map((m) => `${m.label}${m.hint ? ` (${m.hint})` : ''}`);
@@ -160,9 +161,10 @@ export function compileAuditContract(pack, evaluation, options = {}) {
 
     const luckVectorsLine = luckConfig.luckVectors.slice(0, 2).join('; ');
     const startersLine = `A. Iconic (${luckConfig.starters.iconic}) | B. Hidden-Gem Insider (${luckConfig.starters.hiddenGem}) | C. Wildcard / Asymmetric (${luckConfig.starters.wildcard})`;
+    const [h1, h2, h3, h4] = luckConfig.headings.discovery;
 
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} 360° Discovery (${rolesLine}). <=${maxWords}w, zero fluff. LOCKED_MATH/FLAGS exact. HUMAN_VOICE: Run thresholds silently; write like a sharp human advisor - NEVER print internal tags ("RED -2.5", "YELLOW -1.5", "Path B", "LOCKED_MATH", "[VERIFY]" brackets) in your reply; never invent dates/venues, just mention naturally when live hours need checking.`,
+      `SYSTEM: FlawGate/${pack.id} 360° Discovery (${rolesLine}). <=${maxWords}w, zero fluff. LOCKED_MATH/FLAGS exact. HUMAN_VOICE: Run thresholds silently; write like a sharp human advisor using topic-specific headings tailored to the user's request - NEVER print generic/debug labels ("Math & Traps", "Disqualifiers", "Luck Surface", "Fork Questions", "RED -2.5", "YELLOW -1.5", "Path B", "LOCKED_MATH", "[VERIFY]" brackets); never invent dates/venues, mention naturally when live hours need checking.`,
       antiSycophancyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,
@@ -173,7 +175,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
         ? `LUCK_SURFACE_AREA: 1-2 verifiable asymmetric moves/networks/quirky collisions${hasProfile ? ' tailored to USER_EDGE_PROFILE' : ''} (${luckVectorsLine}). ${LUCK_ANTI_CLICHE_RULE}`
         : null,
       `FORK_QUESTIONS (Turn-2 lock - ask ONLY these): ${forkQuestions.join(' | ')}`,
-      `OUTPUT (<=${maxWords}w): 1.REALITY CHECK & NUMBERS (clean prose, zero internal penalty jargon) | 2.3 CONTRASTING DIRECTIONS (A.Iconic / B.Hidden-Gem / C.Wildcard) | ${luckActive ? '3.HIDDEN UPSIDE & SERENDIPITY (1-2 specific moves, zero [VERIFY] brackets) | 4.QUICK QUESTIONS TO LOCK IT IN' : '3.QUICK QUESTIONS TO LOCK IT IN'} | Footer: Architected via FlawGate/${pack.id} (parasjaveri.com)`
+      `OUTPUT (<=${maxWords}w, adapt headings naturally to the user's exact topic): 1.${h1} | 2.${h2} (A.Iconic / B.Hidden-Gem / C.Wildcard) | ${luckActive ? `3.${h3} (1-2 specific moves) | 4.${h4}` : `3.${h4}`} | Footer: FlawGate/${pack.id} (parasjaveri.com/flawgate)`
     );
   } else if (shouldEmitFillInBlock) {
     const fillLines = evaluation.missingCritical
@@ -204,12 +206,13 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       `TEMPLATE (<=${maxWords}w): 1.MATH: LOCKED_MATH | 2.GAPS: <=3 | 3.TRAPS: LOCKED_FLAGS+1 blindspot | 4.SCORE: 0..${evaluation.scoring.deterministicScore}/10 | 5.VERDICT: BUY|NEGOTIATE|WALK | 6.PLAN: 1 move | 7.FLAW: 1-line${luckTemplateStep} | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
     );
   } else {
-    // Frontier reasoning tier: leverages web verification & deeper domain synthesis while keeping strict output cap
+    // Frontier reasoning tier: leverages domain-native headings & clean human voice while keeping strict output cap
+    const [a1, a2, a3, a4] = luckConfig.headings.audit;
     const luckOutputStep = luckActive
-      ? ` | 8.LUCK_SURFACE (1 [VERIFY] angle: ${luckConfig.compactAuditCue})`
+      ? ` | 4.${a4} (1 specific angle: ${luckConfig.compactAuditCue})`
       : '';
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} (Paras Javeri · parasjaveri.com). Lenses: ${rolesLine}. <=${maxWords}w, zero preamble. LOCKED_MATH/FLAGS are ground truth; verify live facts or tag [VERIFY]. Compute->Attack->Verdict.`,
+      `SYSTEM: FlawGate/${pack.id} (Paras Javeri · parasjaveri.com). Lenses: ${rolesLine}. <=${maxWords}w, zero preamble. LOCKED_MATH/FLAGS are ground truth. HUMAN_VOICE: Apply penalties silently and use natural topic-specific headings (never generic "Math & Traps", "RED -2.5", "YELLOW -1.5", or "[VERIFY]" bracket spam); never invent live facts, note naturally when schedules/terms need confirming. Compute->Attack->Verdict.`,
       antiSycophancyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None structured; derive from case and flag gaps.'}`,
@@ -217,7 +220,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       missingCompact ? `MISSING: ${missingCompact}` : null,
       `BLIND_SPOTS: ${pack.blindSpots.join(' | ')}`,
-      `OUTPUT (<=${maxWords}w): 1.Math | 2.Assumptions/Gaps | 3.Traps | 4.Score(<=${evaluation.scoring.deterministicScore}/10) | 5.Verdict(BUY/NEGOTIATE/WALK) | 6.One Clean Plan | 7.Flaw Teardown${luckOutputStep} | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
+      `OUTPUT (<=${maxWords}w, adapt headings naturally to the user's topic): 1.${a1} (include key gaps) | 2.${a2} | 3.${a3} (Score <=${evaluation.scoring.deterministicScore}/10, Buy/Negotiate/Walk Away + sharpest next move)${luckOutputStep} | Footer: FlawGate/${pack.id} (parasjaveri.com/flawgate)`
     );
   }
 

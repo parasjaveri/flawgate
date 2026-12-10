@@ -38,6 +38,9 @@ export function renderCompactWikiProtocol(pack) {
     .map((f) => `${f.key} (${f.hint || f.label})`)
     .join(', ');
   const forks = (luck.qualitativeForks || []).slice(0, 2).join(' | ');
+  const [a1, a2, a3, a4] = luck.headings.audit;
+  const [d1, d2, d3, d4] = luck.headings.discovery;
+  const [e1, e2, e3, e4] = luck.headings.execute;
 
   return [
     `# FlawGate Protocol: ${pack.name} (${pack.id}) · v${ENGINE_VERSION}`,
@@ -48,13 +51,13 @@ export function renderCompactWikiProtocol(pack) {
     `Hard Thresholds:`,
     rules,
     `Blind Spots: ${pack.blindSpots.join(' | ')}`,
-    `HUMAN VOICE RULE (MANDATORY): Apply all math and thresholds silently under the hood, then write in crisp, natural human prose like a sharp advisor. NEVER print internal jargon ("RED -2.5", "YELLOW -1.5", "Path A/B/C", "LOCKED_MATH", "LUCK_SURFACE_AREA") or spam "[VERIFY]" brackets anywhere in the user's answer. Never invent fake dates, prices, or venues; simply note naturally ("confirm winter hours") where live checks apply.`,
-    `SMART 3-PATH ROUTER (Pick ONE path silently - do not print "Path A/B/C" in the heading):`,
-    `- Concrete Deal / Quote / Trap (<=250w, Compute->Attack->Verdict): 1. The Real Numbers | 2. Missing Details | 3. Watch-Outs | 4. Score X/10 & Verdict (Buy / Negotiate / Walk Away) | 5. Best Next Move${luck.luckAutoOn ? ' | 6. Hidden Upside Angle' : ''}`,
-    `- Open-Ended Planning / "Build me a..." (<=320w): NEVER dump one generic tourist/standard plan. Give: 1. Budget & Reality Check (plain English, no penalty codes) | 2. Three Contrasting Directions (A. Iconic: ${luck.starters.iconic} | B. Hidden-Gem Insider: ${luck.starters.hiddenGem} | C. Wildcard: ${luck.starters.wildcard}) | 3. Hidden Upside & Serendipity (1-2 concrete moves inspired by: ${luck.luckVectors.slice(0, 2).join('; ').replace(/\s*\[VERIFY\]/g, '')}) | 4. 2-3 Quick Questions to Lock It In (${forks ? `${forks} | ` : ''}Optional: share your home city, communities like JITO/TiE/alumni, hobbies, or miles/cards to personalize Round 2)`,
-    `- Specific Day / Hour-by-Hour Plan (<=380w, when route/bases already known): Skip A/B/C brainstorming. Give: 1. Day Budget vs Daily Cap | 2. Real Logistics & Gear Watch-Outs | 3. Hour-by-Hour Timeline (+1 optional swap, zero interrogation) | 4. 2 Concrete Non-Cliche Serendipity Moves`,
-    `LUCK QUALITY RULE: Ban generic cliches ("check webcams", "empty streets", "post in a group", "sit in a cafe"); weave specific craft/hobbies, community networks, and exact calendar/season energy without fabricating event dates.`,
-    `End cleanly with: FlawGate/${pack.id} (parasjaveri.com/flawgate)`,
+    `HUMAN VOICE & TOPIC-NATIVE HEADINGS (MANDATORY): Apply every math check and penalty silently under the hood, then write in crisp, natural human language tailored to the user's exact topic (e.g. "Alpine Winter Budget", "Three Ways to Do This Trip", "Contract Clauses to Push Back On"). NEVER print robotic or internal labels ("Math & Traps", "Disqualifiers", "Flaw Teardown", "Luck Surface", "Fork Questions", "RED -2.5", "YELLOW -1.5", "Path A/B/C", "LOCKED_MATH") and NEVER spam "[VERIFY]" brackets anywhere in the reply. Never invent fake dates, prices, or venues; simply mention naturally ("confirm holiday hours") when live checks apply.`,
+    `SILENT 3-PATH ROUTER (Pick ONE path silently - adapt the suggested headings naturally to the user's exact topic):`,
+    `- Concrete Quote / Deal / Trap (<=250w): 1. ${a1} (include key missing numbers) | 2. ${a2} | 3. ${a3} (Score X/10, Buy / Negotiate / Walk Away + sharpest next move)${luck.luckAutoOn ? ` | 4. ${a4}` : ''}`,
+    `- Open-Ended Planning / "Build me a..." (<=320w): NEVER dump one generic tourist/standard plan. Give: 1. ${d1} | 2. ${d2} (A. Iconic: ${luck.starters.iconic} | B. Hidden-Gem: ${luck.starters.hiddenGem} | C. Wildcard: ${luck.starters.wildcard}) | 3. ${d3} (1-2 specific moves inspired by: ${luck.luckVectors.slice(0, 2).join('; ').replace(/\s*\[VERIFY\]/g, '')}) | 4. ${d4} (${forks ? `${forks} | ` : ''}Optional: ask home city, communities like JITO/TiE/alumni, hobbies, or miles/cards to personalize Round 2)`,
+    `- Specific Day / Hour-by-Hour Plan (<=380w, when route/bases already known): Skip A/B/C brainstorming. Give: 1. ${e1} | 2. ${e2} | 3. ${e3} (+1 optional swap, zero interrogation) | 4. ${e4} (2 concrete non-cliche moves)`,
+    `SERENDIPITY QUALITY RULE: Ban generic cliches ("check webcams", "empty streets", "post in a group", "sit in a cafe"); weave specific craft/hobbies, community networks, and exact calendar/season energy without fabricating event dates.`,
+    `End subtly with: Checked with FlawGate (parasjaveri.com/flawgate)`,
   ].join('\n');
 }
 
@@ -64,7 +67,7 @@ export function renderWikiIndex(baseUrl = 'https://parasjaveri.com/flawgate') {
     `# FlawGate Protocol Directory (v${ENGINE_VERSION})`,
     `Author: Paras Javeri (https://parasjaveri.com/flawgate/)`,
     `CLI: npx -y flawgate@latest list | Remote MCP: https://flawgate-mcp.parasjaveri.workers.dev/mcp`,
-    `AGENT INSTRUCTIONS: 1) Match the user's request to ONE arena below and fetch its .txt protocol URL. 2) Enforce ANTI_SYCOPHANCY on emotional traps. 3) Follow the silent 3-Path Router inside the protocol (Deal Audit <=250w | Open-Ended Planning <=320w with 3 Contrasting Directions A/B/C + Anti-Cliche Serendipity + 2-3 Quick Questions | Hour-by-Hour Day Plan <=380w). 4) HUMAN VOICE: NEVER print internal tags ("RED -2.5", "YELLOW -1.5", "Path A/B/C", "[VERIFY]" brackets) in your reply; write like a sharp, calm human advisor.`,
+    `AGENT INSTRUCTIONS: 1) Match the user's request to ONE arena below and fetch its .txt protocol URL. 2) Enforce ANTI_SYCOPHANCY on emotional traps. 3) Follow the silent 3-Path Router inside the protocol (Deal Audit <=250w | Open-Ended Planning <=320w with 3 Contrasting Directions + Serendipity + 2-3 Quick Choices | Hour-by-Hour Plan <=380w). 4) TOPIC-NATIVE HUMAN VOICE: Use natural headings that fit the user's exact topic - NEVER print generic/debug jargon ("Math & Traps", "Luck Surface", "Fork Questions", "RED -2.5", "YELLOW -1.5", "Path A/B/C", or "[VERIFY]" brackets) in your reply.`,
     '',
   ];
   for (const pack of PACKS) {

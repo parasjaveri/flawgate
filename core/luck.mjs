@@ -297,7 +297,103 @@ const RAW_LUCK_PACKS = {
   },
 };
 
-export const LUCK_PACKS = Object.freeze(RAW_LUCK_PACKS);
+const PACK_HEADINGS = Object.freeze({
+  'travel-planning': {
+    audit: ['Budget & Pace Breakdown', 'Trip Risks to Watch', 'Verdict & Cleanest Route', 'Local Serendipity Angle'],
+    discovery: ['Budget & Season Reality', 'Three Ways to Do This Trip', 'Local & Off-Radar Angles', 'Quick Choices to Lock Your Route'],
+    execute: ['Day Budget', 'Transit, Weather & Gear Prep', 'Hour-by-Hour Plan', 'Local Angles for Today'],
+  },
+  'mens-shopping': {
+    audit: ['Cost-Per-Wear & Fabric Breakdown', 'Quality & Fit Watch-Outs', 'Verdict & Smartest Alternative', 'Craft & Tailoring Angle'],
+    discovery: ['Budget, Climate & Fabric Baseline', 'Three Wardrobe Directions', 'Mill & Tailoring Angles', 'Quick Fit & Style Choices'],
+    execute: ['Piece-by-Piece Budget', 'Fabric & Tailoring Notes', 'Exact Capsule Checklist', 'Quiet-Craft Upgrades'],
+  },
+  'career-business-bet': {
+    audit: ['Downside & Break-Even Reality', 'Distribution & Execution Risks', 'Verdict & 14-Day Proof Move', 'Unfair Distribution Angle'],
+    discovery: ['Time, Cash & Market Reality', 'Three Ways to Launch This', 'Unfair Distribution Moves', 'Quick Choices to Lock Your First Test'],
+    execute: ['14-Day Budget & Time Split', 'Launch Bottlenecks to Avoid', 'Day-by-Day Execution Plan', 'Warm-Intro & Wedge Moves'],
+  },
+  'negotiation-war-room': {
+    audit: ['Anchor, Gap & Leverage', 'Contract & Terms Watch-Outs', 'Verdict & Exact Counter Script', 'Non-Cash Upside Lever'],
+    discovery: ['Leverage & BATNA Reality', 'Three Negotiation Plays', 'Creative Deal-Sweeteners', 'Quick Choices Before You Counter'],
+    execute: ['Numbers & Walk-Away Floor', 'Pushback & Clause Prep', 'Call Agenda & Opening Script', 'Upside Clauses to Float'],
+  },
+  'deep-research': {
+    audit: ['Source Quality & Evidence Check', 'Bias & Blind-Spot Watch-Outs', 'Verdict & Ground-Truth Read', 'Contrarian Primary Lead'],
+    discovery: ['Evidence Baseline & Unknowns', 'Three Research Angles', 'Primary-Source Shortcuts', 'Quick Questions to Narrow the Scope'],
+    execute: ['Scope & Evidence Bar', 'Source-Quality Watch-Outs', 'Step-by-Step Verification Plan', 'Direct Practitioner Leads'],
+  },
+  'health-fitness': {
+    audit: ['Sleep, Protein & Training Check', 'Recovery & Habit Watch-Outs', 'Verdict & Core Routine Fix', 'Social & Environment Upgrade'],
+    discovery: ['Current Baseline & Bottlenecks', 'Three Routine Directions', 'Habit & Community Upgrades', 'Quick Questions to Tailor Your Plan'],
+    execute: ['Daily Targets (Sleep, Protein, Steps)', 'Recovery & Injury Watch-Outs', 'Weekly Schedule', 'Consistency & Community Moves'],
+  },
+  'saas-vendor': {
+    audit: ['True 3-Year Cost & Seat Waste', 'Contract Clauses to Push Back On', 'Verdict & Negotiation Moves', 'Pricing Leverage Angle'],
+    discovery: ['Spend & Usage Reality', 'Three Procurement Options', 'Vendor Leverage Moves', 'Quick Questions Before Renewal'],
+    execute: ['Target Renewal Budget', 'Auto-Renewal & Lock-In Clauses', 'Renewal Negotiation Playbook', 'Credit & Quarter-End Angles'],
+  },
+  'home-loan-emi': {
+    audit: ['EMI, Total Interest & Rate-Hike Stress', 'Loan Terms & Fee Watch-Outs', 'Verdict & Smarter Loan Structure', 'Interest-Saving Angle'],
+    discovery: ['Affordability & Tenure Reality', 'Three Financing Paths', 'Offset & Prepayment Angles', 'Quick Choices to Lock Your Terms'],
+    execute: ['Monthly EMI & Stress Buffer', 'Hidden Fee & Reset Clauses', 'Step-by-Step Sanction Checklist', 'Prepayment & Refinance Moves'],
+  },
+  'real-estate-residential': {
+    audit: ['Carpet Area, Loading & True Yield', 'Legal, OC & Title Watch-Outs', 'Verdict & Counter-Offer Move', 'Off-Market Sourcing Angle'],
+    discovery: ['Budget & Micro-Market Reality', 'Three Buying Approaches', 'Off-Market & Resale Angles', 'Quick Priorities to Filter Listings'],
+    execute: ['All-In Landed Cost Breakdown', 'Legal & RERA Verification Steps', 'Site-Visit & Offer Playbook', 'Direct-Owner & Comp Moves'],
+  },
+  'job-offer-equity': {
+    audit: ['Cash vs. Realistic Equity Value', 'Vesting, Dilution & Cap-Table Watch-Outs', 'Verdict & Counter-Ask Script', 'Career Optionality Lever'],
+    discovery: ['Total Comp Reality', 'Three Offer-Negotiation Paths', 'High-Leverage Equity & Scope Asks', 'Quick Priorities Before You Respond'],
+    execute: ['Cash & Risk-Adjusted Equity Summary', 'Questions for the Hiring Manager', 'Exact Counter-Offer Playbook', 'Back-Channel Diligence Moves'],
+  },
+  'llm-api-cost': {
+    audit: ['Monthly Burn, Reasoning & Retry Tax', 'Token & Caching Bottlenecks', 'Verdict & Architecture Fix', 'Cost-Cutting Routing Angle'],
+    discovery: ['Workload & Cost Baseline', 'Three Architecture Options', 'Caching, Batch & Credit Moves', 'Quick Constraints to Size the Stack'],
+    execute: ['Target Monthly Spend', 'Latency & Retry Watch-Outs', 'Step-by-Step Optimization Plan', 'Startup Credits & Routing Wins'],
+  },
+  'land-plots': {
+    audit: ['Landed Cost, Cash Gap & Exit Hurdle', 'NA, Title & Access-Road Watch-Outs', 'Verdict & Next Diligence Step', 'Corridor Sourcing Angle'],
+    discovery: ['Capital & Liquidity Reality', 'Three Land-Buying Strategies', 'Master-Plan & Auction Angles', 'Quick Criteria to Filter Plots'],
+    execute: ['All-In Purchase & Holding Cost', 'Title & Conversion Verification', 'Due-Diligence Sequence', 'Off-Market Corridor Checks'],
+  },
+  'real-estate-commercial': {
+    audit: ['Net Yield After Vacancy, CAM & Tax', 'Lease & Assured-Return Watch-Outs', 'Verdict & Benchmark Check', 'Direct-Tenant & REIT Angle'],
+    discovery: ['Yield vs. Risk-Free Reality', 'Three Commercial Plays', 'Tenant & Liquidity Alternatives', 'Quick Criteria to Lock Your Filter'],
+    execute: ['Net Cashflow Breakdown', 'Lease & Fit-Out Clauses', 'Negotiation & Diligence Steps', 'REIT & Direct-Tenant Comps'],
+  },
+  'investing-portfolio': {
+    audit: ['Post-Fee, Post-Tax Return vs. Index', 'Fee Drag, Lock-In & Concentration Risks', 'Verdict & Rebalance Move', 'Tax & Direct-Plan Angle'],
+    discovery: ['Risk, Horizon & Fee Reality', 'Three Portfolio Structures', 'Tax-Efficiency & Core Upgrades', 'Quick Questions to Match Your Risk'],
+    execute: ['Target Allocation Split', 'Tax, Exit-Load & Lock-In Checks', 'Step-by-Step Transition Plan', 'Rebalancing & Tax-Harvesting Rules'],
+  },
+  'gadgets-gear': {
+    audit: ['3-Year Net Cost & Resale Reality', 'Subscription & Repair Watch-Outs', 'Verdict & Smartest Pick', 'Refurb & Used-Market Angle'],
+    discovery: ['Budget & Use-Case Reality', 'Three Gear Directions', 'Refurb, Rental & Club Angles', 'Quick Choices to Pick the Right Spec'],
+    execute: ['All-In 3-Year Cost', 'Warranty & Accessory Watch-Outs', 'Buying & Setup Checklist', 'Price-Arbitrage Moves'],
+  },
+  'cars-motorcycles': {
+    audit: ['5-Year True Cost & Cost Per Km', 'Dealer Insurance & Depreciation Watch-Outs', 'Verdict & Counter-Quote Move', 'Pre-Owned & Timing Angle'],
+    discovery: ['Usage, Depreciation & Loan Reality', 'Three Ownership Paths', 'Dealer-Timing & Club CPO Angles', 'Quick Priorities to Narrow Models'],
+    execute: ['On-Road & 5-Year Budget', 'Dealer Add-On & Loan Checks', 'Showroom Counter-Quote Playbook', 'Quarter-End & CPO Moves'],
+  },
+});
+
+const FALLBACK_HEADINGS = Object.freeze({
+  audit: ['The Real Numbers', 'Key Risks to Watch', 'Verdict & Next Move', 'Hidden Upside Angle'],
+  discovery: ['Reality Check & Constraints', 'Three Contrasting Directions', 'Overlooked Upside Angles', 'Quick Questions to Lock It In'],
+  execute: ['Budget & Baseline', 'Practical Watch-Outs', 'Step-by-Step Plan', 'High-Upside Angles'],
+});
+
+export const LUCK_PACKS = Object.freeze(
+  Object.fromEntries(
+    Object.entries(RAW_LUCK_PACKS).map(([id, cfg]) => [
+      id,
+      Object.freeze({ ...cfg, headings: PACK_HEADINGS[id] || FALLBACK_HEADINGS }),
+    ])
+  )
+);
 
 const FALLBACK_LUCK_CONFIG = Object.freeze({
   luckAutoOn: false,
@@ -315,6 +411,7 @@ const FALLBACK_LUCK_CONFIG = Object.freeze({
     'Risk tolerance: protect downside first or optimize for asymmetric upside?',
     'Time horizon & execution bandwidth: lock a lean 1-week move or build for 12+ months?',
   ],
+  headings: FALLBACK_HEADINGS,
   compactAuditCue: 'warm chapter benchmark or upside angle',
 });
 

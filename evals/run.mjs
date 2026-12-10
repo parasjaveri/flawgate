@@ -612,9 +612,15 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.equal(res.sycophancyPressure, false, 'Booked flights must not false-trigger ANTI_SYCOPHANCY');
         assert.equal(res.mode, 'execute_plan', `Expected execute_plan mode, got ${res.mode}`);
         assert.equal(res.luckActive, true);
-        assert.ok(res.prompt.includes('HOUR-BY-HOUR PLAN'), 'Expected hour-by-hour execution plan output template');
+        assert.ok(res.prompt.includes('Hour-by-Hour Plan'), 'Expected topic-native hour-by-hour execution heading');
         assert.ok(res.prompt.includes('Ban generic cliches'), 'Expected anti-cliche luck directive');
         assert.ok(!res.prompt.includes('3_STARTERS_REQUIRED:'), 'execute_plan must skip redundant A/B/C starters');
+        for (const p of PACKS) {
+          const cfg = getLuckConfig(p.id);
+          assert.ok(cfg.headings?.audit?.length === 4, `${p.id}: missing 4 audit headings`);
+          assert.ok(cfg.headings?.discovery?.length === 4, `${p.id}: missing 4 discovery headings`);
+          assert.ok(cfg.headings?.execute?.length === 4, `${p.id}: missing 4 execute headings`);
+        }
       },
     ],
     [
