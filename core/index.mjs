@@ -50,6 +50,14 @@ import {
 import { DEFAULT_RATES, mergeLiveRates, getModelPrice } from './rates.mjs';
 import { analyzeClarity } from './clarify.mjs';
 import { runUniversalKernel } from './kernel.mjs';
+import {
+  SIGNATURE_CLOSING_RULE,
+  translateLifeCurrency,
+  buildSignatureClosing,
+  normalizeLedger,
+  recordLedgerEvent,
+  formatLedgerBadge,
+} from './closing.mjs';
 
 /**
  * End-to-end deterministic audit pipeline:
@@ -231,4 +239,10 @@ export {
   getModelPrice,
   analyzeClarity,
   runUniversalKernel,
+  SIGNATURE_CLOSING_RULE,
+  translateLifeCurrency,
+  buildSignatureClosing,
+  normalizeLedger,
+  recordLedgerEvent,
+  formatLedgerBadge,
 };

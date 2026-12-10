@@ -5,7 +5,7 @@
 </p>
 
 > **Stop AI from guessing, flattering, and rambling.**
-> A `<2ms` open-source layer in front of any AI (free, local, or frontier). It pulls what AI already knows, asks 2 to 4 quick questions when facts are missing, checks exact math, and cuts 14-page bloat down to dense truth. **9 MCP tools · 133/133 offline & fuzz tests · Zero dependencies · MIT licensed.**
+> A `<2ms` open-source layer in front of any AI (free, local, or frontier). It pulls what AI already knows, asks 2 to 4 quick questions when facts are missing, checks exact math, cuts 14-page bloat to dense truth, and closes every hard call with a warm 3-line Signature Ending + private on-device Wisdom Ledger. **9 MCP tools · 134/134 offline & fuzz tests · Zero dependencies · MIT licensed.**
 
 Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstart](https://parasjaveri.github.io/flawgate/)** · **[Live `<1ms` Browser Checker](https://parasjaveri.com/flawgate/)** · **[Technical Report](https://parasjaveri.com/journal/deterministic-pre-llm-execution-flawgate-v2/)** · **[npm](https://www.npmjs.com/package/flawgate)**
 
@@ -122,7 +122,12 @@ Tested across 31 real money & engineering cases (`evals/cases.json` + `evals/adv
 
 ---
 
-## Core Engine Capabilities (`v3.0.1`)
+## Core Engine Capabilities (`v3.1.0`)
+
+- **3-Line Signature Ending & Private On-Device Wisdom Ledger (`core/closing.mjs` + `flawgate ledger`):** FlawGate shouldn't just save you money and leave you tense. Every high-stakes check closes with a crisp, understated triad (`<=55` words total):
+  1. **Ready to Send:** One warm, bridge-preserving 2-sentence WhatsApp/Slack/email line that resolves the awkward human conversation without drama.
+  2. **Won Back:** Translates cold savings or cut pages into real life (trips, runway, or hours of focus), silently tracked in your 100% private local Wisdom Ledger (`Protected so far: ₹4.8L saved · 31 pages cut · 9 clear calls`, zero cloud).
+  3. **One Quiet Thought:** One calm, situation-specific human sentence that lets you exhale before closing the tab.
 
 - **Universal First-Principles Kernel (`flawgate run "<anything>"` / MCP `universal_gate` / `POST /api/run`):** Works on 100% of human and engineering questions with zero dead ends. Extracts numbers/currencies (`₹`, `Rs`, `$`, `€`, `£`), blocks emotional validation bias, and enforces poised prose.
 - **Pre-Answer Memory-Diff Clarity Gate (`flawgate clarify` / MCP `clarify_brief` / `POST /api/clarify`):** Pulls known context from `~/.flawgate/profile.json` (city, skin undertone, fit, wardrobe staples, craft, communities), current prompt, and chat memory first. Triggers 1 crisp multiple-choice turn ONLY when `>=2` high-impact variables are genuinely missing.

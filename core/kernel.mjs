@@ -23,6 +23,7 @@ import { compileOutputGate, detectDocType } from './output-gate.mjs';
 import { formatUserProfileLine } from './profile.mjs';
 import { selectScopedLessons } from './learn.mjs';
 import { analyzeClarity } from './clarify.mjs';
+import { SIGNATURE_CLOSING_RULE, buildSignatureClosing } from './closing.mjs';
 import { getPack, PACKS } from './registry.mjs';
 import { evaluatePack } from './engine.mjs';
 import { compileAuditContract } from './compiler.mjs';
@@ -210,11 +211,18 @@ export function runUniversalKernel(rawText, options = {}) {
     extractedSummary,
     learned.block || null,
     `DELIVERY: Lead with the sharp call, back it with concrete numbers or physical constraints, lay out the top 2-3 contrasting moves or trade-offs, and close with ONE concrete next action now.`,
+    SIGNATURE_CLOSING_RULE,
     `USER_QUERY: ${workingText}`,
   ].filter(Boolean);
 
   const universalPrompt = universalPromptLines.join('\n');
   const activePrompt = shouldAskFirst ? clarity.askPrompt : universalPrompt;
+
+  const signatureClosing = buildSignatureClosing({
+    arena: 'universal',
+    sycophancyPressure,
+    trapsBlocked: sycophancyPressure ? 1 : 0,
+  });
 
   return {
     ok: true,
@@ -229,6 +237,7 @@ export function runUniversalKernel(rawText, options = {}) {
     extractedSignals: universalNums,
     distillation,
     clarity,
+    signatureClosing,
     prompt: activePrompt,
     universalPrompt,
     estimatedPromptTokens: estimateTokens(activePrompt),

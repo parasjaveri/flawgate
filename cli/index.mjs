@@ -47,6 +47,12 @@ import {
   setLocalAnchor,
   clearLocalLessons,
 } from './learn-store.mjs';
+import {
+  getLedgerPath,
+  loadLocalLedger,
+  clearLocalLedger,
+} from './ledger.mjs';
+import { formatLedgerBadge } from '../core/closing.mjs';
 
 const BOOLEAN_FLAGS = new Set([
   'json',
@@ -987,6 +993,29 @@ async function main() {
       console.log('\nClean pass: ready to ship.');
     }
     console.log('\nTip: run with `flawgate trim` (or `--prompt`) to print the 1-click compression prompt.');
+    return;
+  }
+
+  if (cmd === 'ledger') {
+    const sub = (positionals[1] || 'show').toLowerCase();
+    if (sub === 'clear') {
+      const removedPath = await clearLocalLedger();
+      if (flags.json) {
+        console.log(JSON.stringify({ ok: true, cleared: true, path: removedPath }, null, 2));
+        return;
+      }
+      console.log(`Cleared private Wisdom Ledger (${removedPath}).`);
+      return;
+    }
+    const ledger = await loadLocalLedger();
+    const badge = formatLedgerBadge(ledger);
+    if (flags.json) {
+      console.log(JSON.stringify({ ok: true, path: getLedgerPath(), badge, ledger }, null, 2));
+      return;
+    }
+    console.log(`=== FlawGate v${ENGINE_VERSION} Private Wisdom Ledger (100% On-Device) ===`);
+    console.log(badge);
+    console.log(`Stored locally at: ${getLedgerPath()} (zero cloud sync)`);
     return;
   }
 

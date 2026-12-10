@@ -1176,6 +1176,41 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.ok(jClarify.questions.length >= 3);
       },
     ],
+    [
+      'v3.1.0 Signature Ending Triad & Private On-Device Wisdom Ledger: builds warm send-it line, life-currency translation & cumulative badge',
+      async () => {
+        const {
+          buildSignatureClosing,
+          normalizeLedger,
+          recordLedgerEvent,
+          formatLedgerBadge,
+        } = await import('../core/index.mjs');
+
+        const closing = buildSignatureClosing({
+          arena: 'real-estate-residential',
+          verdict: 'WALK',
+          savedAmount: 480000,
+          currency: 'INR',
+          trapsBlocked: 2,
+        });
+        assert.ok(closing.readyToSend.includes('Occupancy Certificate'));
+        assert.ok(closing.wonBack.includes('₹4.8L'));
+        assert.ok(closing.quietThought.includes('clean-title'));
+
+        const ursClosing = buildSignatureClosing({ docType: 'urs', pagesCut: 10.5, wordsCut: 4200 });
+        assert.ok(ursClosing.wonBack.includes('10.5 pages'));
+        assert.ok(ursClosing.quietThought.includes('respect'));
+
+        let ledger = normalizeLedger(null);
+        ledger = recordLedgerEvent(ledger, { savedAmount: 480000, currency: 'INR', trapsBlocked: 1 });
+        ledger = recordLedgerEvent(ledger, { pagesCut: 10.5 });
+        const badge = formatLedgerBadge(ledger);
+        assert.ok(badge.includes('Protected so far:'));
+        assert.ok(badge.includes('₹4.8L saved'));
+        assert.ok(badge.includes('10.5 pages of noise cut'));
+        assert.ok(badge.includes('2 clear calls'));
+      },
+    ],
   ];
 
   for (const [label, fn] of checks) {

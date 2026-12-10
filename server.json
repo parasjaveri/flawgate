@@ -3,7 +3,7 @@
   "name": "io.github.parasjaveri/flawgate",
   "title": "FlawGate · Stop AI from guessing, flattering, and rambling",
   "description": "A <2ms open-source pre-LLM layer for any AI (free, local, or frontier). Pulls memory first, asks 2-4 quick questions when facts are missing, checks exact math across 16 built-in engines, and cuts 14-page bloat to dense truth.",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "websiteUrl": "https://parasjaveri.github.io/flawgate/",
   "repository": {
     "url": "https://github.com/parasjaveri/flawgate",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "flawgate",
-      "version": "3.0.1",
+      "version": "3.1.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

@@ -22,29 +22,30 @@ const MARKER_START = '<!-- FLAWGATE:START -->';
 const MARKER_END = '<!-- FLAWGATE:END -->';
 
 export const ALWAYS_ON_RULE_BODY = `${MARKER_START}
-## FlawGate Always-On Pre-LLM Gate (v${ENGINE_VERSION})
-Code checks the facts and caps the bloat. AI does the thinking.
-- Before drafting any URS, technical spec, RFQ, client proposal, SOW, executive memo, high-stakes email, or multi-day plan: call FlawGate \`gate_output_brief\` (or \`npx -y flawgate@latest gate\`) FIRST to lock intent, domain tolerances, and bloat rules. Use \`no_cap: true\` when deep exhaustive length is genuinely required.
-- Before evaluating any deal, SaaS renewal, job/equity offer, flat/loan/plot, major purchase, or open-ended trip/decision: call FlawGate \`audit_raw_text\` (or \`npx -y flawgate@latest raw\`) FIRST and obey locked deterministic math and red flags without emotional flattery.
-- Deliver calm, poised, human prose (<=18w avg sentences, zero em-dash spam, zero internal rubric tags or formula proofs).
-- Remote MCP endpoint (zero local install): https://flawgate-mcp.parasjaveri.workers.dev/mcp
+## FlawGate Always-On Pre-LLM Layer (v${ENGINE_VERSION})
+Stop AI from guessing, flattering, and rambling. Code checks the facts and caps the bloat. AI does the thinking.
+- Short or open prompt -> call \`universal_gate\` / \`clarify_brief\` FIRST. Pull memory before asking; ask ONLY the 2-4 missing decision-flipping variables in 1 crisp multiple-choice turn.
+- Drafting any URS, spec, proposal, SOW, memo, email, or plan -> call \`gate_output_brief\` FIRST (pass \`no_cap: true\` when deep exhaustive length is genuinely required).
+- Evaluating any major purchase, deal, job offer, loan, or strategy bet -> call \`universal_gate\` / \`audit_raw_text\` FIRST and refuse emotional flattery.
+- Deliver calm, poised prose (<=18w avg sentences, zero em-dash spam, zero internal rubric tags) and close high-stakes answers with the 3-Line Signature Ending (Ready to Send, Won Back, One Quiet Thought).
+- Remote MCP endpoint (9 tools, zero local install): https://flawgate-mcp.parasjaveri.workers.dev/mcp
 ${MARKER_END}`;
 
 export const SLASH_COMMAND_MD = `---
-description: Run FlawGate v${ENGINE_VERSION} pre-LLM Output Gate, Bloat-Cutter, or 16-Arena Reality Check
+description: Run FlawGate v${ENGINE_VERSION} Universal Kernel, Ask First Clarity Gate, Bloat-Cutter & 3-Line Signature Ending
 ---
 
-Run FlawGate (\`gate_output_brief\`, \`grade_output_draft\`, \`audit_raw_text\`, or \`distill_raw_text\` via FlawGate MCP or \`npx -y flawgate@latest\`) on the user's request BEFORE answering:
-1. Drafting a deliverable -> call \`gate_output_brief\` first (set \`no_cap: true\` if full deep depth is requested).
-2. Trimming/grading an existing draft -> call \`grade_output_draft\` first, then deliver the tightened version.
-3. Auditing a deal, quote, or open-ended trip/plan -> call \`audit_raw_text\` first and execute its contract invisibly under the hood.
-4. Long messy email/chat/contract paste -> call \`distill_raw_text\` first to strip wrappers without dropping numbers or negations.
+Run FlawGate (\`universal_gate\`, \`clarify_brief\`, \`gate_output_brief\`, \`grade_output_draft\`, \`distill_raw_text\`, or \`audit_raw_text\` via FlawGate MCP or \`npx -y flawgate@latest\`) BEFORE answering:
+1. Short or open question -> call \`universal_gate\` / \`clarify_brief\`; pull memory first and ask ONLY 2-4 missing decision-flipping choices in 1 turn.
+2. Drafting a deliverable -> call \`gate_output_brief\` first (set \`no_cap: true\` if exhaustive depth is required).
+3. Trimming an existing draft -> call \`grade_output_draft\` first, then deliver the tightened version.
+4. High-stakes buy, deal, or messy thread -> call \`universal_gate\` / \`distill_raw_text\` first and execute silently under the hood.
 
-Deliver calm, poised prose with zero chatbot preambles, zero em-dash spam, and zero internal rubric labels.
+Deliver calm, poised prose (zero chatbot preambles, zero em-dash spam, zero rubric tags) and close high-stakes calls with the brief 3-Line Signature Ending: Ready to Send, Won Back, and One Quiet Thought.
 `;
 
 export const CURSOR_RULE_MDC = `---
-description: FlawGate v${ENGINE_VERSION} Always-On Pre-LLM Output Gate & Reality Check
+description: FlawGate v${ENGINE_VERSION} Always-On Pre-LLM Layer (Ask First, Check Math, Cut Bloat)
 alwaysApply: true
 ---
 
@@ -53,10 +54,10 @@ ${ALWAYS_ON_RULE_BODY}
 
 export const WEB_ALWAYS_ON_SNIPPET = `Always-On FlawGate Instructions (paste ONCE into a Gemini Gem, Claude Project, or ChatGPT Custom Instructions):
 --------------------------------------------------------------------------------
-Before drafting specs/proposals/memos/emails or evaluating deals/trips:
-1) Read https://parasjaveri.com/flawgate/index.txt (or use FlawGate MCP at https://flawgate-mcp.parasjaveri.workers.dev/mcp).
-2) Lock reader, single decision goal, exact numbers, and mandatory tolerances before writing token 1.
-3) Never flatter bad numbers; cut chatbot preambles, corporate filler, and em-dash spam. Deliver calm, poised prose.
+Stop AI from guessing, flattering, and rambling:
+1) Pull what you already know first; if >=2 critical facts are missing, ask 2-4 quick choices in 1 turn before answering.
+2) Read https://parasjaveri.com/flawgate/index.txt (or use FlawGate MCP at https://flawgate-mcp.parasjaveri.workers.dev/mcp) for high-stakes math and bloat gates.
+3) Never flatter bad numbers; cut preambles, filler, and em-dash spam. Close high-stakes calls with: Ready to Send (warm 2-sent message), Won Back (real-life time/cash), and One Quiet Thought.
 --------------------------------------------------------------------------------`;
 
 function upsertGuardedBlock(existingContent, block) {
