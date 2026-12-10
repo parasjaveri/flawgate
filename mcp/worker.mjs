@@ -352,14 +352,37 @@ function renderMcpStatusHtml(origin) {
     <p class="meta">Zero storage · Zero prompt logging · MIT open source by <a href="https://parasjaveri.com/">Paras Javeri</a> · <a href="${origin}/privacy">Privacy</a></p>
   </main>
   <script>
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
     document.getElementById('copy-btn').addEventListener('click', async function () {
+      var btn = this;
+      var text = document.getElementById('mcp-url').textContent;
+      var done = function () {
+        btn.textContent = 'Copied ✓';
+        setTimeout(function () { btn.textContent = 'Copy MCP URL'; }, 1800);
+      };
       try {
-        await navigator.clipboard.writeText(document.getElementById('mcp-url').textContent);
-        this.textContent = 'Copied!';
-        setTimeout(() => { this.textContent = 'Copy MCP URL'; }, 1800);
-      } catch (e) {
-        window.prompt('Copy FlawGate MCP URL:', document.getElementById('mcp-url').textContent);
-      }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          done();
+          return;
+        }
+      } catch (e) {}
+      if (fallbackCopy(text)) done();
+      else window.prompt('Copy FlawGate MCP URL:', text);
     });
   </script>
 </body>
