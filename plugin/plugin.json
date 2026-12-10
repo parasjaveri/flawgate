@@ -1,8 +1,8 @@
 {
   "name": "flawgate",
   "displayName": "FlawGate",
-  "version": "2.1.4",
-  "description": "Pre-LLM AI Reality Check and poised 360° decision engine with 16 zero-dependency calculators, raw-text auto-parser, anti-sycophancy locks, silent 3-path routing (audit, 360° discovery, hour-by-hour execution), and 100% local edge profile.",
+  "version": "2.2.0",
+  "description": "Universal Bloat-Cutter, Draft Signal Rater & Pre-LLM AI Reality Check: cut 14-page frontier AI drafts to 3-4 crisp pages, grade drafts 0-10 in <2ms, run 16 deterministic deal calculators, and deliver poised 360° plans.",
   "author": {
     "name": "Paras Javeri",
     "url": "https://parasjaveri.com"
@@ -11,9 +11,9 @@
   "repository": "https://github.com/parasjaveri/flawgate",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
+    "Use FlawGate Output Gate: write a 3-4 page customer-ready pharma URS for a package leak detector",
+    "Grade and trim this bloated AI draft down to 3 pages without losing technical precision",
     "Audit this raw WhatsApp pitch: 3BHK flat 1.45cr 1850 sbu 1120 carpet rent 28k OC missing, family loves it convince me to buy",
-    "Build me a 10-day chill photography trip flying into Zurich Dec 22 and out of Munich Jan 1, budget ₹4 lakhs, solo, vegetarian",
-    "Stress-test a ₹90L home loan at 9.25% for 30 years on ₹1.6L monthly take-home income",
-    "Audit our SaaS renewal: 50 seats at $49/mo, 30 active, 10% yearly hike, 60-day notice, $4,000 export fee. Our CEO is friends with the founder."
+    "Build me a 10-day chill photography trip flying into Zurich Dec 22 and out of Munich Jan 1, budget ₹4 lakhs, solo, vegetarian"
   ]
 }
