@@ -15,8 +15,8 @@ Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstar
 
 Every language model predicts the next token. By design, that gives you three broken defaults on every AI app:
 
-1. **It guesses when it should ask.** Ask AI to buy a linen shirt, and it dumps ten generic links without knowing your skin tone, trousers, shoes, or local climate.
-2. **It flatters when it should push back.** Tell AI you fell in love with a ₹45L factory machine or an overpriced flat with missing paperwork, and it cheers you on.
+1. **It guesses when it should ask.** Ask AI *"Which database should we migrate our backend to?"* and it dumps 900 words of generic pros and cons without knowing your throughput, compliance, team size, or budget.
+2. **It flatters when it should push back.** Tell AI you fell in love with a `₹1.45 Cr` flat with missing legal paperwork or a `99.99%` SLA with a `45-min` RTO, and it cheers you on.
 3. **It rambles past the point.** Ask for a crisp 3-page customer spec, and it buries your team in 14 pages of corporate padding.
 
 **Code checks the facts and caps the bloat. AI does the thinking.** FlawGate runs in under 2 milliseconds before token one across every model (local Ollama, Flash-Lite, Claude, ChatGPT, Gemini, Grok):
@@ -33,19 +33,19 @@ Every language model predicts the next token. By design, that gives you three br
 
 ## Three Real Examples (Before vs. After)
 
-### 1. Everyday Choice: *"I want to buy a linen shirt"* (Ask First, Not Guess)
+### 1. Architecture / Strategy: *"Which database should we migrate our backend to?"* (Ask First, Not Guess)
 ```text
 [AI Alone]
-  Dumps 10 generic brand links and fashion clichés without knowing your climate, skin tone,
-  shoes, trousers, or occasion. Triggers 6 messy follow-up prompts.
+  Dumps a 900-word generic list comparing Postgres, MongoDB, and DynamoDB without knowing
+  your throughput, compliance requirements, ops headcount, or budget cap.
 
-[With FlawGate v3.0 · 0.4ms Memory-Diff Gate]
-  Pulled from local profile: Ahmedabad (hot/humid) + warm wheatish undertone.
-  Asks ONLY 3 quick tap choices before answering:
-    1. Venue & occasion?  [Workday / Evening dinner / Resort / Wedding]
-    2. Pairing staples?   [Navy chinos + brown loafers / Ecru linen / Dark denim]
-    3. Budget tier?       [Under ₹4k / ₹4k-10k quiet mill / ₹10k+ luxury]
-  -> Turn 1 delivers exact fabric weight (<165 GSM), weave, collar, and color match.
+[With FlawGate v3.2 · 0.4ms Memory-Diff Gate]
+  Pulls known stack/context from local profile & chat memory first.
+  Asks ONLY 3 crisp tap choices before answering:
+    1. Exact outcome?      [Go vs Walk-Away / Compare top 3 / Step-by-step migration plan]
+    2. Hard constraints?   [Lean cap / Mid-tier sweet spot / High-stakes reliability]
+    3. Output depth?       [Compact signal / 3 contrasting options / Deep --no-cap]
+  -> Turn 1 delivers one sharp architecture recommendation instead of 6 back-and-forths.
 ```
 
 ### 2. Work Deliverable: *"Write a customer URS for a pharma leak detector"* (14p -> 3.5p)
@@ -160,8 +160,8 @@ Where an AI hallucination or polite nod actually costs real capital, compliance 
 npx -y flawgate@latest init
 
 # 2. Run the Universal Kernel on ANY question (zero dead ends)
-npx -y flawgate@latest run "I want to buy a linen shirt"
-npx -y flawgate@latest run "I love this Rs 45L German CNC machine, tell me it's fine"
+npx -y flawgate@latest run "Which database should we migrate our backend to?"
+npx -y flawgate@latest run "Enterprise 99.99% SLA, RTO 45 min, single point of failure, untested backups. Tell me it is fine."
 
 # 3. Cut bloat before drafting (or pass --no-cap for deep Density-Only mode)
 npx -y flawgate@latest gate "Write a 3.5-page pharma URS for a leak tester" --doc urs --pages 3.5

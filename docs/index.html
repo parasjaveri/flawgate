@@ -1186,33 +1186,33 @@
 
         <div class="compare-shell">
           <div class="compare-head">
-            <span class="compare-caption" id="demo-caption">Everyday purchase: pulls profile first, asks 3 quick taps (under 1ms)</span>
+            <span class="compare-caption" id="demo-caption">Open architecture call: pulls context first, asks 3 quick choices (under 1ms)</span>
             <div class="seg-tabs" role="tablist" aria-label="Example comparisons">
-              <button type="button" role="tab" id="demo-tab-shirt" aria-selected="true">Linen Shirt (Ask First)</button>
+              <button type="button" role="tab" id="demo-tab-arch" aria-selected="true">Backend DB (Ask First)</button>
               <button type="button" role="tab" id="demo-tab-urs" aria-selected="false">14p → 3.5p Spec</button>
               <button type="button" role="tab" id="demo-tab-deal" aria-selected="false">Refuse Bad Deal</button>
             </div>
           </div>
 
           <div class="compare-body">
-            <div role="tabpanel" id="demo-panel-shirt" aria-labelledby="demo-tab-shirt">
+            <div role="tabpanel" id="demo-panel-arch" aria-labelledby="demo-tab-arch">
               <div class="prompt-quote">
-                <span>Everyday prompt (zero setup or local profile)</span>
-                "I want to buy a linen shirt."
+                <span>Open-ended engineering decision (Universal Kernel + Memory-Diff Gate)</span>
+                "Which database should we migrate our backend to?"
               </div>
               <div class="compare-cols">
                 <div class="compare-card">
                   <span class="pill pill-bad"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>AI Alone · Default Chat</span>
                   <blockquote>
-                    Dumps 10 generic brand links and vague style tips without knowing your skin tone, trousers, shoes, venue, or local humidity.
+                    Dumps 900 words comparing Postgres, MongoDB, and DynamoDB without knowing your read/write ratio, compliance scope, team ops bandwidth, or budget cap.
                   </blockquote>
-                  <p>Forces 5 to 6 back-and-forth turns of you manually correcting what it guessed wrong.</p>
+                  <p>Forces 5 to 6 back-and-forth turns of you manually correcting what it assumed wrong.</p>
                 </div>
                 <div class="compare-card fg">
-                  <span class="pill pill-good"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.3 11.8 13 4.5"/></svg>With FlawGate v3.0 · Memory-Diff Gate</span>
-                  <p><strong>Pulled from local profile automatically:</strong> Ahmedabad hot-humid weather and warm wheatish undertone (never re-asked).</p>
-                  <p><strong>3 quick tap choices before answering:</strong> Venue (workday, evening, resort), pairing trousers/shoes/belt, and budget tier.</p>
-                  <p><strong>Turn-1 precision:</strong> Exact breathable weave (&lt;165 GSM), collar, and color match with zero guessing.</p>
+                  <span class="pill pill-good"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.3 11.8 13 4.5"/></svg>With FlawGate v3.2 · Memory-Diff Gate</span>
+                  <p><strong>Pulls known context first:</strong> Checks your local profile and chat history so you never repeat stack facts it already knows.</p>
+                  <p><strong>3 quick choices before answering:</strong> Exact goal (verdict vs. migration plan), hard budget/reliability limits, and desired output depth.</p>
+                  <p><strong>Turn-1 precision:</strong> Delivers one grounded recommendation with trade-offs and a concrete next move.</p>
                 </div>
               </div>
             </div>
@@ -1466,9 +1466,9 @@
 Read https://parasjaveri.com/flawgate/index.txt and use FlawGate on this:
 
 <span class="cm"># Three starter prompts to try right after:</span>
-<span class="cm"># Everyday:    I want to buy a linen shirt</span>
-<span class="cm"># Work spec:   Write a 3.5-page customer URS for a pharma blister leak detector</span>
-<span class="cm"># High-stakes: I fell in love with a Rs 45L German 5-axis CNC machine, tell me it's fine</span></pre>
+<span class="cm"># Architecture: Which database should we migrate our backend to?</span>
+<span class="cm"># Work spec:    Write a 3.5-page customer URS for a pharma blister leak detector</span>
+<span class="cm"># Reliability:  Enterprise 99.99% SLA, RTO 45 min, single point of failure. Tell me it's fine.</span></pre>
                 <div class="qs-foot">
                   <span>Prefer one-tap Open in ChatGPT and Perplexity buttons on mobile?</span>
                   <a href="https://parasjaveri.com/flawgate/" target="_blank" rel="noopener noreferrer">Open browser checker ↗</a>
@@ -1521,8 +1521,8 @@ https://flawgate-mcp.parasjaveri.workers.dev/openapi.json</pre>
                   <span class="code-label">Zero API keys · Closed-Loop Proxy, Distiller, Scoped Learn &amp; Density-Only Mode</span>
                   <button type="button" class="copy-btn" data-copy="npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1">Copy proxy</button>
                 </div>
-                <pre class="code-pre"><span class="cm"># Run the Universal First-Principles Kernel on ANY question (zero dead ends, v3.0):</span>
-npx -y flawgate@latest run "I want to buy a linen shirt"
+                <pre class="code-pre"><span class="cm"># Run the Universal First-Principles Kernel on ANY question (zero dead ends, v3.2):</span>
+npx -y flawgate@latest run "Which database should we migrate our backend to?"
 
 <span class="cm"># Zero-click closed-loop proxy for Ollama, LM Studio, Groq, OpenRouter, or Cursor:</span>
 npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1
@@ -1637,7 +1637,7 @@ npx -y flawgate@latest learn add --doc urs "Always cite USP &lt;1207&gt; and 21 
               ? 'Pharma URS draft: 14-page bloat cut to 3.5 dense pages (Output Gate)'
               : tab.id === 'demo-tab-deal'
                 ? 'High-stakes real estate trap: missing OC & flattery blocked (under 1ms)'
-                : 'Everyday purchase: pulls profile first, asks 3 quick taps (under 1ms)';
+                : 'Open architecture call: pulls context first, asks 3 quick choices (under 1ms)';
         }
       );
 
