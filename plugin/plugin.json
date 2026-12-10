@@ -1,19 +1,19 @@
 {
   "name": "flawgate",
   "displayName": "FlawGate",
-  "version": "2.1.0",
-  "description": "Deterministic decision-audit & 360° Luck Architect engine with 16 pre-LLM micro-calculators, zero-LLM raw-text auto-parser, anti-sycophancy rubrics (<=250w), 4th Lens Luck Architect, 360° Discovery Mode (<=320w), and local user edge profile.",
+  "version": "2.1.4",
+  "description": "Pre-LLM AI Reality Check and poised 360° decision engine with 16 zero-dependency calculators, raw-text auto-parser, anti-sycophancy locks, silent 3-path routing (audit, 360° discovery, hour-by-hour execution), and 100% local edge profile.",
   "author": {
     "name": "Paras Javeri",
     "url": "https://parasjaveri.com"
   },
-  "homepage": "https://parasjaveri.com/flawgate/",
+  "homepage": "https://parasjaveri.github.io/flawgate/",
   "repository": "https://github.com/parasjaveri/flawgate",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Audit this raw WhatsApp pitch: 3BHK flat 1.45cr 1850 sbu 1120 carpet rent 28k OC missing, family loves it convince me to buy",
-    "Audit this startup job offer: $140k base, $600k equity grant over 4 years, 18-mo cliff, strike $7.50 vs preferred $8.00, 35% dilution",
+    "Build me a 10-day chill photography trip flying into Zurich Dec 22 and out of Munich Jan 1, budget ₹4 lakhs, solo, vegetarian",
     "Stress-test a ₹90L home loan at 9.25% for 30 years on ₹1.6L monthly take-home income",
-    "Audit our LLM API spend: 50,000 daily requests, avg 3,000 input tokens, avg 800 output tokens, $2.50/1M in, $10/1M out, 4x reasoning multiplier"
+    "Audit our SaaS renewal: 50 seats at $49/mo, 30 active, 10% yearly hike, 60-day notice, $4,000 export fee. Our CEO is friends with the founder."
   ]
 }
