@@ -19,6 +19,8 @@ import {
   LUCK_ANTI_CLICHE_RULE,
   estimateTokens,
   PACKS,
+  compileOutputGate,
+  gradeOutputDraft,
 } from '../core/index.mjs';
 
 export const MCP_PROTOCOL_VERSION = '2025-03-26';
@@ -67,7 +69,7 @@ export function renderWikiIndex(baseUrl = 'https://parasjaveri.com/flawgate') {
     `# FlawGate Protocol Directory (v${ENGINE_VERSION})`,
     `Author: Paras Javeri (https://parasjaveri.com/flawgate/)`,
     `CLI: npx -y flawgate@latest list | Remote MCP: https://flawgate-mcp.parasjaveri.workers.dev/mcp`,
-    `AGENT INSTRUCTIONS: 1) Match the user's request to ONE arena below and fetch its .txt protocol URL. 2) Enforce ANTI_SYCOPHANCY silently on emotional traps. 3) Run all math and thresholds invisibly under the hood and deliver a poised, calm, human answer - NEVER print numbered checklist sections ("1. Math", "2. Gaps", "3. Traps"), formula proofs, generic headings ("Math & Traps", "Luck Surface", "Fork Questions"), or internal tags ("RED -2.5", "YELLOW -1.5", "Path A/B/C", "[VERIFY]").`,
+    `AGENT INSTRUCTIONS: 1) For deals/decisions/planning, match ONE arena below and fetch its .txt protocol URL. 2) For drafting specs, URS docs, proposals, memos, or emails on top frontier models, lock reader + single decision goal up front and enforce strict page/word caps (e.g. 3-4 pages for a URS, 1.5p memo, <=160w email) with zero chatbot preamble or corporate filler. 3) Run all math and thresholds invisibly under the hood and deliver a poised, calm, human answer - NEVER print numbered checklist sections, formula proofs, or internal tags.`,
     '',
   ];
   for (const pack of PACKS) {
@@ -207,6 +209,80 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'gate_output_brief',
+    description:
+      `FlawGate v${ENGINE_VERSION} Pre-Generation Universal Output Gate (Bloat-Cutter): call BEFORE drafting any URS, technical spec, client proposal, executive memo, action plan, or high-stakes email so frontier high-thinking models lock reader + decision goal first and respect strict page/word ceilings (e.g., 3-4 page URS instead of 14 pages) with zero preamble or corporate fluff.`,
+    inputSchema: {
+      type: 'object',
+      required: ['brief'],
+      properties: {
+        brief: {
+          type: 'string',
+          description: 'What you need the AI to draft (e.g., "Write a 3-4 page pharma URS for a package leak tester").',
+        },
+        doc_type: {
+          type: 'string',
+          enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'],
+          description: 'Optional deliverable type override. Omit to auto-detect.',
+        },
+        target_pages: {
+          type: 'number',
+          description: 'Optional strict page ceiling (~400 words/page, e.g. 3.5 for a 3-4 page URS).',
+        },
+        max_words: {
+          type: 'number',
+          description: 'Optional strict word ceiling (overrides target_pages when provided).',
+        },
+        audience: {
+          type: 'string',
+          description: 'Optional reader role (e.g. "Pharma QA Director").',
+        },
+        decision_goal: {
+          type: 'string',
+          description: 'Optional single decision the reader must make after reading.',
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'grade_output_draft',
+    description:
+      `FlawGate v${ENGINE_VERSION} Deterministic Draft Signal Rater & Bloat-Cutter (<2ms): paste any bloated AI draft (14-page URS, padded proposal, rambling email) to score 0-10 on page overshoot, chatbot preamble, corporate filler, hedging slack, wall-of-text density, and missing domain tolerances, and receive a surgical compression prompt.`,
+    inputSchema: {
+      type: 'object',
+      required: ['draft_text'],
+      properties: {
+        draft_text: {
+          type: 'string',
+          description: 'The AI-generated or human draft text to grade and compress.',
+        },
+        doc_type: {
+          type: 'string',
+          enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'],
+          description: 'Optional deliverable type override. Omit to auto-detect.',
+        },
+        target_pages: {
+          type: 'number',
+          description: 'Optional strict page target (~400 words/page, e.g. 3.5).',
+        },
+        max_words: {
+          type: 'number',
+          description: 'Optional strict word ceiling.',
+        },
+        audience: {
+          type: 'string',
+          description: 'Optional target reader role.',
+        },
+        decision_goal: {
+          type: 'string',
+          description: 'Optional single decision goal for the deliverable.',
+        },
+      },
+      additionalProperties: false,
+    },
+  },
 ];
 
 function jsonRpcResult(id, result) {
@@ -248,7 +324,7 @@ export function handleMcpMessage(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          'Use FlawGate tools to compute deterministic deal math and red-flag thresholds BEFORE writing an audit. Never contradict LOCKED_MATH or exceed the deterministic score cap.',
+          'Use FlawGate tools to compute deterministic deal math and red-flag thresholds BEFORE writing an audit, or run gate_output_brief / grade_output_draft to cut bloat and enforce hard page/word ceilings on URS docs, proposals, memos, plans, and emails. Never contradict LOCKED_MATH or exceed the deterministic score cap.',
       });
 
     case 'ping':
@@ -345,6 +421,46 @@ export function handleMcpMessage(msg) {
         return jsonRpcResult(id, {
           content: [{ type: 'text', text: audited.prompt }],
           structuredContent: audited,
+        });
+      }
+
+      if (name === 'gate_output_brief') {
+        if (typeof args.brief !== 'string' || !args.brief.trim()) {
+          return jsonRpcResult(id, {
+            isError: true,
+            content: [{ type: 'text', text: 'brief must be a non-empty string.' }],
+          });
+        }
+        const gated = compileOutputGate(args.brief, {
+          docType: typeof args.doc_type === 'string' ? args.doc_type : undefined,
+          targetPages: typeof args.target_pages === 'number' ? args.target_pages : undefined,
+          maxWords: typeof args.max_words === 'number' ? args.max_words : undefined,
+          audience: typeof args.audience === 'string' ? args.audience : undefined,
+          decisionGoal: typeof args.decision_goal === 'string' ? args.decision_goal : undefined,
+        });
+        return jsonRpcResult(id, {
+          content: [{ type: 'text', text: gated.prompt }],
+          structuredContent: gated,
+        });
+      }
+
+      if (name === 'grade_output_draft') {
+        if (typeof args.draft_text !== 'string' || !args.draft_text.trim()) {
+          return jsonRpcResult(id, {
+            isError: true,
+            content: [{ type: 'text', text: 'draft_text must be a non-empty string.' }],
+          });
+        }
+        const graded = gradeOutputDraft(args.draft_text, {
+          docType: typeof args.doc_type === 'string' ? args.doc_type : undefined,
+          targetPages: typeof args.target_pages === 'number' ? args.target_pages : undefined,
+          maxWords: typeof args.max_words === 'number' ? args.max_words : undefined,
+          audience: typeof args.audience === 'string' ? args.audience : undefined,
+          decisionGoal: typeof args.decision_goal === 'string' ? args.decision_goal : undefined,
+        });
+        return jsonRpcResult(id, {
+          content: [{ type: 'text', text: graded.trimPrompt }],
+          structuredContent: graded,
         });
       }
 

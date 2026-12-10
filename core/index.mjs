@@ -30,6 +30,16 @@ import {
   compileDeclarativePack,
 } from './dsl.mjs';
 import { DECLARATIVE_PACKS, DECLARATIVE_PACK_SOURCES } from './packs/declarative/index.mjs';
+import {
+  WORDS_PER_PAGE,
+  DOC_TYPES,
+  listDocTypes,
+  getDocType,
+  detectDocType,
+  parseLengthBudget,
+  compileOutputGate,
+  gradeOutputDraft,
+} from './output-gate.mjs';
 
 /**
  * End-to-end deterministic audit pipeline:
@@ -192,4 +202,12 @@ export {
   interpolateTemplate,
   validateDeclarativePack,
   compileDeclarativePack,
+  WORDS_PER_PAGE,
+  DOC_TYPES,
+  listDocTypes,
+  getDocType,
+  detectDocType,
+  parseLengthBudget,
+  compileOutputGate,
+  gradeOutputDraft,
 };

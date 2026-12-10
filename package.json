@@ -1,8 +1,8 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "2.1.4",
-  "description": "Every other AI tells you what you want to hear. FlawGate checks the math before AI speaks — 16 zero-dependency calculators, raw text parser, 4th Lens Luck Architect, 360° Discovery Mode, JSON pack DSL, Remote MCP & Agent Skill.",
+  "version": "2.2.0",
+  "description": "Cut 14-page AI bloat down to 3-4 crisp pages and catch bad deals before AI speaks. FlawGate v2.2 pairs top frontier models with deterministic pre-LLM output gates, draft signal grading, 16 red-flag calculators, 360° Discovery, Remote MCP & Agent Skill.",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -61,6 +61,6 @@
     "mcp:stdio": "node mcp/stdio.mjs",
     "mcp:http": "node mcp/http.mjs",
     "deploy:mcp": "npx wrangler deploy",
-    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check wiki-gen/build.mjs && node --check evals/run.mjs"
+    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check wiki-gen/build.mjs && node --check evals/run.mjs"
   }
 }

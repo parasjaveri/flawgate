@@ -6,7 +6,15 @@
  * Deploy: npx wrangler deploy
  */
 
-import { ENGINE_VERSION, listPacks, getPack, auditRawText } from '../core/index.mjs';
+import {
+  ENGINE_VERSION,
+  listPacks,
+  getPack,
+  auditRawText,
+  compileOutputGate,
+  gradeOutputDraft,
+  listDocTypes,
+} from '../core/index.mjs';
 import { handleMcpMessage, renderCompactWikiProtocol, renderWikiIndex, SERVER_INFO } from './protocol.mjs';
 
 const CORS_HEADERS = {
@@ -32,7 +40,7 @@ function buildOpenApiSpec(origin) {
       title: 'FlawGate AI Reality Check API',
       version: ENGINE_VERSION,
       description:
-        'Deterministic pre-LLM red-flag audits, 360-degree Discovery Mode, and 4th Lens Luck Architect across 16 life and work arenas. Runs zero-storage, stateless calculations in under 2ms.',
+        'Deterministic pre-LLM Universal Output Gate (cut 14-page bloat to 3-4 pages and rate AI drafts), red-flag deal audits, 360-degree Discovery Mode, and 4th Lens Luck Architect across 16 life and work arenas. Runs zero-storage, stateless calculations in under 2ms.',
     },
     servers: [{ url: origin, description: 'FlawGate Cloudflare Edge' }],
     paths: {
@@ -111,6 +119,72 @@ function buildOpenApiSpec(origin) {
           },
         },
       },
+      '/api/gate': {
+        post: {
+          operationId: 'gateOutputWithFlawGate',
+          summary: 'Lock intent and enforce a strict page/word ceiling BEFORE drafting with a frontier model',
+          description:
+            'Auto-detects deliverable type (URS, proposal, memo, email, plan, general), locks reader and single decision goal, and compiles a tight pre-generation contract so top-tier high-thinking models deliver dense 3-4 page specs with zero preamble or fluff.',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['brief'],
+                  properties: {
+                    brief: { type: 'string' },
+                    doc_type: { type: 'string', enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'] },
+                    target_pages: { type: 'number' },
+                    max_words: { type: 'number' },
+                    audience: { type: 'string' },
+                    decision_goal: { type: 'string' },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'Compiled Universal Output Gate contract.',
+              content: { 'application/json': { schema: { type: 'object' } } },
+            },
+          },
+        },
+      },
+      '/api/grade': {
+        post: {
+          operationId: 'gradeDraftWithFlawGate',
+          summary: 'Grade any AI draft 0-10 on bloat, filler, and missing specs and return a 1-click compression prompt',
+          description:
+            'Deterministically scores length overshoot, chatbot preambles, corporate filler, hedging slack, wall-of-text paragraphs, and missing domain tolerances in under 2ms.',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['draft_text'],
+                  properties: {
+                    draft_text: { type: 'string' },
+                    doc_type: { type: 'string', enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'] },
+                    target_pages: { type: 'number' },
+                    max_words: { type: 'number' },
+                    audience: { type: 'string' },
+                    decision_goal: { type: 'string' },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'Deterministic signal score, bloat breakdown, and compression prompt.',
+              content: { 'application/json': { schema: { type: 'object' } } },
+            },
+          },
+        },
+      },
       '/api/arenas': {
         get: {
           operationId: 'listFlawGateArenas',
@@ -152,8 +226,11 @@ export default {
         version: ENGINE_VERSION,
         mcpEndpoint: `${url.origin}/mcp`,
         restAuditEndpoint: `${url.origin}/api/audit`,
+        restGateEndpoint: `${url.origin}/api/gate`,
+        restGradeEndpoint: `${url.origin}/api/grade`,
         openApiSpec: `${url.origin}/openapi.json`,
         privacyPolicy: `${url.origin}/privacy`,
+        docTypes: listDocTypes(),
         arenas: listPacks().map((p) => ({
           id: p.id,
           name: p.name,
@@ -233,6 +310,48 @@ export default {
         discovery: result.discovery || null,
         compiledPrompt: result.contract?.prompt || '',
       });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/gate') {
+      let body;
+      try {
+        body = await request.json();
+      } catch (err) {
+        return jsonResponse({ ok: false, error: `Invalid JSON body: ${err.message}` }, 400);
+      }
+      const brief = typeof body?.brief === 'string' ? body.brief.trim() : '';
+      if (!brief) {
+        return jsonResponse({ ok: false, error: 'Missing required field "brief".' }, 400);
+      }
+      const gated = compileOutputGate(brief, {
+        docType: typeof body.doc_type === 'string' ? body.doc_type : undefined,
+        targetPages: typeof body.target_pages === 'number' ? body.target_pages : undefined,
+        maxWords: typeof body.max_words === 'number' ? body.max_words : undefined,
+        audience: typeof body.audience === 'string' ? body.audience : undefined,
+        decisionGoal: typeof body.decision_goal === 'string' ? body.decision_goal : undefined,
+      });
+      return jsonResponse({ ...gated, version: ENGINE_VERSION });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/grade') {
+      let body;
+      try {
+        body = await request.json();
+      } catch (err) {
+        return jsonResponse({ ok: false, error: `Invalid JSON body: ${err.message}` }, 400);
+      }
+      const draftText = typeof body?.draft_text === 'string' ? body.draft_text.trim() : '';
+      if (!draftText) {
+        return jsonResponse({ ok: false, error: 'Missing required field "draft_text".' }, 400);
+      }
+      const graded = gradeOutputDraft(draftText, {
+        docType: typeof body.doc_type === 'string' ? body.doc_type : undefined,
+        targetPages: typeof body.target_pages === 'number' ? body.target_pages : undefined,
+        maxWords: typeof body.max_words === 'number' ? body.max_words : undefined,
+        audience: typeof body.audience === 'string' ? body.audience : undefined,
+        decisionGoal: typeof body.decision_goal === 'string' ? body.decision_goal : undefined,
+      });
+      return jsonResponse({ ...graded, version: ENGINE_VERSION });
     }
 
     if (request.method === 'GET' && (url.pathname === '/index.txt' || url.pathname === '/wiki/index.txt')) {

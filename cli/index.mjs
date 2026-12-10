@@ -34,6 +34,8 @@ import {
   formatUserProfileLine,
   validateDeclarativePack,
   compileDeclarativePack,
+  compileOutputGate,
+  gradeOutputDraft,
 } from '../core/index.mjs';
 
 const BOOLEAN_FLAGS = new Set([
@@ -294,9 +296,12 @@ function createStarterPackTemplate(id, category = 'dev-founder') {
 }
 
 function printHelp() {
-  console.log(`FlawGate v${ENGINE_VERSION} — Deterministic Decision-Audit Engine (by Paras Javeri · parasjaveri.com)
+  console.log(`FlawGate v${ENGINE_VERSION} — Universal Bloat-Cutter, Output Rater & Decision Engine (by Paras Javeri · parasjaveri.com)
 
 Usage:
+  flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--audience "..."] [--goal "..."] [--json]
+  flawgate grade "<draft>" [--file <path>] [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--prompt] [--json]
+  flawgate trim  (alias for \`flawgate grade --prompt\`: outputs the surgical compression prompt)
   flawgate list [--json]
   flawgate search "<query>" [--json]
   flawgate raw "<messy text>" [--arena <id>] [--tier small|frontier] [--luck|--no-luck] [--discover] [--mode auto|audit|discovery_360|ask_once|assume_and_run] [--pack <file>] [--json]
@@ -310,12 +315,11 @@ Usage:
   flawgate export-wiki [--out dist/wiki]
 
 Examples:
+  flawgate gate "Write a 3-4 page pharma URS for a package leak detector" --doc urs --pages 3.5
+  flawgate grade --file ./bloated-urs.md --doc urs --pages 3.5
+  flawgate trim --file ./bloated-urs.md --pages 3.5
   flawgate raw "3BHK flat 1.45cr 1850 sbu 1120 carpet rent 28k OC missing, family loves it convince me to buy"
-  flawgate raw "build me a 10 day photography chill trip flying in zurich out of munich 22nd dec" --discover
-  flawgate profile set --home-city "Ahmedabad" --communities "Jain / JITO" --hobbies-craft "Sony a7C street photography"
-  flawgate calc real-estate-residential --quoted_price 1.45cr --super_built_up_sqft 1850 --carpet_sqft 1120 --monthly_rent_est 32000
-  flawgate validate core/packs/declarative/home-loan-emi.flawgate.json
-  flawgate init-pack cloud-egress-cost --category dev-founder`);
+  flawgate raw "build me a 10 day photography chill trip flying in zurich out of munich 22nd dec" --discover`);
 }
 
 async function main() {
@@ -701,6 +705,70 @@ async function main() {
     await writeFile(outPath, `${JSON.stringify(template, null, 2)}\n`, 'utf8');
     console.log(`Created starter declarative pack: ${outPath}`);
     console.log(`Validate it anytime with: flawgate validate "${outPath}"`);
+    return;
+  }
+
+  if (cmd === 'gate') {
+    const brief = positionals.slice(1).join(' ').trim();
+    if (!brief) {
+      console.error('Usage: flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--audience "..."] [--goal "..."] [--json]');
+      process.exitCode = 1;
+      return;
+    }
+    const gated = compileOutputGate(brief, {
+      docType: typeof flags.doc === 'string' ? flags.doc : undefined,
+      targetPages: flags.pages !== undefined ? Number(flags.pages) : undefined,
+      maxWords: flags.words !== undefined ? Number(flags.words) : undefined,
+      audience: typeof flags.audience === 'string' ? flags.audience : undefined,
+      decisionGoal: typeof flags.goal === 'string' ? flags.goal : undefined,
+    });
+    if (flags.json) {
+      console.log(JSON.stringify(gated, null, 2));
+      return;
+    }
+    console.log(gated.prompt);
+    return;
+  }
+
+  if (cmd === 'grade' || cmd === 'trim') {
+    let draftText = positionals.slice(1).join(' ').trim();
+    if (typeof flags.file === 'string' && flags.file.trim()) {
+      draftText = await readFile(path.resolve(flags.file.trim()), 'utf8');
+    }
+    if (!draftText) {
+      console.error('Usage: flawgate grade "<draft>" | flawgate trim --file <path> [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--json]');
+      process.exitCode = 1;
+      return;
+    }
+    const graded = gradeOutputDraft(draftText, {
+      docType: typeof flags.doc === 'string' ? flags.doc : undefined,
+      targetPages: flags.pages !== undefined ? Number(flags.pages) : undefined,
+      maxWords: flags.words !== undefined ? Number(flags.words) : undefined,
+      audience: typeof flags.audience === 'string' ? flags.audience : undefined,
+      decisionGoal: typeof flags.goal === 'string' ? flags.goal : undefined,
+    });
+    if (flags.json) {
+      console.log(JSON.stringify(graded, null, 2));
+      return;
+    }
+    if (cmd === 'trim' || flags.prompt) {
+      console.log(graded.trimPrompt);
+      return;
+    }
+    const m = graded.metrics;
+    console.log(`=== FlawGate v${ENGINE_VERSION} Signal & Bloat Grade: ${graded.docTypeName} ===`);
+    console.log(`Score:   ${graded.signalScore}/10 (${graded.verdict})`);
+    console.log(`Length:  ${m.word_count}w (~${m.estimated_pages}p) vs ceiling ${m.max_words}w (${m.target_pages}p) | Cut Est: ~${m.estimated_cut_pct}%`);
+    console.log(`Density: ${m.filler_hits} fluff hits | ${m.hedge_hits} hedges | ${m.avg_sentence_words}w/sentence | ${m.long_paragraphs} walls | ${m.concrete_density_per_100w} specs/100w`);
+    if (graded.issues.length > 0) {
+      console.log('\nIssues Caught:');
+      for (const issue of graded.issues) {
+        console.log(`  - [${issue.severity} -${issue.penalty}] ${issue.label}: ${issue.detail}`);
+      }
+    } else {
+      console.log('\nClean pass: ready to ship.');
+    }
+    console.log('\nTip: run with `flawgate trim` (or `--prompt`) to print the 1-click compression prompt.');
     return;
   }
 

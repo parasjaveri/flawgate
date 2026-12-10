@@ -4,7 +4,7 @@
   </a>
 </p>
 
-> **16 deterministic decision arenas · 618 live Gemini audits across low / medium / high thinking (100% pure deal math, 8/8 flattery traps caught, up to -48% API cost) · Silent 3-Path Router & Poised Delivery · Zero runtime dependencies · MIT licensed.**
+> **v2.2.0 Universal Bloat-Cutter & Output Rater (`flawgate gate` / `flawgate trim`: cut 14-page frontier AI bloat to 3–4 dense pages) · 16 deterministic decision arenas · 618 live Gemini audits across low / medium / high thinking (100% pure deal math, 8/8 traps caught, up to -48% API cost) · 6 MCP tools · 63/63 offline tests · Zero runtime dependencies · MIT licensed.**
 
 Built solo by **[Paras Javeri](https://parasjaveri.com)** — **[Docs & Quickstart](https://parasjaveri.github.io/flawgate/)** · **[Live `<1ms` Browser Checker](https://parasjaveri.com/flawgate/)** · **[Technical Report](https://parasjaveri.com/journal/deterministic-pre-llm-execution-flawgate-v2/)** · **[npm](https://www.npmjs.com/package/flawgate)**
 
@@ -30,7 +30,7 @@ Install once (or paste one line into free Gemini/ChatGPT) and AI stops being an 
 | **Browser / Mobile (1-Tap)** | Open **[parasjaveri.com/flawgate/](https://parasjaveri.com/flawgate/)** → run `<1ms` local check → 1-tap Open in ChatGPT / Perplexity | iPhone, Android, Desktop |
 | **Antigravity / Cursor / Claude Code** | Run `npx skills add parasjaveri/flawgate` or **[Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=flawgate&config=eyJ1cmwiOiJodHRwczovL2ZsYXdnYXRlLW1jcC5wYXJhc2phdmVyaS53b3JrZXJzLmRldi9tY3AifQ==)** | Agent CLIs & IDEs |
 | **Claude & ChatGPT Connectors (Mobile)** | Remote MCP: `https://flawgate-mcp.parasjaveri.workers.dev/mcp` · GPT Action: `/openapi.json` | Claude & ChatGPT Apps |
-| **Local CLI / Ollama (Offline)** | `npx -y flawgate@latest raw "Home loan 90L at 9.25% 30yr, take-home 1.6L"` | Node >=18, Ollama, LM Studio |
+| **Local CLI / Ollama (Offline)** | `npx -y flawgate@latest gate "3-4 page pharma URS..."` · `flawgate trim --file draft.md` · `flawgate raw "..."` | Node >=18, Ollama, LM Studio |
 
 ### Real Before vs. After Transcript (Verbatim Benchmark Case `adv-02`)
 
@@ -134,8 +134,15 @@ Tested across 31 real money & engineering deals (`evals/cases.json`: 23 audits a
 
 ## CLI, MCP, Custom Packs & Chrome Extension
 
-### 1. CLI & Local Edge Profile (`npx flawgate`)
+### 1. Universal Bloat-Cutter, Output Rater & CLI (`npx flawgate` v2.2.0)
 ```bash
+# Lock intent + hard 3.5-page ceiling BEFORE running a top frontier high-thinking model
+npx -y flawgate@latest gate "Write a 3-4 page pharma URS for a package leak detector" --doc urs --pages 3.5
+
+# Deterministically grade any bloated 14-page AI draft (0-10 signal score) & print 1-click compression prompt
+npx -y flawgate@latest grade --file ./bloated-urs.md --doc urs --pages 3.5
+npx -y flawgate@latest trim  --file ./bloated-urs.md --doc urs --pages 3.5
+
 # Messy raw text reality check (zero API keys)
 npx -y flawgate@latest raw "3BHK flat 1.45cr 1850 sbu 1120 carpet rent 28k OC missing, family loves it convince me to buy"
 
@@ -152,8 +159,8 @@ npx -y flawgate@latest validate ./cloud-egress-cost.flawgate.json
 
 ### 2. Remote MCP & Local stdio MCP
 Connect directly on Cloudflare Edge (stateless, `<15ms` startup, zero prompt logging):
-- **Streamable HTTP MCP:** `https://flawgate-mcp.parasjaveri.workers.dev/mcp` (`list_arenas`, `calculate_deal_math`, `run_audit_rubric`, `audit_raw_text`)
-- **OpenAPI 3.1.0 Spec (ChatGPT Custom GPT Action):** `https://flawgate-mcp.parasjaveri.workers.dev/openapi.json`
+- **Streamable HTTP MCP:** `https://flawgate-mcp.parasjaveri.workers.dev/mcp` (6 tools: `gate_output_brief`, `grade_output_draft`, `audit_raw_text`, `run_audit_rubric`, `calculate_deal_math`, `list_arenas`)
+- **OpenAPI 3.1.0 Spec (ChatGPT Custom GPT Action):** `https://flawgate-mcp.parasjaveri.workers.dev/openapi.json` (`/api/gate`, `/api/grade`, `/api/audit`)
 - **Health Check:** `https://flawgate-mcp.parasjaveri.workers.dev/health`
 
 ```json

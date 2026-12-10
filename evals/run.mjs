@@ -44,6 +44,10 @@ import {
   evaluateExpression,
   validateDeclarativePack,
   compileDeclarativePack,
+  compileOutputGate,
+  gradeOutputDraft,
+  detectDocType,
+  parseLengthBudget,
 } from '../core/index.mjs';
 import { handleMcpMessage } from '../mcp/protocol.mjs';
 import worker from '../mcp/worker.mjs';
@@ -385,11 +389,13 @@ async function runOfflineSuite(cases, adversarialCases) {
       },
     ],
     [
-      'MCP tools/list exposes 4 tools including audit_raw_text',
+      'MCP tools/list exposes 6 tools including audit_raw_text, gate_output_brief & grade_output_draft',
       () => {
         const res = handleMcpMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-        assert.equal(res.result.tools.length, 4);
+        assert.equal(res.result.tools.length, 6);
         assert.ok(res.result.tools.some((t) => t.name === 'audit_raw_text'));
+        assert.ok(res.result.tools.some((t) => t.name === 'gate_output_brief'));
+        assert.ok(res.result.tools.some((t) => t.name === 'grade_output_draft'));
       },
     ],
     [
@@ -735,12 +741,131 @@ async function runOfflineSuite(cases, adversarialCases) {
       },
     ],
     [
-      'v2.1 edge-safety: zero node:fs imports inside core/luck.mjs, core/profile.mjs, core/compiler.mjs, core/parser.mjs',
+      'v2.1 edge-safety: zero node:fs imports inside core modules including output-gate.mjs',
       async () => {
-        for (const rel of ['core/luck.mjs', 'core/profile.mjs', 'core/compiler.mjs', 'core/parser.mjs', 'core/index.mjs']) {
+        for (const rel of [
+          'core/luck.mjs',
+          'core/profile.mjs',
+          'core/compiler.mjs',
+          'core/parser.mjs',
+          'core/output-gate.mjs',
+          'core/index.mjs',
+        ]) {
           const src = await readFile(path.join(ROOT, rel), 'utf8');
           assert.ok(!/from\s+['"]node:fs/i.test(src) && !/require\(['"]fs/i.test(src), `${rel} must not import node:fs`);
         }
+      },
+    ],
+    [
+      'v2.2 output-gate: auto-detects URS + parses 3-4 page budget + compiles <=260-token Intent Lock & Bloat Gate',
+      () => {
+        const brief = 'Draft a 3-4 page User Requirement Specification (URS) for a pharma blister leak detector.';
+        assert.equal(detectDocType(brief).id, 'urs');
+        const budget = parseLengthBudget(brief);
+        assert.equal(budget.targetPages, 4);
+        assert.equal(budget.maxWords, 1600);
+
+        const gated = compileOutputGate(brief);
+        assert.equal(gated.ok, true);
+        assert.equal(gated.docType, 'urs');
+        assert.equal(gated.targetPages, 4);
+        assert.equal(gated.maxWords, 1600);
+        assert.ok(gated.prompt.includes('INTENT_LOCK:'));
+        assert.ok(gated.prompt.includes('BLOAT_GATE'));
+        assert.ok(gated.prompt.includes('EQUANIMITY_RULE:'));
+        assert.ok(gated.estimatedPromptTokens <= 260, `Expected <=260 tokens, got ${gated.estimatedPromptTokens}`);
+      },
+    ],
+    [
+      'v2.2 draft-grader: catches bloated chatbot URS draft (CUT_BLOAT) and passes dense spec-tight URS (SHIP_IT)',
+      () => {
+        const paddedSentence =
+          'In today\'s fast-paced landscape, it is important to note that leveraging a robust and scalable, cutting-edge, holistic approach plays a crucial role and may potentially empower various stakeholders moving forward in order to achieve seamless integration. ';
+        const bloatedDraft =
+          `Sure! Here is a comprehensive User Requirement Specification (URS) for your team.\n\n` +
+          paddedSentence.repeat(95) +
+          '\n\nIn conclusion, this comprehensive overview plays a pivotal role across multiple factors as appropriate.';
+        const badGrade = gradeOutputDraft(bloatedDraft, { docType: 'urs', targetPages: 3.5 });
+        assert.equal(badGrade.ok, true);
+        assert.equal(badGrade.verdict, 'CUT_BLOAT');
+        assert.ok(badGrade.signalScore < 5, `Expected <5 score, got ${badGrade.signalScore}`);
+        assert.ok(badGrade.metrics.overshoot_words > 1500);
+        assert.ok(badGrade.metrics.filler_hits >= 5);
+        assert.ok(badGrade.missingEssentials.length >= 2);
+        assert.ok(badGrade.trimPrompt.includes('MANDATORY_CUTS_AND_FIXES:'));
+
+        const tightUrs = [
+          'URS: Non-Destructive Blister & Pouch Leak Detector (Model Target).',
+          '1. Scope: Inline QA testing of pharmaceutical blister packs and foil pouches; excludes upstream cartoning.',
+          '2. Measurement Range & Tolerance: Vacuum decay down to 0.05 mbar resolution, +/- 0.5% repeatability, detecting 5 um pinholes across 200 to 900 mbar test pressure at 22 degC.',
+          '3. Compliance: ASTM F2338 vacuum decay method, USP <1207> CCIT, and 21 CFR Part 11 audit trail with role-based access.',
+          '4. Qualification & Acceptance: Vendor delivers FAT, SAT, IQ, OQ, and PQ protocols with 100% pass/fail challenge detection on certified 5 um positive controls before sign-off.',
+        ].join('\n\n');
+        const goodGrade = gradeOutputDraft(tightUrs, { docType: 'urs', targetPages: 3.5 });
+        assert.equal(goodGrade.ok, true);
+        assert.equal(goodGrade.verdict, 'SHIP_IT');
+        assert.ok(goodGrade.signalScore >= 9, `Expected >=9 score, got ${goodGrade.signalScore}`);
+        assert.equal(goodGrade.missingEssentials.length, 0);
+      },
+    ],
+    [
+      'v2.2 MCP & Worker: executes gate_output_brief & grade_output_draft over /mcp, /api/gate, /api/grade & /openapi.json',
+      async () => {
+        const mcpGate = handleMcpMessage({
+          jsonrpc: '2.0',
+          id: 220,
+          method: 'tools/call',
+          params: {
+            name: 'gate_output_brief',
+            arguments: { brief: 'Draft a 3-page client proposal for leak testing equipment', target_pages: 3 },
+          },
+        });
+        assert.equal(mcpGate.result.structuredContent.ok, true);
+        assert.equal(mcpGate.result.structuredContent.docType, 'proposal');
+        assert.equal(mcpGate.result.structuredContent.targetPages, 3);
+
+        const mcpGrade = handleMcpMessage({
+          jsonrpc: '2.0',
+          id: 221,
+          method: 'tools/call',
+          params: {
+            name: 'grade_output_draft',
+            arguments: {
+              draft_text: 'Sure! Here is a comprehensive email. In today\'s fast-paced world it is important to note that we can leverage synergy moving forward. Furthermore we may potentially circle back as needed.',
+              doc_type: 'email',
+            },
+          },
+        });
+        assert.equal(mcpGrade.result.structuredContent.ok, true);
+        assert.ok(mcpGrade.result.structuredContent.signalScore < 8);
+
+        const apiGateResp = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/api/gate', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ brief: 'Write a 3-4 page URS for a pharma client', doc_type: 'urs' }),
+          })
+        );
+        assert.equal(apiGateResp.status, 200);
+        const apiGateJson = await apiGateResp.json();
+        assert.equal(apiGateJson.ok, true);
+        assert.equal(apiGateJson.docType, 'urs');
+
+        const apiGradeResp = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/api/grade', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ draft_text: 'Sure! In today\'s fast-paced world, we leverage cutting-edge synergy.', doc_type: 'email' }),
+          })
+        );
+        assert.equal(apiGradeResp.status, 200);
+        const apiGradeJson = await apiGradeResp.json();
+        assert.equal(apiGradeJson.ok, true);
+
+        const specResp = await worker.fetch(new Request('https://flawgate-mcp.workers.dev/openapi.json'));
+        const specJson = await specResp.json();
+        assert.ok(specJson.paths['/api/gate']);
+        assert.ok(specJson.paths['/api/grade']);
       },
     ],
   ];
