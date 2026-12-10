@@ -14,6 +14,8 @@ import {
   compileOutputGate,
   gradeOutputDraft,
   distillRawText,
+  analyzeClarity,
+  runUniversalKernel,
   DEFAULT_RATES,
   listDocTypes,
 } from '../core/index.mjs';
@@ -336,6 +338,8 @@ function renderMcpStatusHtml(origin) {
     </ol>
 
     <div class="tools" aria-label="Available MCP tools">
+      <span class="pill">universal_gate</span>
+      <span class="pill">clarify_brief</span>
       <span class="pill">gate_output_brief</span>
       <span class="pill">grade_output_draft</span>
       <span class="pill">distill_raw_text</span>
@@ -406,6 +410,8 @@ export default {
         server: SERVER_INFO,
         version: ENGINE_VERSION,
         mcpEndpoint: `${url.origin}/mcp`,
+        restRunEndpoint: `${url.origin}/api/run`,
+        restClarifyEndpoint: `${url.origin}/api/clarify`,
         restAuditEndpoint: `${url.origin}/api/audit`,
         restGateEndpoint: `${url.origin}/api/gate`,
         restGradeEndpoint: `${url.origin}/api/grade`,
@@ -540,6 +546,48 @@ export default {
       return jsonResponse({ ...graded, version: ENGINE_VERSION });
     }
 
+    if (request.method === 'POST' && url.pathname === '/api/run') {
+      let body;
+      try {
+        body = await request.json();
+      } catch (err) {
+        return jsonResponse({ ok: false, error: `Invalid JSON body: ${err.message}` }, 400);
+      }
+      const query = typeof body?.query === 'string' ? body.query.trim() : typeof body?.raw_text === 'string' ? body.raw_text.trim() : '';
+      if (!query) {
+        return jsonResponse({ ok: false, error: 'Missing required field "query".' }, 400);
+      }
+      const res = runUniversalKernel(query, {
+        arena: typeof body.arena === 'string' ? body.arena : undefined,
+        docType: typeof body.doc_type === 'string' ? body.doc_type : undefined,
+        assumeAndRun: Boolean(body.assume_and_run),
+        noCap: typeof body.no_cap === 'boolean' ? body.no_cap : undefined,
+        luckMode: typeof body.luck_mode === 'boolean' ? body.luck_mode : undefined,
+        userProfile: body.user_profile && typeof body.user_profile === 'object' ? body.user_profile : undefined,
+      });
+      return jsonResponse({ ...res, version: ENGINE_VERSION });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/clarify') {
+      let body;
+      try {
+        body = await request.json();
+      } catch (err) {
+        return jsonResponse({ ok: false, error: `Invalid JSON body: ${err.message}` }, 400);
+      }
+      const query = typeof body?.query === 'string' ? body.query.trim() : '';
+      if (!query) {
+        return jsonResponse({ ok: false, error: 'Missing required field "query".' }, 400);
+      }
+      const res = analyzeClarity(query, {
+        arena: typeof body.arena === 'string' ? body.arena : undefined,
+        docType: typeof body.doc_type === 'string' ? body.doc_type : undefined,
+        assumeAndRun: Boolean(body.assume_and_run),
+        userProfile: body.user_profile && typeof body.user_profile === 'object' ? body.user_profile : undefined,
+      });
+      return jsonResponse({ ...res, version: ENGINE_VERSION });
+    }
+
     if (request.method === 'POST' && url.pathname === '/api/distill') {
       let body;
       try {
@@ -666,7 +714,7 @@ export default {
         transport: 'streamable-http',
         endpoint: 'POST /mcp',
         url: `${url.origin}/mcp`,
-        tools: 7,
+        tools: 9,
         arenas: listPacks().length,
         liveChecker: 'https://parasjaveri.com/flawgate/',
         docs: 'https://parasjaveri.github.io/flawgate/',

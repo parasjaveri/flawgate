@@ -129,9 +129,13 @@ Standout reductions: Incident Post-Mortem `876w → 387w` (`7.0 → 10.0/10`, `-
 
 ---
 
-## All 16 Decision Arenas (`v2.3.0`)
+## Universal First-Principles Kernel + 16 Precision Domain Plugins (`v3.0.0`)
 
-### What's New in `v2.3.0` (SpaceX + DeepMind + Grok Engineering Sweep)
+### What's New in `v3.0.0` (Universal Kernel + Pre-Answer Memory-Diff Gate)
+- **Zero Hardcoded Ceiling (`npx -y flawgate@latest run "<ANY question>"` + MCP `universal_gate` + `POST /api/run`):** FlawGate no longer dead-ends when a topic sits outside the 16 plugins. Any decision on earth (buying a CNC machine, hiring a VP of Sales, picking a linen shirt, negotiating a distributorship) runs through the **Universal First-Principles Kernel** (lossless distillation + universal number/sycophancy detection + density/poise gate + 4th Lens asymmetric upside), while the 16 specialized calculators snap in silently as **Precision Domain Plugins** whenever applicable.
+- **Pre-Answer Memory-Diff `ASK_FIRST` Gate (`flawgate clarify` + MCP `clarify_brief` + `POST /api/clarify`):** Pulls what is already known from your local profile (`~/.flawgate/profile.json`: city, skin undertone, fit, wardrobe staples, craft, networks), current prompt, and chat memory first — then pauses for **1 crisp multiple-choice turn** ONLY when `>=2` decision-flipping variables are genuinely missing (never re-asking facts it already knows).
+
+### Included From `v2.3.0` (SpaceX + DeepMind + Grok Engineering Sweep)
 - **One-Command Always-On Setup (`npx -y flawgate@latest init`):** Installs idempotent always-on auto-trigger rules + `/flawgate` slash commands across Antigravity, Claude Code, Cursor (`alwaysApply: true`), and Codex/Windsurf (`--dry-run` safe preview included), plus prints the 1-paste Always-On Web Snippet for Gemini Gems / Claude Projects.
 - **Density-Only Mode (`--no-cap`):** When deep exhaustive length is genuinely required (`"full deep-dive"`, `"no word limit"`, or `--no-cap`), FlawGate drops arbitrary page ceilings while strictly enforcing zero preambles, zero corporate fluff, zero em-dash spam, `<=18w` sentences, and mandatory domain specs.
 - **Closed-Loop Auto-Repair Proxy (`npx -y flawgate@latest proxy`):** Loopback OpenAI-compatible proxy that auto-distills oversized pastes, injects FlawGate gates/audits in `<2ms`, grades non-streaming outputs, and runs **1 silent surgical compression pass** (`X-FlawGate-Repaired: true`) whenever an upstream model still returns `CUT_BLOAT`.

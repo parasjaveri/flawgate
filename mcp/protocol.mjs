@@ -22,6 +22,8 @@ import {
   compileOutputGate,
   gradeOutputDraft,
   distillRawText,
+  analyzeClarity,
+  runUniversalKernel,
 } from '../core/index.mjs';
 
 export const MCP_PROTOCOL_VERSION = '2025-03-26';
@@ -308,6 +310,67 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'universal_gate',
+    description:
+      `FlawGate v${ENGINE_VERSION} Universal First-Principles Kernel (<2ms): works on ANY human or engineering question (zero unknown-arena dead ends). Auto-distills noisy text, pulls user profile/memory, triggers 1-turn ASK_FIRST when >=2 decision-flipping variables are missing, snaps in one of 16 Precision Domain Plugins when applicable, blocks emotional sycophancy universally, and enforces dense poised delivery (or Density-Only --no-cap).`,
+    inputSchema: {
+      type: 'object',
+      required: ['query'],
+      properties: {
+        query: {
+          type: 'string',
+          description: 'Any question, decision, deal, purchase, strategy brief, or drafting request.',
+        },
+        assume_and_run: {
+          type: 'boolean',
+          description: 'Skip ASK_FIRST clarifying questions and answer immediately using best assumptions.',
+        },
+        no_cap: {
+          type: 'boolean',
+          description: 'Density-Only Mode: allow deep exhaustive length with zero fluff or padding.',
+        },
+        luck_mode: {
+          type: 'boolean',
+          description: 'Include 4th Lens asymmetric upside / luck moves (default true unless sycophancy pressure detected).',
+        },
+        user_profile: {
+          type: 'object',
+          description: 'Optional local edge profile (homeCity, communities, hobbiesCraft, workDomain, cardsMiles, vibeConstraints, skinUndertone, fitPreference, wardrobeStaples).',
+          additionalProperties: true,
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'clarify_brief',
+    description:
+      `FlawGate v${ENGINE_VERSION} Pre-Answer Memory-Diff Clarity Gate (<1ms): pulls known variables from user_profile + prompt (and instructs AI to check chat memory first), diffs missing domain-master or universal decision-flipping variables, and returns 2-4 crisp 1-tap multiple-choice questions when ASK_FIRST triggers.`,
+    inputSchema: {
+      type: 'object',
+      required: ['query'],
+      properties: {
+        query: {
+          type: 'string',
+          description: 'User brief or short question (e.g. "I want to buy a linen shirt").',
+        },
+        arena: {
+          type: 'string',
+          description: 'Optional domain hint (e.g. "mens-shopping", "travel-planning", "real-estate-residential").',
+        },
+        doc_type: {
+          type: 'string',
+          enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'],
+        },
+        user_profile: {
+          type: 'object',
+          additionalProperties: true,
+        },
+      },
+      additionalProperties: false,
+    },
+  },
 ];
 
 function jsonRpcResult(id, result) {
@@ -502,6 +565,43 @@ export function handleMcpMessage(msg) {
         return jsonRpcResult(id, {
           content: [{ type: 'text', text: distilled.distilledText }],
           structuredContent: distilled,
+        });
+      }
+
+      if (name === 'universal_gate') {
+        if (typeof args.query !== 'string' || !args.query.trim()) {
+          return jsonRpcResult(id, {
+            isError: true,
+            content: [{ type: 'text', text: 'query must be a non-empty string.' }],
+          });
+        }
+        const result = runUniversalKernel(args.query, {
+          assumeAndRun: Boolean(args.assume_and_run),
+          noCap: typeof args.no_cap === 'boolean' ? args.no_cap : undefined,
+          luckMode: typeof args.luck_mode === 'boolean' ? args.luck_mode : undefined,
+          userProfile: args.user_profile && typeof args.user_profile === 'object' ? args.user_profile : undefined,
+        });
+        return jsonRpcResult(id, {
+          content: [{ type: 'text', text: result.prompt }],
+          structuredContent: result,
+        });
+      }
+
+      if (name === 'clarify_brief') {
+        if (typeof args.query !== 'string' || !args.query.trim()) {
+          return jsonRpcResult(id, {
+            isError: true,
+            content: [{ type: 'text', text: 'query must be a non-empty string.' }],
+          });
+        }
+        const clarified = analyzeClarity(args.query, {
+          arena: typeof args.arena === 'string' ? args.arena : undefined,
+          docType: typeof args.doc_type === 'string' ? args.doc_type : undefined,
+          userProfile: args.user_profile && typeof args.user_profile === 'object' ? args.user_profile : undefined,
+        });
+        return jsonRpcResult(id, {
+          content: [{ type: 'text', text: clarified.askPrompt || 'ANSWER_NOW: Sufficient context provided.' }],
+          structuredContent: clarified,
         });
       }
 

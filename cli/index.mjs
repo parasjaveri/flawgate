@@ -37,6 +37,8 @@ import {
   compileOutputGate,
   gradeOutputDraft,
   distillRawText,
+  analyzeClarity,
+  runUniversalKernel,
 } from '../core/index.mjs';
 import {
   getLessonsPath,
@@ -57,6 +59,7 @@ const BOOLEAN_FLAGS = new Set([
   'no_cap',
   'dry_run',
   'no_repair',
+  'assume',
 ]);
 
 function getProfilePath() {
@@ -310,6 +313,8 @@ function printHelp() {
   console.log(`FlawGate v${ENGINE_VERSION} — Universal Bloat-Cutter, Output Rater & Decision Engine (by Paras Javeri · parasjaveri.com)
 
 Usage:
+  flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--luck|--no-luck] [--json]
+  flawgate clarify "<short/vague brief>" [--arena <id>] [--doc <type>] [--json]
   flawgate init [--target all|antigravity|claude|cursor|codex] [--dry-run] [--json]
   flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--audience "..."] [--goal "..."] [--json]
   flawgate grade "<draft>" [--file <path>] [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--prompt] [--json]
@@ -720,6 +725,68 @@ async function main() {
     await writeFile(outPath, `${JSON.stringify(template, null, 2)}\n`, 'utf8');
     console.log(`Created starter declarative pack: ${outPath}`);
     console.log(`Validate it anytime with: flawgate validate "${outPath}"`);
+    return;
+  }
+
+  if (cmd === 'run' || cmd === 'ask') {
+    const query = positionals.slice(1).join(' ').trim();
+    if (!query) {
+      console.error('Usage: flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--luck|--no-luck] [--json]');
+      process.exitCode = 1;
+      return;
+    }
+    const [userProfile, lessonsStore] = await Promise.all([loadLocalProfile(), loadLocalLessons()]);
+    const res = runUniversalKernel(query, {
+      arena: typeof flags.arena === 'string' ? flags.arena : undefined,
+      docType: typeof flags.doc === 'string' ? flags.doc : undefined,
+      tier: flags.tier === 'small' ? 'small' : 'frontier',
+      luckMode: resolveLuckFlag(flags),
+      noCap: flags.no_cap ? true : undefined,
+      assumeAndRun: Boolean(flags.assume),
+      userProfile,
+      lessonsStore,
+    });
+    if (flags.json) {
+      console.log(JSON.stringify(res, null, 2));
+      return;
+    }
+    console.log(
+      `=== FlawGate v${ENGINE_VERSION} Universal Kernel | Route: ${res.route}${res.pluginId ? ` (${res.pluginId})` : ''} | Gate: ${res.gateAction} (~${res.estimatedPromptTokens} tok) ===\n`
+    );
+    console.log(res.prompt);
+    return;
+  }
+
+  if (cmd === 'clarify') {
+    const query = positionals.slice(1).join(' ').trim();
+    if (!query) {
+      console.error('Usage: flawgate clarify "<short/vague brief>" [--arena <id>] [--doc <type>] [--json]');
+      process.exitCode = 1;
+      return;
+    }
+    const userProfile = await loadLocalProfile();
+    const res = analyzeClarity(query, {
+      arena: typeof flags.arena === 'string' ? flags.arena : undefined,
+      docType: typeof flags.doc === 'string' ? flags.doc : undefined,
+      userProfile,
+      assumeAndRun: Boolean(flags.assume),
+    });
+    if (flags.json) {
+      console.log(JSON.stringify(res, null, 2));
+      return;
+    }
+    console.log(`=== FlawGate v${ENGINE_VERSION} Memory-Diff Clarity Gate (${res.bankUsed}) -> ${res.gateAction} ===`);
+    if (res.knownFromProfile.length > 0) {
+      console.log(`Known from profile: ${res.knownFromProfile.map((k) => `${k.label}=${k.value}`).join(' | ')}`);
+    }
+    if (res.gateAction === 'ASK_FIRST') {
+      console.log('\nAsk ONLY these missing choices (1 turn):');
+      for (const q of res.questions) {
+        console.log(`  - ${q.question}\n    Options: ${q.options.join(' | ')}`);
+      }
+    } else {
+      console.log('\nEnough context present -> ANSWER_NOW.');
+    }
     return;
   }
 

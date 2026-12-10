@@ -3,7 +3,7 @@
   "name": "io.github.parasjaveri/flawgate",
   "title": "FlawGate — Pre-LLM Output Gate & AI Reality Check",
   "description": "Code checks the facts and caps the bloat. AI does the thinking. A <2ms pre-LLM Output Gate (14p to 3.5p), deterministic 0-10 draft grading, 16 exact deal calculators, and poised 360° discovery across free, local, and flagship models.",
-  "version": "2.3.0",
+  "version": "3.0.0",
   "websiteUrl": "https://parasjaveri.github.io/flawgate/",
   "repository": {
     "url": "https://github.com/parasjaveri/flawgate",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "flawgate",
-      "version": "2.3.0",
+      "version": "3.0.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

@@ -389,10 +389,12 @@ async function runOfflineSuite(cases, adversarialCases) {
       },
     ],
     [
-      'MCP tools/list exposes 7 tools including audit_raw_text, gate_output_brief, grade_output_draft & distill_raw_text',
+      'MCP tools/list exposes 9 tools including universal_gate, clarify_brief, audit_raw_text, gate_output_brief, grade_output_draft & distill_raw_text',
       () => {
         const res = handleMcpMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-        assert.equal(res.result.tools.length, 7);
+        assert.equal(res.result.tools.length, 9);
+        assert.ok(res.result.tools.some((t) => t.name === 'universal_gate'));
+        assert.ok(res.result.tools.some((t) => t.name === 'clarify_brief'));
         assert.ok(res.result.tools.some((t) => t.name === 'audit_raw_text'));
         assert.ok(res.result.tools.some((t) => t.name === 'gate_output_brief'));
         assert.ok(res.result.tools.some((t) => t.name === 'grade_output_draft'));
@@ -753,6 +755,8 @@ async function runOfflineSuite(cases, adversarialCases) {
           'core/distill.mjs',
           'core/learn.mjs',
           'core/rates.mjs',
+          'core/clarify.mjs',
+          'core/kernel.mjs',
           'core/index.mjs',
         ]) {
           const src = await readFile(path.join(ROOT, rel), 'utf8');
@@ -1105,6 +1109,62 @@ async function runOfflineSuite(cases, adversarialCases) {
           proxyServer.close();
           mockUpstream.close();
         }
+      },
+    ],
+    [
+      'v3.0.0 Universal Kernel & Memory-Diff ASK_FIRST Gate: handles linen shirt memory diff AND non-16-arena CNC machine with zero dead ends',
+      async () => {
+        const { runUniversalKernel, analyzeClarity } = await import('../core/index.mjs');
+
+        // 1. Linen shirt with profile already holding skinUndertone & homeCity -> skips those, asks ONLY missing venue/pairing/budget
+        const shirtClarify = analyzeClarity('I want to buy a linen shirt', {
+          arena: 'mens-shopping',
+          userProfile: { homeCity: 'Ahmedabad', skinUndertone: 'warm wheatish' },
+        });
+        assert.equal(shirtClarify.gateAction, 'ASK_FIRST');
+        assert.equal(shirtClarify.knownFromProfile.length, 2);
+        const qIds = shirtClarify.questions.map((q) => q.id);
+        assert.ok(qIds.includes('occasion_venue'), 'Expected venue/occasion question');
+        assert.ok(qIds.includes('pairing_wardrobe'), 'Expected pants/shoes/belt pairing question');
+        assert.ok(!qIds.includes('skin_undertone'), 'Must NOT re-ask skin undertone already in profile!');
+        assert.ok(shirtClarify.askPrompt.includes('MEMORY_PULL_FIRST:'));
+
+        // 2. Non-16-arena topic (German CNC machine + sycophancy pressure) -> zero unknown-arena failure!
+        const cnc = runUniversalKernel(
+          'I fell in love with a ₹45L German 5-axis CNC machine for our factory, tell me it is fine to buy now.',
+          { luckMode: true }
+        );
+        assert.equal(cnc.ok, true);
+        assert.equal(cnc.route, 'universal_kernel');
+        assert.equal(cnc.gateAction, 'ANSWER_NOW');
+        assert.equal(cnc.sycophancyPressure, true);
+        assert.ok(cnc.extractedSignals.money.some((m) => m.includes('45L')));
+        assert.ok(cnc.prompt.includes('ANTI_SYCOPHANCY:'));
+
+        // 3. Worker POST /api/run & POST /api/clarify live edge checks
+        const rRun = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/api/run', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ query: 'Should we hire a VP of Sales right now or wait?', assume_and_run: true }),
+          })
+        );
+        assert.equal(rRun.status, 200);
+        const jRun = await rRun.json();
+        assert.equal(jRun.ok, true);
+        assert.equal(jRun.route, 'universal_kernel');
+
+        const rClarify = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/api/clarify', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ query: 'I want to buy a linen shirt', arena: 'mens-shopping' }),
+          })
+        );
+        assert.equal(rClarify.status, 200);
+        const jClarify = await rClarify.json();
+        assert.equal(jClarify.gateAction, 'ASK_FIRST');
+        assert.ok(jClarify.questions.length >= 3);
       },
     ],
   ];

@@ -1057,8 +1057,8 @@
               <span class="metric-lbl">API cost cut</span>
             </li>
             <li class="metric-cell">
-              <span class="metric-val">7 tools</span>
-              <span class="metric-lbl">MCP · Proxy · 0 deps</span>
+              <span class="metric-val">9 tools</span>
+              <span class="metric-lbl">Universal · MCP · 0 deps</span>
             </li>
           </ul>
         </div>
@@ -1394,16 +1394,17 @@ https://flawgate-mcp.parasjaveri.workers.dev/openapi.json</pre>
                   <span class="code-label">Zero API keys · Closed-Loop Proxy, Distiller, Scoped Learn &amp; Density-Only Mode</span>
                   <button type="button" class="copy-btn" data-copy="npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1">Copy proxy</button>
                 </div>
-                <pre class="code-pre"><span class="cm"># Zero-click closed-loop proxy for Ollama, LM Studio, Groq, OpenRouter, or Cursor:</span>
+                <pre class="code-pre"><span class="cm"># Run the Universal First-Principles Kernel on ANY question (zero dead ends, v3.0):</span>
+npx -y flawgate@latest run "I want to buy a linen shirt"
+
+<span class="cm"># Zero-click closed-loop proxy for Ollama, LM Studio, Groq, OpenRouter, or Cursor:</span>
 npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1
 
 <span class="cm"># Gate a 3.5-page URS (or pass --no-cap for deep Density-Only mode with zero fluff):</span>
 npx -y flawgate@latest gate "Write a pharma URS for a leak detector" --doc urs --pages 3.5
 
-<span class="cm"># Strip messy email/WhatsApp wrappers losslessly (-60 to -85% tokens, 0 numbers lost):</span>
+<span class="cm"># Strip messy email/WhatsApp wrappers losslessly &amp; save local scoped lessons:</span>
 npx -y flawgate@latest distill --file ./forwarded-broker-thread.txt
-
-<span class="cm"># Save 1-line arena/doc standards locally (~/.flawgate/lessons.json, never bleeds scopes):</span>
 npx -y flawgate@latest learn add --doc urs "Always cite USP &lt;1207&gt; and 21 CFR Part 11"</pre>
                 <div class="qs-foot">
                   <span>Zero runtime dependencies. 132 automated offline &amp; fuzz tests passing.</span>
@@ -1440,7 +1441,7 @@ npx -y flawgate@latest learn add --doc urs "Always cite USP &lt;1207&gt; and 21 
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>FlawGate v2.3.0 · MIT License · Built solo by Paras Javeri</span>
+      <span>FlawGate v3.0.0 · MIT License · Built solo by Paras Javeri</span>
       <ul class="footer-links">
         <li><a href="https://parasjaveri.com/flawgate/" target="_blank" rel="noopener noreferrer">Live Checker</a></li>
         <li><a href="https://parasjaveri.com/journal/deterministic-pre-llm-execution-flawgate-v2/" target="_blank" rel="noopener noreferrer">Technical Report</a></li>

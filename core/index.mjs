@@ -48,6 +48,8 @@ import {
   selectScopedLessons,
 } from './learn.mjs';
 import { DEFAULT_RATES, mergeLiveRates, getModelPrice } from './rates.mjs';
+import { analyzeClarity } from './clarify.mjs';
+import { runUniversalKernel } from './kernel.mjs';
 
 /**
  * End-to-end deterministic audit pipeline:
@@ -227,4 +229,6 @@ export {
   DEFAULT_RATES,
   mergeLiveRates,
   getModelPrice,
+  analyzeClarity,
+  runUniversalKernel,
 };

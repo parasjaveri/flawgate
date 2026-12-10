@@ -7,7 +7,7 @@
  * 4. Classifies missing critical inputs so the compiler never triggers multi-turn interrogation.
  */
 
-export const ENGINE_VERSION = '2.3.0';
+export const ENGINE_VERSION = '3.0.0';
 export const BASE_SCORE = 10;
 
 /**

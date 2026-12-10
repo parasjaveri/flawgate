@@ -14,6 +14,9 @@ export const PROFILE_FIELDS = Object.freeze([
   'workDomain',
   'cardsMiles',
   'vibeConstraints',
+  'skinUndertone',
+  'fitPreference',
+  'wardrobeStaples',
 ]);
 
 const FIELD_ALIASES = Object.freeze([
@@ -23,6 +26,9 @@ const FIELD_ALIASES = Object.freeze([
   ['workDomain', ['workDomain', 'work_domain'], 'work'],
   ['cardsMiles', ['cardsMiles', 'cards_miles'], 'cards'],
   ['vibeConstraints', ['vibeConstraints', 'vibe_constraints'], 'vibe'],
+  ['skinUndertone', ['skinUndertone', 'skin_undertone', 'skin_tone'], 'tone'],
+  ['fitPreference', ['fitPreference', 'fit_preference'], 'fit'],
+  ['wardrobeStaples', ['wardrobeStaples', 'wardrobe_staples', 'wardrobe'], 'wardrobe'],
 ]);
 
 const MAX_PROFILE_LINE_CHARS = 240; // <= 60 tokens at ~4 chars/token
