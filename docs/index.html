@@ -1057,8 +1057,8 @@
               <span class="metric-lbl">API cost cut</span>
             </li>
             <li class="metric-cell">
-              <span class="metric-val">6 tools</span>
-              <span class="metric-lbl">MCP · CLI · 0 deps</span>
+              <span class="metric-val">7 tools</span>
+              <span class="metric-lbl">MCP · Proxy · 0 deps</span>
             </li>
           </ul>
         </div>
@@ -1352,14 +1352,17 @@ Read https://parasjaveri.com/flawgate/index.txt and use FlawGate on this:
             <div class="qs-panel" role="tabpanel" id="panel-agent" aria-labelledby="tab-agent" hidden>
               <div class="qs-panel-inner">
                 <div class="code-head">
-                  <span class="code-label">Agent Skill · Antigravity, Claude Code, Cursor, Codex, and Windsurf</span>
-                  <button type="button" class="copy-btn" data-copy="npx skills add parasjaveri/flawgate">Copy install</button>
+                  <span class="code-label">One-Command Always-On Setup · Antigravity, Claude Code, Cursor &amp; Codex</span>
+                  <button type="button" class="copy-btn" data-copy="npx -y flawgate@latest init">Copy init</button>
                 </div>
-                <pre class="code-pre"><span class="cm"># Install the Agent Skill in one line:</span>
-npx skills add parasjaveri/flawgate
+                <pre class="code-pre"><span class="cm"># Install /flawgate slash command + always-on auto-trigger rules in one command (v2.3):</span>
+npx -y flawgate@latest init
 
-<span class="cm"># Or ask your coding agent directly:</span>
-Crawl https://github.com/parasjaveri/flawgate, install FlawGate on my setup, and use it on this:</pre>
+<span class="cm"># Preview planned files safely first:</span>
+npx -y flawgate@latest init --dry-run
+
+<span class="cm"># Or install the Agent Skill only:</span>
+npx skills add parasjaveri/flawgate</pre>
                 <div class="qs-foot">
                   <span>Using Cursor? Connect the hosted Remote MCP in one click.</span>
                   <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=flawgate&amp;config=eyJ1cmwiOiJodHRwczovL2ZsYXdnYXRlLW1jcC5wYXJhc2phdmVyaS53b3JrZXJzLmRldi9tY3AifQ==">Add FlawGate to Cursor ↗</a>
@@ -1388,19 +1391,22 @@ https://flawgate-mcp.parasjaveri.workers.dev/openapi.json</pre>
             <div class="qs-panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
               <div class="qs-panel-inner">
                 <div class="code-head">
-                  <span class="code-label">Zero API keys · Node &gt;=18 · Paste compiled prompts into Ollama or LM Studio</span>
-                  <button type="button" class="copy-btn" data-copy='npx -y flawgate@latest raw "Home loan 90L at 9.25% 30yr, take-home 1.6L"'>Copy command</button>
+                  <span class="code-label">Zero API keys · Closed-Loop Proxy, Distiller, Scoped Learn &amp; Density-Only Mode</span>
+                  <button type="button" class="copy-btn" data-copy="npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1">Copy proxy</button>
                 </div>
-                <pre class="code-pre"><span class="cm"># Lock a 3-4 page URS before running a top frontier model (v2.2 Output Gate):</span>
-npx -y flawgate@latest gate "Write a 3-4 page pharma URS for a leak detector" --doc urs --pages 3.5
+                <pre class="code-pre"><span class="cm"># Zero-click closed-loop proxy for Ollama, LM Studio, Groq, OpenRouter, or Cursor:</span>
+npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1
 
-<span class="cm"># Grade &amp; trim any bloated 14-page AI draft deterministically (&lt;2ms):</span>
-npx -y flawgate@latest trim --file ./bloated-urs.md --pages 3.5
+<span class="cm"># Gate a 3.5-page URS (or pass --no-cap for deep Density-Only mode with zero fluff):</span>
+npx -y flawgate@latest gate "Write a pharma URS for a leak detector" --doc urs --pages 3.5
 
-<span class="cm"># Run an instant local reality check on messy deal text:</span>
-npx -y flawgate@latest raw "Home loan 90L at 9.25% 30yr, take-home 1.6L"</pre>
+<span class="cm"># Strip messy email/WhatsApp wrappers losslessly (-60 to -85% tokens, 0 numbers lost):</span>
+npx -y flawgate@latest distill --file ./forwarded-broker-thread.txt
+
+<span class="cm"># Save 1-line arena/doc standards locally (~/.flawgate/lessons.json, never bleeds scopes):</span>
+npx -y flawgate@latest learn add --doc urs "Always cite USP &lt;1207&gt; and 21 CFR Part 11"</pre>
                 <div class="qs-foot">
-                  <span>Zero runtime dependencies. Runs completely offline with local models.</span>
+                  <span>Zero runtime dependencies. 132 automated offline &amp; fuzz tests passing.</span>
                   <a href="https://www.npmjs.com/package/flawgate" target="_blank" rel="noopener noreferrer">View on npm ↗</a>
                 </div>
               </div>
@@ -1434,7 +1440,7 @@ npx -y flawgate@latest raw "Home loan 90L at 9.25% 30yr, take-home 1.6L"</pre>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>FlawGate v2.2.0 · MIT License · Built solo by Paras Javeri</span>
+      <span>FlawGate v2.3.0 · MIT License · Built solo by Paras Javeri</span>
       <ul class="footer-links">
         <li><a href="https://parasjaveri.com/flawgate/" target="_blank" rel="noopener noreferrer">Live Checker</a></li>
         <li><a href="https://parasjaveri.com/journal/deterministic-pre-llm-execution-flawgate-v2/" target="_blank" rel="noopener noreferrer">Technical Report</a></li>

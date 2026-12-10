@@ -36,7 +36,15 @@ import {
   compileDeclarativePack,
   compileOutputGate,
   gradeOutputDraft,
+  distillRawText,
 } from '../core/index.mjs';
+import {
+  getLessonsPath,
+  loadLocalLessons,
+  addLocalLesson,
+  setLocalAnchor,
+  clearLocalLessons,
+} from './learn-store.mjs';
 
 const BOOLEAN_FLAGS = new Set([
   'json',
@@ -46,6 +54,9 @@ const BOOLEAN_FLAGS = new Set([
   'luck',
   'no_luck',
   'discover',
+  'no_cap',
+  'dry_run',
+  'no_repair',
 ]);
 
 function getProfilePath() {
@@ -299,9 +310,12 @@ function printHelp() {
   console.log(`FlawGate v${ENGINE_VERSION} — Universal Bloat-Cutter, Output Rater & Decision Engine (by Paras Javeri · parasjaveri.com)
 
 Usage:
-  flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--audience "..."] [--goal "..."] [--json]
-  flawgate grade "<draft>" [--file <path>] [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--prompt] [--json]
+  flawgate init [--target all|antigravity|claude|cursor|codex] [--dry-run] [--json]
+  flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--audience "..."] [--goal "..."] [--json]
+  flawgate grade "<draft>" [--file <path>] [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--prompt] [--json]
   flawgate trim  (alias for \`flawgate grade --prompt\`: outputs the surgical compression prompt)
+  flawgate distill "<messy email/chat>" [--file <path>] [--json]
+  flawgate learn add --doc <type>|--arena <id> "<rule>" | anchor --doc <type>|--arena <id> --file <path> | list | clear [--json]
   flawgate list [--json]
   flawgate search "<query>" [--json]
   flawgate raw "<messy text>" [--arena <id>] [--tier small|frontier] [--luck|--no-luck] [--discover] [--mode auto|audit|discovery_360|ask_once|assume_and_run] [--pack <file>] [--json]
@@ -709,19 +723,150 @@ async function main() {
     return;
   }
 
-  if (cmd === 'gate') {
-    const brief = positionals.slice(1).join(' ').trim();
-    if (!brief) {
-      console.error('Usage: flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--audience "..."] [--goal "..."] [--json]');
+  if (cmd === 'init') {
+    const { runFlawGateInit } = await import('./init.mjs');
+    const target = typeof flags.target === 'string' ? flags.target : positionals[1] || 'all';
+    const result = await runFlawGateInit({
+      target,
+      dryRun: Boolean(flags.dry_run),
+    });
+    if (flags.json) {
+      console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+    console.log(`=== FlawGate v${ENGINE_VERSION} Always-On Setup (${result.dryRun ? 'DRY RUN' : 'INSTALLED'}) ===`);
+    for (const a of result.actions) {
+      console.log(`  [${a.kind}] ${a.filePath} (${a.bytes} bytes)`);
+    }
+    console.log(`\n${result.webSnippet}`);
+    return;
+  }
+
+  if (cmd === 'distill') {
+    let rawText = positionals.slice(1).join(' ').trim();
+    if (typeof flags.file === 'string' && flags.file.trim()) {
+      rawText = await readFile(path.resolve(flags.file.trim()), 'utf8');
+    }
+    if (!rawText) {
+      console.error('Usage: flawgate distill "<messy email/chat>" | flawgate distill --file <path> [--json]');
       process.exitCode = 1;
       return;
     }
+    const res = distillRawText(rawText);
+    if (flags.json) {
+      console.log(JSON.stringify(res, null, 2));
+      return;
+    }
+    console.log(`=== FlawGate v${ENGINE_VERSION} Lossless Distiller ===`);
+    console.log(`Tokens:  ~${res.rawTokens} -> ~${res.distilledTokens} (-${res.savedPct}%, saved ~${res.savedTokens} tok)`);
+    console.log(`Numbers: ${res.numbersBefore} -> ${res.numbersAfter} (preserved: ${res.numbersPreserved ? 'YES' : 'NO'}) | Dropped lines: ${res.droppedLines}`);
+    console.log('\n--- Distilled Text ---');
+    console.log(res.distilledText);
+    return;
+  }
+
+  if (cmd === 'learn') {
+    const sub = (positionals[1] || 'list').toLowerCase();
+    if (sub === 'list' || sub === 'show') {
+      const store = await loadLocalLessons();
+      if (flags.json) {
+        console.log(JSON.stringify({ filePath: getLessonsPath(), ...store }, null, 2));
+        return;
+      }
+      console.log(`=== FlawGate Local Scoped Lessons (${getLessonsPath()}) ===`);
+      if (store.rules.length === 0 && Object.keys(store.anchors).length === 0) {
+        console.log('No lessons saved yet. Example:');
+        console.log('  flawgate learn add --doc urs "Always specify USP <1207> and 21 CFR Part 11"');
+        return;
+      }
+      for (const r of store.rules) {
+        console.log(`  [${r.scopeType}:${r.scopeId}] ${r.text}`);
+      }
+      for (const [k, v] of Object.entries(store.anchors)) {
+        console.log(`  [anchor ${k}] "${v.text.slice(0, 100)}${v.text.length > 100 ? '...' : ''}"`);
+      }
+      return;
+    }
+
+    if (sub === 'clear') {
+      const p = await clearLocalLessons();
+      if (flags.json) {
+        console.log(JSON.stringify({ cleared: true, filePath: p }, null, 2));
+        return;
+      }
+      console.log(`Cleared local lessons store (${p}).`);
+      return;
+    }
+
+    const scopeType = typeof flags.doc === 'string' ? 'doc' : 'arena';
+    const scopeId = typeof flags.doc === 'string' ? flags.doc : typeof flags.arena === 'string' ? flags.arena : '';
+    if (!scopeId) {
+      console.error('Specify --doc <urs|proposal|memo|email|plan|general> or --arena <arena-id>.');
+      process.exitCode = 1;
+      return;
+    }
+
+    if (sub === 'add') {
+      const text = positionals.slice(2).join(' ').trim();
+      if (!text) {
+        console.error('Usage: flawgate learn add --doc urs "<1-line rule>"');
+        process.exitCode = 1;
+        return;
+      }
+      const saved = await addLocalLesson({ scopeType, scopeId, text });
+      if (flags.json) {
+        console.log(JSON.stringify(saved, null, 2));
+        return;
+      }
+      console.log(`Saved scoped lesson [${scopeType}:${scopeId}] -> ${saved.filePath}`);
+      return;
+    }
+
+    if (sub === 'anchor') {
+      let text = positionals.slice(2).join(' ').trim();
+      if (typeof flags.file === 'string' && flags.file.trim()) {
+        text = await readFile(path.resolve(flags.file.trim()), 'utf8');
+      }
+      if (!text) {
+        console.error('Usage: flawgate learn anchor --doc email --file ./my-best-email.txt');
+        process.exitCode = 1;
+        return;
+      }
+      const saved = await setLocalAnchor({
+        scopeType,
+        scopeId,
+        text,
+        label: typeof flags.label === 'string' ? flags.label : `${scopeType}:${scopeId}`,
+      });
+      if (flags.json) {
+        console.log(JSON.stringify(saved, null, 2));
+        return;
+      }
+      console.log(`Saved golden style anchor [${scopeType}:${scopeId}] -> ${saved.filePath}`);
+      return;
+    }
+
+    console.error(`Unknown learn subcommand "${sub}". Use add, anchor, list, or clear.`);
+    process.exitCode = 1;
+    return;
+  }
+
+  if (cmd === 'gate') {
+    const brief = positionals.slice(1).join(' ').trim();
+    if (!brief) {
+      console.error('Usage: flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--audience "..."] [--goal "..."] [--json]');
+      process.exitCode = 1;
+      return;
+    }
+    const lessonsStore = await loadLocalLessons();
     const gated = compileOutputGate(brief, {
       docType: typeof flags.doc === 'string' ? flags.doc : undefined,
       targetPages: flags.pages !== undefined ? Number(flags.pages) : undefined,
       maxWords: flags.words !== undefined ? Number(flags.words) : undefined,
+      noCap: flags.no_cap ? true : undefined,
       audience: typeof flags.audience === 'string' ? flags.audience : undefined,
       decisionGoal: typeof flags.goal === 'string' ? flags.goal : undefined,
+      lessonsStore,
     });
     if (flags.json) {
       console.log(JSON.stringify(gated, null, 2));
@@ -737,7 +882,7 @@ async function main() {
       draftText = await readFile(path.resolve(flags.file.trim()), 'utf8');
     }
     if (!draftText) {
-      console.error('Usage: flawgate grade "<draft>" | flawgate trim --file <path> [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--json]');
+      console.error('Usage: flawgate grade "<draft>" | flawgate trim --file <path> [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--json]');
       process.exitCode = 1;
       return;
     }
@@ -745,6 +890,7 @@ async function main() {
       docType: typeof flags.doc === 'string' ? flags.doc : undefined,
       targetPages: flags.pages !== undefined ? Number(flags.pages) : undefined,
       maxWords: flags.words !== undefined ? Number(flags.words) : undefined,
+      noCap: flags.no_cap ? true : undefined,
       audience: typeof flags.audience === 'string' ? flags.audience : undefined,
       decisionGoal: typeof flags.goal === 'string' ? flags.goal : undefined,
     });
@@ -757,10 +903,14 @@ async function main() {
       return;
     }
     const m = graded.metrics;
-    console.log(`=== FlawGate v${ENGINE_VERSION} Signal & Bloat Grade: ${graded.docTypeName} ===`);
+    console.log(`=== FlawGate v${ENGINE_VERSION} Signal & Bloat Grade: ${graded.docTypeName}${graded.noCap ? ' (Density-Only)' : ''} ===`);
     console.log(`Score:   ${graded.signalScore}/10 (${graded.verdict})`);
-    console.log(`Length:  ${m.word_count}w (~${m.estimated_pages}p) vs ceiling ${m.max_words}w (${m.target_pages}p) | Cut Est: ~${m.estimated_cut_pct}%`);
-    console.log(`Density: ${m.filler_hits} fluff hits | ${m.hedge_hits} hedges | ${m.avg_sentence_words}w/sentence | ${m.long_paragraphs} walls | ${m.concrete_density_per_100w} specs/100w`);
+    console.log(
+      graded.noCap
+        ? `Length:  ${m.word_count}w (~${m.estimated_pages}p) | Density-Only Mode (no word cap)`
+        : `Length:  ${m.word_count}w (~${m.estimated_pages}p) vs ceiling ${m.max_words}w (${m.target_pages}p) | Cut Est: ~${m.estimated_cut_pct}%`
+    );
+    console.log(`Density: ${m.filler_hits} fluff hits | ${m.hedge_hits} hedges | ${m.em_dash_hits || 0} em-dashes | ${m.avg_sentence_words}w/sentence | ${m.long_paragraphs} walls | ${m.concrete_density_per_100w} specs/100w`);
     if (graded.issues.length > 0) {
       console.log('\nIssues Caught:');
       for (const issue of graded.issues) {
@@ -795,7 +945,8 @@ async function main() {
         : process.env.FLAWGATE_UPSTREAM_URL || 'http://127.0.0.1:11434/v1';
     const mode = typeof flags.mode === 'string' ? flags.mode.trim().toLowerCase() : 'auto';
     const tier = flags.tier === 'small' ? 'small' : 'frontier';
-    startProxyServer({ port, upstreamBaseUrl, mode, tier });
+    const lessonsStore = await loadLocalLessons();
+    startProxyServer({ port, upstreamBaseUrl, mode, tier, autoRepair: !flags.no_repair, lessonsStore });
     return;
   }
 

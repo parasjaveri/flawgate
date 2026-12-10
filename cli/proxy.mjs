@@ -20,7 +20,9 @@ import {
   ENGINE_VERSION,
   auditRawText,
   compileOutputGate,
+  gradeOutputDraft,
   detectDocType,
+  distillRawText,
 } from '../core/index.mjs';
 
 const DRAFTING_VERB_RE =
@@ -56,16 +58,26 @@ function getLastUserMessageText(messages) {
  * Decide whether to inject a FlawGate contract (`audit`, `gate`, or `passthrough`) in <2ms.
  * Pure function exported for unit testing and programmatic use.
  */
-export function classifyAndBuildInjection(userText, { mode = 'auto', tier = 'frontier' } = {}) {
+export function classifyAndBuildInjection(userText, { mode = 'auto', tier = 'frontier', lessonsStore = null, noCap = false } = {}) {
   const started = performance.now();
-  const clean = typeof userText === 'string' ? userText.trim() : '';
+  let clean = typeof userText === 'string' ? userText.trim() : '';
   if (!clean || clean.length < 18 || mode === 'off') {
-    return { action: 'passthrough', systemPrompt: null, meta: null, latencyMs: Number((performance.now() - started).toFixed(2)) };
+    return { action: 'passthrough', systemPrompt: null, distilled: null, meta: null, latencyMs: Number((performance.now() - started).toFixed(2)) };
   }
 
   // Avoid double-injecting if caller already pasted a FlawGate contract
   if (clean.includes('BLOAT_GATE') || clean.includes('LOCKED_VERDICT') || clean.includes('ANTI_SYCOPHANCY:')) {
-    return { action: 'passthrough', systemPrompt: null, meta: { reason: 'already-gated' }, latencyMs: Number((performance.now() - started).toFixed(2)) };
+    return { action: 'passthrough', systemPrompt: null, distilled: null, meta: { reason: 'already-gated' }, latencyMs: Number((performance.now() - started).toFixed(2)) };
+  }
+
+  // Lossless distillation for oversized messy pastes (>700 chars)
+  let distilled = null;
+  if (clean.length > 700) {
+    const d = distillRawText(clean);
+    if (d.savedPct >= 10 && d.numbersPreserved) {
+      distilled = d;
+      clean = d.distilledText;
+    }
   }
 
   const wantsDraft = DRAFTING_VERB_RE.test(clean) && EXPLICIT_DOC_RE.test(clean);
@@ -74,15 +86,17 @@ export function classifyAndBuildInjection(userText, { mode = 'auto', tier = 'fro
   if (mode === 'gate' || (mode === 'auto' && wantsDraft)) {
     const doc = detectDocType(clean);
     if (mode === 'gate' || doc.id !== 'general' || /\b\d+(?:\.\d+)?\s*(?:-\s*\d+\s*)?pages?\b/i.test(clean)) {
-      const gated = compileOutputGate(clean);
+      const gated = compileOutputGate(clean, { lessonsStore, noCap: noCap || undefined });
       if (gated.ok) {
         return {
           action: 'gate',
           systemPrompt: gated.prompt,
+          distilled,
           meta: {
             docType: gated.docType,
             targetPages: gated.targetPages,
             maxWords: gated.maxWords,
+            noCap: gated.noCap,
             estimatedPromptTokens: gated.estimatedPromptTokens,
           },
           latencyMs: Number((performance.now() - started).toFixed(2)),
@@ -93,7 +107,7 @@ export function classifyAndBuildInjection(userText, { mode = 'auto', tier = 'fro
 
   // 2) Deal / financial / high-stakes decision with extracted numbers or pressure -> Deal Audit
   if (mode === 'audit' || mode === 'auto') {
-    const audited = auditRawText(clean, { tier });
+    const audited = auditRawText(clean, { tier, lessonsStore });
     if (audited.ok) {
       const extractedCount = audited.parsed?.extractedCount || 0;
       const flagsCount = audited.evaluation?.triggeredFlags?.length || 0;
@@ -103,6 +117,7 @@ export function classifyAndBuildInjection(userText, { mode = 'auto', tier = 'fro
         return {
           action: 'audit',
           systemPrompt: audited.contract?.prompt || audited.prompt || null,
+          distilled,
           meta: {
             arena: audited.arena,
             mode: audited.contract?.mode || 'full_audit',
@@ -119,6 +134,7 @@ export function classifyAndBuildInjection(userText, { mode = 'auto', tier = 'fro
   return {
     action: 'passthrough',
     systemPrompt: null,
+    distilled,
     meta: null,
     latencyMs: Number((performance.now() - started).toFixed(2)),
   };
@@ -170,6 +186,8 @@ export function createProxyServer({
   mode = 'auto',
   tier = 'frontier',
   apiKey = process.env.FLAWGATE_API_KEY || '',
+  autoRepair = true,
+  lessonsStore = null,
   quiet = false,
 } = {}) {
   const cleanUpstream = upstreamBaseUrl.replace(/\/+$/, '');
@@ -222,6 +240,8 @@ export function createProxyServer({
       let bodyOut;
       let fgAction = 'passthrough';
       let fgLatency = 0;
+      let lastDecision = null;
+      let lastParsedPayload = null;
 
       if (req.method === 'POST' && reqUrl.pathname.endsWith('/chat/completions')) {
         const rawBuf = await readBodyBuffer(req);
@@ -240,9 +260,12 @@ export function createProxyServer({
         const { payload: nextPayload, decision } = injectFlawGateIntoPayload(parsed, {
           mode: effectiveMode,
           tier,
+          lessonsStore,
         });
         fgAction = decision.action;
         fgLatency = decision.latencyMs;
+        lastDecision = decision;
+        lastParsedPayload = nextPayload;
         bodyOut = JSON.stringify(nextPayload);
         forwardHeaders['content-type'] = 'application/json';
         if (!quiet) {
@@ -260,12 +283,93 @@ export function createProxyServer({
         body: bodyOut,
       });
 
+      // Closed-loop auto-repair on non-streaming JSON completions when Output Gate was active
+      const ct = upstreamResp.headers.get('content-type') || '';
+      const canInspectJson =
+        autoRepair &&
+        upstreamResp.ok &&
+        fgAction === 'gate' &&
+        lastParsedPayload &&
+        !lastParsedPayload.stream &&
+        ct.includes('application/json');
+
+      if (canInspectJson) {
+        const respText = await upstreamResp.text();
+        let respJson;
+        try {
+          respJson = JSON.parse(respText);
+        } catch {
+          respJson = null;
+        }
+        const draft = respJson?.choices?.[0]?.message?.content;
+        if (typeof draft === 'string' && draft.trim()) {
+          const graded = gradeOutputDraft(draft, {
+            docType: lastDecision?.meta?.docType,
+            targetPages: lastDecision?.meta?.targetPages || undefined,
+            maxWords: lastDecision?.meta?.maxWords || undefined,
+            noCap: Boolean(lastDecision?.meta?.noCap),
+          });
+          let repaired = false;
+          let finalBody = respText;
+          let finalScore = graded.signalScore;
+
+          if (graded.verdict === 'CUT_BLOAT' && graded.trimPrompt) {
+            const repairPayload = {
+              ...lastParsedPayload,
+              messages: [{ role: 'user', content: graded.trimPrompt }],
+            };
+            const repairResp = await fetch(upstreamUrl, {
+              method: 'POST',
+              headers: forwardHeaders,
+              body: JSON.stringify(repairPayload),
+            });
+            if (repairResp.ok) {
+              const repairedText = await repairResp.text();
+              try {
+                const repairedJson = JSON.parse(repairedText);
+                const repairedDraft = repairedJson?.choices?.[0]?.message?.content;
+                if (typeof repairedDraft === 'string' && repairedDraft.trim()) {
+                  finalBody = repairedText;
+                  repaired = true;
+                  finalScore = gradeOutputDraft(repairedDraft, {
+                    docType: lastDecision?.meta?.docType,
+                    targetPages: lastDecision?.meta?.targetPages || undefined,
+                    maxWords: lastDecision?.meta?.maxWords || undefined,
+                    noCap: Boolean(lastDecision?.meta?.noCap),
+                  }).signalScore;
+                }
+              } catch {
+                // Keep original response if repair JSON malformed
+              }
+            }
+          }
+
+          res.writeHead(upstreamResp.status, {
+            'content-type': 'application/json; charset=utf-8',
+            'x-flawgate-version': ENGINE_VERSION,
+            'x-flawgate-action': fgAction,
+            'x-flawgate-latency-ms': String(fgLatency),
+            'x-flawgate-signal-score': String(finalScore),
+            'x-flawgate-repaired': String(repaired),
+          });
+          res.end(finalBody);
+          return;
+        }
+        res.writeHead(upstreamResp.status, {
+          'content-type': ct,
+          'x-flawgate-version': ENGINE_VERSION,
+          'x-flawgate-action': fgAction,
+          'x-flawgate-latency-ms': String(fgLatency),
+        });
+        res.end(respText);
+        return;
+      }
+
       const outHeaders = {
         'x-flawgate-version': ENGINE_VERSION,
         'x-flawgate-action': fgAction,
         'x-flawgate-latency-ms': String(fgLatency),
       };
-      const ct = upstreamResp.headers.get('content-type');
       if (ct) outHeaders['content-type'] = ct;
       const cacheCtl = upstreamResp.headers.get('cache-control');
       if (cacheCtl) outHeaders['cache-control'] = cacheCtl;

@@ -129,7 +129,15 @@ Standout reductions: Incident Post-Mortem `876w → 387w` (`7.0 → 10.0/10`, `-
 
 ---
 
-## All 16 Decision Arenas (`v2.2.1`)
+## All 16 Decision Arenas (`v2.3.0`)
+
+### What's New in `v2.3.0` (SpaceX + DeepMind + Grok Engineering Sweep)
+- **One-Command Always-On Setup (`npx -y flawgate@latest init`):** Installs idempotent always-on auto-trigger rules + `/flawgate` slash commands across Antigravity, Claude Code, Cursor (`alwaysApply: true`), and Codex/Windsurf (`--dry-run` safe preview included), plus prints the 1-paste Always-On Web Snippet for Gemini Gems / Claude Projects.
+- **Density-Only Mode (`--no-cap`):** When deep exhaustive length is genuinely required (`"full deep-dive"`, `"no word limit"`, or `--no-cap`), FlawGate drops arbitrary page ceilings while strictly enforcing zero preambles, zero corporate fluff, zero em-dash spam, `<=18w` sentences, and mandatory domain specs.
+- **Closed-Loop Auto-Repair Proxy (`npx -y flawgate@latest proxy`):** Loopback OpenAI-compatible proxy that auto-distills oversized pastes, injects FlawGate gates/audits in `<2ms`, grades non-streaming outputs, and runs **1 silent surgical compression pass** (`X-FlawGate-Repaired: true`) whenever an upstream model still returns `CUT_BLOAT`.
+- **Lossless Input Distiller (`flawgate distill` + MCP Tool #7 `distill_raw_text` + `POST /api/distill`):** Strips email signatures, confidentiality footers, WhatsApp timestamps, and duplicate lines while guaranteeing 100% preservation of every unique body number, negation, and risk clause.
+- **Bounded, Arena-Scoped In-Prompt Learning (`flawgate learn`):** Saves `<=2` concise rules + `1` compressed golden style anchor (`<=140` tokens) in local `~/.flawgate/lessons.json` with zero cross-arena bleed, paired with **KV Cache-Friendly Prefix Ordering** (static rules first, dynamic brief last).
+- **Live Rates, X Bot Webhook & 16-Arena Fuzz Suite:** `GET /api/rates` (Gemini, Grok, Claude, GPT, DeepSeek, Qwen, Llama pricing + macro benchmarks), `POST /api/bot-reply` (`<=275`-char `@FlawGate` reply formatter), and `npm run test:fuzz` (**132/132 total automated tests passing**: 68 unit + 54 fuzz + 10 Output-Gate offline checks).
 
 | Pack ID | Format | Category | Pre-LLM Deterministic Math | Hard Red-Flag / Disqualifier Gates |
 | :--- | :---: | :--- | :--- | :--- |

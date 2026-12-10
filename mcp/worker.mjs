@@ -13,6 +13,8 @@ import {
   auditRawText,
   compileOutputGate,
   gradeOutputDraft,
+  distillRawText,
+  DEFAULT_RATES,
   listDocTypes,
 } from '../core/index.mjs';
 import { handleMcpMessage, renderCompactWikiProtocol, renderWikiIndex, SERVER_INFO } from './protocol.mjs';
@@ -336,6 +338,7 @@ function renderMcpStatusHtml(origin) {
     <div class="tools" aria-label="Available MCP tools">
       <span class="pill">gate_output_brief</span>
       <span class="pill">grade_output_draft</span>
+      <span class="pill">distill_raw_text</span>
       <span class="pill">audit_raw_text</span>
       <span class="pill">run_audit_rubric</span>
       <span class="pill">calculate_deal_math</span>
@@ -406,6 +409,9 @@ export default {
         restAuditEndpoint: `${url.origin}/api/audit`,
         restGateEndpoint: `${url.origin}/api/gate`,
         restGradeEndpoint: `${url.origin}/api/grade`,
+        restDistillEndpoint: `${url.origin}/api/distill`,
+        restRatesEndpoint: `${url.origin}/api/rates`,
+        restBotReplyEndpoint: `${url.origin}/api/bot-reply`,
         openApiSpec: `${url.origin}/openapi.json`,
         privacyPolicy: `${url.origin}/privacy`,
         docTypes: listDocTypes(),
@@ -505,6 +511,7 @@ export default {
         docType: typeof body.doc_type === 'string' ? body.doc_type : undefined,
         targetPages: typeof body.target_pages === 'number' ? body.target_pages : undefined,
         maxWords: typeof body.max_words === 'number' ? body.max_words : undefined,
+        noCap: typeof body.no_cap === 'boolean' ? body.no_cap : undefined,
         audience: typeof body.audience === 'string' ? body.audience : undefined,
         decisionGoal: typeof body.decision_goal === 'string' ? body.decision_goal : undefined,
       });
@@ -526,10 +533,74 @@ export default {
         docType: typeof body.doc_type === 'string' ? body.doc_type : undefined,
         targetPages: typeof body.target_pages === 'number' ? body.target_pages : undefined,
         maxWords: typeof body.max_words === 'number' ? body.max_words : undefined,
+        noCap: typeof body.no_cap === 'boolean' ? body.no_cap : undefined,
         audience: typeof body.audience === 'string' ? body.audience : undefined,
         decisionGoal: typeof body.decision_goal === 'string' ? body.decision_goal : undefined,
       });
       return jsonResponse({ ...graded, version: ENGINE_VERSION });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/distill') {
+      let body;
+      try {
+        body = await request.json();
+      } catch (err) {
+        return jsonResponse({ ok: false, error: `Invalid JSON body: ${err.message}` }, 400);
+      }
+      const rawText = typeof body?.raw_text === 'string' ? body.raw_text.trim() : '';
+      if (!rawText) {
+        return jsonResponse({ ok: false, error: 'Missing required field "raw_text".' }, 400);
+      }
+      return jsonResponse({ ...distillRawText(rawText), version: ENGINE_VERSION });
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/rates') {
+      return jsonResponse({ ok: true, ...DEFAULT_RATES, version: ENGINE_VERSION });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/bot-reply') {
+      let body;
+      try {
+        body = await request.json();
+      } catch (err) {
+        return jsonResponse({ ok: false, error: `Invalid JSON body: ${err.message}` }, 400);
+      }
+      const rawText = typeof body?.text === 'string' ? body.text.trim() : '';
+      if (!rawText) {
+        return jsonResponse({ ok: false, error: 'Missing required field "text".' }, 400);
+      }
+      const distilled = distillRawText(rawText);
+      const res = auditRawText(distilled.distilledText || rawText, { mode: 'audit', tier: 'small' });
+      if (!res.ok) {
+        return jsonResponse({
+          ok: true,
+          version: ENGINE_VERSION,
+          reply: 'Paste concrete numbers (price, area, seats, rate, tenure) and I will run exact <2ms math + red-flag checks: https://parasjaveri.com/flawgate/',
+        });
+      }
+      const score = res.evaluation.scoring?.deterministicScore ?? 'N/A';
+      const verdict = res.evaluation.scoring?.suggestedVerdict || 'CHECK';
+      const topFlag = res.evaluation.triggeredFlags?.[0]?.label || 'No major red flags triggered';
+      const topMetrics = Object.entries(res.evaluation.metrics || {})
+        .filter(([k, v]) => k !== 'currency' && v !== null && v !== undefined)
+        .slice(0, 2)
+        .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`)
+        .join(' | ');
+      const parts = [
+        `FlawGate (${res.packId}): ${verdict} (${score}/10).`,
+        topMetrics ? `${topMetrics}.` : '',
+        `Top flag: ${topFlag}.`,
+        'Verify free: https://parasjaveri.com/flawgate/',
+      ].filter(Boolean);
+      const reply = parts.join(' ').slice(0, 275);
+      return jsonResponse({
+        ok: true,
+        version: ENGINE_VERSION,
+        arena: res.packId,
+        score,
+        verdict,
+        reply,
+      });
     }
 
     if (request.method === 'GET' && (url.pathname === '/index.txt' || url.pathname === '/wiki/index.txt')) {
@@ -595,7 +666,7 @@ export default {
         transport: 'streamable-http',
         endpoint: 'POST /mcp',
         url: `${url.origin}/mcp`,
-        tools: 6,
+        tools: 7,
         arenas: listPacks().length,
         liveChecker: 'https://parasjaveri.com/flawgate/',
         docs: 'https://parasjaveri.github.io/flawgate/',

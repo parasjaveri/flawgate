@@ -14,8 +14,12 @@
 
 import { ENGINE_VERSION } from './engine.mjs';
 import { estimateTokens } from './compiler.mjs';
+import { selectScopedLessons } from './learn.mjs';
 
 export const WORDS_PER_PAGE = 400;
+
+const NO_CAP_RE =
+  /\b(?:no\s+word\s+limit|no\s+page\s+limit|unlimited\s+(?:length|pages?|words?)|density[- ]?only|full\s+deep[- ]?dive|exhaustive\s+spec)\b/i;
 
 export const DOC_TYPES = {
   urs: {
@@ -425,17 +429,21 @@ export function compileOutputGate(brief, options = {}) {
       ? round1(options.targetPages)
       : null;
 
-  const maxWords =
-    explicitMaxWords ||
-    (explicitTargetPages ? Math.round(explicitTargetPages * WORDS_PER_PAGE) : null) ||
-    parsedBudget.maxWords ||
-    doc.defaultMaxWords;
+  const noCap = options.noCap === true || (options.noCap !== false && NO_CAP_RE.test(rawBrief));
 
-  const targetPages =
-    explicitTargetPages ||
-    (explicitMaxWords ? round1(explicitMaxWords / WORDS_PER_PAGE) : null) ||
-    parsedBudget.targetPages ||
-    doc.defaultTargetPages;
+  const maxWords = noCap
+    ? null
+    : explicitMaxWords ||
+      (explicitTargetPages ? Math.round(explicitTargetPages * WORDS_PER_PAGE) : null) ||
+      parsedBudget.maxWords ||
+      doc.defaultMaxWords;
+
+  const targetPages = noCap
+    ? null
+    : explicitTargetPages ||
+      (explicitMaxWords ? round1(explicitMaxWords / WORDS_PER_PAGE) : null) ||
+      parsedBudget.targetPages ||
+      doc.defaultTargetPages;
 
   const audience =
     typeof options.audience === 'string' && options.audience.trim()
@@ -447,13 +455,21 @@ export function compileOutputGate(brief, options = {}) {
       : doc.defaultDecisionGoal;
 
   const mandatoryList = doc.mandatoryChecks.map((c) => c.label);
+  const learned = options.lessonsStore
+    ? selectScopedLessons(options.lessonsStore, { scopeType: 'doc', scopeId: doc.id, queryText: rawBrief })
+    : { rules: [], anchor: null, estimatedTokens: 0, block: '' };
 
+  // Cache-friendly prefix order: static invariant rules first, dynamic user brief last
   const lines = [
-    `SYSTEM: FlawGate v${ENGINE_VERSION} Output Gate (${doc.name}). Think deeply internally, then compress output strictly to <=${targetPages}p (<=${maxWords}w at ~${WORDS_PER_PAGE}w/p).`,
-    `INTENT_LOCK: Reader=${audience} | Decision=${decisionGoal}. Cut any section not serving this decision.`,
+    `SYSTEM: FlawGate v${ENGINE_VERSION} Output Gate. Think deeply internally; every sentence must earn its ink.`,
     `BLOAT_GATE: Zero chatbot preamble ("Sure!", "Here is..."), zero corporate fluff ("fast-paced", "robust", "holistic", "leverage"), zero em-dash spam, <=18w avg sentences, zero recap filler. Use crisp tables, exact tolerances, and bullets.`,
     `EQUANIMITY_RULE: Separate verified specs from assumptions; never invent missing numbers - list unknowns calmly in a brief "Confirm Before Sign-Off" box.`,
+    noCap
+      ? `DELIVERABLE: ${doc.name} | Mode=DENSITY_ONLY (no arbitrary word cap; keep full depth with zero padding).`
+      : `DELIVERABLE: ${doc.name} | Budget=<=${targetPages}p (<=${maxWords}w at ~${WORDS_PER_PAGE}w/p).`,
+    `INTENT_LOCK: Reader=${audience} | Decision=${decisionGoal}. Cut any section not serving this decision.`,
     mandatoryList.length > 0 ? `MUST_INCLUDE: ${mandatoryList.join(' | ')}.` : null,
+    learned.block || null,
     rawBrief ? `USER_BRIEF: ${rawBrief}` : null,
   ].filter(Boolean);
 
@@ -462,7 +478,8 @@ export function compileOutputGate(brief, options = {}) {
   return {
     ok: true,
     engineVersion: ENGINE_VERSION,
-    mode: 'output_gate',
+    mode: noCap ? 'output_gate_density' : 'output_gate',
+    noCap,
     docType: doc.id,
     docTypeName: doc.name,
     targetPages,
@@ -470,6 +487,7 @@ export function compileOutputGate(brief, options = {}) {
     audience,
     decisionGoal,
     mandatoryChecks: mandatoryList,
+    learnedCount: learned.rules.length + (learned.anchor ? 1 : 0),
     estimatedPromptTokens: estimateTokens(prompt),
     prompt,
   };
@@ -535,9 +553,10 @@ export function gradeOutputDraft(draftText, options = {}) {
   const avgSentenceWords = sentences.length > 0 ? round1(wordCount / sentences.length) : wordCount;
   const longParagraphs = paragraphs.filter((p) => countWords(p) > 110).length;
 
-  const overshootWords = Math.max(0, wordCount - maxWords);
-  const overshootPct = maxWords > 0 ? Math.round((overshootWords / maxWords) * 100) : 0;
-  const bloatMultiplier = maxWords > 0 ? round1(wordCount / maxWords) : 1;
+  const noCap = options.noCap === true;
+  const overshootWords = noCap ? 0 : Math.max(0, wordCount - maxWords);
+  const overshootPct = noCap || maxWords <= 0 ? 0 : Math.round((overshootWords / maxWords) * 100);
+  const bloatMultiplier = noCap || maxWords <= 0 ? 1 : round1(wordCount / maxWords);
 
   const hasPreamble = PREAMBLE_PATTERNS.some((re) => re.test(raw));
   const hasRecapFluff = RECAP_PATTERNS.some((re) => re.test(raw));
@@ -714,7 +733,8 @@ export function gradeOutputDraft(draftText, options = {}) {
   return {
     ok: true,
     engineVersion: ENGINE_VERSION,
-    mode: 'grade_output',
+    mode: noCap ? 'grade_output_density' : 'grade_output',
+    noCap,
     docType: doc.id,
     docTypeName: doc.name,
     signalScore,

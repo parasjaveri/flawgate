@@ -14,6 +14,7 @@
 import { getLuckConfig, resolveLuckMode, LUCK_ANTI_CLICHE_RULE } from './luck.mjs';
 import { formatUserProfileLine } from './profile.mjs';
 import { detectDiscoveryIntent, detectExecutionIntent } from './parser.mjs';
+import { selectScopedLessons } from './learn.mjs';
 
 /**
  * Rough token estimator (1 token ~= 4 chars for English/code/JSON).
@@ -60,6 +61,9 @@ export function compileAuditContract(pack, evaluation, options = {}) {
   const luckConfig = getLuckConfig(pack.id);
   const profileLine = formatUserProfileLine(options.userProfile);
   const hasProfile = Boolean(profileLine);
+  const learned = options.lessonsStore
+    ? selectScopedLessons(options.lessonsStore, { scopeType: 'arena', scopeId: pack.id, queryText: userQuery })
+    : { rules: [], anchor: null, estimatedTokens: 0, block: '' };
 
   const hasCriticalGaps = evaluation.missingCritical.length > 0;
   const { discoveryIntent } = detectDiscoveryIntent(userQuery);
@@ -224,6 +228,9 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     );
   }
 
+  if (learned.block) {
+    sections.push(learned.block);
+  }
   if (userQuery) {
     sections.push(`USER_CASE: ${userQuery}`);
   }

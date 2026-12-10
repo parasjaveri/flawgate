@@ -21,6 +21,7 @@ import {
   PACKS,
   compileOutputGate,
   gradeOutputDraft,
+  distillRawText,
 } from '../core/index.mjs';
 
 export const MCP_PROTOCOL_VERSION = '2025-03-26';
@@ -234,6 +235,10 @@ const TOOLS = [
           type: 'number',
           description: 'Optional strict word ceiling (overrides target_pages when provided).',
         },
+        no_cap: {
+          type: 'boolean',
+          description: 'Density-Only Mode: drop arbitrary page/word ceilings when deep exhaustive length is genuinely required, while keeping every anti-bloat rule strict.',
+        },
         audience: {
           type: 'string',
           description: 'Optional reader role (e.g. "Pharma QA Director").',
@@ -271,6 +276,10 @@ const TOOLS = [
           type: 'number',
           description: 'Optional strict word ceiling.',
         },
+        no_cap: {
+          type: 'boolean',
+          description: 'Density-Only Mode: grade fluff, preambles, em-dashes, walls of text, and missing specs without penalizing total length.',
+        },
         audience: {
           type: 'string',
           description: 'Optional target reader role.',
@@ -278,6 +287,22 @@ const TOOLS = [
         decision_goal: {
           type: 'string',
           description: 'Optional single decision goal for the deliverable.',
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'distill_raw_text',
+    description:
+      `FlawGate v${ENGINE_VERSION} Lossless Structural Input Distiller (<3ms): strips forwarded email reply chains, signatures, disclaimers, WhatsApp timestamps, and duplicate lines while strictly preserving 100% of numbers, negations, and risk clauses.`,
+    inputSchema: {
+      type: 'object',
+      required: ['raw_text'],
+      properties: {
+        raw_text: {
+          type: 'string',
+          description: 'Long messy email thread, WhatsApp broker chat, or pasted vendor contract to distill before auditing.',
         },
       },
       additionalProperties: false,
@@ -435,6 +460,7 @@ export function handleMcpMessage(msg) {
           docType: typeof args.doc_type === 'string' ? args.doc_type : undefined,
           targetPages: typeof args.target_pages === 'number' ? args.target_pages : undefined,
           maxWords: typeof args.max_words === 'number' ? args.max_words : undefined,
+          noCap: typeof args.no_cap === 'boolean' ? args.no_cap : undefined,
           audience: typeof args.audience === 'string' ? args.audience : undefined,
           decisionGoal: typeof args.decision_goal === 'string' ? args.decision_goal : undefined,
         });
@@ -455,12 +481,27 @@ export function handleMcpMessage(msg) {
           docType: typeof args.doc_type === 'string' ? args.doc_type : undefined,
           targetPages: typeof args.target_pages === 'number' ? args.target_pages : undefined,
           maxWords: typeof args.max_words === 'number' ? args.max_words : undefined,
+          noCap: typeof args.no_cap === 'boolean' ? args.no_cap : undefined,
           audience: typeof args.audience === 'string' ? args.audience : undefined,
           decisionGoal: typeof args.decision_goal === 'string' ? args.decision_goal : undefined,
         });
         return jsonRpcResult(id, {
           content: [{ type: 'text', text: graded.trimPrompt }],
           structuredContent: graded,
+        });
+      }
+
+      if (name === 'distill_raw_text') {
+        if (typeof args.raw_text !== 'string' || !args.raw_text.trim()) {
+          return jsonRpcResult(id, {
+            isError: true,
+            content: [{ type: 'text', text: 'raw_text must be a non-empty string.' }],
+          });
+        }
+        const distilled = distillRawText(args.raw_text);
+        return jsonRpcResult(id, {
+          content: [{ type: 'text', text: distilled.distilledText }],
+          structuredContent: distilled,
         });
       }
 

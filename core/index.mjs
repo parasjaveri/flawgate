@@ -40,6 +40,14 @@ import {
   compileOutputGate,
   gradeOutputDraft,
 } from './output-gate.mjs';
+import { distillRawText } from './distill.mjs';
+import {
+  MAX_LESSONS_INJECTED,
+  MAX_LEARNING_BLOCK_TOKENS,
+  normalizeLessonsStore,
+  selectScopedLessons,
+} from './learn.mjs';
+import { DEFAULT_RATES, mergeLiveRates, getModelPrice } from './rates.mjs';
 
 /**
  * End-to-end deterministic audit pipeline:
@@ -136,6 +144,7 @@ export function auditRawText(rawText, options = {}) {
     mode: options.mode || 'auto',
     luckMode: options.luckMode,
     userProfile: options.userProfile,
+    lessonsStore: options.lessonsStore,
     sycophancyPressure,
   });
 
@@ -210,4 +219,12 @@ export {
   parseLengthBudget,
   compileOutputGate,
   gradeOutputDraft,
+  distillRawText,
+  MAX_LESSONS_INJECTED,
+  MAX_LEARNING_BLOCK_TOKENS,
+  normalizeLessonsStore,
+  selectScopedLessons,
+  DEFAULT_RATES,
+  mergeLiveRates,
+  getModelPrice,
 };

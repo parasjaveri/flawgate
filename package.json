@@ -1,8 +1,8 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "2.2.1",
-  "description": "Code checks the facts and caps the bloat. AI does the thinking. A <2ms pre-LLM Output Gate (14p to 3.5p), 16 deal calculators, zero-click OpenAI proxy, 6-tool Remote MCP & Agent Skill for free, local, and flagship models.",
+  "version": "2.3.0",
+  "description": "Code checks the facts and caps the bloat. AI does the thinking. Pre-LLM Output Gate (strict or Density-Only), closed-loop OpenAI proxy, lossless input distiller, scoped in-prompt learning, 16 deal calculators, one-command CLI init & 7-tool Remote MCP.",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -51,6 +51,7 @@
     "evals/adversarial.json",
     "evals/output-gate-cases.json",
     "evals/output-gate-eval.mjs",
+    "evals/fuzz-parser.mjs",
     "evals/run.mjs",
     "server.json",
     "README.md",
@@ -58,6 +59,7 @@
   ],
   "scripts": {
     "test": "node evals/run.mjs --offline",
+    "test:fuzz": "node evals/fuzz-parser.mjs",
     "eval:live": "node evals/run.mjs --live",
     "eval:gate": "node evals/output-gate-eval.mjs --live",
     "eval:gate:offline": "node evals/output-gate-eval.mjs --offline",
@@ -65,7 +67,8 @@
     "mcp:stdio": "node mcp/stdio.mjs",
     "mcp:http": "node mcp/http.mjs",
     "proxy": "node cli/index.mjs proxy",
+    "init": "node cli/index.mjs init",
     "deploy:mcp": "npx wrangler deploy",
-    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check cli/proxy.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check wiki-gen/build.mjs && node --check evals/run.mjs && node --check evals/output-gate-eval.mjs"
+    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/distill.mjs && node --check core/learn.mjs && node --check core/rates.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check cli/proxy.mjs && node --check cli/init.mjs && node --check cli/learn-store.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check wiki-gen/build.mjs && node --check evals/run.mjs && node --check evals/output-gate-eval.mjs && node --check evals/fuzz-parser.mjs"
   }
 }

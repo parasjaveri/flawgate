@@ -389,13 +389,14 @@ async function runOfflineSuite(cases, adversarialCases) {
       },
     ],
     [
-      'MCP tools/list exposes 6 tools including audit_raw_text, gate_output_brief & grade_output_draft',
+      'MCP tools/list exposes 7 tools including audit_raw_text, gate_output_brief, grade_output_draft & distill_raw_text',
       () => {
         const res = handleMcpMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-        assert.equal(res.result.tools.length, 6);
+        assert.equal(res.result.tools.length, 7);
         assert.ok(res.result.tools.some((t) => t.name === 'audit_raw_text'));
         assert.ok(res.result.tools.some((t) => t.name === 'gate_output_brief'));
         assert.ok(res.result.tools.some((t) => t.name === 'grade_output_draft'));
+        assert.ok(res.result.tools.some((t) => t.name === 'distill_raw_text'));
       },
     ],
     [
@@ -749,6 +750,9 @@ async function runOfflineSuite(cases, adversarialCases) {
           'core/compiler.mjs',
           'core/parser.mjs',
           'core/output-gate.mjs',
+          'core/distill.mjs',
+          'core/learn.mjs',
+          'core/rates.mjs',
           'core/index.mjs',
         ]) {
           const src = await readFile(path.join(ROOT, rel), 'utf8');
@@ -960,6 +964,147 @@ async function runOfflineSuite(cases, adversarialCases) {
         const graded = gradeOutputDraft(emDashDraft, { docType: 'memo', maxWords: 200 });
         assert.equal(graded.metrics.em_dash_hits, 3);
         assert.ok(graded.issues.some((i) => i.id === 'em-dash-ai-tell'), 'Expected em-dash AI tell issue');
+      },
+    ],
+    [
+      'v2.3.0 core upgrades: lossless distiller, strictly scoped learn memory, --no-cap Density-Only mode & init dry-run',
+      async () => {
+        const { distillRawText, selectScopedLessons } = await import('../core/index.mjs');
+        const { runFlawGateInit } = await import('../cli/init.mjs');
+
+        // 1. Distiller strips wrappers without losing numbers or negations
+        const messy = [
+          'From: sales@vendor.com',
+          'Subject: Re: Renewal',
+          '[12/10/26, 9:12 PM] Sales: Messages and calls are end-to-end encrypted.',
+          '[12/10/26, 9:13 PM] Sales: 50 seats at $49/mo, 30 active, 10% uplift, $4000 export fee, no opt-out.',
+          '[12/10/26, 9:14 PM] Sales: 50 seats at $49/mo, 30 active, 10% uplift, $4000 export fee, no opt-out.',
+          'Best regards,',
+          'Alex',
+          'Sent from my iPhone',
+          'This email and any attachments are confidential and intended solely for the recipient.',
+        ].join('\n');
+        const dist = distillRawText(messy);
+        assert.equal(dist.numbersPreserved, true);
+        assert.ok(dist.savedPct >= 30, `Expected >=30% savings, got ${dist.savedPct}%`);
+        assert.ok(dist.distilledText.includes('$4000 export fee') && dist.distilledText.includes('no opt-out'));
+
+        // 2. Scoped lessons never bleed across arenas/docTypes
+        const store = {
+          version: 1,
+          rules: [
+            { id: 'r1', scopeType: 'doc', scopeId: 'urs', text: 'Always cite USP <1207> and 21 CFR Part 11' },
+            { id: 'r2', scopeType: 'arena', scopeId: 'travel-planning', text: 'Avoid Zermatt crowds' },
+          ],
+          anchors: {
+            'doc:urs': { label: 'Golden URS', text: 'Scope: Blister CCIT down to 5 um at 0.05 mbar.' },
+          },
+        };
+        const ursLessons = selectScopedLessons(store, { scopeType: 'doc', scopeId: 'urs', queryText: 'pharma URS' });
+        assert.equal(ursLessons.rules.length, 1);
+        assert.ok(ursLessons.block.includes('USP <1207>'));
+        assert.ok(!ursLessons.block.includes('Zermatt'), 'Travel lesson leaked into URS scope!');
+        assert.ok(ursLessons.estimatedTokens <= 140);
+
+        // 3. Density-Only (--no-cap) lets a dense 2000w URS score SHIP_IT without length penalty
+        const denseUrsBlock =
+          'URS Spec: Vacuum decay testing at 0.05 mbar resolution, +/- 0.5% repeatability, and 5 um pinhole sensitivity. Compliance follows ASTM F2338, USP <1207>, and 21 CFR Part 11 with FAT/SAT/IQ/OQ pass/fail sign-off.\n\n';
+        const longDenseUrs = denseUrsBlock.repeat(65); // ~2000 words, zero fluff, crisp sentences
+        const noCapGrade = gradeOutputDraft(longDenseUrs, { docType: 'urs', noCap: true });
+        assert.equal(noCapGrade.noCap, true);
+        assert.equal(noCapGrade.verdict, 'SHIP_IT', `Expected SHIP_IT in Density-Only mode, got ${noCapGrade.verdict}`);
+        assert.ok(noCapGrade.signalScore >= 9);
+
+        const autoNoCapGate = compileOutputGate('Write a full deep-dive pharma URS with no word limit');
+        assert.equal(autoNoCapGate.noCap, true);
+        assert.ok(autoNoCapGate.prompt.includes('DENSITY_ONLY'));
+
+        // 4. flawgate init --dry-run plans all CLI targets cleanly without writing
+        const initPlan = await runFlawGateInit({ target: 'all', dryRun: true });
+        assert.equal(initPlan.ok, true);
+        assert.ok(initPlan.actions.length >= 5);
+      },
+    ],
+    [
+      'v2.3.0 Worker & Closed-Loop Proxy: /api/distill, /api/rates, /api/bot-reply & silent bloat auto-repair',
+      async () => {
+        const httpMod = await import('node:http');
+        const { createProxyServer } = await import('../cli/proxy.mjs');
+
+        // Worker v2.3.0 endpoints
+        const rDistill = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/api/distill', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ raw_text: 'Price $500\nBest regards,\nSent from my iPhone' }),
+          })
+        );
+        assert.equal(rDistill.status, 200);
+        const jDistill = await rDistill.json();
+        assert.equal(jDistill.numbersPreserved, true);
+
+        const rRates = await worker.fetch(new Request('https://flawgate-mcp.workers.dev/api/rates'));
+        assert.equal(rRates.status, 200);
+        const jRates = await rRates.json();
+        assert.ok(jRates.llmPricingPer1MTokensUsd['grok-3']);
+        assert.ok(jRates.llmPricingPer1MTokensUsd['deepseek-chat']);
+
+        const rBot = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/api/bot-reply', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ text: '3BHK flat 1.45cr 1850 sbu 1120 carpet rent 28k OC missing' }),
+          })
+        );
+        assert.equal(rBot.status, 200);
+        const jBot = await rBot.json();
+        assert.equal(jBot.verdict, 'WALK');
+        assert.ok(jBot.reply.length <= 275);
+
+        // Closed-loop proxy auto-repair test on ephemeral loopback ports
+        let callCount = 0;
+        const mockUpstream = httpMod.default.createServer(async (req, res) => {
+          for await (const _ of req) { /* drain */ }
+          callCount += 1;
+          const content =
+            callCount === 1
+              ? `Sure! Here is a comprehensive email.\n\n` +
+                `In today's fast-paced landscape, it is important to note that leveraging a robust holistic cutting-edge approach may potentially empower stakeholders moving forward. `.repeat(20)
+              : 'Subject: Renewal Cap. We decline the 14% hike; please send a revised 2% cap and SOC2 Type II report within 48 hours to confirm renewal.';
+          res.writeHead(200, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ id: 'mock', choices: [{ message: { role: 'assistant', content } }] }));
+        });
+        await new Promise((r) => mockUpstream.listen(0, '127.0.0.1', r));
+        const upPort = mockUpstream.address().port;
+
+        const proxyServer = createProxyServer({
+          upstreamBaseUrl: `http://127.0.0.1:${upPort}/v1`,
+          mode: 'auto',
+          autoRepair: true,
+          quiet: true,
+        });
+        await new Promise((r) => proxyServer.listen(0, '127.0.0.1', r));
+        const pxPort = proxyServer.address().port;
+
+        try {
+          const resp = await fetch(`http://127.0.0.1:${pxPort}/v1/chat/completions`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              model: 'mock',
+              messages: [{ role: 'user', content: 'Write a 140-word escalation email refusing a 14% SaaS renewal hike' }],
+            }),
+          });
+          assert.equal(resp.status, 200);
+          assert.equal(resp.headers.get('x-flawgate-action'), 'gate');
+          assert.equal(resp.headers.get('x-flawgate-repaired'), 'true');
+          assert.equal(callCount, 2, 'Expected proxy to execute exactly 1 silent repair pass');
+          const out = await resp.json();
+          assert.ok(out.choices[0].message.content.includes('SOC2 Type II'));
+        } finally {
+          proxyServer.close();
+          mockUpstream.close();
+        }
       },
     ],
   ];
