@@ -776,7 +776,8 @@
     }
 
     .qs-panels { display: grid; grid-template-columns: minmax(0, 1fr); }
-    .qs-panel { grid-area: 1 / 1; min-width: 0; max-width: 100%; }
+    .qs-panel { grid-area: 1 / 1; min-width: 0; max-width: 100%; position: relative; z-index: 2; }
+    .qs-panel[hidden], [role="tabpanel"][hidden] { display: none !important; pointer-events: none !important; z-index: 0; }
 
     .qs-panel-inner {
       margin-top: 18px;
@@ -1106,7 +1107,7 @@
               </div>
             </div>
 
-            <div role="tabpanel" id="demo-panel-urs" aria-labelledby="demo-tab-urs" hidden="until-found">
+            <div role="tabpanel" id="demo-panel-urs" aria-labelledby="demo-tab-urs" hidden>
               <div class="prompt-quote">
                 <span>Frontier high-thinking model + FlawGate v2.2 Output Gate (flawgate gate / trim)</span>
                 "Draft a customer-ready User Requirement Specification (URS) for a pharma blister &amp; pouch leak detector."
@@ -1128,7 +1129,7 @@
               </div>
             </div>
 
-            <div role="tabpanel" id="demo-panel-trip" aria-labelledby="demo-tab-trip" hidden="until-found">
+            <div role="tabpanel" id="demo-panel-trip" aria-labelledby="demo-tab-trip" hidden>
               <div class="prompt-quote">
                 <span>Open-ended trip request (zero install via index.txt)</span>
                 "Build me a 10-day chill photography trip flying into Zurich Dec 22 and out of Munich Jan 1, budget ₹4 lakhs, solo, vegetarian."
@@ -1348,7 +1349,7 @@ Read https://parasjaveri.com/flawgate/index.txt and use FlawGate on this:
               </div>
             </div>
 
-            <div class="qs-panel" role="tabpanel" id="panel-agent" aria-labelledby="tab-agent" hidden="until-found">
+            <div class="qs-panel" role="tabpanel" id="panel-agent" aria-labelledby="tab-agent" hidden>
               <div class="qs-panel-inner">
                 <div class="code-head">
                   <span class="code-label">Agent Skill · Antigravity, Claude Code, Cursor, Codex, and Windsurf</span>
@@ -1366,7 +1367,7 @@ Crawl https://github.com/parasjaveri/flawgate, install FlawGate on my setup, and
               </div>
             </div>
 
-            <div class="qs-panel" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp" hidden="until-found">
+            <div class="qs-panel" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp" hidden>
               <div class="qs-panel-inner">
                 <div class="code-head">
                   <span class="code-label">Cloudflare Edge · 6-Tool Remote MCP &amp; OpenAPI (/api/gate, /api/grade, /api/audit)</span>
@@ -1384,7 +1385,7 @@ https://flawgate-mcp.parasjaveri.workers.dev/openapi.json</pre>
               </div>
             </div>
 
-            <div class="qs-panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden="until-found">
+            <div class="qs-panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
               <div class="qs-panel-inner">
                 <div class="code-head">
                   <span class="code-label">Zero API keys · Node &gt;=18 · Paste compiled prompts into Ollama or LM Studio</span>
@@ -1460,7 +1461,7 @@ npx -y flawgate@latest raw "Home loan 90L at 9.25% 30yr, take-home 1.6L"</pre>
             const panel = panels[idx];
             if (panel) {
               if (active) panel.removeAttribute('hidden');
-              else panel.setAttribute('hidden', 'until-found');
+              else panel.setAttribute('hidden', '');
             }
           });
           if (moveFocus) nextTab.focus();
@@ -1513,6 +1514,22 @@ npx -y flawgate@latest raw "Home loan 90L at 9.25% 30yr, take-home 1.6L"</pre>
         window.setTimeout(() => { liveStatus.textContent = msg; }, 40);
       }
 
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
       document.querySelectorAll('.copy-btn[data-copy]').forEach((btn) => {
         const defaultText = btn.textContent;
         btn.addEventListener('click', () => {
@@ -1528,8 +1545,11 @@ npx -y flawgate@latest raw "Home loan 90L at 9.25% 30yr, take-home 1.6L"</pre>
           };
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
-              announce('Copy failed; select the text manually');
+              if (fallbackCopy(text)) onSuccess();
+              else announce('Copy failed; select the text manually');
             });
+          } else if (fallbackCopy(text)) {
+            onSuccess();
           } else {
             announce('Clipboard unavailable; select the text manually');
           }
