@@ -312,6 +312,7 @@ Usage:
   flawgate init-pack <id> [--out <file>] [--category dev-founder|money-assets|consumer-life] [--force]
   flawgate mcp
   flawgate serve [--port 8787]
+  flawgate proxy [--upstream http://127.0.0.1:11434/v1] [--port 8788] [--mode auto|gate|audit|off]
   flawgate export-wiki [--out dist/wiki]
 
 Examples:
@@ -782,6 +783,19 @@ async function main() {
     const { startHttpServer } = await import('../mcp/http.mjs');
     const port = Number(flags.port || process.env.PORT || 8787);
     startHttpServer(port);
+    return;
+  }
+
+  if (cmd === 'proxy') {
+    const { startProxyServer } = await import('./proxy.mjs');
+    const port = Number(flags.port || process.env.FLAWGATE_PROXY_PORT || 8788);
+    const upstreamBaseUrl =
+      typeof flags.upstream === 'string' && flags.upstream.trim()
+        ? flags.upstream.trim()
+        : process.env.FLAWGATE_UPSTREAM_URL || 'http://127.0.0.1:11434/v1';
+    const mode = typeof flags.mode === 'string' ? flags.mode.trim().toLowerCase() : 'auto';
+    const tier = flags.tier === 'small' ? 'small' : 'frontier';
+    startProxyServer({ port, upstreamBaseUrl, mode, tier });
     return;
   }
 

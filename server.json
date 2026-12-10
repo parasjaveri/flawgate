@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.parasjaveri/flawgate",
-  "title": "FlawGate — Universal Bloat-Cutter & AI Reality Check",
-  "description": "Cut 14-page AI bloat down to 3-4 crisp pages and catch bad deals before AI speaks. FlawGate v2.2 pairs top frontier models with pre-LLM output gates, deterministic draft grading, 16 red-flag calculators, and poised 360° discovery.",
-  "version": "2.2.0",
+  "title": "FlawGate — Pre-LLM Output Gate & AI Reality Check",
+  "description": "Code checks the facts and caps the bloat. AI does the thinking. A <2ms pre-LLM Output Gate (14p to 3.5p), deterministic 0-10 draft grading, 16 exact deal calculators, and poised 360° discovery across free, local, and flagship models.",
+  "version": "2.2.1",
   "websiteUrl": "https://parasjaveri.github.io/flawgate/",
   "repository": {
     "url": "https://github.com/parasjaveri/flawgate",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "flawgate",
-      "version": "2.2.0",
+      "version": "2.2.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

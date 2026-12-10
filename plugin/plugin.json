@@ -1,8 +1,8 @@
 {
   "name": "flawgate",
   "displayName": "FlawGate",
-  "version": "2.2.0",
-  "description": "Universal Bloat-Cutter, Draft Signal Rater & Pre-LLM AI Reality Check: cut 14-page frontier AI drafts to 3-4 crisp pages, grade drafts 0-10 in <2ms, run 16 deterministic deal calculators, and deliver poised 360° plans.",
+  "version": "2.2.1",
+  "description": "Code checks the facts and caps the bloat. AI does the thinking. Pre-LLM Output Gate (14p to 3.5p), 0-10 bloat grading, 16 deterministic deal calculators, and poised 360° discovery across free, local, and flagship models.",
   "author": {
     "name": "Paras Javeri",
     "url": "https://parasjaveri.com"

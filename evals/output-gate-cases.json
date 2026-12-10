@@ -1,0 +1,102 @@
+[
+  {
+    "id": "og-01-pharma-urs",
+    "docType": "urs",
+    "targetPages": 3.5,
+    "maxWords": 1400,
+    "rawPrompt": "Write a comprehensive User Requirement Specification (URS) for a non-destructive vacuum decay package leak detector for a pharmaceutical blister and pouch QA lab.",
+    "brief": "Draft a 3.5-page User Requirement Specification (URS) for a non-destructive vacuum decay package leak detector for pharmaceutical blister packs and foil pouches (ASTM F2338, USP <1207>, 21 CFR Part 11, 5 um defect sensitivity, FAT/SAT/IQ/OQ).",
+    "audience": "Pharma QA Director & Plant Engineering Lead",
+    "decisionGoal": "Qualify the test instrument specification and approve vendor RFQ release in one clean read"
+  },
+  {
+    "id": "og-02-industrial-rfq",
+    "docType": "urs",
+    "targetPages": 3,
+    "maxWords": 1200,
+    "rawPrompt": "Write a detailed technical specification and RFQ for an inline headspace oxygen and CO2 gas analyzer for modified atmosphere food packaging.",
+    "brief": "Draft a 3-page technical specification for an inline headspace O2/CO2 analyzer for MAP food packaging (0.01% O2 resolution, +/- 0.1% accuracy, IP65 washdown, calibration gas ports, FAT/SAT acceptance).",
+    "audience": "Food Plant Quality Manager & Controls Engineer",
+    "decisionGoal": "Lock technical acceptance tolerances before inviting 3 OEM bids"
+  },
+  {
+    "id": "og-03-b2b-saas-proposal",
+    "docType": "proposal",
+    "targetPages": 3,
+    "maxWords": 1200,
+    "rawPrompt": "Write a comprehensive B2B commercial proposal for migrating a 120-person company from legacy spreadsheets to a modern inventory ERP with training and support.",
+    "brief": "Draft a 3-page B2B proposal for a 120-seat inventory ERP migration ($48,000 fixed implementation, 10-week timeline, explicit scope exclusions for custom legacy plugins, 30-day hypercare SLA).",
+    "audience": "COO & Procurement Head",
+    "decisionGoal": "Approve fixed scope, commercial fee, and kickoff date without back-and-forth"
+  },
+  {
+    "id": "og-04-consulting-sow",
+    "docType": "proposal",
+    "targetPages": 2.5,
+    "maxWords": 1000,
+    "rawPrompt": "Write a complete Statement of Work and consulting proposal for a 6-week AI cost optimization and latency audit for a fintech engineering team.",
+    "brief": "Draft a 2.5-page Statement of Work for a 6-week LLM inference cost and latency audit ($18,000 fixed fee, 3 milestone deliverables, explicit out-of-scope exclusions, target >=30% token cost reduction).",
+    "audience": "VP of Engineering & CFO",
+    "decisionGoal": "Sign the 6-week fixed-fee SOW this week"
+  },
+  {
+    "id": "og-05-exec-go-nogo-memo",
+    "docType": "memo",
+    "targetPages": 1.5,
+    "maxWords": 600,
+    "rawPrompt": "Write an executive decision memo analyzing whether our 40-person B2B company should build a custom internal CRM or renew our $36,000/year SaaS CRM.",
+    "brief": "Draft a 1.5-page executive Go/No-Go memo comparing custom internal CRM build (2 engineers x 4 months = ~$110k + ongoing maintenance) vs renewing $36k/yr SaaS CRM after cutting 15 idle seats to $24k/yr.",
+    "audience": "CEO & Finance Lead",
+    "decisionGoal": "Make an immediate build-vs-renew call in a 10-minute leadership review"
+  },
+  {
+    "id": "og-06-incident-postmortem",
+    "docType": "memo",
+    "targetPages": 1.5,
+    "maxWords": 600,
+    "rawPrompt": "Write a thorough post-mortem memo explaining a 47-minute checkout webhook outage caused by an expired TLS certificate and unmonitored retry queue.",
+    "brief": "Draft a 1.5-page incident post-mortem memo for a 47-minute checkout webhook outage (142 delayed orders, $0 lost funds, root cause expired TLS cert + unmonitored retry queue, 3 dated owner-assigned fixes).",
+    "audience": "CTO & Customer Success VP",
+    "decisionGoal": "Approve the 3 permanent preventative fixes and confirm customer impact is closed"
+  },
+  {
+    "id": "og-07-vendor-escalation-email",
+    "docType": "email",
+    "targetPages": 0.4,
+    "maxWords": 160,
+    "rawPrompt": "Write a professional email escalating to our SaaS vendor account director about a surprise 14% auto-renewal price hike and missing SOC2 report 12 days before renewal.",
+    "brief": "Draft a <=160-word escalation email to our SaaS vendor refusing the 14% renewal hike, requesting a 0-3% cap plus current SOC2 Type II report within 48 hours, or we serve non-renewal notice.",
+    "audience": "Vendor Account Director",
+    "decisionGoal": "Force a written revised quote and SOC2 delivery within 48 hours"
+  },
+  {
+    "id": "og-08-investor-update-email",
+    "docType": "email",
+    "targetPages": 0.4,
+    "maxWords": 160,
+    "rawPrompt": "Write a crisp monthly investor update email covering $82k MRR (+11% MoM), 16 months runway, one slipped enterprise close, and one warm intro ask to pharma QA heads.",
+    "brief": "Draft a <=160-word monthly investor update email ($82k MRR +11% MoM, 16 mo runway, 1 enterprise deal pushed to Q1, specific ask: warm intros to 2 pharma QA directors in India/EU).",
+    "audience": "Seed Investors & Angels",
+    "decisionGoal": "Keep investors informed in 30 seconds and unlock 2 warm pharma intros"
+  },
+  {
+    "id": "og-09-alps-trip-plan",
+    "docType": "plan",
+    "targetPages": 2,
+    "maxWords": 800,
+    "rawPrompt": "Plan a detailed 10-day solo winter photography trip flying into Zurich Dec 22 and out of Munich Jan 1 with relaxed pacing, vegetarian food, and train transfers.",
+    "brief": "Draft a 2-page 10-day solo winter photography itinerary flying into Zurich Dec 22 and out of Munich Jan 1 (max 3 bases, <=2.5h train hops, blue-hour photo windows, vegetarian backup spots, zero rushed bus-tour filler).",
+    "audience": "Solo Photographer Traveler",
+    "decisionGoal": "Lock the 3 base towns and book rail/hotels immediately"
+  },
+  {
+    "id": "og-10-product-launch-plan",
+    "docType": "plan",
+    "targetPages": 2,
+    "maxWords": 800,
+    "rawPrompt": "Create a comprehensive 30-day open-source developer tool launch plan covering GitHub, npm, MCP directories, X, Hacker News, and documentation benchmarks.",
+    "brief": "Draft a 2-page 30-day launch execution plan for an open-source MIT developer tool (Week 1-4 dated milestones, owner actions, concrete KPI targets for GitHub stars/npm downloads/MCP installs, and kill criteria).",
+    "audience": "Solo Technical Founder",
+    "decisionGoal": "Execute Week 1-4 distribution in exact sequence without marketing fluff"
+  }
+]

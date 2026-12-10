@@ -37,58 +37,25 @@ function buildOpenApiSpec(origin) {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'FlawGate AI Reality Check API',
+      title: 'FlawGate Pre-LLM Output Gate & Reality Check API',
       version: ENGINE_VERSION,
       description:
-        'Deterministic pre-LLM Universal Output Gate (cut 14-page bloat to 3-4 pages and rate AI drafts), red-flag deal audits, 360-degree Discovery Mode, and 4th Lens Luck Architect across 16 life and work arenas. Runs zero-storage, stateless calculations in under 2ms.',
+        'Code checks the facts and caps the bloat. AI does the thinking. Stateless <2ms pre-LLM Universal Output Gate (14p to 3.5p page budgets, 0-10 bloat/tolerance grading), 16 deterministic deal calculators, 360-degree Discovery Mode, and 4th Lens Luck Architect. Zero storage, zero tracking.',
     },
     servers: [{ url: origin, description: 'FlawGate Cloudflare Edge' }],
     paths: {
       '/api/audit': {
         post: {
           operationId: 'auditWithFlawGate',
-          summary: 'Run deterministic FlawGate audit or 360-degree Discovery on raw messy text',
+          'x-openai-isConsequential': false,
+          summary: 'Run deterministic FlawGate deal audit or 360-degree Discovery on raw messy text',
           description:
-            'Extracts anchored numbers with provenance, computes exact math, triggers red-flag thresholds, detects emotional validation pressure, and compiles a strict execution contract (full_audit <=250w or discovery_360 with 3 contrasting starters and 4th Lens Luck hooks).',
+            'Extracts anchored numbers with provenance, computes exact deal math, triggers red-flag thresholds, detects emotional validation pressure, and compiles a strict execution contract (full_audit <=250w, execute_plan, or discovery_360 with 3 contrasting starters and 4th Lens Luck hooks).',
           requestBody: {
             required: true,
             content: {
               'application/json': {
-                schema: {
-                  type: 'object',
-                  required: ['raw_text'],
-                  properties: {
-                    raw_text: {
-                      type: 'string',
-                      description: 'Raw messy quote, offer, broker pitch, renewal email, or open-ended trip/decision prompt.',
-                    },
-                    arena: {
-                      type: 'string',
-                      description: 'Optional arena slug override (leave empty to auto-detect across 16 arenas).',
-                    },
-                    mode: {
-                      type: 'string',
-                      enum: ['auto', 'audit', 'discovery_360', 'execute_plan'],
-                      description: 'Default auto. Use discovery_360 for open-ended planning with 3 contrasting starters, or execute_plan for hour-by-hour day schedules.',
-                    },
-                    luck_mode: {
-                      type: 'boolean',
-                      description: 'Optional toggle for 4th Lens Luck Architect (auto-on for travel, career, negotiation, wardrobe, health, research).',
-                    },
-                    user_profile: {
-                      type: 'object',
-                      description: 'Optional user edge context (communities, hobbies_craft, cards_miles, vibe_constraints, home_city).',
-                      properties: {
-                        home_city: { type: 'string' },
-                        communities: { type: 'string' },
-                        hobbies_craft: { type: 'string' },
-                        work_domain: { type: 'string' },
-                        cards_miles: { type: 'string' },
-                        vibe_constraints: { type: 'string' },
-                      },
-                    },
-                  },
-                },
+                schema: { $ref: '#/components/schemas/AuditRequest' },
               },
             },
           },
@@ -97,22 +64,7 @@ function buildOpenApiSpec(origin) {
               description: 'Deterministic audit result and compiled execution contract.',
               content: {
                 'application/json': {
-                  schema: {
-                    type: 'object',
-                    properties: {
-                      ok: { type: 'boolean' },
-                      version: { type: 'string' },
-                      mode: { type: 'string' },
-                      packId: { type: 'string' },
-                      packName: { type: 'string' },
-                      score: { type: 'number' },
-                      verdict: { type: 'string' },
-                      sycophancyPressure: { type: 'boolean' },
-                      metrics: { type: 'object' },
-                      triggeredFlags: { type: 'array', items: { type: 'object' } },
-                      compiledPrompt: { type: 'string' },
-                    },
-                  },
+                  schema: { $ref: '#/components/schemas/AuditResponse' },
                 },
               },
             },
@@ -122,32 +74,26 @@ function buildOpenApiSpec(origin) {
       '/api/gate': {
         post: {
           operationId: 'gateOutputWithFlawGate',
-          summary: 'Lock intent and enforce a strict page/word ceiling BEFORE drafting with a frontier model',
+          'x-openai-isConsequential': false,
+          summary: 'Lock intent and enforce a strict page/word ceiling BEFORE drafting a document',
           description:
-            'Auto-detects deliverable type (URS, proposal, memo, email, plan, general), locks reader and single decision goal, and compiles a tight pre-generation contract so top-tier high-thinking models deliver dense 3-4 page specs with zero preamble or fluff.',
+            'Auto-detects deliverable type (URS, proposal, memo, email, plan, general), locks reader and single decision goal, and compiles a tight pre-generation contract so AI delivers dense 3-4 page specs with zero chatbot preamble or corporate filler.',
           requestBody: {
             required: true,
             content: {
               'application/json': {
-                schema: {
-                  type: 'object',
-                  required: ['brief'],
-                  properties: {
-                    brief: { type: 'string' },
-                    doc_type: { type: 'string', enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'] },
-                    target_pages: { type: 'number' },
-                    max_words: { type: 'number' },
-                    audience: { type: 'string' },
-                    decision_goal: { type: 'string' },
-                  },
-                },
+                schema: { $ref: '#/components/schemas/GateRequest' },
               },
             },
           },
           responses: {
             '200': {
               description: 'Compiled Universal Output Gate contract.',
-              content: { 'application/json': { schema: { type: 'object' } } },
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/GateResponse' },
+                },
+              },
             },
           },
         },
@@ -155,32 +101,26 @@ function buildOpenApiSpec(origin) {
       '/api/grade': {
         post: {
           operationId: 'gradeDraftWithFlawGate',
-          summary: 'Grade any AI draft 0-10 on bloat, filler, and missing specs and return a 1-click compression prompt',
+          'x-openai-isConsequential': false,
+          summary: 'Grade any AI draft 0-10 on bloat, filler, and missing specs and return a trim contract',
           description:
             'Deterministically scores length overshoot, chatbot preambles, corporate filler, hedging slack, wall-of-text paragraphs, and missing domain tolerances in under 2ms.',
           requestBody: {
             required: true,
             content: {
               'application/json': {
-                schema: {
-                  type: 'object',
-                  required: ['draft_text'],
-                  properties: {
-                    draft_text: { type: 'string' },
-                    doc_type: { type: 'string', enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'] },
-                    target_pages: { type: 'number' },
-                    max_words: { type: 'number' },
-                    audience: { type: 'string' },
-                    decision_goal: { type: 'string' },
-                  },
-                },
+                schema: { $ref: '#/components/schemas/GradeRequest' },
               },
             },
           },
           responses: {
             '200': {
               description: 'Deterministic signal score, bloat breakdown, and compression prompt.',
-              content: { 'application/json': { schema: { type: 'object' } } },
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/GradeResponse' },
+                },
+              },
             },
           },
         },
@@ -188,11 +128,143 @@ function buildOpenApiSpec(origin) {
       '/api/arenas': {
         get: {
           operationId: 'listFlawGateArenas',
+          'x-openai-isConsequential': false,
           summary: 'List all 16 FlawGate audit arenas',
           responses: {
             '200': {
               description: 'Available FlawGate arenas.',
-              content: { 'application/json': { schema: { type: 'object' } } },
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ArenasResponse' },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    components: {
+      schemas: {
+        AuditRequest: {
+          type: 'object',
+          required: ['raw_text'],
+          properties: {
+            raw_text: {
+              type: 'string',
+              description: 'Raw messy quote, offer, broker pitch, renewal email, or open-ended trip/decision prompt.',
+            },
+            arena: {
+              type: 'string',
+              description: 'Optional arena slug override (leave empty to auto-detect across 16 arenas).',
+            },
+            mode: {
+              type: 'string',
+              enum: ['auto', 'audit', 'discovery_360', 'execute_plan'],
+              description: 'Default auto. Use discovery_360 for open-ended planning with 3 contrasting starters, or execute_plan for hour-by-hour day schedules.',
+            },
+            luck_mode: {
+              type: 'boolean',
+              description: 'Optional toggle for 4th Lens Luck Architect (auto-on for travel, career, negotiation, wardrobe, health, research).',
+            },
+            user_profile: {
+              type: 'object',
+              description: 'Optional user edge context (home_city, communities, hobbies_craft, work_domain, cards_miles, vibe_constraints).',
+              properties: {
+                home_city: { type: 'string' },
+                communities: { type: 'string' },
+                hobbies_craft: { type: 'string' },
+                work_domain: { type: 'string' },
+                cards_miles: { type: 'string' },
+                vibe_constraints: { type: 'string' },
+              },
+            },
+          },
+        },
+        AuditResponse: {
+          type: 'object',
+          properties: {
+            ok: { type: 'boolean' },
+            version: { type: 'string' },
+            mode: { type: 'string' },
+            packId: { type: 'string' },
+            packName: { type: 'string' },
+            score: { type: 'number', nullable: true },
+            verdict: { type: 'string' },
+            sycophancyPressure: { type: 'boolean' },
+            metrics: { type: 'object', additionalProperties: true },
+            triggeredFlags: { type: 'array', items: { type: 'object', additionalProperties: true } },
+            compiledPrompt: { type: 'string' },
+          },
+        },
+        GateRequest: {
+          type: 'object',
+          required: ['brief'],
+          properties: {
+            brief: { type: 'string', description: 'What document or deliverable the user wants to draft.' },
+            doc_type: { type: 'string', enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'] },
+            target_pages: { type: 'number', description: 'Optional page budget override (e.g. 3.5).' },
+            max_words: { type: 'number', description: 'Optional hard word ceiling override.' },
+            audience: { type: 'string', description: 'Target reader (e.g. Pharma QA Director).' },
+            decision_goal: { type: 'string', description: 'Single decision this document must enable.' },
+          },
+        },
+        GateResponse: {
+          type: 'object',
+          properties: {
+            ok: { type: 'boolean' },
+            version: { type: 'string' },
+            docType: { type: 'string' },
+            docTypeName: { type: 'string' },
+            targetPages: { type: 'number' },
+            maxWords: { type: 'number' },
+            audience: { type: 'string' },
+            decisionGoal: { type: 'string' },
+            estimatedPromptTokens: { type: 'number' },
+            prompt: { type: 'string' },
+          },
+        },
+        GradeRequest: {
+          type: 'object',
+          required: ['draft_text'],
+          properties: {
+            draft_text: { type: 'string', description: 'Full draft text to grade for bloat, filler, hedging, and missing domain tolerances.' },
+            doc_type: { type: 'string', enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'] },
+            target_pages: { type: 'number' },
+            max_words: { type: 'number' },
+            audience: { type: 'string' },
+            decision_goal: { type: 'string' },
+          },
+        },
+        GradeResponse: {
+          type: 'object',
+          properties: {
+            ok: { type: 'boolean' },
+            version: { type: 'string' },
+            docType: { type: 'string' },
+            signalScore: { type: 'number' },
+            verdict: { type: 'string' },
+            metrics: { type: 'object', additionalProperties: true },
+            issues: { type: 'array', items: { type: 'object', additionalProperties: true } },
+            missingEssentials: { type: 'array', items: { type: 'string' } },
+            trimPrompt: { type: 'string' },
+          },
+        },
+        ArenasResponse: {
+          type: 'object',
+          properties: {
+            ok: { type: 'boolean' },
+            version: { type: 'string' },
+            arenas: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string' },
+                  name: { type: 'string' },
+                  category: { type: 'string' },
+                  tagline: { type: 'string' },
+                },
+              },
             },
           },
         },

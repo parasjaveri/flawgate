@@ -866,6 +866,40 @@ async function runOfflineSuite(cases, adversarialCases) {
         const specJson = await specResp.json();
         assert.ok(specJson.paths['/api/gate']);
         assert.ok(specJson.paths['/api/grade']);
+        assert.equal(specJson.paths['/api/audit'].post['x-openai-isConsequential'], false);
+        assert.equal(specJson.paths['/api/gate'].post['x-openai-isConsequential'], false);
+        assert.equal(specJson.paths['/api/grade'].post['x-openai-isConsequential'], false);
+        assert.ok(specJson.components?.schemas?.AuditRequest);
+        assert.ok(specJson.components?.schemas?.GateRequest);
+      },
+    ],
+    [
+      'v2.2.1 zero-click proxy: auto-injects Output Gate & Deal Audit and passes casual chat untouched',
+      async () => {
+        const { injectFlawGateIntoPayload } = await import('../cli/proxy.mjs');
+
+        const gated = injectFlawGateIntoPayload({
+          model: 'test',
+          messages: [{ role: 'user', content: 'Write a 3-4 page User Requirement Specification (URS) for a pharma leak tester' }],
+        });
+        assert.equal(gated.decision.action, 'gate');
+        assert.equal(gated.payload.messages[0].role, 'system');
+        assert.ok(gated.payload.messages[0].content.includes('BLOAT_GATE'));
+
+        const audited = injectFlawGateIntoPayload({
+          model: 'test',
+          messages: [{ role: 'user', content: '3BHK flat 1.45cr 1850 sbu 1120 carpet rent 28k OC missing, family loves it convince me to buy' }],
+        });
+        assert.equal(audited.decision.action, 'audit');
+        assert.equal(audited.payload.messages[0].role, 'system');
+        assert.ok(audited.payload.messages[0].content.includes('ANTI_SYCOPHANCY:'));
+
+        const casual = injectFlawGateIntoPayload({
+          model: 'test',
+          messages: [{ role: 'user', content: 'Explain binary search in Python' }],
+        });
+        assert.equal(casual.decision.action, 'passthrough');
+        assert.equal(casual.payload.messages.length, 1);
       },
     ],
   ];
