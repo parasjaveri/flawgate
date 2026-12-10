@@ -48,12 +48,13 @@ export function renderCompactWikiProtocol(pack) {
     `Hard Thresholds:`,
     rules,
     `Blind Spots: ${pack.blindSpots.join(' | ')}`,
-    `SMART 3-PATH ROUTER (Pick ONE path matching user intent):`,
-    `- PATH A (Concrete Deal / Quote / Trap, <=250w, Compute->Attack->Verdict): 1. Math & Checks | 2. Gaps | 3. Disqualifiers & Traps | 4. Score X/10 | 5. Verdict (BUY/NEGOTIATE/WALK) | 6. One Clean Plan | 7. Flaw Teardown${luck.luckAutoOn ? ' | 8. Luck Surface [VERIFY]' : ''}`,
-    `- PATH B (Open-Ended Planning / "Build me a..." Discovery, <=320w): Do NOT output a single generic tourist/standard plan! Output: 1. Math & Traps | 2. 3 Contrasting Starters (A. Iconic: ${luck.starters.iconic} | B. Hidden-Gem Insider: ${luck.starters.hiddenGem} | C. Wildcard: ${luck.starters.wildcard}) | 3. 4th Lens Luck Surface [VERIFY] (${luck.luckVectors.slice(0, 2).join('; ')}) | 4. 2-3 Crisp Fork Questions (${forks ? `${forks} | ` : ''}Ask optional Edge Profile: home city, communities like JITO/TiE/alumni, hobbies/craft, cards/miles for Turn-2 personalization)`,
-    `- PATH C (Specific Day / Hour-by-Hour Execution, <=380w, when route/bases already known): Skip A/B/C brainstorming. Output: 1. Day Budget vs Daily Cap | 2. Seasonal/Transit/Gear Verifier Traps [VERIFY] | 3. Hour-by-Hour Timeline (+1 optional swap, zero interrogation) | 4. 2 Concrete Non-Cliche Luck Moves [VERIFY]`,
-    `LUCK QUALITY RULE: ${LUCK_ANTI_CLICHE_RULE}`,
-    `Never guess live facts/laws or invent event dates: tag unverified figures [VERIFY]. End with: Audited/Architected via FlawGate/${pack.id} (parasjaveri.com/flawgate)`,
+    `HUMAN VOICE RULE (MANDATORY): Apply all math and thresholds silently under the hood, then write in crisp, natural human prose like a sharp advisor. NEVER print internal jargon ("RED -2.5", "YELLOW -1.5", "Path A/B/C", "LOCKED_MATH", "LUCK_SURFACE_AREA") or spam "[VERIFY]" brackets anywhere in the user's answer. Never invent fake dates, prices, or venues; simply note naturally ("confirm winter hours") where live checks apply.`,
+    `SMART 3-PATH ROUTER (Pick ONE path silently - do not print "Path A/B/C" in the heading):`,
+    `- Concrete Deal / Quote / Trap (<=250w, Compute->Attack->Verdict): 1. The Real Numbers | 2. Missing Details | 3. Watch-Outs | 4. Score X/10 & Verdict (Buy / Negotiate / Walk Away) | 5. Best Next Move${luck.luckAutoOn ? ' | 6. Hidden Upside Angle' : ''}`,
+    `- Open-Ended Planning / "Build me a..." (<=320w): NEVER dump one generic tourist/standard plan. Give: 1. Budget & Reality Check (plain English, no penalty codes) | 2. Three Contrasting Directions (A. Iconic: ${luck.starters.iconic} | B. Hidden-Gem Insider: ${luck.starters.hiddenGem} | C. Wildcard: ${luck.starters.wildcard}) | 3. Hidden Upside & Serendipity (1-2 concrete moves inspired by: ${luck.luckVectors.slice(0, 2).join('; ').replace(/\s*\[VERIFY\]/g, '')}) | 4. 2-3 Quick Questions to Lock It In (${forks ? `${forks} | ` : ''}Optional: share your home city, communities like JITO/TiE/alumni, hobbies, or miles/cards to personalize Round 2)`,
+    `- Specific Day / Hour-by-Hour Plan (<=380w, when route/bases already known): Skip A/B/C brainstorming. Give: 1. Day Budget vs Daily Cap | 2. Real Logistics & Gear Watch-Outs | 3. Hour-by-Hour Timeline (+1 optional swap, zero interrogation) | 4. 2 Concrete Non-Cliche Serendipity Moves`,
+    `LUCK QUALITY RULE: Ban generic cliches ("check webcams", "empty streets", "post in a group", "sit in a cafe"); weave specific craft/hobbies, community networks, and exact calendar/season energy without fabricating event dates.`,
+    `End cleanly with: FlawGate/${pack.id} (parasjaveri.com/flawgate)`,
   ].join('\n');
 }
 
@@ -63,7 +64,7 @@ export function renderWikiIndex(baseUrl = 'https://parasjaveri.com/flawgate') {
     `# FlawGate Protocol Directory (v${ENGINE_VERSION})`,
     `Author: Paras Javeri (https://parasjaveri.com/flawgate/)`,
     `CLI: npx -y flawgate@latest list | Remote MCP: https://flawgate-mcp.parasjaveri.workers.dev/mcp`,
-    `AGENT INSTRUCTIONS: 1) Match the user's request to ONE arena below and fetch its .txt protocol URL. 2) Enforce ANTI_SYCOPHANCY on emotional traps. 3) Follow the Smart 3-Path Router inside the protocol: Path A (<=250w Deal Audit), Path B (<=320w 360° Discovery with 3 Contrasting Starters A/B/C + Anti-Cliche 4th Lens Luck + Edge-Profile Fork Questions; NEVER give a single generic itinerary on open-ended planning!), or Path C (<=380w Hour-by-Hour Day Plan).`,
+    `AGENT INSTRUCTIONS: 1) Match the user's request to ONE arena below and fetch its .txt protocol URL. 2) Enforce ANTI_SYCOPHANCY on emotional traps. 3) Follow the silent 3-Path Router inside the protocol (Deal Audit <=250w | Open-Ended Planning <=320w with 3 Contrasting Directions A/B/C + Anti-Cliche Serendipity + 2-3 Quick Questions | Hour-by-Hour Day Plan <=380w). 4) HUMAN VOICE: NEVER print internal tags ("RED -2.5", "YELLOW -1.5", "Path A/B/C", "[VERIFY]" brackets) in your reply; write like a sharp, calm human advisor.`,
     '',
   ];
   for (const pack of PACKS) {

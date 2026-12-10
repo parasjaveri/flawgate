@@ -124,7 +124,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     // Path C: Concrete Day / Execution Plan (<=380w, zero A/B/C stall, ground-truth verifier + anti-cliche luck)
     const luckVectorsLine = luckConfig.luckVectors.slice(0, 2).join('; ');
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} Execution Plan (${rolesLine}). <=${maxWords}w, zero fluff, ZERO redundant A/B/C brainstorming or interrogation. LOCKED_MATH/FLAGS exact. Tag live schedules/prices/events [VERIFY] - NEVER fabricate dates or venues.`,
+      `SYSTEM: FlawGate/${pack.id} Execution Plan (${rolesLine}). <=${maxWords}w, zero fluff, ZERO redundant A/B/C brainstorming or interrogation. LOCKED_MATH/FLAGS exact. HUMAN_VOICE: Run thresholds silently; write like a sharp human advisor - NEVER print internal tags ("RED -2.5", "YELLOW -1.5", "Path A/B/C", "LOCKED_MATH", "[VERIFY]" brackets) in your reply; never invent dates/venues, just mention naturally when live schedules need checking.`,
       antiSycophancyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,
@@ -134,7 +134,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       luckActive
         ? `LUCK_SURFACE_AREA: 2 concrete asymmetric moves (${luckVectorsLine}). ${LUCK_ANTI_CLICHE_RULE}`
         : null,
-      `OUTPUT (<=${maxWords}w): 1.DAY BUDGET & LOCKED MATH | 2.VERIFIER TRAPS (transit/season/gear [VERIFY]) | 3.HOUR-BY-HOUR PLAN (+1 crisp optional swap, no questions) | ${luckActive ? '4.LUCK_SURFACE (2 non-cliche [VERIFY] moves weaving >=2 profile traits + date energy)' : '4.ONE CONTINGENCY BACKUP'} | Footer: Executed via FlawGate/${pack.id} (parasjaveri.com)`
+      `OUTPUT (<=${maxWords}w): 1.DAY BUDGET & LOCKED MATH | 2.VERIFIER TRAPS (transit/season/gear) | 3.HOUR-BY-HOUR PLAN (+1 crisp optional swap, no questions) | ${luckActive ? '4.HIDDEN UPSIDE & SERENDIPITY (2 non-cliche moves weaving >=2 profile traits + date energy)' : '4.ONE CONTINGENCY BACKUP'} | Footer: Executed via FlawGate/${pack.id} (parasjaveri.com)`
     );
   } else if (isDiscovery360) {
     // Path B: 4-Lens 360° Architect Contract (<=320w)
@@ -162,7 +162,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     const startersLine = `A. Iconic (${luckConfig.starters.iconic}) | B. Hidden-Gem Insider (${luckConfig.starters.hiddenGem}) | C. Wildcard / Asymmetric (${luckConfig.starters.wildcard})`;
 
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} 360° Discovery (${rolesLine}). <=${maxWords}w, zero fluff. LOCKED_MATH/FLAGS exact. Tag unverified facts/events [VERIFY] - NEVER fabricate event dates or venues.`,
+      `SYSTEM: FlawGate/${pack.id} 360° Discovery (${rolesLine}). <=${maxWords}w, zero fluff. LOCKED_MATH/FLAGS exact. HUMAN_VOICE: Run thresholds silently; write like a sharp human advisor - NEVER print internal tags ("RED -2.5", "YELLOW -1.5", "Path B", "LOCKED_MATH", "[VERIFY]" brackets) in your reply; never invent dates/venues, just mention naturally when live hours need checking.`,
       antiSycophancyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,
@@ -173,7 +173,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
         ? `LUCK_SURFACE_AREA: 1-2 verifiable asymmetric moves/networks/quirky collisions${hasProfile ? ' tailored to USER_EDGE_PROFILE' : ''} (${luckVectorsLine}). ${LUCK_ANTI_CLICHE_RULE}`
         : null,
       `FORK_QUESTIONS (Turn-2 lock - ask ONLY these): ${forkQuestions.join(' | ')}`,
-      `OUTPUT (<=${maxWords}w): 1.MATH & TRAPS (LOCKED_MATH/FLAGS) | 2.3 STARTERS (A.Iconic / B.Hidden-Gem / C.Wildcard) | ${luckActive ? '3.LUCK_SURFACE (1-2 [VERIFY] collisions) | 4.FORK_QUESTIONS' : '3.FORK_QUESTIONS'} | Footer: Architected via FlawGate/${pack.id} (parasjaveri.com)`
+      `OUTPUT (<=${maxWords}w): 1.REALITY CHECK & NUMBERS (clean prose, zero internal penalty jargon) | 2.3 CONTRASTING DIRECTIONS (A.Iconic / B.Hidden-Gem / C.Wildcard) | ${luckActive ? '3.HIDDEN UPSIDE & SERENDIPITY (1-2 specific moves, zero [VERIFY] brackets) | 4.QUICK QUESTIONS TO LOCK IT IN' : '3.QUICK QUESTIONS TO LOCK IT IN'} | Footer: Architected via FlawGate/${pack.id} (parasjaveri.com)`
     );
   } else if (shouldEmitFillInBlock) {
     const fillLines = evaluation.missingCritical

@@ -1,7 +1,7 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Every other AI tells you what you want to hear. FlawGate checks the math before AI speaks — 16 zero-dependency calculators, raw text parser, 4th Lens Luck Architect, 360° Discovery Mode, JSON pack DSL, Remote MCP & Agent Skill.",
   "type": "module",
   "license": "MIT",
