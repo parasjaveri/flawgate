@@ -1,11 +1,11 @@
 <p align="center">
   <a href="https://parasjaveri.github.io/flawgate/">
-    <img src="./docs/banner.svg" alt="FlawGate v3.0.1: Stop AI from guessing, flattering, and rambling." width="100%" />
+    <img src="./docs/banner.svg" alt="FlawGate v3.2.1: Stop AI from guessing, flattering, and rambling." width="100%" />
   </a>
 </p>
 
 > **Stop AI from guessing, flattering, and rambling.**
-> A `<2ms` open-source layer in front of any AI (free, local, frontier, or **Voice Mode**). Works on **any topic** via the Universal First-Principles Kernel, snaps in **8 High-Stakes Frontier Packs** (Emergency Voice Crisis Triage, Astrophysics/Aerospace, Quantum/Physics, Clinical Medicine, Industrial CapEx/QA, Scientific Rigor, Legal, Security) + **16 Everyday Packs**, cuts 14-page bloat to dense truth, and closes calmly with the 3-line Signature Ending + private on-device Wisdom Ledger. **9 MCP tools · 135/135 offline & fuzz tests · Zero dependencies · MIT licensed.**
+> A `<2ms` open-source layer in front of any AI (text or voice; free, local, or frontier). Works on **any topic** via the Universal First-Principles Kernel, asks 2 to 4 missing questions before guessing, runs exact code math across **24 built-in packs**, cuts 14-page bloat to dense truth, and closes calmly with a 3-line Signature Ending + private on-device Wisdom Ledger. **9 MCP tools · 135/135 offline & fuzz tests · Zero dependencies · MIT licensed.**
 
 Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstart](https://parasjaveri.github.io/flawgate/)** · **[Live `<1ms` Browser Checker](https://parasjaveri.com/flawgate/)** · **[Technical Report](https://parasjaveri.com/journal/deterministic-pre-llm-execution-flawgate-v2/)** · **[npm](https://www.npmjs.com/package/flawgate)**
 
@@ -22,7 +22,7 @@ Every language model predicts the next token. By design, that gives you three br
 **Code checks the facts and caps the bloat. AI does the thinking.** FlawGate runs in under 2 milliseconds before token one across every model (local Ollama, Flash-Lite, Claude, ChatGPT, Gemini, Grok):
 
 - **Ask First, Not Guess (`universal_gate` / `clarify_brief`):** Pulls what is already known from your local profile, prompt, and chat memory first. Only when `>=2` decision-flipping variables are missing, it pauses for 1 fast multiple-choice turn so you get the right answer on turn one.
-- **Truth Over Flattery (Universal Kernel + 16 Precision Math Plugins):** Works on **any topic on earth** with zero dead ends. Blocks yes-man validation pressure universally, and silently snaps in 16 exact zero-dependency calculators whenever hard numbers appear.
+- **Truth Over Flattery (Universal Kernel + 24 Precision Math Packs):** Works on **any topic on earth** with zero dead ends. Blocks yes-man validation pressure universally, and silently snaps in exact zero-dependency calculators whenever hard numbers appear.
 - **Dense Signal, Zero Bloat (`gate` / `trim` / `--no-cap`):** Locks reader, decision goal, and hard page budgets (`14p -> 3.5p`), or runs **Density-Only (`--no-cap`)** mode when deep length is genuinely required.
 
 <p align="center">
@@ -122,23 +122,21 @@ Tested across 31 real money & engineering cases (`evals/cases.json` + `evals/adv
 
 ---
 
-## Core Engine Capabilities (`v3.2.0`)
+## Core Engine Capabilities (`v3.2.1`)
 
-### Tier 1: 8 High-Stakes Frontier Packs + Voice Flight-Director Mode (`<2ms` Exact Code Math)
-Where an AI hallucination, slow voice ramble, or polite nod actually costs lives, capital, or months of R&D:
+### High-Stakes Engineering & Business Packs (`<2ms` Exact Code Math)
+Where an AI hallucination or polite nod actually costs real capital, compliance sign-off, or uptime:
 
-| Frontier Pack | Deterministic Pre-LLM Math & Hard Disqualifiers |
+| High-Stakes Pack | Deterministic Pre-LLM Math & Hard Disqualifiers |
 | :--- | :--- |
-| **`emergency-crisis`** *(Voice Mode)* | **Apple Watch / Flight-Director Voice Triage:** Computes wind-chill hypothermia clock (`T_wc`), surfaces exact rescue dispatch (`1414` Swiss Rega / `112` EU & India / `911`), drafts 1-sentence GPS SMS for dying cold batteries (`<25%`), and locks `<=12w` spoken commands (zero empathy rambling when injured in snow!) |
-| **`astrophysics-aerospace`** | **Tsiolkovsky Rocket Equation** (`Isp * g0 * ln(m0/mf)` delta-v shortfall **DISQUALIFIER**), impossible single-stage mass fraction (`>93%`), circular orbital & escape velocity (`v_orb`, `v_esc`, period), LEO drag decay (`<250 km`), Schwarzschild radius |
-| **`physics-engineering`** | Quantum coherence depth (`T2 / t_g`) & circuit fidelity, Carnot thermodynamic ceiling (**DISQUALIFIER** if exceeded), structural Factor of Safety (`FOS < 1.25`), SNR noise floor (`<10 dB`) |
-| **`clinical-medicine`** | **Absolute vs. Relative Risk Reduction (ARR/RRR) & NNT** math (catches 50% RRR hype when ARR `<1%`), acute symptom ER/physician **DISQUALIFIER**, eGFR `<45` renal dosing alert, HbA1c/ApoB & drug-interaction flags |
 | **`industrial-capex-qa`** | Equipment payback months, 5-year AMC/spares lifecycle burn, line-downtime cost/hr, missing **GMP / 21 CFR Part 11** (**DISQUALIFIER**), FAT/SAT/IQ/OQ pass gates & single-source spares lock-in |
 | **`scientific-rigor`** | Sample-size power (`n < 30`), **Bonferroni multiple-testing p-hacking check** (`0.05 / k` vs reported `p`), commercial sponsor conflict & pre-registration audit |
-| **`legal-contracts`** | **Uncapped liability / indemnity** (**DISQUALIFIER**), background IP & non-compete traps, `1x` vs `2x` participating liquidation-preference waterfall math, `>Net-60` float |
+| **`legal-contracts`** | **Uncapped liability / indemnity** (**DISQUALIFIER**), background IP & non-compete traps, `1x` vs `2x` participating liquidation-preference waterfall math, `>Net-60` float *(non-legal redline prep for counsel)* |
 | **`security-architecture`** | Exact **SLA downtime budget** (`99.99%` = `4.4 min/mo`) vs RTO (**RED** if 1 outage blows SLA), exposed secrets/auth (**DISQUALIFIER**), SPOF, untested backup restores & annual cloud egress |
 
-*(Plus **16 Everyday & Money Packs** quietly available under the hood for real estate, home loans, equity, investing, travel, wardrobe, cars, gadgets, negotiation, and career bets.)*
+*(Plus **16 Everyday & Money Packs** under the hood for real estate, home loans, equity, investing, travel, wardrobe, cars, gadgets, vendor renewals, negotiation, and career bets — and **4 Extensible Frontier Examples** demonstrating the pack DSL: `physics-engineering` [Carnot/T2/FOS], `astrophysics-aerospace` [Tsiolkovsky delta-v/orbits], `clinical-medicine` [non-diagnostic ARR/NNT risk literacy & physician-first escalator], and `emergency-crisis` [dispatch-first 112/1414/911 voice helper; never replaces emergency services].)*
+
+- **Full Voice Mode (`--voice` / MCP `voice_mode: true`):** Works across normal voice conversations (`<=15w` breath-paced speech, zero markdown tables or bullet walls) and switches automatically to `<=12w` spoken dispatch cadence for crisis helpers.
 
 - **3-Line Signature Ending & Private On-Device Wisdom Ledger (`core/closing.mjs` + `flawgate ledger`):** FlawGate shouldn't just save you money and leave you tense. Every high-stakes check closes with a crisp, understated triad (`<=55` words total):
   1. **Ready to Send:** One warm, bridge-preserving 2-sentence WhatsApp/Slack/email line that resolves the awkward human conversation without drama.
@@ -151,7 +149,7 @@ Where an AI hallucination, slow voice ramble, or polite nod actually costs lives
 - **Closed-Loop Auto-Repair Proxy (`flawgate proxy`):** Zero-dependency loopback (`127.0.0.1:8788/v1`) OpenAI-compatible proxy that auto-distills oversized pastes, injects FlawGate gates in `<2ms`, grades outputs, and runs 1 silent surgical compression pass (`X-FlawGate-Repaired: true`) if the upstream model still returns `CUT_BLOAT`.
 - **Lossless Input Distiller (`flawgate distill` / MCP `distill_raw_text` / `POST /api/distill`):** Strips email signatures, legal footers, WhatsApp timestamps, and duplicate lines while guaranteeing 100% preservation of every unique body number and negation.
 - **Bounded, Scope-Locked Learning (`flawgate learn`):** Stores `<=2` concise rules + `1` golden anchor (`<=140` tokens max) in local `~/.flawgate/lessons.json` with zero cross-domain bleed and KV cache-friendly static prefixes.
-- **16 Built-In Precision Math Plugins (Under the Hood):** Whenever hard numbers appear in **residential real estate, home loans/EMI, land plots, commercial property, investing, menswear/shopping, travel, gadgets, cars/bikes, health, job offers/equity, LLM API spend, vendor contracts, negotiation, career/business bets, or deep research**, exact zero-dependency calculators snap in automatically.
+- **24 Built-In Precision Math Packs (Under the Hood):** Exact zero-dependency calculators snap in automatically whenever hard numbers appear across engineering, business, and everyday money decisions.
 
 ---
 

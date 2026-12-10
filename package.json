@@ -2,7 +2,7 @@
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
   "version": "3.2.1",
-  "description": "Stop AI from guessing, flattering, and rambling. A <2ms open-source pre-LLM layer for any AI: Universal First-Principles Kernel, 6 High-Stakes Frontier Packs (Quantum/Physics, Clinical Medicine, Industrial CapEx/QA, Scientific Rigor, Legal, Security) + 16 Everyday Packs, Ask First gate, bloat cutter & 3-line Signature Ending.",
+  "description": "Stop AI from guessing, flattering, and rambling. A <2ms open-source pre-LLM layer for any AI (text or voice): Ask First memory-diff gate, Universal Kernel + 24 exact math packs (CapEx/QA, Statistics, Legal, Security, Everyday Money), 14p->3.5p bloat cutter & 3-line Signature Ending.",
   "type": "module",
   "license": "MIT",
   "author": {

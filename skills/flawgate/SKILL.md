@@ -1,13 +1,13 @@
 ---
 name: flawgate
 description: |
-  FlawGate v3.2.0 — Stop AI from guessing, flattering, and rambling. Universal First-Principles Pre-LLM Kernel, 6 High-Stakes Frontier Packs (Quantum/Physics, Clinical Medicine, Industrial CapEx/QA, Scientific Rigor, Legal, Security) + 16 Everyday Packs, Memory-Diff ASK_FIRST Clarity Gate, Density-Only Bloat-Cutter & 3-Line Signature Ending by Paras Javeri (parasjaveri.github.io/flawgate).
+  FlawGate v3.2.1 — Stop AI from guessing, flattering, and rambling. Universal First-Principles Pre-LLM Kernel (text & voice), 24 built-in exact math packs (CapEx/QA, Statistics, Legal, Security, Everyday Money + extensible science examples), Memory-Diff ASK_FIRST Clarity Gate, Density-Only Bloat-Cutter & 3-Line Signature Ending by Paras Javeri (parasjaveri.github.io/flawgate).
   MANDATORY: Run BEFORE answering ANY high-stakes decision, purchase, strategy query, or document draft (URS, proposal, memo, email, plan, deal, equipment buy, hiring, travel, wardrobe, real estate, loans, investments).
   Works on 100% of topics via `universal_gate` / `clarify_brief` (zero dead ends): pulls known context from local profile + chat memory first, asks ONLY the 2-4 missing decision-flipping variables via native multiple-choice UI (`ask_question`) in 1 turn, snaps in exact Precision Math Plugins when applicable, blocks emotional sycophancy universally, enforces dense poised prose (`--no-cap` when depth is needed), and closes with the 3-Line Signature Ending (Ready to Send, Won Back, One Quiet Thought).
   DO NOT trigger for trivial coding syntax lookups or creative fiction.
 ---
 
-# FlawGate v3.2.0: Stop AI from Guessing, Flattering, and Rambling
+# FlawGate v3.2.1: Stop AI from Guessing, Flattering, and Rambling
 
 Works on **any** human or engineering question with zero hardcoded ceiling:
 
@@ -16,8 +16,8 @@ Works on **any** human or engineering question with zero hardcoded ceiling:
    - Check local profile + current prompt + conversation memory FIRST. Never re-ask facts you already know.
    - If `gateAction === "ASK_FIRST"` (>=2 high-impact variables still genuinely unknown), pause answering for **1 fast multiple-choice turn** using your native picker UI (`ask_question`) to gather ONLY those missing variables, then deliver a razor-sharp answer.
    - Skip questions immediately if the user gave concrete numbers, has emotional sycophancy pressure, or said *"just answer / assume."*
-2. **Truth Over Flattery + 16 Built-In Math Plugins (`universal_gate` / `audit_raw_text`):**
-   - Automatically snaps in one of 16 exact calculators whenever hard numbers appear, OR runs the Universal First-Principles Kernel on any other topic with zero dead ends.
+2. **Truth Over Flattery + 24 Built-In Math Packs (`universal_gate` / `audit_raw_text`):**
+   - Automatically snaps in one of 24 exact calculators whenever hard numbers appear, OR runs the Universal First-Principles Kernel on any other topic with zero dead ends. Pass `voice_mode: true` (`--voice`) for natural spoken voice cadence (zero markdown tables or bullet walls).
 3. **Dense Signal, Zero Bloat (`gate_output_brief` / `grade_output_draft`):**
    - Lock reader + single decision goal + mandatory specs before drafting. Pass `no_cap: true` (`--no-cap`) whenever deep exhaustive length is genuinely required (Density-Only Mode).
 4. **Messy Threads (`distill_raw_text`):**
