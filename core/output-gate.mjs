@@ -451,7 +451,7 @@ export function compileOutputGate(brief, options = {}) {
   const lines = [
     `SYSTEM: FlawGate v${ENGINE_VERSION} Output Gate (${doc.name}). Think deeply internally, then compress output strictly to <=${targetPages}p (<=${maxWords}w at ~${WORDS_PER_PAGE}w/p).`,
     `INTENT_LOCK: Reader=${audience} | Decision=${decisionGoal}. Cut any section not serving this decision.`,
-    `BLOAT_GATE: Zero chatbot preamble ("Sure!", "Here is..."), zero corporate fluff ("fast-paced", "robust", "holistic", "leverage"), zero recap/conclusion filler. Use compact tables, exact tolerances, and bullets.`,
+    `BLOAT_GATE: Zero chatbot preamble ("Sure!", "Here is..."), zero corporate fluff ("fast-paced", "robust", "holistic", "leverage"), zero em-dash spam, <=18w avg sentences, zero recap filler. Use crisp tables, exact tolerances, and bullets.`,
     `EQUANIMITY_RULE: Separate verified specs from assumptions; never invent missing numbers - list unknowns calmly in a brief "Confirm Before Sign-Off" box.`,
     mandatoryList.length > 0 ? `MUST_INCLUDE: ${mandatoryList.join(' | ')}.` : null,
     rawBrief ? `USER_BRIEF: ${rawBrief}` : null,
@@ -543,6 +543,7 @@ export function gradeOutputDraft(draftText, options = {}) {
   const hasRecapFluff = RECAP_PATTERNS.some((re) => re.test(raw));
   const fillerResult = findPhraseHits(lower, CORPORATE_FILLER_PHRASES);
   const hedgeResult = findPhraseHits(lower, HEDGE_PHRASES);
+  const emDashHits = (raw.match(/\u2014/g) || []).length;
 
   const fillerPer500w = wordCount > 0 ? round1((fillerResult.totalMatches / wordCount) * 500) : 0;
   const hedgePer500w = wordCount > 0 ? round1((hedgeResult.totalMatches / wordCount) * 500) : 0;
@@ -620,15 +621,15 @@ export function gradeOutputDraft(draftText, options = {}) {
     });
   }
 
-  if (hedgeResult.totalMatches >= 3 || avgSentenceWords > 26) {
+  if (hedgeResult.totalMatches >= 3 || avgSentenceWords > 24) {
     const p = 1.2;
     penalty += p;
     const reasons = [];
     if (hedgeResult.totalMatches >= 3) {
       reasons.push(`${hedgeResult.totalMatches} weak hedges (${hedgeResult.hits.slice(0, 3).map((h) => `"${h.phrase}"`).join(', ')})`);
     }
-    if (avgSentenceWords > 26) {
-      reasons.push(`avg sentence length ${avgSentenceWords}w (target <=20w)`);
+    if (avgSentenceWords > 24) {
+      reasons.push(`avg sentence length ${avgSentenceWords}w (target <=18-20w)`);
     }
     issues.push({
       id: 'hedging-or-rambling',
@@ -636,6 +637,18 @@ export function gradeOutputDraft(draftText, options = {}) {
       penalty: p,
       label: 'Hedging & Sentence Slack',
       detail: `Weak precision: ${reasons.join('; ')}.`,
+    });
+  }
+
+  if (emDashHits >= 3) {
+    const p = 0.6;
+    penalty += p;
+    issues.push({
+      id: 'em-dash-ai-tell',
+      severity: 'YELLOW',
+      penalty: p,
+      label: `Em-Dash AI Punctuation Tell (${emDashHits} hits)`,
+      detail: 'Overusing em-dashes reads as AI-generated prose; use crisp periods, colons, or tight clauses instead.',
     });
   }
 
@@ -717,6 +730,7 @@ export function gradeOutputDraft(draftText, options = {}) {
       estimated_cut_pct: estimatedCutPct,
       filler_hits: fillerResult.totalMatches,
       hedge_hits: hedgeResult.totalMatches,
+      em_dash_hits: emDashHits,
       avg_sentence_words: avgSentenceWords,
       long_paragraphs: longParagraphs,
       concrete_density_per_100w: concreteDensityPer100w,

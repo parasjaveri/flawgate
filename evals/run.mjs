@@ -939,6 +939,29 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.equal(jsonBody.endpoint, 'POST /mcp');
       },
     ],
+    [
+      'v2.2.1 dogfood hardening: OSS career bet parses 0 cash burn / hours / warm testers without forcing SaaS price, and grader flags em-dash spam',
+      () => {
+        const res = auditRawText(
+          'Should I build FlawGate v2.3 open-source CLI right now? 0 cash burn, ~6 hours build time, 5 warm early testers so far, goal is developer adoption.',
+          { arena: 'career-business-bet', mode: 'discovery_360', luckMode: true }
+        );
+        assert.equal(res.ok, true);
+        assert.equal(res.evaluation.inputs.upfront_cash_risk, 0);
+        assert.equal(res.evaluation.inputs.weekly_hours_required, 6);
+        assert.equal(res.evaluation.inputs.warm_reachable_buyers, 5);
+        assert.equal(res.evaluation.inputs.is_free_or_oss, true);
+        assert.equal(res.evaluation.missingCritical.length, 0, 'OSS tool must not nag for SaaS ticket price');
+        assert.ok(res.prompt.includes('zero em-dashes'), 'Expected zero-em-dash poise rule in contract');
+        assert.ok(res.prompt.includes('Context-matched live teardowns'), 'Expected upgraded asymmetric luck vector');
+
+        const emDashDraft =
+          'Decision: Hold v2.3 — let v2.2 breathe — collect 10 real replies — ship init tomorrow. Target 30% cut, owner: Paras, date: Dec 12.';
+        const graded = gradeOutputDraft(emDashDraft, { docType: 'memo', maxWords: 200 });
+        assert.equal(graded.metrics.em_dash_hits, 3);
+        assert.ok(graded.issues.some((i) => i.id === 'em-dash-ai-tell'), 'Expected em-dash AI tell issue');
+      },
+    ],
   ];
 
   for (const [label, fn] of checks) {

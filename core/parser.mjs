@@ -1481,6 +1481,7 @@ function extractCareerBusinessBet(ctx) {
     'weekly_hours_required',
     [
       new RegExp(`(${NUM_RE})\\s*(?:hrs?|hours?)\\s*(?:\\/|per\\s+|a\\s+)(?:wk|week)\\b`, 'i'),
+      new RegExp(`~?(${NUM_RE})\\s*(?:hrs?|hours?)\\s*(?:build\\s*time|of\\s+work|commitment|sprint)\\b`, 'i'),
     ],
     { suffixGroup: 0, min: 1, max: 120 }
   );
@@ -1505,8 +1506,8 @@ function extractCareerBusinessBet(ctx) {
   ctx.extractNumber(
     'warm_reachable_buyers',
     [
-      /\b(\d+)\s*warm\s*(?:leads?|buyers?|prospects?|customers?)\b/i,
-      /\bwarm\s*(?:leads?|buyers?)\s*(?:is|are|:)?\s*(\d+)\b/i,
+      /\b(\d+)\s*warm\s*(?:early\s+)?(?:leads?|buyers?|prospects?|customers?|testers?|users?)\b/i,
+      /\bwarm\s*(?:early\s+)?(?:leads?|buyers?|testers?|users?)\s*(?:is|are|:)?\s*(\d+)\b/i,
     ],
     { suffixGroup: 0, min: 0, max: 100_000 }
   );
@@ -1516,13 +1517,27 @@ function extractCareerBusinessBet(ctx) {
     /\b(?:paid\s+ads|facebook\s+ads|fb\s+ads|meta\s+ads|google\s+ads|tiktok\s+ads|ads\s+from\s+day\s+1)\b/i
   );
 
+  const isFreeOss = ctx.extractBoolean(
+    'is_free_or_oss',
+    /\b(?:open[- ]?source|mit\s+license|free\s+(?:tool|cli|tier)|developer\s+adoption|github\s+stars?|npm\s+downloads?|mcp\s+registry)\b/i
+  );
+
   ctx.extractNumber(
     'upfront_cash_risk',
     [
       new RegExp(`\\b(?:spend(?:ing)?|risk(?:ing)?|invest(?:ing)?|upfront(?:\\s+cash)?|capital)\\s*(?:of\\s+)?${MONEY_OR_NUM_RE}`, 'i'),
+      new RegExp(`${MONEY_OR_NUM_RE}\\s*(?:cash\\s+burn|cash\\s+risk|upfront\\s+cash|capital)\\b`, 'i'),
     ],
     { min: 0 }
   );
+
+  if (ctx.inputs.upfront_cash_risk === undefined && /\b(?:zero|no|0)\s*(?:cash\s+burn|cash\s+risk|upfront\s+cash|capital)\b/i.test(ctx.text)) {
+    ctx.record('upfront_cash_risk', 0, 'zero cash burn', 'high', false);
+  }
+
+  if (isFreeOss && ctx.inputs.price_per_customer === undefined) {
+    ctx.record('price_per_customer', 0, 'open-source / free tool ($0 price)', 'high', false);
+  }
 
   if (ctx.inputs.upfront_cash_risk === undefined) {
     ctx.extractAnchoredMoney(

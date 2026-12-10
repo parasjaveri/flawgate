@@ -76,6 +76,13 @@ export const careerBusinessBetPack = {
       defaultNote: 'Assumed organic/direct unless flagged',
     },
     {
+      key: 'is_free_or_oss',
+      label: 'Is this a free or open-source distribution wedge rather than a paid ticket?',
+      type: 'boolean',
+      defaultValue: false,
+      defaultNote: 'Assumed paid offer unless open-source/free stated',
+    },
+    {
       key: 'currency',
       label: 'Currency code',
       type: 'string',
@@ -104,7 +111,9 @@ export const careerBusinessBetPack = {
       metrics.time_value_at_risk_12m = round(timeValueAtRisk, 0);
       metrics.total_12m_capital_plus_time_risk = round(total12mAtRisk, 0);
 
-      if (price_per_customer > 0) {
+      if (inputs.is_free_or_oss) {
+        notes.push('Free/open-source model: judge ROI by repeat active users and inbound leverage, not ticket revenue.');
+      } else if (price_per_customer > 0) {
         metrics.first_10_buyers_revenue = round(price_per_customer * 10, 0);
         metrics.buyers_needed_to_break_even_cash = round(upfront_cash_risk / price_per_customer, 1);
         metrics.buyers_needed_to_cover_full_risk = round(total12mAtRisk / price_per_customer, 1);
@@ -128,12 +137,12 @@ export const careerBusinessBetPack = {
     {
       id: 'cold-distribution-blindness',
       severity: 'RED',
-      label: 'No Direct Access to First 10 Buyers',
+      label: 'No Direct Access to First 10 Buyers / Users',
       penalty: 2.0,
       ruleText: 'If warm_reachable_buyers < 10 and paid_ads_dependent == false, deduct 2.0 pts.',
       test: ({ inputs }) => ({
         triggered: (inputs.warm_reachable_buyers || 0) < 10 && inputs.paid_ads_dependent !== true,
-        detail: `Fewer than 10 directly reachable buyers (${inputs.warm_reachable_buyers || 0}); build distribution before code.`,
+        detail: `Fewer than 10 directly reachable buyers or early users (${inputs.warm_reachable_buyers || 0}); earn real user friction logs and distribution before building vNext features.`,
       }),
     },
     {

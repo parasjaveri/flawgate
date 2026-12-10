@@ -125,7 +125,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     const luckVectorsLine = luckConfig.luckVectors.slice(0, 2).join('; ');
     const [h1, h2, h3, h4] = luckConfig.headings.execute;
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} Execution Plan (${rolesLine}). <=${maxWords}w. LOCKED_MATH/FLAGS are ground truth under the hood. POISED_DELIVERY: Write with calm, understated authority like a sharp advisor speaking to a friend - ZERO numbered checklist sections (no 1./2./3./4. rubric), ZERO filler headings ("Math", "Traps", "Disqualifiers", "Luck Surface", "Fork Questions"), ZERO formula proofs, ZERO internal codes ("RED -2.5", "YELLOW -1.5", "Path A/B/C", "[VERIFY]"). Weave only decision-moving numbers into clean prose; never invent dates/venues, note calmly where live schedules need confirming.`,
+      `SYSTEM: FlawGate/${pack.id} Execution Plan (${rolesLine}). <=${maxWords}w. LOCKED_MATH/FLAGS are ground truth under the hood. POISED_DELIVERY: Write with calm, understated authority like a sharp advisor speaking to a friend - <=18w avg sentences, zero em-dashes, ZERO numbered checklist sections (no 1./2./3./4. rubric), ZERO filler headings ("Math", "Traps", "Disqualifiers", "Luck Surface", "Fork Questions"), ZERO formula proofs, ZERO internal codes ("RED -2.5", "YELLOW -1.5", "Path A/B/C", "[VERIFY]"). Weave only decision-moving numbers into clean prose; never invent dates/venues, note calmly where live schedules need confirming.`,
       antiSycophancyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,
@@ -164,7 +164,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     const [h1, h2, h3, h4] = luckConfig.headings.discovery;
 
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} 360° Discovery (${rolesLine}). <=${maxWords}w. LOCKED_MATH/FLAGS are ground truth under the hood. POISED_DELIVERY: Write with calm, understated authority like a sharp advisor over coffee - ZERO numbered checklist sections (no 1./2./3./4.), ZERO filler headings ("Math", "Checks", "Traps", "Disqualifiers", "Luck Surface", "Fork Questions"), ZERO formula proofs, ZERO internal codes ("RED -2.5", "YELLOW -1.5", "Path B", "[VERIFY]"). Weave only decision-moving numbers into crisp prose; never invent dates/venues, note calmly where live hours need confirming.`,
+      `SYSTEM: FlawGate/${pack.id} 360° Discovery (${rolesLine}). <=${maxWords}w. LOCKED_MATH/FLAGS are ground truth under the hood. POISED_DELIVERY: Write with calm, understated authority like a sharp advisor over coffee - <=18w avg sentences, zero em-dashes, respect real-world human timing/energy with ONE concrete next action now, ZERO numbered checklist sections (no 1./2./3./4.), ZERO filler headings ("Math", "Checks", "Traps", "Disqualifiers", "Luck Surface", "Fork Questions"), ZERO formula proofs, ZERO internal codes ("RED -2.5", "YELLOW -1.5", "Path B", "[VERIFY]"). Weave only decision-moving numbers into crisp prose; never invent dates/venues, note calmly where live hours need confirming.`,
       antiSycophancyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,

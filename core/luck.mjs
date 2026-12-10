@@ -52,9 +52,9 @@ const RAW_LUCK_PACKS = {
       wildcard: 'Public teardown/free micro-tool wedge that pulls inbound founders & decision-makers to you',
     },
     luckVectors: [
-      'Warm founder/trade networks (TiE, JITO, YPO, alumni Slack/WhatsApp groups) for 10 discovery calls this week [VERIFY]',
-      'Build-in-public benchmark or open-source wedge that creates asymmetric inbound luck surface area [VERIFY]',
-      'Co-distribution partnership with 1 non-competing agency/consultant already serving your buyer [VERIFY]',
+      'Context-matched live teardowns: reply directly to 3 real public complaints on X/HN with a 10-second empirical fix & benchmark receipt [VERIFY]',
+      'Passive piggyback distribution: submit PRs to official registries, awesome-* lists, and partner starter templates that compound while you are offline [VERIFY]',
+      'Rare cross-world bridge: pair your engineering tool with offline founder/industrial owner tables (TiE, JITO, YPO, alumni) where zero competing dev tools appear [VERIFY]',
     ],
     qualitativeForks: [
       'Distribution first: do you already have 10 warm buyers on WhatsApp/LinkedIn or starting cold?',
