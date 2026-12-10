@@ -283,6 +283,89 @@ Source: https://github.com/parasjaveri/flawgate (MIT Open Source)
 4. Contact: https://github.com/parasjaveri/flawgate/issues
 `;
 
+function renderMcpStatusHtml(origin) {
+  const mcpUrl = `${origin}/mcp`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FlawGate Remote MCP (v${ENGINE_VERSION}) · Live</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; background: #F7F3EB; color: #231E18; line-height: 1.55; padding: 32px 18px; }
+  .card { max-width: 680px; margin: 24px auto; background: #FFFFFF; border: 1px solid #E5DAC8; border-radius: 16px; padding: 32px 28px; box-shadow: 0 8px 28px rgba(35,30,24,0.06); }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: #F2E9D8; color: #5C3B1A; font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; letter-spacing: 0.01em; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #7A5026; display: inline-block; }
+  h1 { font-size: 26px; line-height: 1.22; margin: 16px 0 8px; letter-spacing: -0.02em; color: #231E18; }
+  .sub { color: #5E5448; margin: 0 0 22px; font-size: 15px; }
+  .url-box { display: flex; gap: 10px; align-items: center; background: #F7F3EB; border: 1px solid #DFD2BE; border-radius: 10px; padding: 10px 12px; margin: 14px 0 20px; flex-wrap: wrap; }
+  .url-box code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; color: #231E18; flex: 1 1 260px; word-break: break-all; }
+  .btn { appearance: none; border: 0; background: #3B2818; color: #DFC59B; font-weight: 600; font-size: 13.5px; padding: 9px 15px; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: #5C3B1A; }
+  .btn-ghost { background: #F7F3EB; color: #3B2818; border: 1px solid #DFD2BE; }
+  .btn-ghost:hover { background: #EFE8DA; }
+  .steps { margin: 0 0 22px; padding-left: 18px; color: #3B332A; font-size: 14.5px; }
+  .steps li { margin: 7px 0; }
+  .tools { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 24px; }
+  .pill { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: #F7F3EB; border: 1px solid #E5DAC8; color: #5C3B1A; padding: 4px 9px; border-radius: 6px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 18px; border-top: 1px solid #EFE8DA; }
+  .meta { margin-top: 16px; font-size: 12.5px; color: #695F52; }
+  .meta a { color: #7A5026; text-decoration: none; }
+  .meta a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge"><span class="dot" aria-hidden="true"></span> FlawGate Remote MCP · v${ENGINE_VERSION} Live</span>
+    <h1>Code checks the facts and caps the bloat. AI does the thinking.</h1>
+    <p class="sub">This is a live stateless Streamable HTTP MCP endpoint (<code>POST /mcp</code>). Paste the URL below into your AI app's Connectors / MCP config to unlock all 6 FlawGate tools in under 2ms.</p>
+
+    <div class="url-box">
+      <code id="mcp-url">${mcpUrl}</code>
+      <button class="btn" id="copy-btn" type="button">Copy MCP URL</button>
+    </div>
+
+    <ol class="steps">
+      <li><strong>Claude (Web, Desktop &amp; Mobile):</strong> Settings &rarr; Connectors &rarr; Add custom connector &rarr; paste URL above.</li>
+      <li><strong>ChatGPT (Plus / Pro Connectors):</strong> Settings &rarr; Connectors &rarr; New MCP Server &rarr; paste URL above.</li>
+      <li><strong>Cursor / Windsurf / Antigravity:</strong> Add as a Streamable HTTP MCP server using the URL above, or run <code>npx skills add parasjaveri/flawgate</code>.</li>
+    </ol>
+
+    <div class="tools" aria-label="Available MCP tools">
+      <span class="pill">gate_output_brief</span>
+      <span class="pill">grade_output_draft</span>
+      <span class="pill">audit_raw_text</span>
+      <span class="pill">run_audit_rubric</span>
+      <span class="pill">calculate_deal_math</span>
+      <span class="pill">list_arenas</span>
+    </div>
+
+    <div class="actions">
+      <a class="btn" href="https://parasjaveri.com/flawgate/">Open Live Browser Checker &rarr;</a>
+      <a class="btn btn-ghost" href="https://parasjaveri.github.io/flawgate/">Docs &amp; Benchmarks</a>
+      <a class="btn btn-ghost" href="${origin}/health">Health JSON</a>
+      <a class="btn btn-ghost" href="${origin}/openapi.json">OpenAPI Spec</a>
+    </div>
+
+    <p class="meta">Zero storage · Zero prompt logging · MIT open source by <a href="https://parasjaveri.com/">Paras Javeri</a> · <a href="${origin}/privacy">Privacy</a></p>
+  </main>
+  <script>
+    document.getElementById('copy-btn').addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(document.getElementById('mcp-url').textContent);
+        this.textContent = 'Copied!';
+        setTimeout(() => { this.textContent = 'Copy MCP URL'; }, 1800);
+      } catch (e) {
+        window.prompt('Copy FlawGate MCP URL:', document.getElementById('mcp-url').textContent);
+      }
+    });
+  </script>
+</body>
+</html>`;
+}
+
 export default {
   async fetch(request) {
     const url = new URL(request.url);
@@ -448,6 +531,53 @@ export default {
           'content-type': 'text/plain; charset=utf-8',
           'cache-control': 'public, max-age=300',
         },
+      });
+    }
+
+    if (request.method === 'GET' && url.pathname === '/mcp') {
+      const accept = (request.headers.get('accept') || '').toLowerCase();
+      if (accept.includes('text/event-stream') && !accept.includes('text/html')) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: 'Stateless Streamable HTTP MCP server does not open GET SSE streams. Send JSON-RPC requests via POST /mcp.',
+            endpoint: `${url.origin}/mcp`,
+          }),
+          {
+            status: 405,
+            headers: {
+              ...CORS_HEADERS,
+              allow: 'POST, OPTIONS',
+              'content-type': 'application/json; charset=utf-8',
+            },
+          }
+        );
+      }
+
+      if (accept.includes('text/html')) {
+        return new Response(renderMcpStatusHtml(url.origin), {
+          status: 200,
+          headers: {
+            ...CORS_HEADERS,
+            'content-type': 'text/html; charset=utf-8',
+            'cache-control': 'public, max-age=300',
+          },
+        });
+      }
+
+      return jsonResponse({
+        ok: true,
+        service: 'flawgate-mcp',
+        version: ENGINE_VERSION,
+        transport: 'streamable-http',
+        endpoint: 'POST /mcp',
+        url: `${url.origin}/mcp`,
+        tools: 6,
+        arenas: listPacks().length,
+        liveChecker: 'https://parasjaveri.com/flawgate/',
+        docs: 'https://parasjaveri.github.io/flawgate/',
+        health: `${url.origin}/health`,
+        openApi: `${url.origin}/openapi.json`,
       });
     }
 

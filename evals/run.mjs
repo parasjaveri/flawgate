@@ -902,6 +902,43 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.equal(casual.payload.messages.length, 1);
       },
     ],
+    [
+      'v2.2.1 Worker GET /mcp: serves HTML landing card to browsers, 405 to SSE probes, and 200 JSON to API callers',
+      async () => {
+        const htmlResp = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/mcp', {
+            method: 'GET',
+            headers: { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' },
+          })
+        );
+        assert.equal(htmlResp.status, 200);
+        assert.ok((htmlResp.headers.get('content-type') || '').includes('text/html'));
+        const htmlBody = await htmlResp.text();
+        assert.ok(htmlBody.includes('FlawGate Remote MCP'));
+        assert.ok(htmlBody.includes('Copy MCP URL'));
+
+        const sseResp = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/mcp', {
+            method: 'GET',
+            headers: { accept: 'text/event-stream' },
+          })
+        );
+        assert.equal(sseResp.status, 405);
+        assert.ok((sseResp.headers.get('allow') || '').includes('POST'));
+
+        const jsonResp = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/mcp', {
+            method: 'GET',
+            headers: { accept: 'application/json' },
+          })
+        );
+        assert.equal(jsonResp.status, 200);
+        const jsonBody = await jsonResp.json();
+        assert.equal(jsonBody.ok, true);
+        assert.equal(jsonBody.transport, 'streamable-http');
+        assert.equal(jsonBody.endpoint, 'POST /mcp');
+      },
+    ],
   ];
 
   for (const [label, fn] of checks) {
