@@ -10,26 +10,30 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://parasjaveri.github.io/flawgate/benchmark-4-models.png" />
   <meta name="theme-color" content="#FFFFFF" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F172A'/%3E%3Cpath d='M9 9h14v3.5H13v3.2h8v3.4h-8V24H9V9z' fill='%23FFFFFF'/%3E%3Ccircle cx='22.5' cy='22.5' r='3' fill='%23CE1141'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233B2818'/%3E%3Cpath d='M9 9h14v3.5H13v3.2h8v3.4h-8V24H9V9z' fill='%23FFFFFF'/%3E%3Ccircle cx='22.5' cy='22.5' r='3' fill='%23DFC59B'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #FFFFFF;
-      --surface: #F9FAFB;
-      --surface-2: #F3F4F6;
-      --ink: #0F172A;
-      --ink-2: #334155;
-      --muted: #52525B;
-      --faint: #71717A;
-      --line: #E4E4E7;
-      --line-strong: #D4D4D8;
-      --red: #CE1141;
-      --red-dark: #A90D35;
-      --red-tint: #FFF1F3;
-      --green: #047857;
-      --green-tint: #ECFDF5;
+      --surface: #F7F3EB;
+      --surface-2: #EFE8DA;
+      --ink: #231E18;
+      --ink-2: #4A4238;
+      --muted: #695F52;
+      --faint: #766B5D;
+      --line: #E4DCCD;
+      --line-strong: #CFC3AE;
+      --bronze: #7A5026;
+      --bronze-dark: #5C3B1A;
+      --bronze-tint: #F6EFE2;
+      --bronze-line: #DECBB0;
+      --beige: #F2E9D8;
+      --beige-hover: #E8DCC5;
+      --beige-line: #D4C2A3;
+      --stone-ink: #695F52;
+      --champagne: #DFC59B;
       --display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
       --sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
       --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -37,6 +41,7 @@
       --radius-md: 10px;
       --radius-sm: 7px;
       --max: 1120px;
+      color-scheme: light;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -58,9 +63,15 @@
       line-height: 1.62;
       color: var(--ink);
       background: var(--bg);
+      accent-color: var(--bronze);
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       overflow-x: clip;
+    }
+
+    ::selection {
+      background: color-mix(in oklab, var(--bronze) 22%, transparent);
+      color: var(--ink);
     }
 
     .visually-hidden:where(:not(:focus-within, :active)) {
@@ -90,7 +101,7 @@
     }
 
     :where(a:any-link, button, [tabindex="0"]):focus-visible {
-      outline: 2.5px solid var(--red);
+      outline: 2.5px solid var(--bronze);
       outline-offset: 3px;
     }
 
@@ -144,7 +155,7 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--red);
+      background: var(--bronze);
       display: inline-block;
       margin-left: 2px;
     }
@@ -222,7 +233,7 @@
       max-width: 17ch;
     }
 
-    .hero-title .accent { color: var(--red); }
+    .hero-title .accent { color: var(--bronze); }
 
     .hero-lede {
       margin: 0 0 34px;
@@ -269,27 +280,27 @@
     }
 
     .btn-primary {
-      background: var(--ink);
-      border-color: var(--ink);
+      background: var(--bronze);
+      border-color: var(--bronze);
       color: #FFFFFF;
     }
 
     .btn-primary:hover {
-      background: #1E293B;
-      border-color: #1E293B;
+      background: var(--bronze-dark);
+      border-color: var(--bronze-dark);
       color: #FFFFFF;
     }
 
-    .btn-red {
-      background: var(--red);
-      border-color: var(--red);
-      color: #FFFFFF;
+    .btn-beige {
+      background: var(--beige);
+      border-color: var(--beige-line);
+      color: var(--bronze-dark);
     }
 
-    .btn-red:hover {
-      background: var(--red-dark);
-      border-color: var(--red-dark);
-      color: #FFFFFF;
+    .btn-beige:hover {
+      background: var(--beige-hover);
+      border-color: var(--line-strong);
+      color: var(--ink);
     }
 
     /* Clean Proof Strip (Tabular sans numerals) */
@@ -325,7 +336,8 @@
       color: var(--ink);
     }
 
-    .metric-val.accent { color: var(--red); }
+    .metric-val.accent { color: var(--bronze); }
+    .metric-val.warm { color: var(--bronze-dark); }
 
     .metric-lbl {
       display: block;
@@ -348,7 +360,7 @@
     .section-tag {
       font-size: 13.5px;
       font-weight: 600;
-      color: var(--red);
+      color: var(--bronze);
       margin: 0 0 10px;
     }
 
@@ -477,7 +489,7 @@
 
     .compare-card.fg {
       background: #FFFFFF;
-      border-color: var(--ink);
+      border-color: var(--bronze);
     }
 
     .pill {
@@ -491,20 +503,22 @@
     }
 
     .pill-bad {
-      background: var(--red-tint);
-      color: var(--red);
+      background: var(--surface-2);
+      color: var(--stone-ink);
+      border: 1px solid var(--line-strong);
     }
 
     .pill-good {
-      background: var(--green-tint);
-      color: var(--green);
+      background: var(--bronze-tint);
+      color: var(--bronze-dark);
+      border: 1px solid var(--bronze-line);
     }
 
     .compare-card blockquote {
       margin: 0 0 12px;
       padding: 12px 14px;
       background: #FFFFFF;
-      border-left: 3px solid var(--red);
+      border-left: 3px solid var(--line-strong);
       border-radius: 0 6px 6px 0;
       font-size: 14.5px;
       line-height: 1.55;
@@ -524,8 +538,9 @@
       display: inline-block;
       font-size: 12px;
       font-weight: 700;
-      color: var(--red);
-      background: var(--red-tint);
+      color: var(--bronze-dark);
+      background: var(--bronze-tint);
+      border: 1px solid var(--bronze-line);
       padding: 2px 8px;
       border-radius: 5px;
       margin-right: 4px;
@@ -626,7 +641,7 @@
       transition: color 0.15s ease;
     }
 
-    .arena-link:hover .arena-arrow { color: var(--red); }
+    .arena-link:hover .arena-arrow { color: var(--bronze); }
 
     /* Benchmark Figure + Table */
     .bench-figure {
@@ -702,7 +717,7 @@
     .bench-table td { color: var(--ink-2); }
 
     .bench-table .fg-win {
-      color: var(--green);
+      color: var(--bronze);
       font-weight: 600;
     }
 
@@ -747,7 +762,7 @@
       content: "";
       position: absolute;
       inset: auto 0 0;
-      border-block-end: 2.5px solid var(--red);
+      border-block-end: 2.5px solid var(--bronze);
     }
 
     .qs-panels { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -798,9 +813,9 @@
     }
 
     .copy-btn.is-copied {
-      border-color: var(--green);
-      color: var(--green);
-      background: var(--green-tint);
+      border-color: var(--bronze);
+      color: var(--bronze-dark);
+      background: var(--bronze-tint);
     }
 
     .code-pre {
@@ -836,7 +851,7 @@
       text-underline-offset: 3px;
     }
 
-    .qs-foot a:hover { color: var(--red); }
+    .qs-foot a:hover { color: var(--bronze); }
 
     /* Quiet Privacy Card (Zero rubber stamp) */
     .privacy-box {
@@ -919,7 +934,13 @@
       text-decoration: none;
     }
 
-    .footer-links a:hover { color: var(--red); }
+    .footer-links a:hover { color: var(--bronze); }
+
+    @media (forced-colors: active) {
+      .qs-tab[aria-selected="true"]::after { border-block-end-color: Highlight; }
+      .btn-primary, .btn-beige { border: 1px solid ButtonBorder; }
+      :where(a:any-link, button, [tabindex="0"]):focus-visible { outline-color: Highlight; }
+    }
 
     @media (max-width: 960px) {
       .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -987,7 +1008,7 @@
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" href="#quickstart">Get started →</a>
-            <a class="btn btn-red" href="https://parasjaveri.com/flawgate/" target="_blank" rel="noopener noreferrer">Try live checker ↗</a>
+            <a class="btn btn-beige" href="https://parasjaveri.com/flawgate/" target="_blank" rel="noopener noreferrer">Try live checker ↗</a>
             <a class="btn" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">View on GitHub</a>
           </div>
         </section>
@@ -1013,7 +1034,7 @@
               <span class="metric-lbl">Traps caught</span>
             </li>
             <li class="metric-cell">
-              <span class="metric-val">-48%</span>
+              <span class="metric-val warm">-48%</span>
               <span class="metric-lbl">API cost cut</span>
             </li>
             <li class="metric-cell">

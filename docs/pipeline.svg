@@ -6,59 +6,59 @@
     </style>
   </defs>
 
-  <rect x="0.5" y="0.5" width="1279" height="259" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="1279" height="259" rx="16" fill="#FFFFFF" stroke="#E4DCCD" stroke-width="1"/>
 
   <!-- Step 1: Raw Input -->
-  <rect x="36" y="34" width="286" height="192" rx="12" fill="#F9FAFB" stroke="#E4E4E7" stroke-width="1"/>
-  <text x="58" y="66" class="display" font-size="12.5" font-weight="600" fill="#71717A">Step 1 · Messy Input</text>
-  <text x="58" y="96" class="display" font-size="19" font-weight="700" fill="#0F172A">Paste anything raw</text>
-  <text x="58" y="126" class="display" font-size="13.5" fill="#52525B">• WhatsApp broker pitch</text>
-  <text x="58" y="150" class="display" font-size="13.5" fill="#52525B">• SaaS renewal or job offer</text>
-  <text x="58" y="174" class="display" font-size="13.5" fill="#52525B">• Home loan quote or car price</text>
-  <text x="58" y="198" class="display" font-size="13.5" fill="#52525B">• Open-ended trip or wardrobe plan</text>
+  <rect x="36" y="34" width="286" height="192" rx="12" fill="#F7F3EB" stroke="#E4DCCD" stroke-width="1"/>
+  <text x="58" y="66" class="display" font-size="12.5" font-weight="600" fill="#7A5026">Step 1 · Messy Input</text>
+  <text x="58" y="96" class="display" font-size="19" font-weight="700" fill="#231E18">Paste anything raw</text>
+  <text x="58" y="126" class="display" font-size="13.5" fill="#695F52">• WhatsApp broker pitch</text>
+  <text x="58" y="150" class="display" font-size="13.5" fill="#695F52">• SaaS renewal or job offer</text>
+  <text x="58" y="174" class="display" font-size="13.5" fill="#695F52">• Home loan quote or car price</text>
+  <text x="58" y="198" class="display" font-size="13.5" fill="#695F52">• Open-ended trip or wardrobe plan</text>
 
   <!-- Arrow 1 -->
-  <line x1="334" y1="130" x2="372" y2="130" stroke="#94A3B8" stroke-width="2"/>
-  <polygon points="372,124 384,130 372,136" fill="#0F172A"/>
+  <line x1="334" y1="130" x2="372" y2="130" stroke="#B6A58B" stroke-width="2"/>
+  <polygon points="372,124 384,130 372,136" fill="#7A5026"/>
 
   <!-- Step 2: FlawGate Core -->
-  <rect x="394" y="24" width="460" height="212" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.75"/>
-  <rect x="416" y="44" width="152" height="24" rx="12" fill="#FFF1F3"/>
-  <text x="492" y="60" text-anchor="middle" class="display" font-size="12" font-weight="700" fill="#CE1141">FlawGate Core · &lt;2ms</text>
-  <text x="416" y="96" class="display" font-size="20" font-weight="800" fill="#0F172A">Deterministic Pre-LLM Gate</text>
+  <rect x="394" y="24" width="460" height="212" rx="14" fill="#FFFFFF" stroke="#7A5026" stroke-width="1.75"/>
+  <rect x="416" y="44" width="152" height="24" rx="12" fill="#F6EFE2" stroke="#DECBB0" stroke-width="1"/>
+  <text x="492" y="60" text-anchor="middle" class="display" font-size="12" font-weight="700" fill="#7A5026">FlawGate Core · &lt;2ms</text>
+  <text x="416" y="96" class="display" font-size="20" font-weight="800" fill="#231E18">Deterministic Pre-LLM Gate</text>
 
-  <rect x="416" y="114" width="200" height="46" rx="8" fill="#F9FAFB" stroke="#E4E4E7"/>
-  <text x="428" y="134" class="display" font-size="13" font-weight="700" fill="#0F172A">Exact Local Math</text>
-  <text x="428" y="151" class="display" font-size="12" fill="#52525B">Zero guessing · Provenance</text>
+  <rect x="416" y="114" width="200" height="46" rx="8" fill="#F7F3EB" stroke="#E4DCCD"/>
+  <text x="428" y="134" class="display" font-size="13" font-weight="700" fill="#231E18">Exact Local Math</text>
+  <text x="428" y="151" class="display" font-size="12" fill="#695F52">Zero guessing · Provenance</text>
 
-  <rect x="630" y="114" width="202" height="46" rx="8" fill="#F9FAFB" stroke="#E4E4E7"/>
-  <text x="642" y="134" class="display" font-size="13" font-weight="700" fill="#CE1141">Anti-Sycophancy Lock</text>
-  <text x="642" y="151" class="display" font-size="12" fill="#52525B">Hard flags beat flattery</text>
+  <rect x="630" y="114" width="202" height="46" rx="8" fill="#F7F3EB" stroke="#E4DCCD"/>
+  <text x="642" y="134" class="display" font-size="13" font-weight="700" fill="#7A5026">Anti-Sycophancy Lock</text>
+  <text x="642" y="151" class="display" font-size="12" fill="#695F52">Hard flags beat flattery</text>
 
-  <rect x="416" y="172" width="416" height="46" rx="8" fill="#F9FAFB" stroke="#E4E4E7"/>
-  <text x="428" y="192" class="display" font-size="13" font-weight="700" fill="#0F172A">Silent 3-Path Router &amp; Poised Delivery</text>
-  <text x="428" y="209" class="display" font-size="12" fill="#52525B">Deal Audit (&lt;=250w) · 360° Discovery (3 paths) · Day Plan</text>
+  <rect x="416" y="172" width="416" height="46" rx="8" fill="#F7F3EB" stroke="#E4DCCD"/>
+  <text x="428" y="192" class="display" font-size="13" font-weight="700" fill="#231E18">Silent 3-Path Router &amp; Poised Delivery</text>
+  <text x="428" y="209" class="display" font-size="12" fill="#695F52">Deal Audit (&lt;=250w) · 360° Discovery (3 paths) · Day Plan</text>
 
   <!-- Arrow 2 -->
-  <line x1="866" y1="130" x2="904" y2="130" stroke="#94A3B8" stroke-width="2"/>
-  <polygon points="904,124 916,130 904,136" fill="#0F172A"/>
+  <line x1="866" y1="130" x2="904" y2="130" stroke="#B6A58B" stroke-width="2"/>
+  <polygon points="904,124 916,130 904,136" fill="#7A5026"/>
 
   <!-- Step 3: Any AI Surface -->
-  <rect x="926" y="34" width="318" height="192" rx="12" fill="#F9FAFB" stroke="#E4E4E7" stroke-width="1"/>
-  <text x="948" y="66" class="display" font-size="12.5" font-weight="600" fill="#047857">Step 3 · Works on Every AI</text>
-  <text x="948" y="96" class="display" font-size="19" font-weight="700" fill="#0F172A">Free, Pro &amp; Local AI</text>
+  <rect x="926" y="34" width="318" height="192" rx="12" fill="#F6EFE2" stroke="#DECBB0" stroke-width="1"/>
+  <text x="948" y="66" class="display" font-size="12.5" font-weight="600" fill="#5C3B1A">Step 3 · Works on Every AI</text>
+  <text x="948" y="96" class="display" font-size="19" font-weight="700" fill="#231E18">Free, Pro &amp; Local AI</text>
 
-  <rect x="948" y="112" width="132" height="30" rx="7" fill="#FFFFFF" stroke="#E4E4E7"/>
-  <text x="1014" y="131" text-anchor="middle" class="display" font-size="12.5" font-weight="600" fill="#0F172A">Gemini / ChatGPT</text>
+  <rect x="948" y="112" width="132" height="30" rx="7" fill="#FFFFFF" stroke="#DECBB0"/>
+  <text x="1014" y="131" text-anchor="middle" class="display" font-size="12.5" font-weight="600" fill="#231E18">Gemini / ChatGPT</text>
 
-  <rect x="1090" y="112" width="132" height="30" rx="7" fill="#FFFFFF" stroke="#E4E4E7"/>
-  <text x="1156" y="131" text-anchor="middle" class="display" font-size="12.5" font-weight="600" fill="#0F172A">Claude &amp; MCP</text>
+  <rect x="1090" y="112" width="132" height="30" rx="7" fill="#FFFFFF" stroke="#DECBB0"/>
+  <text x="1156" y="131" text-anchor="middle" class="display" font-size="12.5" font-weight="600" fill="#231E18">Claude &amp; MCP</text>
 
-  <rect x="948" y="150" width="132" height="30" rx="7" fill="#FFFFFF" stroke="#E4E4E7"/>
-  <text x="1014" y="169" text-anchor="middle" class="display" font-size="12.5" font-weight="600" fill="#0F172A">Cursor / CLI</text>
+  <rect x="948" y="150" width="132" height="30" rx="7" fill="#FFFFFF" stroke="#DECBB0"/>
+  <text x="1014" y="169" text-anchor="middle" class="display" font-size="12.5" font-weight="600" fill="#231E18">Cursor / CLI</text>
 
-  <rect x="1090" y="150" width="132" height="30" rx="7" fill="#FFFFFF" stroke="#E4E4E7"/>
-  <text x="1156" y="169" text-anchor="middle" class="display" font-size="12.5" font-weight="600" fill="#0F172A">Ollama / Nano</text>
+  <rect x="1090" y="150" width="132" height="30" rx="7" fill="#FFFFFF" stroke="#DECBB0"/>
+  <text x="1156" y="169" text-anchor="middle" class="display" font-size="12.5" font-weight="600" fill="#231E18">Ollama / Nano</text>
 
-  <text x="948" y="206" class="mono" font-size="11.5" fill="#52525B">100% math · 8/8 traps · -48% cost</text>
+  <text x="948" y="206" class="mono" font-size="11.5" fill="#5C3B1A">100% math · 8/8 traps · -48% cost</text>
 </svg>

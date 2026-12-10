@@ -6,54 +6,54 @@
     </style>
   </defs>
 
-  <!-- Crisp pure-white frame -->
-  <rect x="0.5" y="0.5" width="1279" height="419" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+  <!-- Crisp pure-white frame with warm linen beige hairline -->
+  <rect x="0.5" y="0.5" width="1279" height="419" rx="16" fill="#FFFFFF" stroke="#E4DCCD" stroke-width="1"/>
 
   <!-- Top meta row -->
-  <text x="56" y="54" class="display" font-size="14" font-weight="600" fill="#CE1141">Open source · MIT license · Built solo by Paras Javeri</text>
-  <rect x="1044" y="34" width="180" height="30" rx="15" fill="#F9FAFB" stroke="#E4E4E7" stroke-width="1"/>
-  <text x="1134" y="53" text-anchor="middle" class="mono" font-size="12.5" font-weight="500" fill="#334155">v2.1.4 · Zero Deps</text>
+  <text x="56" y="54" class="display" font-size="14" font-weight="600" fill="#7A5026">Open source · MIT license · Built solo by Paras Javeri</text>
+  <rect x="1044" y="34" width="180" height="30" rx="15" fill="#F7F3EB" stroke="#E4DCCD" stroke-width="1"/>
+  <text x="1134" y="53" text-anchor="middle" class="mono" font-size="12.5" font-weight="500" fill="#4A4238">v2.1.4 · Zero Deps</text>
 
   <!-- Brand headline -->
-  <text x="56" y="132" class="display" font-size="64" font-weight="800" letter-spacing="-2.4" fill="#0F172A">FlawGate</text>
-  <circle cx="362" cy="124" r="7" fill="#CE1141"/>
+  <text x="56" y="132" class="display" font-size="64" font-weight="800" letter-spacing="-2.4" fill="#231E18">FlawGate</text>
+  <circle cx="362" cy="124" r="7" fill="#7A5026"/>
 
-  <text x="56" y="176" class="display" font-size="25" font-weight="700" letter-spacing="-0.5" fill="#0F172A">
-    AI tells you what you want to hear. <tspan fill="#CE1141">FlawGate checks it first.</tspan>
+  <text x="56" y="176" class="display" font-size="25" font-weight="700" letter-spacing="-0.5" fill="#231E18">
+    AI tells you what you want to hear. <tspan fill="#7A5026">FlawGate checks it first.</tspan>
   </text>
-  <text x="56" y="210" class="display" font-size="16" font-weight="400" fill="#52525B">
+  <text x="56" y="210" class="display" font-size="16" font-weight="400" fill="#695F52">
     Exact deal math, hard red-flag gates, and poised 360° discovery in under 2ms before AI writes token one.
   </text>
 
-  <!-- 6-column KPI strip -->
-  <rect x="56" y="242" width="1168" height="84" rx="12" fill="#F9FAFB" stroke="#E4E4E7" stroke-width="1"/>
-  <line x1="250" y1="242" x2="250" y2="326" stroke="#E4E4E7" stroke-width="1"/>
-  <line x1="445" y1="242" x2="445" y2="326" stroke="#E4E4E7" stroke-width="1"/>
-  <line x1="640" y1="242" x2="640" y2="326" stroke="#E4E4E7" stroke-width="1"/>
-  <line x1="835" y1="242" x2="835" y2="326" stroke="#E4E4E7" stroke-width="1"/>
-  <line x1="1030" y1="242" x2="1030" y2="326" stroke="#E4E4E7" stroke-width="1"/>
+  <!-- 6-column KPI strip in warm linen beige -->
+  <rect x="56" y="242" width="1168" height="84" rx="12" fill="#F7F3EB" stroke="#E4DCCD" stroke-width="1"/>
+  <line x1="250" y1="242" x2="250" y2="326" stroke="#E4DCCD" stroke-width="1"/>
+  <line x1="445" y1="242" x2="445" y2="326" stroke="#E4DCCD" stroke-width="1"/>
+  <line x1="640" y1="242" x2="640" y2="326" stroke="#E4DCCD" stroke-width="1"/>
+  <line x1="835" y1="242" x2="835" y2="326" stroke="#E4DCCD" stroke-width="1"/>
+  <line x1="1030" y1="242" x2="1030" y2="326" stroke="#E4DCCD" stroke-width="1"/>
 
-  <text x="80" y="280" class="display" font-size="26" font-weight="800" fill="#0F172A">16</text>
-  <text x="80" y="305" class="display" font-size="13" font-weight="500" fill="#71717A">Decision arenas</text>
+  <text x="80" y="280" class="display" font-size="26" font-weight="800" fill="#231E18">16</text>
+  <text x="80" y="305" class="display" font-size="13" font-weight="500" fill="#766B5D">Decision arenas</text>
 
-  <text x="274" y="280" class="display" font-size="26" font-weight="800" fill="#0F172A">618</text>
-  <text x="274" y="305" class="display" font-size="13" font-weight="500" fill="#71717A">Live Gemini audits</text>
+  <text x="274" y="280" class="display" font-size="26" font-weight="800" fill="#231E18">618</text>
+  <text x="274" y="305" class="display" font-size="13" font-weight="500" fill="#766B5D">Live Gemini audits</text>
 
-  <text x="469" y="280" class="display" font-size="26" font-weight="800" fill="#CE1141">100%</text>
-  <text x="469" y="305" class="display" font-size="13" font-weight="500" fill="#71717A">Pure deal math</text>
+  <text x="469" y="280" class="display" font-size="26" font-weight="800" fill="#7A5026">100%</text>
+  <text x="469" y="305" class="display" font-size="13" font-weight="500" fill="#766B5D">Pure deal math</text>
 
-  <text x="664" y="280" class="display" font-size="26" font-weight="800" fill="#CE1141">8 / 8</text>
-  <text x="664" y="305" class="display" font-size="13" font-weight="500" fill="#71717A">Traps caught</text>
+  <text x="664" y="280" class="display" font-size="26" font-weight="800" fill="#7A5026">8 / 8</text>
+  <text x="664" y="305" class="display" font-size="13" font-weight="500" fill="#766B5D">Traps caught</text>
 
-  <text x="859" y="280" class="display" font-size="26" font-weight="800" fill="#047857">-48%</text>
-  <text x="859" y="305" class="display" font-size="13" font-weight="500" fill="#71717A">API cost cut</text>
+  <text x="859" y="280" class="display" font-size="26" font-weight="800" fill="#5C3B1A">-48%</text>
+  <text x="859" y="305" class="display" font-size="13" font-weight="500" fill="#766B5D">API cost cut</text>
 
-  <text x="1054" y="280" class="display" font-size="26" font-weight="800" fill="#0F172A">0 deps</text>
-  <text x="1054" y="305" class="display" font-size="13" font-weight="500" fill="#71717A">Node · Edge · Chrome</text>
+  <text x="1054" y="280" class="display" font-size="26" font-weight="800" fill="#231E18">0 deps</text>
+  <text x="1054" y="305" class="display" font-size="13" font-weight="500" fill="#766B5D">Node · Edge · Chrome</text>
 
-  <!-- Bottom command strip -->
-  <rect x="56" y="346" width="1168" height="46" rx="10" fill="#0F172A"/>
-  <text x="78" y="374" class="mono" font-size="13.5" fill="#94A3B8">$</text>
+  <!-- Bottom command strip in warm espresso bronze -->
+  <rect x="56" y="346" width="1168" height="46" rx="10" fill="#3B2818"/>
+  <text x="78" y="374" class="mono" font-size="13.5" fill="#DFC59B">$</text>
   <text x="98" y="374" class="mono" font-size="13.5" fill="#FFFFFF">npx -y flawgate@latest raw "50 SaaS seats at $49/mo, 30 active, 10% hike — tell me it's fine"</text>
-  <text x="1202" y="374" text-anchor="end" class="mono" font-size="12.5" fill="#CBD5E1">parasjaveri.github.io/flawgate</text>
+  <text x="1202" y="374" text-anchor="end" class="mono" font-size="12.5" fill="#DFC59B">parasjaveri.github.io/flawgate</text>
 </svg>
