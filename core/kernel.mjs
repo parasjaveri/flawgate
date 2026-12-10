@@ -18,7 +18,7 @@
 import { ENGINE_VERSION, round } from './engine.mjs';
 import { estimateTokens } from './compiler.mjs';
 import { distillRawText } from './distill.mjs';
-import { detectArena, detectSycophancyPressure } from './parser.mjs';
+import { detectArena, detectSycophancyPressure, parseRawText } from './parser.mjs';
 import { compileOutputGate, detectDocType } from './output-gate.mjs';
 import { formatUserProfileLine } from './profile.mjs';
 import { selectScopedLessons } from './learn.mjs';
@@ -30,8 +30,14 @@ import { compileAuditContract } from './compiler.mjs';
 const DRAFTING_INTENT_RE =
   /\b(write|draft|prepare|compose|generate|create)\s+(?:a|an|me\s+a|me\s+an|the)?\s*(?:\d+(?:\.\d+)?(?:\s*-\s*\d+)?\s*pages?\s+)?(urs|user\s+requirements?\s+specification|rfq|rfp|proposal|sow|statement\s+of\s+work|exec(?:utive)?\s+memo|post[- ]?mortem|email|spec(?:ification)?|prd|brief)\b/i;
 
+const TRANSACTION_INTENT_RE =
+  /\b(buy|buying|purchase|renew|renewal|audit|evaluate|offer|quote|loan|emi|mortgage|invest|portfolio|negotiate|salary|equity|esop|trip|itinerary|vacation|shirt|trousers?|blazer|flat|apartment|plot|car|bike|build\s+vs\.?\s+buy)\b/i;
+
 function extractUniversalNumbers(text) {
-  const moneyMatches = text.match(/(?:[₹$€£]\s*\d+(?:[.,]\d+)?\s*(?:cr|crore|lakh|lakhs|l|k|m)?|\b\d+(?:[.,]\d+)?\s*(?:cr|crore|lakh|lakhs|usd|inr|eur|gbp)\b)/gi) || [];
+  const moneyMatches =
+    text.match(
+      /(?:(?:rs\.?\s*|[₹$€£]\s*)\d+(?:[.,]\d+)?\s*(?:cr|crore|lakh|lakhs|l|k|m)?|\b\d+(?:[.,]\d+)?\s*(?:cr|crore|lakh|lakhs|usd|inr|eur|gbp)\b)/gi
+    ) || [];
   const pctMatches = text.match(/\b\d+(?:\.\d+)?\s*%/g) || [];
   const timeMatches = text.match(/\b\d+(?:\.\d+)?\s*(?:hrs?|hours?|days?|weeks?|months?|yrs?|years?)\b/gi) || [];
   return {
@@ -123,41 +129,54 @@ export function runUniversalKernel(rawText, options = {}) {
       assumeAndRun: Boolean(options.assumeAndRun),
       sycophancyPressure,
     });
-    const shouldAskFirst =
-      options.askFirst !== false &&
-      clarity.gateAction === 'ASK_FIRST' &&
-      universalNums.totalSignals < 2;
+    const parsedRaw = parseRawText(workingText, { arena: matchedPack.id });
+    const mergedInputs = { ...(parsedRaw?.inputs || {}), ...(options.inputs || {}) };
+    const hasExtractedInputs = Object.keys(mergedInputs).length > 0;
+    const hasDomainRelevance =
+      Boolean(explicitPack) ||
+      clarity.bankUsed !== 'universal' ||
+      hasExtractedInputs ||
+      universalNums.totalSignals > 0 ||
+      TRANSACTION_INTENT_RE.test(workingText);
 
-    const evaluation = evaluatePack(matchedPack, options.inputs || {});
-    const contract = compileAuditContract(matchedPack, evaluation, {
-      tier: options.tier === 'frontier' ? 'frontier' : 'small',
-      userQuery: workingText,
-      missingInputMode: options.missingInputMode || 'auto',
-      mode: options.mode || 'auto',
-      luckMode: options.luckMode,
-      userProfile: options.userProfile,
-      lessonsStore: options.lessonsStore,
-      sycophancyPressure,
-    });
+    if (hasDomainRelevance) {
+      const shouldAskFirst =
+        options.askFirst !== false &&
+        clarity.gateAction === 'ASK_FIRST' &&
+        !hasExtractedInputs &&
+        universalNums.totalSignals < 2;
 
-    const activePrompt = shouldAskFirst ? clarity.askPrompt : contract.prompt;
-    return {
-      ok: true,
-      engineVersion: ENGINE_VERSION,
-      route: 'precision_plugin',
-      pluginId: matchedPack.id,
-      pluginName: matchedPack.name,
-      gateAction: shouldAskFirst ? 'ASK_FIRST' : 'ANSWER_NOW',
-      sycophancyPressure,
-      pressureSignals,
-      luckActive: contract.luckActive,
-      distillation,
-      clarity,
-      evaluation,
-      contract,
-      prompt: activePrompt,
-      estimatedPromptTokens: estimateTokens(activePrompt),
-    };
+      const evaluation = evaluatePack(matchedPack, mergedInputs);
+      const contract = compileAuditContract(matchedPack, evaluation, {
+        tier: options.tier === 'frontier' ? 'frontier' : 'small',
+        userQuery: workingText,
+        missingInputMode: options.missingInputMode || 'auto',
+        mode: options.mode || 'auto',
+        luckMode: options.luckMode,
+        userProfile: options.userProfile,
+        lessonsStore: options.lessonsStore,
+        sycophancyPressure,
+      });
+
+      const activePrompt = shouldAskFirst ? clarity.askPrompt : contract.prompt;
+      return {
+        ok: true,
+        engineVersion: ENGINE_VERSION,
+        route: 'precision_plugin',
+        pluginId: matchedPack.id,
+        pluginName: matchedPack.name,
+        gateAction: shouldAskFirst ? 'ASK_FIRST' : 'ANSWER_NOW',
+        sycophancyPressure,
+        pressureSignals,
+        luckActive: contract.luckActive,
+        distillation,
+        clarity,
+        evaluation,
+        contract,
+        prompt: activePrompt,
+        estimatedPromptTokens: estimateTokens(activePrompt),
+      };
+    }
   }
 
   // 5. Universal First-Principles Kernel (ANY question outside the 16 plugins — zero dead ends!)

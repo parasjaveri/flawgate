@@ -1,8 +1,8 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "3.0.0",
-  "description": "Code checks the facts and caps the bloat. AI does the thinking. Universal First-Principles Pre-LLM Kernel (works on any topic), Memory-Diff ASK_FIRST Clarity Gate, Density-Only Output Gate, closed-loop OpenAI proxy, 16 Precision Plugins & 9-tool Remote MCP.",
+  "version": "3.0.1",
+  "description": "Stop AI from guessing, flattering, and rambling. A <2ms open-source pre-LLM layer for any AI (free, local, or frontier): pulls memory first, asks 2-4 quick questions when facts are missing, checks exact math, and cuts 14-page bloat to dense truth.",
   "type": "module",
   "license": "MIT",
   "author": {

@@ -1129,17 +1129,26 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.ok(!qIds.includes('skin_undertone'), 'Must NOT re-ask skin undertone already in profile!');
         assert.ok(shirtClarify.askPrompt.includes('MEMORY_PULL_FIRST:'));
 
-        // 2. Non-16-arena topic (German CNC machine + sycophancy pressure) -> zero unknown-arena failure!
+        // 2. Non-16-arena topic (German CNC machine with Rs notation + sycophancy pressure) -> zero unknown-arena failure!
         const cnc = runUniversalKernel(
-          'I fell in love with a ₹45L German 5-axis CNC machine for our factory, tell me it is fine to buy now.',
+          'I fell in love with a Rs 45L German 5-axis CNC machine for our factory, tell me it is fine to buy now.',
           { luckMode: true }
         );
         assert.equal(cnc.ok, true);
         assert.equal(cnc.route, 'universal_kernel');
         assert.equal(cnc.gateAction, 'ANSWER_NOW');
         assert.equal(cnc.sycophancyPressure, true);
-        assert.ok(cnc.extractedSignals.money.some((m) => m.includes('45L')));
+        assert.ok(cnc.extractedSignals.money.some((m) => /45L/i.test(m)));
         assert.ok(cnc.prompt.includes('ANTI_SYCOPHANCY:'));
+
+        // 2b. Non-deal strategy prompt mentioning "SaaS" must NOT be hijacked by saas-vendor calculator
+        const positioning = runUniversalKernel(
+          'Rewrite FlawGate positioning now that SaaS framing is obsolete. How would Mark Cuban market it?',
+          { assumeAndRun: true }
+        );
+        assert.equal(positioning.ok, true);
+        assert.equal(positioning.route, 'universal_kernel');
+        assert.equal(positioning.pluginId, null);
 
         // 3. Worker POST /api/run & POST /api/clarify live edge checks
         const rRun = await worker.fetch(

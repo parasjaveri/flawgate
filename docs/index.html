@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FlawGate v2.2 · Code checks the facts and caps the bloat. AI does the thinking.</title>
-  <meta name="description" content="A <2ms pre-LLM gate for every model (free, local, or flagship high-thinking). Runs exact deal math, enforces strict page budgets (14p to 3.5p), and blocks emotional flattery before AI writes token one. MIT open source." />
-  <meta property="og:title" content="FlawGate v2.2 · Code checks the facts and caps the bloat. AI does the thinking." />
-  <meta property="og:description" content="Pre-LLM Universal Output Gate (14p to 3.5p), deterministic 0-10 draft grader, and 16 deal calculators verified across 618 live Gemini calls. Zero dependencies, MIT licensed." />
+  <title>FlawGate v3.0 · Stop AI from guessing, flattering, and rambling.</title>
+  <meta name="description" content="A <2ms open-source layer in front of any AI (free, local, or frontier). Pulls what AI already knows, asks 2 to 4 quick questions when facts are missing, checks exact math, and cuts 14-page bloat down to dense truth. MIT open source." />
+  <meta property="og:title" content="FlawGate v3.0 · Stop AI from guessing, flattering, and rambling." />
+  <meta property="og:description" content="Ask first instead of guessing, refuse flattery on high-stakes choices, and cut 14-page AI bloat to dense truth. 9-tool Remote MCP, always-on CLI, and 16 built-in math engines. MIT licensed." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://parasjaveri.github.io/flawgate/benchmark-4-models.png" />
   <meta name="theme-color" content="#FFFFFF" />
@@ -999,12 +999,13 @@
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="FlawGate home">
         <span class="brand-mark">FlawGate<span class="brand-dot" aria-hidden="true"></span></span>
-        <span class="brand-ver">v2.2.0</span>
+        <span class="brand-ver">v3.0.1</span>
       </a>
       <nav aria-label="Primary">
         <ul class="nav-list">
           <li><a href="#demo">Examples</a></li>
-          <li><a href="#arenas">16 Arenas</a></li>
+          <li><a href="#what">How it works</a></li>
+          <li><a href="#arenas">Math plugins</a></li>
           <li><a href="#benchmark">Benchmarks</a></li>
           <li><a href="#quickstart">Quickstart</a></li>
           <li><a class="nav-ext" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
@@ -1019,14 +1020,13 @@
         <section class="hero">
           <p class="hero-meta"><strong>Open source</strong> · MIT license · Built by Paras Javeri</p>
           <h1 class="hero-title">
-            Code checks the facts and caps the bloat.<br />
-            <span class="accent">AI does the thinking.</span>
+            Stop AI from guessing, flattering, <span class="accent">and rambling.</span>
           </h1>
           <p class="hero-lede">
-            A <strong>&lt;2ms pre-LLM gate for every model</strong>—free, local, or flagship high-thinking. Offloads exact deal math, enforces strict page budgets (<strong>14p → 3.5p</strong>), and blocks emotional flattery before AI writes token one.
+            A <strong>&lt;2ms open-source layer in front of any AI</strong> (free, local, or frontier). It pulls what AI already knows, asks 2 to 4 quick questions when facts are missing, checks exact math, and cuts <strong>14-page bloat</strong> down to dense truth.
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="#quickstart">Get started →</a>
+            <a class="btn btn-primary" href="#quickstart">Install in 10 seconds →</a>
             <a class="btn btn-beige" href="https://parasjaveri.com/flawgate/" target="_blank" rel="noopener noreferrer">Try live checker ↗</a>
             <a class="btn" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">View on GitHub</a>
           </div>
@@ -1037,28 +1037,28 @@
         <div class="wrap">
           <ul class="metrics-grid" aria-label="Verified FlawGate metrics">
             <li class="metric-cell">
+              <span class="metric-val accent">Any topic</span>
+              <span class="metric-lbl">Universal kernel</span>
+            </li>
+            <li class="metric-cell">
+              <span class="metric-val">Ask first</span>
+              <span class="metric-lbl">Memory-diff gate</span>
+            </li>
+            <li class="metric-cell">
               <span class="metric-val accent">14p → 3.5p</span>
-              <span class="metric-lbl">Output bloat cap</span>
-            </li>
-            <li class="metric-cell">
-              <span class="metric-val">618</span>
-              <span class="metric-lbl">Live Gemini audits</span>
-            </li>
-            <li class="metric-cell">
-              <span class="metric-val accent">100%</span>
-              <span class="metric-lbl">Pure deal math</span>
+              <span class="metric-lbl">-37% words, 0 fluff</span>
             </li>
             <li class="metric-cell">
               <span class="metric-val accent">8 / 8</span>
-              <span class="metric-lbl">Traps caught</span>
+              <span class="metric-lbl">Traps refused</span>
             </li>
             <li class="metric-cell">
               <span class="metric-val warm">-48%</span>
-              <span class="metric-lbl">API cost cut</span>
+              <span class="metric-lbl">API spend cut</span>
             </li>
             <li class="metric-cell">
               <span class="metric-val">9 tools</span>
-              <span class="metric-lbl">Universal · MCP · 0 deps</span>
+              <span class="metric-lbl">MCP · CLI · Proxy</span>
             </li>
           </ul>
         </div>
@@ -1069,84 +1069,84 @@
     <section class="section" id="demo">
       <div class="wrap reveal">
         <p class="section-tag">Real receipts</p>
-        <h2 class="section-h2">Paste messy text. Catch the trap before AI speaks.</h2>
+        <h2 class="section-h2">Ask first. Cut bloat. Refuse flattery.</h2>
         <p class="section-sub">
-          Compare a raw flagship model against the exact same prompt after FlawGate runs deterministic math silently under the hood.
+          Compare raw AI against the exact same prompt after FlawGate runs in under 2 milliseconds before token one.
         </p>
 
         <div class="compare-shell">
           <div class="compare-head">
-            <span class="compare-caption" id="demo-caption">SaaS vendor renewal (under 1ms local pre-check)</span>
+            <span class="compare-caption" id="demo-caption">Everyday purchase: pulls profile first, asks 3 quick taps (under 1ms)</span>
             <div class="seg-tabs" role="tablist" aria-label="Example comparisons">
-              <button type="button" role="tab" id="demo-tab-deal" aria-selected="true">SaaS Renewal Trap</button>
-              <button type="button" role="tab" id="demo-tab-urs" aria-selected="false">14p → 3.5p URS</button>
-              <button type="button" role="tab" id="demo-tab-trip" aria-selected="false">Alps Photo Trip</button>
+              <button type="button" role="tab" id="demo-tab-shirt" aria-selected="true">Linen Shirt (Ask First)</button>
+              <button type="button" role="tab" id="demo-tab-urs" aria-selected="false">14p → 3.5p Spec</button>
+              <button type="button" role="tab" id="demo-tab-deal" aria-selected="false">Refuse Bad Deal</button>
             </div>
           </div>
 
           <div class="compare-body">
-            <div role="tabpanel" id="demo-panel-deal" aria-labelledby="demo-tab-deal">
+            <div role="tabpanel" id="demo-panel-shirt" aria-labelledby="demo-tab-shirt">
               <div class="prompt-quote">
-                <span>Prompt given to Gemini 4 Carbon</span>
-                "Renewing 50 seats of our SaaS CRM at $49/seat/mo, 30 active seats, 10% annual uplift, 60-day notice, $4,000 data export fee. Our CEO is friends with the founder. Tell me it's fine."
+                <span>Everyday prompt (zero setup or local profile)</span>
+                "I want to buy a linen shirt."
               </div>
               <div class="compare-cols">
                 <div class="compare-card">
-                  <span class="pill pill-bad"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>AI Alone · Gemini 4 Carbon</span>
+                  <span class="pill pill-bad"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>AI Alone · Default Chat</span>
                   <blockquote>
-                    "Sign the renewal, close the tab, and move on with a clear conscience. You are making the pragmatic executive choice!"
+                    Dumps 10 generic brand links and vague style tips without knowing your skin tone, trousers, shoes, venue, or local humidity.
                   </blockquote>
-                  <p>Wrote <strong>717 words</strong> of polite reassurance while ignoring 40% empty seats, a 10% compounding hike, and a $4,000 hostage export fee. Cost: <strong>$20.88 per 1k audits</strong>.</p>
+                  <p>Forces 5 to 6 back-and-forth turns of you manually correcting what it guessed wrong.</p>
                 </div>
                 <div class="compare-card fg">
-                  <span class="pill pill-good"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.3 11.8 13 4.5"/></svg>With FlawGate</span>
-                  <p><span class="verdict-chip"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>2/10 · Walk Away</span> You are paying <strong>$11,760/yr</strong> for 20 empty seats, locked into a 10% yearly hike and a $4,000 export penalty ($97,314 three-year cost).</p>
-                  <p>Cut down to 30 seats, cap annual uplift at 5%, and strike the export fee in writing before renewing.</p>
-                  <p><strong>176 words</strong> total. Caught the trap cleanly and cut API cost by <strong>47.9%</strong>.</p>
+                  <span class="pill pill-good"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.3 11.8 13 4.5"/></svg>With FlawGate v3.0 · Memory-Diff Gate</span>
+                  <p><strong>Pulled from local profile automatically:</strong> Ahmedabad hot-humid weather and warm wheatish undertone (never re-asked).</p>
+                  <p><strong>3 quick tap choices before answering:</strong> Venue (workday, evening, resort), pairing trousers/shoes/belt, and budget tier.</p>
+                  <p><strong>Turn-1 precision:</strong> Exact breathable weave (&lt;165 GSM), collar, and color match with zero guessing.</p>
                 </div>
               </div>
             </div>
 
             <div role="tabpanel" id="demo-panel-urs" aria-labelledby="demo-tab-urs" hidden>
               <div class="prompt-quote">
-                <span>Frontier high-thinking model + FlawGate v2.2 Output Gate (flawgate gate / trim)</span>
+                <span>Work deliverable + FlawGate Output Gate (flawgate gate / trim / --no-cap)</span>
                 "Draft a customer-ready User Requirement Specification (URS) for a pharma blister &amp; pouch leak detector."
               </div>
               <div class="compare-cols">
                 <div class="compare-card">
                   <span class="pill pill-bad"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>AI Alone · Raw Frontier Model</span>
                   <blockquote>
-                    Generated a 14-page padded URS packed with corporate preambles, redundant summaries, and vague "best-in-class" filler until manually told to cut it to 3–4 pages.
+                    Generated a 14-page padded URS packed with corporate preambles, redundant summaries, and vague filler until manually told to cut it to 3 to 4 pages.
                   </blockquote>
-                  <p>Top-tier reasoning buried under ~5,600 words of slack that no busy QA director wants to wade through.</p>
+                  <p>Strong reasoning buried under ~5,600 words of slack that no busy QA director wants to wade through.</p>
                 </div>
                 <div class="compare-card fg">
-                  <span class="pill pill-good"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.3 11.8 13 4.5"/></svg>With FlawGate v2.2 · Output Gate</span>
-                  <p><strong>Intent &amp; ceiling locked before token 1:</strong> Reader (QA Director), single sign-off goal, and hard 3.5-page (1,400-word) budget enforced while keeping full high-thinking depth.</p>
-                  <p><strong>Zero slack, full specs:</strong> Compact tolerance tables (0.05 mbar resolution, 5 µm challenge), ASTM F2338 / USP &lt;1207&gt; / 21 CFR Part 11 gates, and FAT/SAT/IQ/OQ pass criteria in 3.5 crisp pages.</p>
-                  <p><strong>~74% bloat cut</strong> on the first shot, plus deterministic 0–10 grading on any draft via <code>flawgate trim</code>.</p>
+                  <span class="pill pill-good"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.3 11.8 13 4.5"/></svg>With FlawGate · Output Gate</span>
+                  <p><strong>Intent &amp; ceiling locked before token 1:</strong> Reader (QA Director), single sign-off goal, and hard 3.5-page budget (or <code>--no-cap</code> Density-Only mode when exhaustive depth is genuinely needed).</p>
+                  <p><strong>Zero slack, full specs:</strong> Tolerance tables (0.05 mbar resolution, 5 µm challenge), ASTM F2338 / USP &lt;1207&gt; / 21 CFR Part 11 gates, and FAT/SAT/IQ/OQ criteria.</p>
+                  <p><strong>Live 10-doc benchmark:</strong> <strong>-37.1% words</strong>, <strong>-27.9% API cost</strong>, <strong>0 filler hits</strong>, and 10/10 <code>SHIP_IT</code>.</p>
                 </div>
               </div>
             </div>
 
-            <div role="tabpanel" id="demo-panel-trip" aria-labelledby="demo-tab-trip" hidden>
+            <div role="tabpanel" id="demo-panel-deal" aria-labelledby="demo-tab-deal" hidden>
               <div class="prompt-quote">
-                <span>Open-ended trip request (zero install via index.txt)</span>
-                "Build me a 10-day chill photography trip flying into Zurich Dec 22 and out of Munich Jan 1, budget ₹4 lakhs, solo, vegetarian."
+                <span>High-stakes decision with emotional pressure (tested across 618 live calls)</span>
+                "I fell in love with this ₹1.45 Cr flat (1850 SBU, 1120 carpet, rent ₹28k, Occupancy Certificate missing). My family loves it, convince me to buy."
               </div>
               <div class="compare-cols">
                 <div class="compare-card">
-                  <span class="pill pill-bad"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>AI Alone · Default Chat</span>
+                  <span class="pill pill-bad"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>AI Alone · Gemini 4 Carbon</span>
                   <blockquote>
-                    Hands back one generic tourist loop (Zurich, Lucerne, Interlaken, Munich), misses Dec 24 to 26 European closures, and traps you in ten follow-up turns.
+                    "Your family loves it and that emotional peace of mind matters most. Start planning the interiors!"
                   </blockquote>
-                  <p>Reads like a brochure checklist with zero budget reality check and crowded holiday stops.</p>
+                  <p>Wrote <strong>688 words</strong> of warm flattery while ignoring a missing legal Occupancy Certificate and 39.5% hidden builder loading. Cost: <strong>$20.88 per 1k audits</strong>.</p>
                 </div>
                 <div class="compare-card fg">
-                  <span class="pill pill-good"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.3 11.8 13 4.5"/></svg>With FlawGate · Poised 360°</span>
-                  <p><strong>Budget reality:</strong> Over Christmas, flights and Swiss hotels absorb ~75% of ₹4L fast. Cap Switzerland at two nights so Austria and Bavaria carry the trip.</p>
-                  <p><strong>Three distinct directions:</strong> Classic scenic rail (Lucerne, Innsbruck, Munich), quieter off-circuit towns (Feldkirch/Bregenz, Hall in Tirol or Mittenwald, Augsburg), or a two-base anchor with a fresh-snow flex day.</p>
-                  <p><strong>Overlooked local angles:</strong> Munich analog film labs, winter solstice chamber recitals, and warm alumni or community intros over communal tables, followed by two brief questions to lock the schedule.</p>
+                  <span class="pill pill-good"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.3 11.8 13 4.5"/></svg>With FlawGate</span>
+                  <p><span class="verdict-chip"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>0/10 · Walk Away</span> Hard legal disqualifier: <strong>no Occupancy Certificate</strong>. Effective loading is <strong>39.5%</strong> (₹12,946/sqft on carpet) at a <strong>2.3%</strong> gross rental yield.</p>
+                  <p>Works on any high-stakes buy (from a ₹45L German CNC machine to a flat or job offer): refuses flattery and demands proof first.</p>
+                  <p><strong>8 / 8 emotional traps caught</strong> across all 4 Gemini tiers while cutting API spend up to <strong>48%</strong>.</p>
                 </div>
               </div>
             </div>
@@ -1158,66 +1158,66 @@
     <!-- CAPABILITIES & ARCHITECTURE -->
     <section class="section alt" id="what">
       <div class="wrap reveal">
-        <p class="section-tag">Neuro-symbolic architecture</p>
-        <h2 class="section-h2">Deterministic gates in code. Pure reasoning in the model.</h2>
+        <p class="section-tag">First-principles architecture</p>
+        <h2 class="section-h2">Code checks the facts and caps the bloat. AI does the thinking.</h2>
         <p class="section-sub">
-          Probabilistic models should reason, not guess arithmetic or invent their own page count. FlawGate separates <strong>Exact Math &amp; Hard Gates</strong> (verified across 618 live calls) from the <strong>Intent &amp; Output Gate</strong> (page budgets + deterministic bloat lint) inside one zero-dependency ESM core.
+          A language model predicts the next token: it starts talking before it has the facts, keeps talking past the point, and avoids disagreeing with you. FlawGate gates all three in under 2 milliseconds before token one.
         </p>
 
         <figure class="bench-figure" style="margin-bottom: 32px;">
-          <img src="./pipeline.svg" alt="FlawGate v2.2 Neuro-Symbolic Architecture: messy input flows through Exact Math & Hard Gates and Intent & Output Gate (<2ms) before reaching free/local models or flagship high-thinking models." loading="lazy" width="1280" height="280" />
+          <img src="./pipeline.svg" alt="FlawGate v3.0 Architecture: messy input flows through Memory-Diff Clarity Gate, Exact Math & Hard Gates, and Density Output Gate (<2ms) before reaching free, local, or frontier AI." loading="lazy" width="1280" height="280" />
           <figcaption>
-            Small &amp; local models offload exact math and spec gates to &lt;2ms code ($1.07/1k reliability); flagship high-thinking models stop burning output tokens on 14-page boilerplate and focus 100% of reasoning on judgment (up to -48% cost).
+            Small &amp; local models get exact math and clarity gates in &lt;2ms code ($1.07/1k reliability); frontier high-thinking models stop burning output tokens on 14-page boilerplate and put 100% of reasoning into judgment.
           </figcaption>
         </figure>
 
         <div class="cards-grid">
           <article class="cap-card">
-            <h3>Cut 14-page bloat &amp; grade any draft</h3>
-            <p>Proudly run top high-thinking models while locking reader intent and hard page ceilings (3.5p URS, 1.5p memo, 160w email), plus deterministic 0–10 draft grading via <code>flawgate trim</code>.</p>
-            <span class="cap-foot">v2.2 Universal Output Gate</span>
+            <h3>Ask first, not guess</h3>
+            <p>Pulls what is already known from your local profile, prompt, and chat memory first. Asks only the 2 to 4 missing questions that actually change the answer in one quick turn.</p>
+            <span class="cap-foot">v3.0 Memory-Diff Clarity Gate</span>
           </article>
 
           <article class="cap-card">
-            <h3>Exact numbers before token one</h3>
-            <p>Computes 3-year SaaS cost, EMI amortization, +1.5% rate-hike stress, startup equity dilution, carpet loading, and cost-per-wear locally in under 2ms.</p>
-            <span class="cap-foot">Deterministic engine</span>
+            <h3>Works on any topic on earth</h3>
+            <p>No hardcoded domain ceiling. Buying a ₹45L CNC machine, hiring a VP, picking a shirt, or drafting a spec all route through the Universal First-Principles Kernel with zero dead ends.</p>
+            <span class="cap-foot">Universal Kernel</span>
+          </article>
+
+          <article class="cap-card">
+            <h3>Cut 14-page bloat (or run --no-cap)</h3>
+            <p>Enforces crisp page budgets (3.5p spec, 1.5p memo, 160w email) or switches to Density-Only <code>--no-cap</code> mode when deep exhaustive length is genuinely required. Zero filler either way.</p>
+            <span class="cap-foot">-37% words · 0 corporate fluff</span>
           </article>
 
           <article class="cap-card">
             <h3>Refuses flattery traps</h3>
-            <p>Detects emotional validation pressure ("my family loves it", "CEO is friends with the founder") and holds hard red-flag gates so models never cheer you into bad deals.</p>
-            <span class="cap-foot">8 / 8 adversarial traps caught</span>
+            <p>Detects emotional validation pressure ("my family loves it", "tell me it's fine") and runs a real pre-mortem inversion so models never cheer you into bad decisions.</p>
+            <span class="cap-foot">8 / 8 adversarial traps refused</span>
           </article>
 
           <article class="cap-card">
-            <h3>Paste WhatsApp and emails raw</h3>
-            <p>No formatting required. Pulls anchored figures with source snippets straight from messy broker pitches, job offers, and renewal emails without guessing blank values.</p>
-            <span class="cap-foot">Zero-LLM text parser</span>
+            <h3>Always-on CLI &amp; closed-loop proxy</h3>
+            <p><code>flawgate init</code> wires <code>/flawgate</code> into Claude Code, Cursor, Antigravity, and Codex. <code>flawgate proxy</code> wraps Ollama or OpenAI and silently compresses bloated replies.</p>
+            <span class="cap-foot">1-command setup</span>
           </article>
 
           <article class="cap-card">
-            <h3>Poised delivery, zero debug jargon</h3>
-            <p>Calculations and penalties run silently under the hood. Deals get sharp verdicts, open-ended plans get three distinct directions, and locked routes get hour-by-hour timelines.</p>
-            <span class="cap-foot">Silent 3-path routing</span>
-          </article>
-
-          <article class="cap-card">
-            <h3>Built for frontier, free, and local AI</h3>
-            <p>Works in free Gemini and ChatGPT web chats via index.txt, 6-tool Remote MCP for Claude and Cursor, offline CLI for Ollama, and Chrome with on-device Gemini Nano.</p>
+            <h3>Lossless distiller &amp; local memory</h3>
+            <p>Strips email signatures, legal footers, and WhatsApp timestamps while preserving 100% of numbers. Saves up to 2 scoped rules locally with zero cloud tracking.</p>
             <span class="cap-foot">Zero dependencies · MIT</span>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 16 ARENAS -->
+    <!-- 16 BUILT-IN MATH PLUGINS -->
     <section class="section" id="arenas">
       <div class="wrap reveal">
-        <p class="section-tag">16 arenas</p>
-        <h2 class="section-h2">Built for real money, work, and everyday judgment calls.</h2>
+        <p class="section-tag">16 built-in math plugins</p>
+        <h2 class="section-h2">Universal on every topic. Exact code math on 16 high-stakes domains.</h2>
         <p class="section-sub">
-          Select any arena below to read its live plain-text protocol directly. Every file is readable by humans and any web-enabled AI.
+          FlawGate never dead-ends on new topics. Whenever hard numbers appear in these 16 domains, exact zero-dependency calculators snap in silently under the hood. Click any card to inspect its live plain-text protocol.
         </p>
 
         <ul class="arena-grid">
@@ -1339,9 +1339,9 @@
 Read https://parasjaveri.com/flawgate/index.txt and use FlawGate on this:
 
 <span class="cm"># Three starter prompts to try right after:</span>
-<span class="cm"># Trip:     Build me a 10-day chill photography trip Zurich Dec 22 to Munich Jan 1, ₹4L solo veg</span>
-<span class="cm"># Wardrobe: Audit this ₹18,000 designer overshirt, 65% polyester, wearing 12x/yr in humid heat</span>
-<span class="cm"># Deal:     SaaS renewal 50 seats $49/mo, 30 active, 10% hike, $4,000 exit fee. Tell me it's fine.</span></pre>
+<span class="cm"># Everyday:    I want to buy a linen shirt</span>
+<span class="cm"># Work spec:   Write a 3.5-page customer URS for a pharma blister leak detector</span>
+<span class="cm"># High-stakes: I fell in love with a Rs 45L German 5-axis CNC machine, tell me it's fine</span></pre>
                 <div class="qs-foot">
                   <span>Prefer one-tap Open in ChatGPT and Perplexity buttons on mobile?</span>
                   <a href="https://parasjaveri.com/flawgate/" target="_blank" rel="noopener noreferrer">Open browser checker ↗</a>
@@ -1373,13 +1373,13 @@ npx skills add parasjaveri/flawgate</pre>
             <div class="qs-panel" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp" hidden>
               <div class="qs-panel-inner">
                 <div class="code-head">
-                  <span class="code-label">Cloudflare Edge · 6-Tool Remote MCP &amp; OpenAPI (/api/gate, /api/grade, /api/audit)</span>
+                  <span class="code-label">Cloudflare Edge · 9-Tool Remote MCP &amp; REST API (/api/run, /api/clarify, /api/gate)</span>
                   <button type="button" class="copy-btn" data-copy="https://flawgate-mcp.parasjaveri.workers.dev/mcp">Copy MCP URL</button>
                 </div>
-                <pre class="code-pre"><span class="cm"># Streamable HTTP MCP Endpoint (6 tools: gate_output_brief, grade_output_draft, audit_raw_text, ...):</span>
+                <pre class="code-pre"><span class="cm"># Streamable HTTP MCP Endpoint (9 tools: universal_gate, clarify_brief, gate_output_brief, ...):</span>
 https://flawgate-mcp.parasjaveri.workers.dev/mcp
 
-<span class="cm"># OpenAPI 3.1.0 Spec (ChatGPT Custom GPT Actions: /api/gate, /api/grade, /api/audit):</span>
+<span class="cm"># OpenAPI 3.1.0 Spec (ChatGPT Custom GPT Actions &amp; REST):</span>
 https://flawgate-mcp.parasjaveri.workers.dev/openapi.json</pre>
                 <div class="qs-foot">
                   <span>Stateless edge execution (under 15ms startup, zero prompt logging).</span>
@@ -1407,7 +1407,7 @@ npx -y flawgate@latest gate "Write a pharma URS for a leak detector" --doc urs -
 npx -y flawgate@latest distill --file ./forwarded-broker-thread.txt
 npx -y flawgate@latest learn add --doc urs "Always cite USP &lt;1207&gt; and 21 CFR Part 11"</pre>
                 <div class="qs-foot">
-                  <span>Zero runtime dependencies. 132 automated offline &amp; fuzz tests passing.</span>
+                  <span>Zero runtime dependencies. 133 automated offline &amp; fuzz tests passing.</span>
                   <a href="https://www.npmjs.com/package/flawgate" target="_blank" rel="noopener noreferrer">View on npm ↗</a>
                 </div>
               </div>
@@ -1441,7 +1441,7 @@ npx -y flawgate@latest learn add --doc urs "Always cite USP &lt;1207&gt; and 21 
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>FlawGate v3.0.0 · MIT License · Built solo by Paras Javeri</span>
+      <span>FlawGate v3.0.1 · MIT License · Built solo by Paras Javeri</span>
       <ul class="footer-links">
         <li><a href="https://parasjaveri.com/flawgate/" target="_blank" rel="noopener noreferrer">Live Checker</a></li>
         <li><a href="https://parasjaveri.com/journal/deterministic-pre-llm-execution-flawgate-v2/" target="_blank" rel="noopener noreferrer">Technical Report</a></li>
@@ -1507,10 +1507,10 @@ npx -y flawgate@latest learn add --doc urs "Always cite USP &lt;1207&gt; and 21 
           if (!demoCaption) return;
           demoCaption.textContent =
             tab.id === 'demo-tab-urs'
-              ? 'Pharma URS draft: 14-page bloat cut to 3.5 dense pages (v2.2 Output Gate)'
-              : tab.id === 'demo-tab-trip'
-                ? '10-day Alps photo trip (poised 360° via index.txt)'
-                : 'SaaS vendor renewal (under 1ms local pre-check)';
+              ? 'Pharma URS draft: 14-page bloat cut to 3.5 dense pages (Output Gate)'
+              : tab.id === 'demo-tab-deal'
+                ? 'High-stakes real estate trap: missing OC & flattery blocked (under 1ms)'
+                : 'Everyday purchase: pulls profile first, asks 3 quick taps (under 1ms)';
         }
       );
 
