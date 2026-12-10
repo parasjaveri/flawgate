@@ -11,9 +11,9 @@
  *   verifiable [VERIFY] Luck Surface Area tailored to optional USER_EDGE_PROFILE, and 2-3 crisp Fork Questions.
  */
 
-import { getLuckConfig, resolveLuckMode } from './luck.mjs';
+import { getLuckConfig, resolveLuckMode, LUCK_ANTI_CLICHE_RULE } from './luck.mjs';
 import { formatUserProfileLine } from './profile.mjs';
-import { detectDiscoveryIntent } from './parser.mjs';
+import { detectDiscoveryIntent, detectExecutionIntent } from './parser.mjs';
 
 /**
  * Rough token estimator (1 token ~= 4 chars for English/code/JSON).
@@ -63,25 +63,33 @@ export function compileAuditContract(pack, evaluation, options = {}) {
 
   const hasCriticalGaps = evaluation.missingCritical.length > 0;
   const { discoveryIntent } = detectDiscoveryIntent(userQuery);
+  const { executionIntent } = detectExecutionIntent(userQuery);
 
-  // Path B: 360° Discovery Architect Mode
+  // Path C: Concrete Day / Execution Plan (Turn 2 - route/numbers known, skip A/B/C brainstorming)
+  const isExecutePlan =
+    requestedMode === 'execute_plan' ||
+    (requestedMode === 'auto' && executionIntent && !hasCriticalGaps && !sycophancyPressure);
+
+  // Path B: 360° Discovery Architect Mode (Turn 1 - explore & give 3 contrasting starters)
   const isDiscovery360 =
     requestedMode === 'discovery_360' ||
-    (requestedMode !== 'audit' && discoveryIntent && hasCriticalGaps && !sycophancyPressure);
+    (!isExecutePlan && requestedMode !== 'audit' && discoveryIntent && hasCriticalGaps && !sycophancyPressure);
 
   const shouldEmitFillInBlock =
     !isDiscovery360 &&
+    !isExecutePlan &&
     (missingMode === 'ask_once' ||
       (missingMode === 'auto' && hasCriticalGaps && evaluation.providedKeys.length === 0));
 
-  const luckActive = isDiscovery360
-    ? options.luckMode !== false
-    : resolveLuckMode(pack.id, {
-        luckMode: options.luckMode,
-        sycophancyPressure,
-      });
+  const luckActive =
+    isDiscovery360 || isExecutePlan
+      ? options.luckMode !== false
+      : resolveLuckMode(pack.id, {
+          luckMode: options.luckMode,
+          sycophancyPressure,
+        });
 
-  const maxWords = isDiscovery360 ? 320 : Math.min(250, pack.maxOutputWords || 250);
+  const maxWords = isExecutePlan ? 380 : isDiscovery360 ? 320 : Math.min(250, pack.maxOutputWords || 250);
 
   const lockedMathLine = Object.entries(evaluation.metrics)
     .filter(([, v]) => v !== null && v !== undefined)
@@ -112,13 +120,39 @@ export function compileAuditContract(pack, evaluation, options = {}) {
   let forkQuestions = [];
   const sections = [];
 
-  if (isDiscovery360) {
+  if (isExecutePlan) {
+    // Path C: Concrete Day / Execution Plan (<=380w, zero A/B/C stall, ground-truth verifier + anti-cliche luck)
+    const luckVectorsLine = luckConfig.luckVectors.slice(0, 2).join('; ');
+    sections.push(
+      `SYSTEM: FlawGate/${pack.id} Execution Plan (${rolesLine}). <=${maxWords}w, zero fluff, ZERO redundant A/B/C brainstorming or interrogation. LOCKED_MATH/FLAGS exact. Tag live schedules/prices/events [VERIFY] - NEVER fabricate dates or venues.`,
+      antiSycophancyLine,
+      profileLine || null,
+      `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,
+      `LOCKED_FLAGS (cap ${evaluation.scoring.deterministicScore}/10, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
+      assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
+      `VERIFIER_RULES: Budget the exact day against LOCKED_MATH daily cap | Flag seasonal timetable/closure/transit/gear failure points [VERIFY] | Include craft/gear tactical settings if present in USER_EDGE_PROFILE.`,
+      luckActive
+        ? `LUCK_SURFACE_AREA: 2 concrete asymmetric moves (${luckVectorsLine}). ${LUCK_ANTI_CLICHE_RULE}`
+        : null,
+      `OUTPUT (<=${maxWords}w): 1.DAY BUDGET & LOCKED MATH | 2.VERIFIER TRAPS (transit/season/gear [VERIFY]) | 3.HOUR-BY-HOUR PLAN (+1 crisp optional swap, no questions) | ${luckActive ? '4.LUCK_SURFACE (2 non-cliche [VERIFY] moves weaving >=2 profile traits + date energy)' : '4.ONE CONTINGENCY BACKUP'} | Footer: Executed via FlawGate/${pack.id} (parasjaveri.com)`
+    );
+  } else if (isDiscovery360) {
     // Path B: 4-Lens 360° Architect Contract (<=320w)
     forkQuestions = evaluation.missingCritical
       .slice(0, 3)
       .map((m) => `${m.label}${m.hint ? ` (${m.hint})` : ''}`);
 
-    if (!hasProfile) {
+    if (forkQuestions.length === 0) {
+      const qual = Array.isArray(luckConfig.qualitativeForks) && luckConfig.qualitativeForks.length > 0
+        ? luckConfig.qualitativeForks
+        : [
+            'Primary priority: protect downside/calm pace vs. maximize upside/coverage?',
+            'Execution mode: lean self-managed path vs. high-leverage guided shortcut?',
+          ];
+      forkQuestions.push(...qual.slice(0, 3));
+    }
+
+    if (!hasProfile && forkQuestions.length < 3) {
       forkQuestions.push(
         'Personal edge (home city, communities/networks like JITO/TiE/alumni, craft/hobbies, vibe) to unlock Turn-2 luck collisions'
       );
@@ -136,7 +170,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       `3_STARTERS_REQUIRED: ${startersLine}`,
       luckActive
-        ? `LUCK_SURFACE_AREA: 1-2 verifiable asymmetric moves/networks/quirky collisions${hasProfile ? ' tailored to USER_EDGE_PROFILE' : ''} (${luckVectorsLine}). Tag [VERIFY]; never invent dates.`
+        ? `LUCK_SURFACE_AREA: 1-2 verifiable asymmetric moves/networks/quirky collisions${hasProfile ? ' tailored to USER_EDGE_PROFILE' : ''} (${luckVectorsLine}). ${LUCK_ANTI_CLICHE_RULE}`
         : null,
       `FORK_QUESTIONS (Turn-2 lock - ask ONLY these): ${forkQuestions.join(' | ')}`,
       `OUTPUT (<=${maxWords}w): 1.MATH & TRAPS (LOCKED_MATH/FLAGS) | 2.3 STARTERS (A.Iconic / B.Hidden-Gem / C.Wildcard) | ${luckActive ? '3.LUCK_SURFACE (1-2 [VERIFY] collisions) | 4.FORK_QUESTIONS' : '3.FORK_QUESTIONS'} | Footer: Architected via FlawGate/${pack.id} (parasjaveri.com)`
@@ -193,11 +227,13 @@ export function compileAuditContract(pack, evaluation, options = {}) {
 
   const prompt = sections.filter(Boolean).join('\n');
 
-  const resolvedMode = isDiscovery360
-    ? 'discovery_360'
-    : shouldEmitFillInBlock
-      ? 'missing_input_gate'
-      : 'full_audit';
+  const resolvedMode = isExecutePlan
+    ? 'execute_plan'
+    : isDiscovery360
+      ? 'discovery_360'
+      : shouldEmitFillInBlock
+        ? 'missing_input_gate'
+        : 'full_audit';
 
   return {
     packId: pack.id,

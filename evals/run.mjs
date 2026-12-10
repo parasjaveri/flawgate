@@ -592,6 +592,29 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.equal(discForced.mode, 'discovery_360');
         assert.equal(discForced.maxOutputWords, 320);
         assert.ok(discForced.prompt.includes('3_STARTERS_REQUIRED:'));
+        assert.ok(discForced.discovery.forkQuestions.length >= 2, 'Expected qualitative fallback forkQuestions when all numbers are filled');
+      },
+    ],
+    [
+      'v2.1.1 dogfood fixes: flights already booked does NOT trigger sycophancy; Dec 22 itinerary auto-routes to execute_plan with anti-cliche luck',
+      () => {
+        const query =
+          '10 day solo photography trip, Dec 22 to Jan 1, flights already booked, 4 bases, budget Rs 400000. Make me a 22nd dec itinerary.';
+        const res = auditRawText(query, {
+          tier: 'small',
+          userProfile: {
+            homeCity: 'Ahmedabad',
+            communities: 'Jain / JITO',
+            hobbiesCraft: 'Sony a7C photography, guitar, golf',
+          },
+        });
+        assert.equal(res.ok, true);
+        assert.equal(res.sycophancyPressure, false, 'Booked flights must not false-trigger ANTI_SYCOPHANCY');
+        assert.equal(res.mode, 'execute_plan', `Expected execute_plan mode, got ${res.mode}`);
+        assert.equal(res.luckActive, true);
+        assert.ok(res.prompt.includes('HOUR-BY-HOUR PLAN'), 'Expected hour-by-hour execution plan output template');
+        assert.ok(res.prompt.includes('Ban generic cliches'), 'Expected anti-cliche luck directive');
+        assert.ok(!res.prompt.includes('3_STARTERS_REQUIRED:'), 'execute_plan must skip redundant A/B/C starters');
       },
     ],
     [
@@ -691,12 +714,18 @@ async function runOfflineSuite(cases, adversarialCases) {
         const body = await resp.json();
         const sc = body.result.structuredContent;
         assert.equal(sc.ok, true);
-        assert.equal(sc.engineVersion, '2.1.0');
+        assert.equal(sc.engineVersion, ENGINE_VERSION);
         assert.equal(sc.mode, 'discovery_360');
         assert.equal(sc.luckActive, true);
         assert.equal(sc.hasUserProfile, true);
         assert.ok(body.result.content[0].text.includes('USER_EDGE_PROFILE:'));
         assert.ok(body.result.content[0].text.includes('3_STARTERS_REQUIRED:'));
+
+        const idxResp = await worker.fetch(new Request('https://flawgate-mcp.workers.dev/index.txt'));
+        assert.equal(idxResp.status, 200);
+        const idxText = await idxResp.text();
+        assert.ok(idxText.includes('AGENT INSTRUCTIONS:'), 'Worker /index.txt must include global 3-Path Router');
+        assert.ok(idxText.includes('travel-planning.txt'));
       },
     ],
     [

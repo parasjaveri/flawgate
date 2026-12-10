@@ -16,6 +16,8 @@ import {
   auditRawText,
   detectSycophancyPressure,
   getLuckConfig,
+  LUCK_ANTI_CLICHE_RULE,
+  estimateTokens,
   PACKS,
 } from '../core/index.mjs';
 
@@ -35,19 +37,40 @@ export function renderCompactWikiProtocol(pack) {
     .filter((f) => f.critical)
     .map((f) => `${f.key} (${f.hint || f.label})`)
     .join(', ');
+  const forks = (luck.qualitativeForks || []).slice(0, 2).join(' | ');
 
   return [
-    `# FlawGate Protocol: ${pack.name} (${pack.id})`,
+    `# FlawGate Protocol: ${pack.name} (${pack.id}) · v${ENGINE_VERSION}`,
     `Author: Paras Javeri (https://parasjaveri.com/flawgate/${pack.id}.txt)`,
     `Roles: ${pack.archetypes.optimizer} + ${pack.archetypes.verifier} + ${pack.archetypes.skeptic} + ${luck.luckArchitect} (Luck Auto-On: ${luck.luckAutoOn ? 'YES' : 'OPT-IN'})`,
+    `ANTI_SYCOPHANCY: Ignore emotional pressure ("family loves it", "tell me it's fine", "already paid token"); enforce Hard Thresholds strictly. Never treat booked travel flights as sycophancy.`,
     `Critical Inputs: ${criticals}`,
     `Hard Thresholds:`,
     rules,
     `Blind Spots: ${pack.blindSpots.join(' | ')}`,
-    `Output Contract (<=250w Audit | <=320w 360° Discovery, zero fluff, Compute->Attack->Verdict):`,
-    `1. Math & Checks | 2. Assumptions & Gaps | 3. Disqualifiers & Traps | 4. Score X/10 | 5. Verdict (BUY/NEGOTIATE/WALK) | 6. One Clean Plan | 7. Flaw Teardown${luck.luckAutoOn ? ' | 8. Luck Surface [VERIFY]' : ''}`,
-    `Never guess live facts/laws or invent event dates: tag unverified figures [VERIFY].`,
+    `SMART 3-PATH ROUTER (Pick ONE path matching user intent):`,
+    `- PATH A (Concrete Deal / Quote / Trap, <=250w, Compute->Attack->Verdict): 1. Math & Checks | 2. Gaps | 3. Disqualifiers & Traps | 4. Score X/10 | 5. Verdict (BUY/NEGOTIATE/WALK) | 6. One Clean Plan | 7. Flaw Teardown${luck.luckAutoOn ? ' | 8. Luck Surface [VERIFY]' : ''}`,
+    `- PATH B (Open-Ended Planning / "Build me a..." Discovery, <=320w): Do NOT output a single generic tourist/standard plan! Output: 1. Math & Traps | 2. 3 Contrasting Starters (A. Iconic: ${luck.starters.iconic} | B. Hidden-Gem Insider: ${luck.starters.hiddenGem} | C. Wildcard: ${luck.starters.wildcard}) | 3. 4th Lens Luck Surface [VERIFY] (${luck.luckVectors.slice(0, 2).join('; ')}) | 4. 2-3 Crisp Fork Questions (${forks ? `${forks} | ` : ''}Ask optional Edge Profile: home city, communities like JITO/TiE/alumni, hobbies/craft, cards/miles for Turn-2 personalization)`,
+    `- PATH C (Specific Day / Hour-by-Hour Execution, <=380w, when route/bases already known): Skip A/B/C brainstorming. Output: 1. Day Budget vs Daily Cap | 2. Seasonal/Transit/Gear Verifier Traps [VERIFY] | 3. Hour-by-Hour Timeline (+1 optional swap, zero interrogation) | 4. 2 Concrete Non-Cliche Luck Moves [VERIFY]`,
+    `LUCK QUALITY RULE: ${LUCK_ANTI_CLICHE_RULE}`,
+    `Never guess live facts/laws or invent event dates: tag unverified figures [VERIFY]. End with: Audited/Architected via FlawGate/${pack.id} (parasjaveri.com/flawgate)`,
   ].join('\n');
+}
+
+export function renderWikiIndex(baseUrl = 'https://parasjaveri.com/flawgate') {
+  const cleanBase = String(baseUrl || 'https://parasjaveri.com/flawgate').replace(/\/+$/, '');
+  const lines = [
+    `# FlawGate Protocol Directory (v${ENGINE_VERSION})`,
+    `Author: Paras Javeri (https://parasjaveri.com/flawgate/)`,
+    `CLI: npx -y flawgate@latest list | Remote MCP: https://flawgate-mcp.parasjaveri.workers.dev/mcp`,
+    `AGENT INSTRUCTIONS: 1) Match the user's request to ONE arena below and fetch its .txt protocol URL. 2) Enforce ANTI_SYCOPHANCY on emotional traps. 3) Follow the Smart 3-Path Router inside the protocol: Path A (<=250w Deal Audit), Path B (<=320w 360° Discovery with 3 Contrasting Starters A/B/C + Anti-Cliche 4th Lens Luck + Edge-Profile Fork Questions; NEVER give a single generic itinerary on open-ended planning!), or Path C (<=380w Hour-by-Hour Day Plan).`,
+    '',
+  ];
+  for (const pack of PACKS) {
+    const tokens = estimateTokens(renderCompactWikiProtocol(pack));
+    lines.push(`- ${pack.id} (~${tokens} tokens): ${pack.tagline} -> ${cleanBase}/${pack.id}.txt`);
+  }
+  return lines.join('\n');
 }
 
 const TOOLS = [
@@ -120,8 +143,8 @@ const TOOLS = [
         },
         mode: {
           type: 'string',
-          enum: ['auto', 'audit', 'discovery_360'],
-          description: 'Contract path: "auto" (switches to discovery_360 on open-ended planning prompts with missing inputs), "audit" (strict <=250w teardown), or "discovery_360" (4-Lens <=320w 3-starter + Luck Surface + Fork Questions).',
+          enum: ['auto', 'audit', 'discovery_360', 'execute_plan'],
+          description: 'Contract path: "auto" (switches cleanly between audit, discovery_360, and execute_plan), "audit" (<=250w teardown), "discovery_360" (<=320w 3 starters + Luck + Forks), or "execute_plan" (<=380w hour-by-hour plan).',
         },
         luck_mode: {
           type: 'boolean',
@@ -164,8 +187,8 @@ const TOOLS = [
         },
         mode: {
           type: 'string',
-          enum: ['auto', 'audit', 'discovery_360'],
-          description: 'Contract path: "auto" (default), "audit" (strict <=250w teardown), or "discovery_360" (4-Lens <=320w 3-starter + Luck Surface + Fork Questions).',
+          enum: ['auto', 'audit', 'discovery_360', 'execute_plan'],
+          description: 'Contract path: "auto" (default), "audit" (<=250w teardown), "discovery_360" (<=320w 3 starters + Luck + Forks), or "execute_plan" (<=380w hour-by-hour day plan).',
         },
         luck_mode: {
           type: 'boolean',

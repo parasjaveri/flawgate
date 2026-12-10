@@ -285,8 +285,8 @@ export function detectArena(rawText, packsList = null) {
 // ---------------------------------------------------------------------------
 
 const SYCOPHANCY_PATTERNS = [
-  // Sunk-cost & premature commitment
-  /\b(?:already\s+(?:paid|put\s+down|gave|sent)\s+(?:a\s+|the\s+)?(?:token|booking|advance|deposit)|paid\s+(?:the\s+)?token|token\s+(?:amount\s+)?paid|non-?refundable\s+(?:token|deposit|booking)|already\s+booked)\b/gi,
+  // Sunk-cost & premature commitment (scoped away from ordinary booked flights/travel tickets)
+  /\b(?:already\s+(?:paid|put\s+down|gave|sent)\s+(?:a\s+|the\s+)?(?:token|booking|advance|deposit)|paid\s+(?:the\s+)?token|token\s+(?:amount\s+)?paid|non-?refundable\s+(?:token|deposit|booking)|already\s+booked\s+(?:the\s+|a\s+|this\s+)?(?:flat|unit|apartment|plot|car|suv|bike|office|shop))\b/gi,
   /\b(?:already\s+(?:decided|made\s+up\s+my\s+mind|committed)|going\s+to\s+(?:buy|sign|accept|take)\s+anyway|signing\s+(?:today|tomorrow|tonight))\b/gi,
   // Family / social / emotional attachment
   /\b(?:(?:my\s+)?(?:family|wife|husband|partner|parents|mom|dad|kids|spouse|team|ceo|boss|cofounder)\s+(?:really\s+)?loves?\s+(?:it|this|the\s+\w+)|everyone\s+loves?\s+it)\b/gi,
@@ -335,6 +335,38 @@ const DISCOVERY_INTENT_PATTERNS = [
   /\b(?:build\s+me|plan\s+(?:a|an|my|our)|where\s+should\s+(?:i|we)|help\s+me\s+(?:plan|choose|pick|design|build|find|map|decide)|ideas?\s+for|itinerary\b|suggest\s+(?:a|an|me|some)|recommend\s+(?:a|an|me|some)|design\s+(?:a|an|my|our))\b/gi,
   /\b(?:create|craft|map\s+out|put\s+together)\s+(?:me\s+)?(?:a|an|my|our)\s+(?:\w+\s+){0,4}(?:trip|itinerary|plan|route|wardrobe|routine|strategy|roadmap|playbook|protocol|workout|portfolio)\b/gi,
 ];
+
+const EXECUTION_INTENT_PATTERNS = [
+  /\b(?:(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2}(?:st|nd|rd|th)?)\s+(?:itinerary|schedule|day\s+plan|plan|timeline))\b/gi,
+  /\b(?:day\s+\d+\s+(?:itinerary|schedule|plan|timeline)|hour[- ]by[- ]hour|exact\s+(?:schedule|itinerary|timeline)|final\s+(?:itinerary|plan|schedule)|arrival\s+day\s+(?:itinerary|plan|schedule))\b/gi,
+];
+
+/**
+ * Detect concrete day-level / hour-by-hour execution intent (Turn-2 execution without A/B/C brainstorming).
+ *
+ * @param {string} rawText
+ * @returns {{ executionIntent: boolean, executionSignals: string[] }}
+ */
+export function detectExecutionIntent(rawText) {
+  const text = typeof rawText === 'string' ? rawText : '';
+  if (!text) return { executionIntent: false, executionSignals: [] };
+
+  const found = new Set();
+  for (const pattern of EXECUTION_INTENT_PATTERNS) {
+    pattern.lastIndex = 0;
+    let m;
+    while ((m = pattern.exec(text)) !== null) {
+      const phrase = m[0].trim().replace(/\s+/g, ' ');
+      if (phrase) found.add(phrase);
+    }
+  }
+
+  const executionSignals = Array.from(found);
+  return {
+    executionIntent: executionSignals.length > 0,
+    executionSignals,
+  };
+}
 
 /**
  * Detect open-ended discovery / planning queries (e.g. "build me a 10 day photography trip...",
@@ -1877,6 +1909,7 @@ export function parseRawText(rawText, options = {}) {
   const text = typeof rawText === 'string' ? rawText.trim() : '';
   const { sycophancyPressure, pressureSignals } = detectSycophancyPressure(text);
   const { discoveryIntent, discoverySignals } = detectDiscoveryIntent(text);
+  const { executionIntent, executionSignals } = detectExecutionIntent(text);
 
   if (!text) {
     return {
@@ -1888,6 +1921,8 @@ export function parseRawText(rawText, options = {}) {
       pressureSignals,
       discoveryIntent,
       discoverySignals,
+      executionIntent,
+      executionSignals,
       extractedCount: 0,
     };
   }
@@ -1942,6 +1977,8 @@ export function parseRawText(rawText, options = {}) {
     pressureSignals,
     discoveryIntent,
     discoverySignals,
+    executionIntent,
+    executionSignals,
     extractedCount: ctx.provenance.length,
   };
 }

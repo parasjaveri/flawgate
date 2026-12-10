@@ -16,6 +16,9 @@ export const LUCK_AUTO_ON_PACKS = Object.freeze([
   'mens-shopping',
 ]);
 
+export const LUCK_ANTI_CLICHE_RULE =
+  'Ban generic cliches ("post in a group", "sit in a cafe"); weave >=2 distinct USER_EDGE_PROFILE traits + exact date/season energy into concrete verifiable moves [VERIFY] - never fabricate dates or venues.';
+
 const RAW_LUCK_PACKS = {
   // -------------------------------------------------------------------------
   // Open-Ended / Life / Discovery Packs (`luckAutoOn: true`)
@@ -29,11 +32,16 @@ const RAW_LUCK_PACKS = {
       wildcard: 'Build 1 unscheduled flex day + local craft/photo walk or diaspora community dinner',
     },
     luckVectors: [
-      'Local craft/hobby meetups (street photography walks, specialty coffee cuppings, analog film labs) [VERIFY]',
-      'Global community/business chapters in destination cities (e.g. JITO, TiE, YPO, alumni chapters) for insider recs [VERIFY]',
-      'Off-peak open-jaw border-hub flights & 1 intentionally unscheduled afternoon per base for serendipity [VERIFY]',
+      'Calendar/season-specific local craft scenes (boutique music/guitar shops, winter solstice recitals, camera clubs, independent film labs) [VERIFY]',
+      'Warm diaspora/trade chapter intros (e.g. JITO, TiE, YPO, alumni) paired with a specific local communal dining or craft spot [VERIFY]',
+      'Off-peak border-hub transit & card-forex arbitrage + 1 unscheduled golden-hour buffer per base [VERIFY]',
     ],
-    compactAuditCue: 'flex slot, border hub, or hobby meetup',
+    qualitativeForks: [
+      'Transit preference: 100% scenic rail vs. targeted car rental for remote mountain passes?',
+      'Dietary & pacing style: strict vegetarian/Jain + early sunrise starts vs. flexible late evenings?',
+      'Day-1 recovery vs. immediate transit: slow city decompression stop or straight into quiet nature?',
+    ],
+    compactAuditCue: 'date-specific local craft, warm intro, or transit arbitrage',
   },
   'career-business-bet': {
     luckAutoOn: true,
@@ -47,6 +55,11 @@ const RAW_LUCK_PACKS = {
       'Warm founder/trade networks (TiE, JITO, YPO, alumni Slack/WhatsApp groups) for 10 discovery calls this week [VERIFY]',
       'Build-in-public benchmark or open-source wedge that creates asymmetric inbound luck surface area [VERIFY]',
       'Co-distribution partnership with 1 non-competing agency/consultant already serving your buyer [VERIFY]',
+    ],
+    qualitativeForks: [
+      'Distribution first: do you already have 10 warm buyers on WhatsApp/LinkedIn or starting cold?',
+      'Cash vs. upside: fast ₹/USD cashflow in 30 days or slower compounding software asset?',
+      'Bandwidth ceiling: solo side-bet (<=10 hrs/wk) or full-time sprint?',
     ],
     compactAuditCue: 'warm chapter intros or public wedge',
   },
@@ -63,6 +76,11 @@ const RAW_LUCK_PACKS = {
       'Back-channel market benchmark check via peer founder/community chapter before countering [VERIFY]',
       'Expand the pie with phased pilot + automatic step-up rate to de-risk their yes [VERIFY]',
     ],
+    qualitativeForks: [
+      'Walk-away power: is your BATNA real cash today or do you need this deal closed this month?',
+      'Relationship horizon: one-off transaction or multi-year partner where goodwill compounds?',
+      'Counter-lever: prioritize headline price, faster payment terms, or scope/equity upside?',
+    ],
     compactAuditCue: 'non-cash kicker or warm-intro clause',
   },
   'deep-research': {
@@ -77,6 +95,10 @@ const RAW_LUCK_PACKS = {
       'Direct cold DM/intro to 2 practitioners, niche subreddit/forum veterans, or trade chapter operators [VERIFY]',
       'Unindexed primary sources: patent filings, import/export manifests, local municipal/court portals [VERIFY]',
       'Steelman the exact opposite thesis via a contrarian subject-matter expert [VERIFY]',
+    ],
+    qualitativeForks: [
+      'Decision at stake: capital allocation, product architecture, or public essay/reputation?',
+      'Disconfirmation bar: what single primary data point would force you to abandon your thesis?',
     ],
     compactAuditCue: '2 practitioner DMs or raw filings',
   },
@@ -93,6 +115,10 @@ const RAW_LUCK_PACKS = {
       'Preventive baseline bloodwork (ApoB, HbA1c, Vitamin D/B12, ferritin) via accredited local lab before stacking supps [VERIFY]',
       'Walk-and-talk 1:1 meetings or post-dinner neighborhood loops that add 3,000 effortless steps/day [VERIFY]',
     ],
+    qualitativeForks: [
+      'Primary bottleneck right now: sleep consistency, vegetarian/daily protein hit, or strength routine?',
+      'Environment constraint: gym access + fixed schedule or frequent travel requiring hotel/bodyweight fallback?',
+    ],
     compactAuditCue: 'local run/sport crew + baseline labs',
   },
   'mens-shopping': {
@@ -107,6 +133,11 @@ const RAW_LUCK_PACKS = {
       'Local master tailor + direct mill fabric (linen/chambray/tropical wool) beats designer logo markups 3x [VERIFY]',
       'Regional textile/craft hubs & off-season archive/sample sales for quiet-luxury materials [VERIFY]',
       'Single signature texture or proportion detail (collar roll, pleated drape) that elevates plain basics [VERIFY]',
+    ],
+    qualitativeForks: [
+      'Climate & setting: hot-humid everyday rotation, cold travel capsule, or evening/boardroom?',
+      'Build path: ready-to-wear off the rack today or direct mill fabric + local master tailor?',
+      'Silhouette vibe: sharp structured minimal or relaxed architectural drape?',
     ],
     compactAuditCue: 'direct mill fabric + master tailor',
   },
@@ -279,6 +310,10 @@ const FALLBACK_LUCK_CONFIG = Object.freeze({
   luckVectors: [
     'Leverage warm niche communities/chapters for off-market benchmarks & insider leads [VERIFY]',
     'Leave 15-20% unallocated margin/time for high-upside opportunistic pivots [VERIFY]',
+  ],
+  qualitativeForks: [
+    'Risk tolerance: protect downside first or optimize for asymmetric upside?',
+    'Time horizon & execution bandwidth: lock a lean 1-week move or build for 12+ months?',
   ],
   compactAuditCue: 'warm chapter benchmark or upside angle',
 });

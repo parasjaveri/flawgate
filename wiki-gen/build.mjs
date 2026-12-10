@@ -9,7 +9,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ENGINE_VERSION, PACKS, estimateTokens } from '../core/index.mjs';
-import { renderCompactWikiProtocol } from '../mcp/protocol.mjs';
+import { renderCompactWikiProtocol, renderWikiIndex } from '../mcp/protocol.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = path.join(ROOT, 'dist', 'wiki');
@@ -94,16 +94,7 @@ export async function buildWiki({ outDir = DEFAULT_OUT } = {}) {
     await writeFile(path.join(target, `${pack.id}.txt`), `${text}\n`, 'utf8');
   }
 
-  const indexTxt = [
-    `# FlawGate Protocol Directory (v${ENGINE_VERSION})`,
-    `Author: Paras Javeri (https://parasjaveri.com/flawgate/)`,
-    `CLI: npx -y flawgate@latest list`,
-    '',
-    ...protocols.map(
-      ({ pack, tokens }) =>
-        `- ${pack.id} (~${tokens} tokens): ${pack.tagline} -> https://parasjaveri.com/flawgate/${pack.id}.txt`
-    ),
-  ].join('\n');
+  const indexTxt = renderWikiIndex('https://parasjaveri.com/flawgate');
 
   const llmsSnippet = [
     '## FlawGate Deterministic Decision-Audit Protocols',

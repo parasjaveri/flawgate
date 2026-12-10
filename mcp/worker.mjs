@@ -7,7 +7,7 @@
  */
 
 import { ENGINE_VERSION, listPacks, getPack, auditRawText } from '../core/index.mjs';
-import { handleMcpMessage, renderCompactWikiProtocol, SERVER_INFO } from './protocol.mjs';
+import { handleMcpMessage, renderCompactWikiProtocol, renderWikiIndex, SERVER_INFO } from './protocol.mjs';
 
 const CORS_HEADERS = {
   'access-control-allow-origin': '*',
@@ -60,8 +60,8 @@ function buildOpenApiSpec(origin) {
                     },
                     mode: {
                       type: 'string',
-                      enum: ['auto', 'audit', 'discovery_360'],
-                      description: 'Default auto. Use discovery_360 for open-ended planning with 3 contrasting starters.',
+                      enum: ['auto', 'audit', 'discovery_360', 'execute_plan'],
+                      description: 'Default auto. Use discovery_360 for open-ended planning with 3 contrasting starters, or execute_plan for hour-by-hour day schedules.',
                     },
                     luck_mode: {
                       type: 'boolean',
@@ -232,6 +232,17 @@ export default {
         luckActive: Boolean(result.luckActive),
         discovery: result.discovery || null,
         compiledPrompt: result.contract?.prompt || '',
+      });
+    }
+
+    if (request.method === 'GET' && (url.pathname === '/index.txt' || url.pathname === '/wiki/index.txt')) {
+      return new Response(renderWikiIndex(url.origin), {
+        status: 200,
+        headers: {
+          ...CORS_HEADERS,
+          'content-type': 'text/plain; charset=utf-8',
+          'cache-control': 'public, max-age=300',
+        },
       });
     }
 

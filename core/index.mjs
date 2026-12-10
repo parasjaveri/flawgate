@@ -11,8 +11,9 @@ import {
   detectArena,
   detectSycophancyPressure,
   detectDiscoveryIntent,
+  detectExecutionIntent,
 } from './parser.mjs';
-import { LUCK_AUTO_ON_PACKS, LUCK_PACKS, getLuckConfig, resolveLuckMode } from './luck.mjs';
+import { LUCK_AUTO_ON_PACKS, LUCK_PACKS, LUCK_ANTI_CLICHE_RULE, getLuckConfig, resolveLuckMode } from './luck.mjs';
 import {
   PROFILE_FIELDS,
   normalizeUserProfile,
@@ -166,6 +167,7 @@ export {
   DECLARATIVE_PACK_SOURCES,
   LUCK_AUTO_ON_PACKS,
   LUCK_PACKS,
+  LUCK_ANTI_CLICHE_RULE,
   PROFILE_FIELDS,
   listPacks,
   getPack,
@@ -179,6 +181,7 @@ export {
   detectArena,
   detectSycophancyPressure,
   detectDiscoveryIntent,
+  detectExecutionIntent,
   getLuckConfig,
   resolveLuckMode,
   normalizeUserProfile,
