@@ -1,10 +1,11 @@
 <p align="center">
   <a href="https://parasjaveri.github.io/flawgate/">
-    <img src="./docs/banner.svg" alt="FlawGate — Pre-LLM AI Reality Check and Poised 360-Degree Decision Engine" width="100%" />
+    <img src="./docs/banner.svg" alt="FlawGate v2.2.0 — Code checks the facts and caps the bloat. AI does the thinking." width="100%" />
   </a>
 </p>
 
-> **v2.2.0 Universal Bloat-Cutter & Output Rater (`flawgate gate` / `flawgate trim`: cut 14-page frontier AI bloat to 3–4 dense pages) · 16 deterministic decision arenas · 618 live Gemini audits across low / medium / high thinking (100% pure deal math, 8/8 traps caught, up to -48% API cost) · 6 MCP tools · 63/63 offline tests · Zero runtime dependencies · MIT licensed.**
+> **Code checks the facts and caps the bloat. AI does the thinking.**
+> A `<2ms` pre-LLM gate for every model — free, local, or flagship high-thinking. **Universal Output Gate & Draft Grader** (`14p → 3.5p` via `flawgate gate` / `trim`) + **16 exact deal calculators** (618 live Gemini audits: 100% pure math, 8/8 traps caught, up to -48% API cost) · **6 MCP tools** · **63/63 offline tests** · Zero dependencies · MIT licensed.
 
 Built solo by **[Paras Javeri](https://parasjaveri.com)** — **[Docs & Quickstart](https://parasjaveri.github.io/flawgate/)** · **[Live `<1ms` Browser Checker](https://parasjaveri.com/flawgate/)** · **[Technical Report](https://parasjaveri.com/journal/deterministic-pre-llm-execution-flawgate-v2/)** · **[npm](https://www.npmjs.com/package/flawgate)**
 
@@ -12,13 +13,18 @@ Built solo by **[Paras Javeri](https://parasjaveri.com)** — **[Docs & Quicksta
 
 ## What Is This?
 
-Install once (or paste one line into free Gemini/ChatGPT) and AI stops being an agreeable yes-man guessing multi-step math — it starts behaving like a sharp, calm advisor that runs exact math and red-flag checks **before token one**.
+Probabilistic models should reason, not guess arithmetic or invent their own page count. FlawGate is a zero-dependency neuro-symbolic gate that runs **in under 2ms before token one** across the entire model ladder:
+
+- **Small, free & local models (Ollama, Flash-Lite, free web chat):** Offload exact deal math, compliance gates, and mandatory spec checklists to `<2ms` code → production-grade reliability at `$1.07/1k` audits.
+- **Frontier high-thinking models (Gemini 4 Carbon High, Claude Opus, GPT-5):** Lock reader + decision intent and strict page ceilings (`14p → 3.5p`) before generation so 100% of reasoning goes into judgment instead of boilerplate and polite flattery (up to `-48%` API cost).
 
 <p align="center">
-  <img src="./docs/pipeline.svg" alt="FlawGate Pre-LLM Pipeline: Raw Messy Prompt -> FlawGate Core (<2ms Exact Math, Anti-Sycophancy, Silent 3-Path Router) -> Any AI Surface" width="100%" />
+  <img src="./docs/pipeline.svg" alt="FlawGate v2.2 Neuro-Symbolic Architecture: Exact Math & Hard Gates + Intent & Output Gate (<2ms) before Free/Local or Flagship High-Thinking AI" width="100%" />
 </p>
 
-**Extract → Compute → Gate → Deliver** — all in under 2 milliseconds locally, with zero cloud storage and zero runtime dependencies. Whether you use **free ChatGPT, free Gemini, free Claude, Cursor, Antigravity, or local Ollama**, the numbers and red-flag gates are locked before the model speaks.
+### Clear Separation of Concerns
+1. **Exact Math & Hard Gates (`core/engine.mjs`, 16 arenas):** Pure arithmetic and hard domain disqualifiers (EMI amortization, equity dilution, carpet loading, missing OC/title gates) — verified across **618 live Gemini calls** with zero hidden defaults.
+2. **Intent & Output Gate (`core/output-gate.mjs`):** Locks reader + single decision goal, enforces hard page/word ceilings (`flawgate gate`), and runs deterministic 0–10 bloat/tolerance lint on any draft (`flawgate grade` / `trim`).
 
 ---
 

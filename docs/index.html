@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FlawGate · AI Reality Check by Paras Javeri</title>
-  <meta name="description" content="AI tells you what you want to hear. FlawGate checks the numbers, catches red flags, and runs poised 360-degree discovery in under 2ms before AI speaks. MIT open source." />
-  <meta property="og:title" content="FlawGate · AI Reality Check" />
-  <meta property="og:description" content="16 red-flag audits, silent 3-path routing, and poised 360-degree discovery. Tested across 618 live Gemini calls. Zero dependencies, MIT licensed." />
+  <title>FlawGate v2.2 · Code checks the facts and caps the bloat. AI does the thinking.</title>
+  <meta name="description" content="A <2ms pre-LLM gate for every model (free, local, or flagship high-thinking). Runs exact deal math, enforces strict page budgets (14p to 3.5p), and blocks emotional flattery before AI writes token one. MIT open source." />
+  <meta property="og:title" content="FlawGate v2.2 · Code checks the facts and caps the bloat. AI does the thinking." />
+  <meta property="og:description" content="Pre-LLM Universal Output Gate (14p to 3.5p), deterministic 0-10 draft grader, and 16 deal calculators verified across 618 live Gemini calls. Zero dependencies, MIT licensed." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://parasjaveri.github.io/flawgate/benchmark-4-models.png" />
   <meta name="theme-color" content="#FFFFFF" />
@@ -1018,11 +1018,11 @@
         <section class="hero">
           <p class="hero-meta"><strong>Open source</strong> · MIT license · Built by Paras Javeri</p>
           <h1 class="hero-title">
-            AI tells you what you want to hear.<br />
-            <span class="accent">FlawGate checks it first.</span>
+            Code checks the facts and caps the bloat.<br />
+            <span class="accent">AI does the thinking.</span>
           </h1>
           <p class="hero-lede">
-            Run your strongest frontier high-thinking model proudly without 14-page bloat—or make <strong>free ChatGPT, Gemini, Claude, and local Ollama</strong> beat raw flagships. Universal Bloat-Cutter &amp; Draft Grader, exact deal math, and poised 360° discovery in <strong>under 2 milliseconds</strong>.
+            A <strong>&lt;2ms pre-LLM gate for every model</strong>—free, local, or flagship high-thinking. Offloads exact deal math, enforces strict page budgets (<strong>14p → 3.5p</strong>), and blocks emotional flattery before AI writes token one.
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" href="#quickstart">Get started →</a>
@@ -1036,8 +1036,8 @@
         <div class="wrap">
           <ul class="metrics-grid" aria-label="Verified FlawGate metrics">
             <li class="metric-cell">
-              <span class="metric-val">16</span>
-              <span class="metric-lbl">Decision arenas</span>
+              <span class="metric-val accent">14p → 3.5p</span>
+              <span class="metric-lbl">Output bloat cap</span>
             </li>
             <li class="metric-cell">
               <span class="metric-val">618</span>
@@ -1056,8 +1056,8 @@
               <span class="metric-lbl">API cost cut</span>
             </li>
             <li class="metric-cell">
-              <span class="metric-val">0 deps</span>
-              <span class="metric-lbl">Pure ESM, MIT</span>
+              <span class="metric-val">6 tools</span>
+              <span class="metric-lbl">MCP · CLI · 0 deps</span>
             </li>
           </ul>
         </div>
@@ -1154,14 +1154,21 @@
       </div>
     </section>
 
-    <!-- CAPABILITIES -->
+    <!-- CAPABILITIES & ARCHITECTURE -->
     <section class="section alt" id="what">
       <div class="wrap reveal">
-        <p class="section-tag">How it works</p>
-        <h2 class="section-h2">An honest advisor layer, not another giant prompt pack.</h2>
+        <p class="section-tag">Neuro-symbolic architecture</p>
+        <h2 class="section-h2">Deterministic gates in code. Pure reasoning in the model.</h2>
         <p class="section-sub">
-          One zero-dependency JavaScript core runs identically in Node, Cloudflare Workers, Chrome Extensions, and plain-text web crawls.
+          Probabilistic models should reason, not guess arithmetic or invent their own page count. FlawGate separates <strong>Exact Math &amp; Hard Gates</strong> (verified across 618 live calls) from the <strong>Intent &amp; Output Gate</strong> (page budgets + deterministic bloat lint) inside one zero-dependency ESM core.
         </p>
+
+        <figure class="bench-figure" style="margin-bottom: 32px;">
+          <img src="./pipeline.svg" alt="FlawGate v2.2 Neuro-Symbolic Architecture: messy input flows through Exact Math & Hard Gates and Intent & Output Gate (<2ms) before reaching free/local models or flagship high-thinking models." loading="lazy" width="1280" height="280" />
+          <figcaption>
+            Small &amp; local models offload exact math and spec gates to &lt;2ms code ($1.07/1k reliability); flagship high-thinking models stop burning output tokens on 14-page boilerplate and focus 100% of reasoning on judgment (up to -48% cost).
+          </figcaption>
+        </figure>
 
         <div class="cards-grid">
           <article class="cap-card">
@@ -1362,13 +1369,13 @@ Crawl https://github.com/parasjaveri/flawgate, install FlawGate on my setup, and
             <div class="qs-panel" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp" hidden="until-found">
               <div class="qs-panel-inner">
                 <div class="code-head">
-                  <span class="code-label">Cloudflare Edge · Claude Connectors, ChatGPT Connectors, and Custom GPTs</span>
+                  <span class="code-label">Cloudflare Edge · 6-Tool Remote MCP &amp; OpenAPI (/api/gate, /api/grade, /api/audit)</span>
                   <button type="button" class="copy-btn" data-copy="https://flawgate-mcp.parasjaveri.workers.dev/mcp">Copy MCP URL</button>
                 </div>
-                <pre class="code-pre"><span class="cm"># Streamable HTTP MCP Endpoint (works on Claude Web, Desktop, and Mobile):</span>
+                <pre class="code-pre"><span class="cm"># Streamable HTTP MCP Endpoint (6 tools: gate_output_brief, grade_output_draft, audit_raw_text, ...):</span>
 https://flawgate-mcp.parasjaveri.workers.dev/mcp
 
-<span class="cm"># OpenAPI 3.1.0 Spec (for ChatGPT Custom GPT Actions):</span>
+<span class="cm"># OpenAPI 3.1.0 Spec (ChatGPT Custom GPT Actions: /api/gate, /api/grade, /api/audit):</span>
 https://flawgate-mcp.parasjaveri.workers.dev/openapi.json</pre>
                 <div class="qs-foot">
                   <span>Stateless edge execution (under 15ms startup, zero prompt logging).</span>
