@@ -5,7 +5,7 @@
  * Zero runtime dependencies.
  */
 
-export const VALID_CATEGORIES = new Set(['dev-founder', 'money-assets', 'consumer-life']);
+export const VALID_CATEGORIES = new Set(['high-stakes', 'dev-founder', 'money-assets', 'consumer-life']);
 export const VALID_SEVERITIES = new Set(['YELLOW', 'RED', 'DISQUALIFIER']);
 
 /**

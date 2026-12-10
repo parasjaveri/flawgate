@@ -5,7 +5,7 @@
 </p>
 
 > **Stop AI from guessing, flattering, and rambling.**
-> A `<2ms` open-source layer in front of any AI (free, local, or frontier). It pulls what AI already knows, asks 2 to 4 quick questions when facts are missing, checks exact math, cuts 14-page bloat to dense truth, and closes every hard call with a warm 3-line Signature Ending + private on-device Wisdom Ledger. **9 MCP tools · 134/134 offline & fuzz tests · Zero dependencies · MIT licensed.**
+> A `<2ms` open-source layer in front of any AI (free, local, frontier, or **Voice Mode**). Works on **any topic** via the Universal First-Principles Kernel, snaps in **8 High-Stakes Frontier Packs** (Emergency Voice Crisis Triage, Astrophysics/Aerospace, Quantum/Physics, Clinical Medicine, Industrial CapEx/QA, Scientific Rigor, Legal, Security) + **16 Everyday Packs**, cuts 14-page bloat to dense truth, and closes calmly with the 3-line Signature Ending + private on-device Wisdom Ledger. **9 MCP tools · 135/135 offline & fuzz tests · Zero dependencies · MIT licensed.**
 
 Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstart](https://parasjaveri.github.io/flawgate/)** · **[Live `<1ms` Browser Checker](https://parasjaveri.com/flawgate/)** · **[Technical Report](https://parasjaveri.com/journal/deterministic-pre-llm-execution-flawgate-v2/)** · **[npm](https://www.npmjs.com/package/flawgate)**
 
@@ -122,7 +122,23 @@ Tested across 31 real money & engineering cases (`evals/cases.json` + `evals/adv
 
 ---
 
-## Core Engine Capabilities (`v3.1.0`)
+## Core Engine Capabilities (`v3.2.0`)
+
+### Tier 1: 8 High-Stakes Frontier Packs + Voice Flight-Director Mode (`<2ms` Exact Code Math)
+Where an AI hallucination, slow voice ramble, or polite nod actually costs lives, capital, or months of R&D:
+
+| Frontier Pack | Deterministic Pre-LLM Math & Hard Disqualifiers |
+| :--- | :--- |
+| **`emergency-crisis`** *(Voice Mode)* | **Apple Watch / Flight-Director Voice Triage:** Computes wind-chill hypothermia clock (`T_wc`), surfaces exact rescue dispatch (`1414` Swiss Rega / `112` EU & India / `911`), drafts 1-sentence GPS SMS for dying cold batteries (`<25%`), and locks `<=12w` spoken commands (zero empathy rambling when injured in snow!) |
+| **`astrophysics-aerospace`** | **Tsiolkovsky Rocket Equation** (`Isp * g0 * ln(m0/mf)` delta-v shortfall **DISQUALIFIER**), impossible single-stage mass fraction (`>93%`), circular orbital & escape velocity (`v_orb`, `v_esc`, period), LEO drag decay (`<250 km`), Schwarzschild radius |
+| **`physics-engineering`** | Quantum coherence depth (`T2 / t_g`) & circuit fidelity, Carnot thermodynamic ceiling (**DISQUALIFIER** if exceeded), structural Factor of Safety (`FOS < 1.25`), SNR noise floor (`<10 dB`) |
+| **`clinical-medicine`** | **Absolute vs. Relative Risk Reduction (ARR/RRR) & NNT** math (catches 50% RRR hype when ARR `<1%`), acute symptom ER/physician **DISQUALIFIER**, eGFR `<45` renal dosing alert, HbA1c/ApoB & drug-interaction flags |
+| **`industrial-capex-qa`** | Equipment payback months, 5-year AMC/spares lifecycle burn, line-downtime cost/hr, missing **GMP / 21 CFR Part 11** (**DISQUALIFIER**), FAT/SAT/IQ/OQ pass gates & single-source spares lock-in |
+| **`scientific-rigor`** | Sample-size power (`n < 30`), **Bonferroni multiple-testing p-hacking check** (`0.05 / k` vs reported `p`), commercial sponsor conflict & pre-registration audit |
+| **`legal-contracts`** | **Uncapped liability / indemnity** (**DISQUALIFIER**), background IP & non-compete traps, `1x` vs `2x` participating liquidation-preference waterfall math, `>Net-60` float |
+| **`security-architecture`** | Exact **SLA downtime budget** (`99.99%` = `4.4 min/mo`) vs RTO (**RED** if 1 outage blows SLA), exposed secrets/auth (**DISQUALIFIER**), SPOF, untested backup restores & annual cloud egress |
+
+*(Plus **16 Everyday & Money Packs** quietly available under the hood for real estate, home loans, equity, investing, travel, wardrobe, cars, gadgets, negotiation, and career bets.)*
 
 - **3-Line Signature Ending & Private On-Device Wisdom Ledger (`core/closing.mjs` + `flawgate ledger`):** FlawGate shouldn't just save you money and leave you tense. Every high-stakes check closes with a crisp, understated triad (`<=55` words total):
   1. **Ready to Send:** One warm, bridge-preserving 2-sentence WhatsApp/Slack/email line that resolves the awkward human conversation without drama.

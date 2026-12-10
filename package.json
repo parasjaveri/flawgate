@@ -1,8 +1,8 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "3.1.0",
-  "description": "Stop AI from guessing, flattering, and rambling. A <2ms open-source pre-LLM layer for any AI: Ask First memory-diff gate, exact math, 14p->3.5p bloat cutter, 3-line Signature Ending & private on-device Wisdom Ledger.",
+  "version": "3.2.0",
+  "description": "Stop AI from guessing, flattering, and rambling. A <2ms open-source pre-LLM layer for any AI: Universal First-Principles Kernel, 6 High-Stakes Frontier Packs (Quantum/Physics, Clinical Medicine, Industrial CapEx/QA, Scientific Rigor, Legal, Security) + 16 Everyday Packs, Ask First gate, bloat cutter & 3-line Signature Ending.",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -69,6 +69,6 @@
     "proxy": "node cli/index.mjs proxy",
     "init": "node cli/index.mjs init",
     "deploy:mcp": "npx wrangler deploy",
-    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/distill.mjs && node --check core/learn.mjs && node --check core/rates.mjs && node --check core/clarify.mjs && node --check core/closing.mjs && node --check core/kernel.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check cli/proxy.mjs && node --check cli/init.mjs && node --check cli/learn-store.mjs && node --check cli/ledger.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check wiki-gen/build.mjs && node --check evals/run.mjs && node --check evals/output-gate-eval.mjs && node --check evals/fuzz-parser.mjs"
+    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/distill.mjs && node --check core/learn.mjs && node --check core/rates.mjs && node --check core/clarify.mjs && node --check core/closing.mjs && node --check core/kernel.mjs && node --check core/packs/frontier-packs.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check cli/proxy.mjs && node --check cli/init.mjs && node --check cli/learn-store.mjs && node --check cli/ledger.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check wiki-gen/build.mjs && node --check evals/run.mjs && node --check evals/output-gate-eval.mjs && node --check evals/fuzz-parser.mjs"
   }
 }

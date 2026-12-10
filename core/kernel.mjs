@@ -79,6 +79,14 @@ export function runUniversalKernel(rawText, options = {}) {
   const universalNums = extractUniversalNumbers(workingText);
   const profileLine = formatUserProfileLine(options.userProfile);
   const luckEnabled = options.luckMode !== false && !sycophancyPressure;
+  const voiceMode =
+    options.voiceMode === true ||
+    /\b(voice\s+mode|hands[- ]?free|speak\s+(?:short|aloud)|driving|ski(?:ing)?\s+injury|mountain\s+rescue|emergency\s+help|stranded)\b/i.test(
+      workingText
+    );
+  const voiceRule = voiceMode
+    ? 'VOICE_FLIGHT_DIRECTOR_MODE: Spoken audio cadence ONLY. Zero markdown tables, zero visual bullets, zero empathy rambling. Lead with Action #1 in the first 3 seconds, <=12 words per sentence, max 4 spoken steps.'
+    : null;
 
   // 3. Check Deliverable Output Gate first when user explicitly asks to draft a document
   const wantsDeliverable = options.route === 'output_gate' || DRAFTING_INTENT_RE.test(workingText);
@@ -143,6 +151,7 @@ export function runUniversalKernel(rawText, options = {}) {
     if (hasDomainRelevance) {
       const shouldAskFirst =
         options.askFirst !== false &&
+        matchedPack.id !== 'emergency-crisis' &&
         clarity.gateAction === 'ASK_FIRST' &&
         !hasExtractedInputs &&
         universalNums.totalSignals < 2;
@@ -159,7 +168,8 @@ export function runUniversalKernel(rawText, options = {}) {
         sycophancyPressure,
       });
 
-      const activePrompt = shouldAskFirst ? clarity.askPrompt : contract.prompt;
+      const basePrompt = shouldAskFirst ? clarity.askPrompt : contract.prompt;
+      const activePrompt = voiceRule && !shouldAskFirst ? `${voiceRule}\n${basePrompt}` : basePrompt;
       return {
         ok: true,
         engineVersion: ENGINE_VERSION,
@@ -167,6 +177,7 @@ export function runUniversalKernel(rawText, options = {}) {
         pluginId: matchedPack.id,
         pluginName: matchedPack.name,
         gateAction: shouldAskFirst ? 'ASK_FIRST' : 'ANSWER_NOW',
+        voiceMode,
         sycophancyPressure,
         pressureSignals,
         luckActive: contract.luckActive,
@@ -200,6 +211,7 @@ export function runUniversalKernel(rawText, options = {}) {
 
   const universalPromptLines = [
     `SYSTEM: FlawGate v${ENGINE_VERSION} Universal First-Principles Kernel. Code checks the facts and caps the bloat. AI does the thinking.`,
+    voiceRule,
     `INVARIANTS: Zero chatbot preamble, zero corporate fluff, zero em-dash spam, <=18w avg sentences, zero internal tags ("RED -2", "[VERIFY]"). ${noCap ? 'Mode=DENSITY_ONLY (no arbitrary word cap; every sentence must earn its ink).' : 'Target <=320w crisp high-density prose.'}`,
     sycophancyPressure
       ? 'ANTI_SYCOPHANCY: Emotional validation pressure detected. Refuse flattery, run a real pre-mortem inversion, and steelman the walk-away counter-case before approving.'

@@ -42,8 +42,8 @@
 
   <!-- Bottom box: Universal Kernel + 16 Math Plugins -->
   <rect x="406" y="178" width="432" height="58" rx="8" fill="#F7F3EB" stroke="#E4DCCD"/>
-  <text x="418" y="198" class="display" font-size="13" font-weight="700" fill="#231E18">Universal Kernel + 16 Built-In Exact Math Plugins</text>
-  <text x="418" y="216" class="display" font-size="12" fill="#5E5448">Zero dead ends on any topic · Blocks flattery (8/8 traps) · Lossless distiller</text>
+  <text x="418" y="198" class="display" font-size="13" font-weight="700" fill="#231E18">Universal Kernel + 6 Frontier &amp; 16 Everyday Math Packs</text>
+  <text x="418" y="216" class="display" font-size="12" fill="#5E5448">Quantum/Physics · Medicine/NNT · CapEx/QA · Science · Legal · Security</text>
 
   <!-- Arrow 2 -->
   <line x1="868" y1="140" x2="904" y2="140" stroke="#B6A58B" stroke-width="2"/>

@@ -295,6 +295,121 @@ const RAW_LUCK_PACKS = {
     ],
     compactAuditCue: 'quarter-end multi-dealer or club CPO',
   },
+  // -------------------------------------------------------------------------
+  // Tier 1: High-Stakes Frontier Packs (`v3.2.0`)
+  // -------------------------------------------------------------------------
+  'physics-engineering': {
+    luckAutoOn: false,
+    luckArchitect: 'First-Principles Experimental Shortcut Architect',
+    starters: {
+      iconic: 'Back-of-envelope dimensional & conservation sanity check before simulation',
+      hiddenGem: 'Cheap tabletop / shadow-mode control experiment isolating the dominant noise term first',
+      wildcard: 'Cross-domain analogy (e.g. error mitigation or passive damping) removing the hardest hardware bottleneck',
+    },
+    luckVectors: [
+      'Run a 1-day benchtop control experiment on the worst-case boundary condition before ordering custom tooling [VERIFY]',
+      'Consult an independent experimentalist outside your vendor chain to audit error bars and thermal drift [VERIFY]',
+    ],
+    compactAuditCue: 'benchtop boundary test or independent error-bar review',
+  },
+  'clinical-medicine': {
+    luckAutoOn: false,
+    luckArchitect: 'Prepared-Patient & Specialist Second-Opinion Architect',
+    starters: {
+      iconic: 'Bring written ARR/NNT, current medication list, and baseline labs to a board-certified specialist',
+      hiddenGem: 'Request a structured second opinion from an academic teaching hospital before irreversible procedures',
+      wildcard: 'Ask for repeat confirmatory testing and lifestyle/conservative baseline comparison alongside pharmacotherapy',
+    },
+    luckVectors: [
+      'Bring a 1-page written timeline of symptoms, labs, and medications to double clinical consultation signal [VERIFY]',
+      'Verify drug-drug interactions with an independent clinical pharmacist before starting any new stack [VERIFY]',
+    ],
+    compactAuditCue: 'written lab summary or academic second opinion',
+  },
+  'industrial-capex-qa': {
+    luckAutoOn: false,
+    luckArchitect: 'Plant-Floor Leverage & Qualification Architect',
+    starters: {
+      iconic: 'Tie final 20% milestone to passed SAT/OQ on real production samples with locked 5-yr spares pricing',
+      hiddenGem: 'Run a 2-week paid pilot or OEM factory trial on your hardest defect SKU before issuing the PO',
+      wildcard: 'Negotiate local engineer training + critical spares kit included inside CapEx to kill single-source downtime',
+    },
+    luckVectors: [
+      'Call 2 existing plant QA heads running the exact machine model in your region (not vendor-cherry-picked references) [VERIFY]',
+      'Lock 48-hour on-site SLA and spares cap into the PO before releasing advance payment [VERIFY]',
+    ],
+    compactAuditCue: 'unfiltered plant-head reference call or trial on real samples',
+  },
+  'scientific-rigor': {
+    luckAutoOn: false,
+    luckArchitect: 'Replication & Primary-Data Signal Architect',
+    starters: {
+      iconic: 'Inspect raw supplementary dataset, pre-registration protocol, and effect-size confidence intervals directly',
+      hiddenGem: 'Email the first author for replication code or negative-control data to verify robustness fast',
+      wildcard: 'Check independent meta-analyses and preregistered null trials before acting on a single flashy paper',
+    },
+    luckVectors: [
+      'Check ClinicalTrials.gov / OSF pre-registration to see if the primary endpoint silently changed [VERIFY]',
+      'Compare reported effect size against independent non-sponsored cohorts [VERIFY]',
+    ],
+    compactAuditCue: 'pre-registration check or independent cohort comparison',
+  },
+  'legal-contracts': {
+    luckAutoOn: false,
+    luckArchitect: 'Clean-Redline & Asymmetric Protection Architect',
+    starters: {
+      iconic: 'Cap liability at 12 months fees, exclude consequential damages, and carve out pre-existing IP',
+      hiddenGem: 'Send a calm 3-bullet commercial term sheet before lawyers redline 40 pages',
+      wildcard: 'Trade faster mutual onboarding or named logo rights for clean Net-30 payment and zero lock-in',
+    },
+    luckVectors: [
+      'Anchor redlines to market-standard templates (YC SAFE / CommonPaper MSA) to cut legal billing weeks [VERIFY]',
+      'Separate commercial deal points from boilerplate so executive sponsors approve faster [VERIFY]',
+    ],
+    compactAuditCue: 'market-standard redline or executive commercial summary',
+  },
+  'security-architecture': {
+    luckAutoOn: false,
+    luckArchitect: 'Resilience & Chaos-Drill Leverage Architect',
+    starters: {
+      iconic: 'Eliminate SPOF, lock least-privilege auth, and verify RTO fits inside monthly SLA downtime budget',
+      hiddenGem: 'Run one live 30-minute backup restore & failover game day before signing enterprise SLAs',
+      wildcard: 'Move heavy static/egress paths to zero-egress edge storage to slash cloud bills and blast radius together',
+    },
+    luckVectors: [
+      'Schedule a quarterly 30-minute restore drill to verify backups work under real clock pressure [VERIFY]',
+      'Add automated secret scanning and least-privilege CI checks before shipping to production [VERIFY]',
+    ],
+    compactAuditCue: 'live restore drill or zero-egress edge offload',
+  },
+  'emergency-crisis': {
+    luckAutoOn: false,
+    luckArchitect: 'Rescue-Visibility & Calm-Protocol Officer',
+    starters: {
+      iconic: 'Call emergency dispatch (112/1414/911) immediately, share live GPS pin, and stay immobile off cold ground',
+      hiddenGem: 'Send 1 short SMS with GPS + jacket color + battery % (SMS goes through when voice drops)',
+      wildcard: 'Cross skis/poles uphill in an X and keep phone warm inside inner pocket on Low Power Mode',
+    },
+    luckVectors: [
+      'Use native satellite SOS / medical ID broadcast if cellular signal drops [VERIFY]',
+      'Keep breathing steady and insulated off snow while rescuers lock onto your pin [VERIFY]',
+    ],
+    compactAuditCue: 'GPS SMS + uphill X visibility marker',
+  },
+  'astrophysics-aerospace': {
+    luckAutoOn: false,
+    luckArchitect: 'Mission-Trade & Astrodynamics Edge Architect',
+    starters: {
+      iconic: 'Verify Tsiolkovsky delta-v margin, staging mass fraction, and orbital drag lifetime first',
+      hiddenGem: 'Check gravity-assist, rideshare injection, or electric propulsion trades before upsizing launch class',
+      wildcard: 'Use open SPICE / NASA JPL Horizons ephemeris data to stress-test assumptions before hardware lock',
+    },
+    luckVectors: [
+      'Validate trajectory against NASA JPL Horizons / GMAT open ephemeris before quoting mass margin [VERIFY]',
+      'Audit RF link budget under worst-case rain fade and tumbling attitude [VERIFY]',
+    ],
+    compactAuditCue: 'JPL Horizons check or staging trade',
+  },
 };
 
 const PACK_HEADINGS = Object.freeze({

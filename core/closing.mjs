@@ -102,6 +102,74 @@ export function buildSignatureClosing({
     };
   }
 
+  if (arena === 'emergency-crisis') {
+    return {
+      readyToSend:
+        'EMERGENCY: Injured and immobile in snow. Sharing my live GPS pin now. Battery is low, staying in place wearing [jacket color]. Please dispatch rescue immediately.',
+      wonBack: 'Every second counts. One clear GPS message gets rescue moving immediately.',
+      quietThought: 'Breathe slowly, stay insulated off the snow, and stay put. Help moves faster when your signal is clear.',
+    };
+  }
+
+  if (arena === 'astrophysics-aerospace') {
+    return {
+      readyToSend:
+        'Team, before freezing the mass budget, let us double-check our Tsiolkovsky delta-v margin, staging mass fraction, and drag lifetime against JPL Horizons.',
+      wonBack,
+      quietThought: 'Orbital mechanics never rounds up in your favor. Respecting the rocket equation early is how missions reach orbit.',
+    };
+  }
+
+  if (arena === 'physics-engineering' || arena === 'scientific-rigor') {
+    return {
+      readyToSend:
+        'Hi [Name], before we scale this experiment, can we verify the exact noise floor, boundary assumptions, and adjusted significance threshold on a small control run?',
+      wonBack,
+      quietThought:
+        'Nature cannot be negotiated with. Catching a flawed assumption on paper today saves months of dead-end lab work.',
+    };
+  }
+
+  if (arena === 'clinical-medicine') {
+    return {
+      readyToSend:
+        'Doctor, could we walk through the absolute risk reduction, NNT, and how my specific lab markers and current medications affect this option?',
+      wonBack,
+      quietThought:
+        'Walking into a clinic with two sharp questions turns anxiety into a real conversation with your doctor.',
+    };
+  }
+
+  if (arena === 'industrial-capex-qa') {
+    return {
+      readyToSend:
+        'Hi [Name], we like the machine specs. To move forward, please include written FAT/SAT/IQ/OQ pass criteria, a 5-year spares price cap, and a 48-hour local service SLA in the quote.',
+      wonBack,
+      quietThought:
+        'Good equipment pays for itself quietly for a decade. Locking service and validation upfront protects your entire plant floor.',
+    };
+  }
+
+  if (arena === 'legal-contracts') {
+    return {
+      readyToSend:
+        'Hi [Name], we are excited to get this signed. Our counsel asked for three standard cleanups: cap liability at 12 months fees, carve out pre-existing IP, and keep Net-30 payment terms.',
+      wonBack,
+      quietThought:
+        'Five calm minutes of redlining before signature protects years of work you have not even built yet.',
+    };
+  }
+
+  if (arena === 'security-architecture') {
+    return {
+      readyToSend:
+        'Team, before we lock this SLA externally, let us run one live restore drill and verify our actual RTO fits inside the monthly downtime budget.',
+      wonBack,
+      quietThought:
+        'The best incident is the one you caught on Tuesday afternoon instead of at 3 AM on Sunday.',
+    };
+  }
+
   if (arena === 'real-estate-residential' || arena === 'land-plots' || arena === 'real-estate-commercial') {
     return {
       readyToSend:

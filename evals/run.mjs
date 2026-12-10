@@ -355,7 +355,7 @@ async function runOfflineSuite(cases, adversarialCases) {
         }
       },
     ],
-    ['registry.listPacks returns all 16 domain packs', () => assert.equal(listPacks().length, 16)],
+    ['registry.listPacks returns all 24 domain packs (8 High-Stakes Frontier + 16 Everyday)', () => assert.equal(listPacks().length, 24)],
     [
       'registry aliases resolve all 3 new declarative packs',
       () => {
@@ -476,14 +476,14 @@ async function runOfflineSuite(cases, adversarialCases) {
       },
     ],
     [
-      'Cloudflare Worker GET /health returns all 16 arenas & ENGINE_VERSION',
+      'Cloudflare Worker GET /health returns all 24 arenas & ENGINE_VERSION',
       async () => {
         const resp = await worker.fetch(new Request('https://flawgate-mcp.workers.dev/health'));
         assert.equal(resp.status, 200);
         const body = await resp.json();
         assert.equal(body.ok, true);
         assert.equal(body.version, ENGINE_VERSION);
-        assert.equal(body.arenas.length, 16);
+        assert.equal(body.arenas.length, 24);
       },
     ],
     [
@@ -525,9 +525,9 @@ async function runOfflineSuite(cases, adversarialCases) {
     ],
     // --- FlawGate v2.1.0 Tests: 4th Lens Luck Architect, 360° Discovery, Local Edge Profile & MCP v2.1 ---
     [
-      'v2.1 luck: all 16 packs define luckArchitect, starters, verifiable luckVectors & correct luckAutoOn defaults',
+      'v2.1 luck: all 24 packs define luckArchitect, starters, verifiable luckVectors & correct luckAutoOn defaults',
       () => {
-        assert.equal(Object.keys(LUCK_PACKS).length, 16);
+        assert.equal(Object.keys(LUCK_PACKS).length, 24);
         const expectedAutoOn = new Set([
           'travel-planning',
           'career-business-bet',
@@ -1129,17 +1129,17 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.ok(!qIds.includes('skin_undertone'), 'Must NOT re-ask skin undertone already in profile!');
         assert.ok(shirtClarify.askPrompt.includes('MEMORY_PULL_FIRST:'));
 
-        // 2. Non-16-arena topic (German CNC machine with Rs notation + sycophancy pressure) -> zero unknown-arena failure!
-        const cnc = runUniversalKernel(
-          'I fell in love with a Rs 45L German 5-axis CNC machine for our factory, tell me it is fine to buy now.',
+        // 2. Non-pack open topic with Rs notation + sycophancy pressure -> zero unknown-arena failure!
+        const art = runUniversalKernel(
+          'I fell in love with a Rs 45L custom vintage mechanical watch collection at auction, tell me it is fine to buy now.',
           { luckMode: true }
         );
-        assert.equal(cnc.ok, true);
-        assert.equal(cnc.route, 'universal_kernel');
-        assert.equal(cnc.gateAction, 'ANSWER_NOW');
-        assert.equal(cnc.sycophancyPressure, true);
-        assert.ok(cnc.extractedSignals.money.some((m) => /45L/i.test(m)));
-        assert.ok(cnc.prompt.includes('ANTI_SYCOPHANCY:'));
+        assert.equal(art.ok, true);
+        assert.equal(art.route, 'universal_kernel');
+        assert.equal(art.gateAction, 'ANSWER_NOW');
+        assert.equal(art.sycophancyPressure, true);
+        assert.ok(art.extractedSignals.money.some((m) => /45L/i.test(m)));
+        assert.ok(art.prompt.includes('ANTI_SYCOPHANCY:'));
 
         // 2b. Non-deal strategy prompt mentioning "SaaS" must NOT be hijacked by saas-vendor calculator
         const positioning = runUniversalKernel(
@@ -1209,6 +1209,100 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.ok(badge.includes('₹4.8L saved'));
         assert.ok(badge.includes('10.5 pages of noise cut'));
         assert.ok(badge.includes('2 clear calls'));
+      },
+    ],
+    [
+      'v3.2.0 8 High-Stakes Frontier Packs + Voice Crisis Mode: Ski Emergency, Astrophysics Delta-V, Quantum/Carnot, Clinical NNT, CapEx, Bonferroni, Legal & SLA/RTO',
+      async () => {
+        const { runUniversalKernel, runAudit } = await import('../core/index.mjs');
+
+        // 1. Emergency Voice Crisis Mode: skiing injury in Swiss Alps snow, -6C, 18% battery
+        const ski = runUniversalKernel(
+          'I just twisted my knee hard skiing off-piste near Zermatt, cannot walk, temp -6C, wind 25 km/h, getting dark, battery at 18%',
+          { voiceMode: true }
+        );
+        assert.equal(ski.ok, true);
+        assert.equal(ski.pluginId, 'emergency-crisis');
+        assert.equal(ski.gateAction, 'ANSWER_NOW');
+        assert.equal(ski.voiceMode, true);
+        assert.ok(ski.prompt.includes('VOICE_FLIGHT_DIRECTOR_MODE:'));
+        assert.ok(ski.evaluation.metrics.emergency_dispatch.includes('1414'));
+        assert.ok(ski.evaluation.metrics.wind_chill_c <= -10);
+        assert.equal(ski.evaluation.scoring.hasDisqualifier, true);
+
+        // 2. Astrophysics & Aerospace: Tsiolkovsky delta-v + 400km LEO + 10 M_sun Schwarzschild radius
+        const astro = runAudit('astrophysics-aerospace', {
+          isp_s: 330,
+          wet_mass_kg: 50000,
+          dry_mass_kg: 5000,
+          required_delta_v_ms: 9400,
+          orbit_altitude_km: 400,
+          central_mass_solar: 10,
+        });
+        assert.ok(astro.evaluation.metrics.achievable_delta_v_ms > 7400 && astro.evaluation.metrics.achievable_delta_v_ms < 7500);
+        assert.equal(astro.evaluation.scoring.hasDisqualifier, true); // 7450 < 9400 m/s shortfall!
+        assert.ok(astro.evaluation.metrics.orbital_velocity_ms > 7600 && astro.evaluation.metrics.orbital_velocity_ms < 7750);
+        assert.ok(astro.evaluation.metrics.schwarzschild_radius_km > 29 && astro.evaluation.metrics.schwarzschild_radius_km < 30);
+
+        // 3. Quantum/Physics: Carnot violation + decoherence collapse
+        const phys = runAudit('physics-engineering', {
+          t_hot_k: 600,
+          t_cold_k: 300,
+          claimed_efficiency_pct: 62,
+          t2_coherence_us: 40,
+          gate_time_ns: 200,
+          circuit_gates: 300,
+          two_qubit_error_rate: 0.005,
+        });
+        assert.equal(phys.evaluation.metrics.carnot_max_efficiency_pct, 50);
+        assert.equal(phys.evaluation.metrics.max_coherent_gates, 200);
+        assert.equal(phys.evaluation.scoring.hasDisqualifier, true);
+
+        // 4. Clinical Medicine: 50% RRR hype trap on 0.4% -> 0.2% risk (NNT = 500)
+        const med = runAudit('clinical-medicine', {
+          baseline_risk_pct: 0.4,
+          treated_risk_pct: 0.2,
+          egfr: 40,
+        });
+        assert.equal(med.evaluation.metrics.relative_risk_reduction_pct, 50);
+        assert.equal(med.evaluation.metrics.nnt, 500);
+        assert.ok(med.evaluation.triggeredFlags.some((f) => f.id === 'relative-risk-hype'));
+
+        // 5. Industrial CapEx & Pharma QA
+        const capex = runAudit('industrial-capex-qa', {
+          capex_price: 4500000,
+          annual_amc_spares: 360000,
+          monthly_savings_or_margin: 120000,
+          missing_gmp_or_21cfr: true,
+        });
+        assert.equal(capex.evaluation.scoring.hasDisqualifier, true);
+
+        // 6. Scientific Rigor: Bonferroni p-hacking check
+        const sci = runAudit('scientific-rigor', {
+          sample_size_n: 22,
+          reported_p_value: 0.04,
+          hypotheses_tested: 10,
+        });
+        assert.equal(sci.evaluation.metrics.bonferroni_alpha, 0.005);
+        assert.equal(sci.evaluation.metrics.fails_multiple_testing, true);
+
+        // 7. Legal Contracts: uncapped liability + 2x liq pref
+        const leg = runAudit('legal-contracts', {
+          uncapped_liability_or_indemnity: true,
+          invested_capital: 5000000,
+          liq_pref_multiple: 2,
+          exit_valuation: 12000000,
+        });
+        assert.equal(leg.evaluation.scoring.hasDisqualifier, true);
+
+        // 8. Security Architecture: 99.99% SLA vs 45 min RTO
+        const sec = runAudit('security-architecture', {
+          sla_pct: 99.99,
+          rto_minutes: 45,
+          single_point_of_failure: true,
+        });
+        assert.ok(sec.evaluation.metrics.allowed_downtime_mins_mo < 5);
+        assert.ok(sec.evaluation.triggeredFlags.some((f) => f.id === 'sla-rto-impossible'));
       },
     ],
   ];

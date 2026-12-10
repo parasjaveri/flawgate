@@ -69,6 +69,23 @@ const ARENA_ALIASES = {
   'home-loan': 'home-loan-emi',
   mortgage: 'home-loan-emi',
   emi: 'home-loan-emi',
+  physics: 'physics-engineering',
+  quantum: 'physics-engineering',
+  medicine: 'clinical-medicine',
+  clinical: 'clinical-medicine',
+  capex: 'industrial-capex-qa',
+  pharma: 'industrial-capex-qa',
+  science: 'scientific-rigor',
+  statistics: 'scientific-rigor',
+  legal: 'legal-contracts',
+  security: 'security-architecture',
+  sre: 'security-architecture',
+  emergency: 'emergency-crisis',
+  sos: 'emergency-crisis',
+  rescue: 'emergency-crisis',
+  astrophysics: 'astrophysics-aerospace',
+  aerospace: 'astrophysics-aerospace',
+  orbital: 'astrophysics-aerospace',
 };
 
 /**
@@ -175,6 +192,46 @@ const ARENA_SIGNALS = {
     [/\b(?:industry\s+report|survey\s+data|funded\s+by\s+(?:the\s+)?(?:vendor|sponsor)|unverified\s+claims?|consensus)\b/i, 5],
     [/\b(?:blog\s+posts?|study\s+claims?|conflict\s+of\s+interest|due\s+diligence|citations?)\b/i, 3],
     [/\b(?:research|report|study|claim|evidence|sources?|filings?)\b/i, 1.5],
+  ],
+  'physics-engineering': [
+    [/\b(?:quantum|qubit|decoherence|t2\s+coherence|two[- ]?qubit|gate\s+time|circuit\s+depth|carnot|thermodynamic)\b/i, 6],
+    [/\b(?:factor\s+of\s+safety|ultimate\s+strength|applied\s+load|snr|noise\s+floor|cryogenic|kelvin)\b/i, 5],
+    [/\b(?:physics|efficiency|fidelity|damping|thermal\s+drift|entropy|energy\s+density)\b/i, 2.5],
+  ],
+  'clinical-medicine': [
+    [/\b(?:absolute\s+risk|relative\s+risk|number\s+needed\s+to\s+treat|nnt|egfr|drug\s+interaction|contraindication)\b/i, 6],
+    [/\b(?:chest\s+pain|shortness\s+of\s+breath|syncope|acute\s+red\s+flag|polypharmacy|renal\s+dosing|clinical\s+diagnosis)\b/i, 5.5],
+    [/\b(?:patient|clinical|medicine|dosage|treated\s+group|control\s+group|side\s+effects?)\b/i, 2.5],
+  ],
+  'industrial-capex-qa': [
+    [/\b(?:21\s+cfr\s+part\s+11|fat\/sat|iq\/oq|gmp\s+compliance|oee|unplanned\s+downtime|single[- ]?source\s+spares|capex\s+equipment)\b/i, 6],
+    [/\b(?:cnc\s+machine|5[- ]?axis|leak\s+detector|pharma\s+qa|annual\s+amc|factory\s+machine|industrial\s+capex)\b/i, 5.5],
+    [/\b(?:capex|amc|spares|calibration|manufacturing\s+line|plant\s+floor)\b/i, 3],
+  ],
+  'scientific-rigor': [
+    [/\b(?:bonferroni|p[- ]?hacking|p[- ]?value|sample\s+size|hypotheses\s+tested|pre[- ]?registered|statistical\s+power)\b/i, 6],
+    [/\b(?:confidence\s+interval|effect\s+size|clinical\s+trial\s+design|independent\s+replication|multiple\s+comparisons)\b/i, 5],
+    [/\b(?:preprint|meta[- ]?analysis|placebo|cohort|p\s*=\s*0\.\d+)\b/i, 3],
+  ],
+  'legal-contracts': [
+    [/\b(?:uncapped\s+liability|uncapped\s+indemnity|liability\s+cap|background\s+ip|ip\s+assignment|participating\s+preferred)\b/i, 6],
+    [/\b(?:liquidation\s+preference\s+multiple|term\s+sheet|non[- ]?compete|consequential\s+damages|indemnification)\b/i, 5.5],
+    [/\b(?:msa|redline|counsel|cap\s+table|net[- ]?(?:60|90))\b/i, 2.5],
+  ],
+  'security-architecture': [
+    [/\b(?:99\.9\d*%\s*sla|downtime\s+budget|rto|rpo|single\s+point\s+of\s+failure|spof|exposed\s+secrets?|restore\s+drill)\b/i, 6],
+    [/\b(?:cloud\s+egress|failover|multi[- ]?az|blast\s+radius|least[- ]?privilege|authz|public\s+db)\b/i, 5],
+    [/\b(?:sla|uptime|backup|outage|incident|cybersecurity|zero[- ]?trust)\b/i, 2.5],
+  ],
+  'emergency-crisis': [
+    [/\b(?:ski(?:ing)?\s+injury|injured\s+(?:skiing|in\s+snow|on\s+mountain)|mountain\s+rescue|rega|avalanche|hypothermia|stranded\s+in\s+snow)\b/i, 7],
+    [/\b(?:twisted\s+my\s+knee|broke\s+my\s+leg|severe\s+bleeding|cannot\s+walk|immobile|off[- ]?piste|frostbite|sos\s+help)\b/i, 6],
+    [/\b(?:emergency\s+help|call\s+(?:112|1414|911)|getting\s+dark|battery\s+(?:at\s+)?\d+%)\b/i, 3.5],
+  ],
+  'astrophysics-aerospace': [
+    [/\b(?:astrophysics|tsiolkovsky|rocket\s+equation|delta[- ]?v|specific\s+impulse|schwarzschild|escape\s+velocity|orbital\s+velocity)\b/i, 6.5],
+    [/\b(?:wet\s+mass|dry\s+mass|propellant\s+mass\s+fraction|leo\s+orbit|geo\s+orbit|black\s+hole|solar\s+masses?|spacecraft)\b/i, 5.5],
+    [/\b(?:isp|orbit|altitude\s+\d+\s*km|satellite|aerospace|launch\s+vehicle)\b/i, 3],
   ],
 };
 
@@ -1879,7 +1936,94 @@ function extractHomeLoanEmi(ctx) {
   );
 }
 
+function extractPhysicsEngineering(ctx) {
+  ctx.extractNumber('t2_coherence_us', [/\bt2(?:\s+coherence)?\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*(?:us|µs|microseconds?)/i], { suffixGroup: 0 });
+  ctx.extractNumber('gate_time_ns', [/\bgate\s+time\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*ns/i], { suffixGroup: 0 });
+  ctx.extractNumber('circuit_gates', [/\b(\d+)\s*(?:two[- ]?qubit\s+)?gates?\b/i, /\bdepth\s*(?:=|of|:)?\s*(\d+)/i], { suffixGroup: 0 });
+  ctx.extractNumber('two_qubit_error_rate', [/\berror\s+rate\s*(?:=|of|is|:)?\s*(0\.\d+)/i], { suffixGroup: 0 });
+  ctx.extractNumber('t_hot_k', [/\bt_?hot\s*(?:=|:)?\s*(\d+(?:\.\d+)?)\s*k?\b/i, /\bhot\s+(?:reservoir|side)\s*(?:at|of|:)?\s*(\d+(?:\.\d+)?)\s*k\b/i], { suffixGroup: 0 });
+  ctx.extractNumber('t_cold_k', [/\bt_?cold\s*(?:=|:)?\s*(\d+(?:\.\d+)?)\s*k?\b/i, /\bcold\s+(?:reservoir|side)\s*(?:at|of|:)?\s*(\d+(?:\.\d+)?)\s*k\b/i], { suffixGroup: 0 });
+  ctx.extractNumber('claimed_efficiency_pct', [/\b(\d+(?:\.\d+)?)\s*%\s*(?:thermal\s+)?efficiency\b/i, /\befficiency\s*(?:of|at|:)?\s*(\d+(?:\.\d+)?)\s*%/i], { suffixGroup: 0 });
+  ctx.extractNumber('snr_db', [/\bsnr\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*db\b/i], { suffixGroup: 0 });
+}
+
+function extractClinicalMedicine(ctx) {
+  ctx.extractNumber('baseline_risk_pct', [/\bbaseline\s+risk\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*%/i, /\bcontrol\s+risk\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*%/i], { suffixGroup: 0 });
+  ctx.extractNumber('treated_risk_pct', [/\btreated\s+risk\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*%/i, /\bto\s+(\d+(?:\.\d+)?)\s*%\s+treated/i], { suffixGroup: 0 });
+  ctx.extractNumber('egfr', [/\begfr\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)/i], { suffixGroup: 0 });
+  ctx.extractNumber('hba1c', [/\bhba1c\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*%?/i], { suffixGroup: 0 });
+  ctx.extractNumber('apob', [/\bapob\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)/i], { suffixGroup: 0 });
+  ctx.extractEnum('acute_red_flag_symptoms', [[/\b(chest\s+pain|shortness\s+of\s+breath|syncope|acute\s+red\s+flag)\b/i, true]]);
+  ctx.extractEnum('unverified_drug_interaction', [[/\b(unverified\s+drug\s+interaction|drug[- ]?drug\s+interaction)\b/i, true]], 'medium');
+}
+
+function extractIndustrialCapexQa(ctx) {
+  ctx.extractNumber('capex_price', [/(?:rs\.?\s*|[₹$€£]\s*)(\d+(?:[.,]\d+)?)\s*(cr|crore|lakh|lakhs|l|k|m)?/i]);
+  ctx.extractNumber('annual_amc_spares', [/\bamc(?:\s*(?:&|and)\s*spares)?\s*(?:of|is|:)?\s*(?:rs\.?\s*|[₹$€£]\s*)?(\d+(?:[.,]\d+)?)\s*(cr|crore|lakh|lakhs|l|k|m)?/i]);
+  ctx.extractNumber('monthly_savings_or_margin', [/\b(?:savings?|margin)\s*(?:of|is|:)?\s*(?:rs\.?\s*|[₹$€£]\s*)?(\d+(?:[.,]\d+)?)\s*(cr|crore|lakh|lakhs|l|k|m)?\s*(?:\/|\s*per\s*)mo/i]);
+  ctx.extractEnum('missing_gmp_or_21cfr', [[/\b(missing\s+(?:gmp|21\s*cfr)|no\s+21\s*cfr)\b/i, true]]);
+  ctx.extractEnum('missing_fat_sat_iq_oq', [[/\b(no\s+fat|missing\s+fat|no\s+iq\/oq)\b/i, true]]);
+  ctx.extractEnum('single_source_spares', [[/\bsingle[- ]?source\s+spares\b/i, true]]);
+}
+
+function extractScientificRigor(ctx) {
+  ctx.extractNumber('sample_size_n', [/\bn\s*=\s*(\d+)/i, /\bsample\s+size\s*(?:of|is|:)?\s*(\d+)/i], { suffixGroup: 0 });
+  ctx.extractNumber('reported_p_value', [/\bp\s*(?:=|<)\s*(0\.\d+)/i], { suffixGroup: 0 });
+  ctx.extractNumber('hypotheses_tested', [/\b(\d+)\s*(?:endpoints?|hypotheses|tests?)\s+tested\b/i], { suffixGroup: 0 });
+  ctx.extractEnum('industry_funded_conflict', [[/\b(industry[- ]?funded|sponsor\s+conflict|funded\s+by\s+the\s+manufacturer)\b/i, true]]);
+  ctx.extractEnum('not_preregistered', [[/\bnot\s+pre[- ]?registered\b/i, true]]);
+}
+
+function extractLegalContracts(ctx) {
+  ctx.extractNumber('contract_value', [/\bcontract\s+value\s*(?:of|is|:)?\s*(?:rs\.?\s*|[₹$€£]\s*)?(\d+(?:[.,]\d+)?)\s*(cr|crore|lakh|lakhs|l|k|m)?/i]);
+  ctx.extractNumber('liq_pref_multiple', [/\b(\d+(?:\.\d+)?)x\s*(?:participating\s+)?liq(?:uidation)?\s+pref/i], { suffixGroup: 0 });
+  ctx.extractNumber('payment_terms_days', [/\bnet[- ]?(\d{2,3})\b/i], { suffixGroup: 0 });
+  ctx.extractEnum('uncapped_liability_or_indemnity', [[/\buncapped\s+(?:liability|indemnity)\b/i, true]]);
+  ctx.extractEnum('broad_ip_assignment_trap', [[/\b(background\s+ip|broad\s+non[- ]?compete)\b/i, true]]);
+  ctx.extractEnum('participating_preferred', [[/\bparticipating\s+preferred\b/i, true]]);
+}
+
+function extractSecurityArchitecture(ctx) {
+  ctx.extractNumber('sla_pct', [/\b(99\.\d+)\s*%\s*(?:uptime|sla)?\b/i], { suffixGroup: 0 });
+  ctx.extractNumber('rto_minutes', [/\brto\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*(?:min|mins|minutes)\b/i], { suffixGroup: 0 });
+  ctx.extractNumber('monthly_egress_gb', [/\b(\d+(?:\.\d+)?)\s*gb\s*(?:\/|\s*per\s*)mo(?:nth)?\s*egress\b/i], { suffixGroup: 0 });
+  ctx.extractEnum('exposed_secrets_or_no_auth', [[/\b(exposed\s+secrets?|public\s+db|missing\s+authz|no\s+auth)\b/i, true]]);
+  ctx.extractEnum('single_point_of_failure', [[/\b(single\s+point\s+of\s+failure|spof)\b/i, true]]);
+  ctx.extractEnum('no_tested_backup_restore', [[/\b(untested\s+backups?|never\s+restore[- ]?tested)\b/i, true]]);
+}
+
+function extractEmergencyCrisis(ctx) {
+  ctx.extractNumber('temp_c', [/(-?\d+(?:\.\d+)?)\s*°?\s*c\b/i, /\btemp(?:erature)?\s*(?:is|of|:)?\s*(-?\d+(?:\.\d+)?)/i], { suffixGroup: 0, min: -60, max: 50 });
+  ctx.extractNumber('wind_kmh', [/\bwind\s*(?:is|of|at|:)?\s*(\d+(?:\.\d+)?)\s*km\/?h/i], { suffixGroup: 0, min: 0, max: 250 });
+  ctx.extractNumber('phone_battery_pct', [/\bbattery\s*(?:is|at|of|:)?\s*(\d{1,3})\s*%/i], { suffixGroup: 0, min: 0, max: 100 });
+  ctx.extractEnum('immobile_or_trauma', [[/\b(twisted\s+(?:my\s+)?knee|broke\s+(?:my\s+)?leg|fracture|cannot\s+walk|immobile|ski(?:ing)?\s+injury|severe\s+bleeding|head\s+injury)\b/i, true]]);
+  ctx.extractEnum('wet_or_nightfall', [[/\b(wet|getting\s+dark|nightfall|darkness|snowstorm|blizzard)\b/i, true]]);
+  ctx.extractEnum('alone', [[/\b(alone|solo|by\s+myself)\b/i, true]]);
+  ctx.extractEnum('region', [
+    [/\b(zermatt|swiss|switzerland|st\.?\s*moritz|verbier|alps)\b/i, 'swiss-alps'],
+    [/\b(us|usa|colorado|utah|canada|whistler)\b/i, 'us'],
+    [/\b(india|gulmarg|manali|ladakh|himachal)\b/i, 'india'],
+  ]);
+}
+
+function extractAstrophysicsAerospace(ctx) {
+  ctx.extractNumber('isp_s', [/\bisp\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*s?\b/i], { suffixGroup: 0 });
+  ctx.extractNumber('wet_mass_kg', [/\bwet\s+mass\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*(?:kg|t)?/i], { suffixGroup: 0 });
+  ctx.extractNumber('dry_mass_kg', [/\bdry\s+mass\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*(?:kg|t)?/i], { suffixGroup: 0 });
+  ctx.extractNumber('required_delta_v_ms', [/\b(?:required|need(?:ed)?)\s+delta[- ]?v\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*m\/s/i], { suffixGroup: 0 });
+  ctx.extractNumber('orbit_altitude_km', [/\b(\d+(?:\.\d+)?)\s*km\s*(?:leo|earth)?\s*orbit\b/i, /\baltitude\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*km/i], { suffixGroup: 0 });
+  ctx.extractNumber('central_mass_solar', [/\b(\d+(?:\.\d+)?)\s*(?:solar\s+masses?|m_?sun)\b/i], { suffixGroup: 0 });
+}
+
 const ARENA_EXTRACTORS = {
+  'emergency-crisis': extractEmergencyCrisis,
+  'astrophysics-aerospace': extractAstrophysicsAerospace,
+  'physics-engineering': extractPhysicsEngineering,
+  'clinical-medicine': extractClinicalMedicine,
+  'industrial-capex-qa': extractIndustrialCapexQa,
+  'scientific-rigor': extractScientificRigor,
+  'legal-contracts': extractLegalContracts,
+  'security-architecture': extractSecurityArchitecture,
   'real-estate-residential': extractRealEstateResidential,
   'saas-vendor': extractSaasVendor,
   'mens-shopping': extractMensShopping,

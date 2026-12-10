@@ -19,6 +19,7 @@ import { negotiationWarRoomPack } from './packs/negotiation-war-room.mjs';
 import { healthFitnessPack } from './packs/health-fitness.mjs';
 import { careerBusinessBetPack } from './packs/career-business-bet.mjs';
 import { deepResearchPack } from './packs/deep-research.mjs';
+import { FRONTIER_PACKS } from './packs/frontier-packs.mjs';
 import {
   jobOfferEquityPack,
   llmApiCostPack,
@@ -26,6 +27,9 @@ import {
 } from './packs/declarative/index.mjs';
 
 const RAW_PACKS = [
+  // Tier 1: High-Stakes Frontier Packs (8)
+  ...FRONTIER_PACKS,
+  // Tier 2: Everyday, Work & Money Packs (16)
   saasVendorPack,
   jobOfferEquityPack,
   llmApiCostPack,
@@ -143,6 +147,35 @@ export function getPack(idOrAlias) {
     emi: 'home-loan-emi',
     'housing-loan': 'home-loan-emi',
     loan: 'home-loan-emi',
+    physics: 'physics-engineering',
+    quantum: 'physics-engineering',
+    engineering: 'physics-engineering',
+    medicine: 'clinical-medicine',
+    clinical: 'clinical-medicine',
+    medical: 'clinical-medicine',
+    capex: 'industrial-capex-qa',
+    manufacturing: 'industrial-capex-qa',
+    pharma: 'industrial-capex-qa',
+    cnc: 'industrial-capex-qa',
+    science: 'scientific-rigor',
+    statistics: 'scientific-rigor',
+    trial: 'scientific-rigor',
+    legal: 'legal-contracts',
+    contract: 'legal-contracts',
+    msa: 'legal-contracts',
+    security: 'security-architecture',
+    sre: 'security-architecture',
+    cloud: 'security-architecture',
+    emergency: 'emergency-crisis',
+    sos: 'emergency-crisis',
+    crisis: 'emergency-crisis',
+    rescue: 'emergency-crisis',
+    ski: 'emergency-crisis',
+    astrophysics: 'astrophysics-aerospace',
+    astro: 'astrophysics-aerospace',
+    aerospace: 'astrophysics-aerospace',
+    orbital: 'astrophysics-aerospace',
+    space: 'astrophysics-aerospace',
   };
   const resolved = aliases[key];
   return resolved ? PACK_MAP.get(resolved) || null : null;

@@ -1,13 +1,13 @@
 ---
 name: flawgate
 description: |
-  FlawGate v3.1.0 — Stop AI from guessing, flattering, and rambling. Universal First-Principles Pre-LLM Kernel, Memory-Diff ASK_FIRST Clarity Gate, Density-Only Bloat-Cutter, 3-Line Signature Ending & 16 Precision Math Plugins by Paras Javeri (parasjaveri.github.io/flawgate).
+  FlawGate v3.2.0 — Stop AI from guessing, flattering, and rambling. Universal First-Principles Pre-LLM Kernel, 6 High-Stakes Frontier Packs (Quantum/Physics, Clinical Medicine, Industrial CapEx/QA, Scientific Rigor, Legal, Security) + 16 Everyday Packs, Memory-Diff ASK_FIRST Clarity Gate, Density-Only Bloat-Cutter & 3-Line Signature Ending by Paras Javeri (parasjaveri.github.io/flawgate).
   MANDATORY: Run BEFORE answering ANY high-stakes decision, purchase, strategy query, or document draft (URS, proposal, memo, email, plan, deal, equipment buy, hiring, travel, wardrobe, real estate, loans, investments).
   Works on 100% of topics via `universal_gate` / `clarify_brief` (zero dead ends): pulls known context from local profile + chat memory first, asks ONLY the 2-4 missing decision-flipping variables via native multiple-choice UI (`ask_question`) in 1 turn, snaps in exact Precision Math Plugins when applicable, blocks emotional sycophancy universally, enforces dense poised prose (`--no-cap` when depth is needed), and closes with the 3-Line Signature Ending (Ready to Send, Won Back, One Quiet Thought).
   DO NOT trigger for trivial coding syntax lookups or creative fiction.
 ---
 
-# FlawGate v3.1.0: Stop AI from Guessing, Flattering, and Rambling
+# FlawGate v3.2.0: Stop AI from Guessing, Flattering, and Rambling
 
 Works on **any** human or engineering question with zero hardcoded ceiling:
 
