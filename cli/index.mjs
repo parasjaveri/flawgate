@@ -66,6 +66,7 @@ const BOOLEAN_FLAGS = new Set([
   'dry_run',
   'no_repair',
   'assume',
+  'voice',
 ]);
 
 function getProfilePath() {
@@ -748,6 +749,7 @@ async function main() {
       tier: flags.tier === 'small' ? 'small' : 'frontier',
       luckMode: resolveLuckFlag(flags),
       noCap: flags.no_cap ? true : undefined,
+      voiceMode: flags.voice ? true : undefined,
       assumeAndRun: Boolean(flags.assume),
       userProfile,
       lessonsStore,

@@ -562,6 +562,7 @@ export default {
         docType: typeof body.doc_type === 'string' ? body.doc_type : undefined,
         assumeAndRun: Boolean(body.assume_and_run),
         noCap: typeof body.no_cap === 'boolean' ? body.no_cap : undefined,
+        voiceMode: typeof body.voice_mode === 'boolean' ? body.voice_mode : undefined,
         luckMode: typeof body.luck_mode === 'boolean' ? body.luck_mode : undefined,
         userProfile: body.user_profile && typeof body.user_profile === 'object' ? body.user_profile : undefined,
       });

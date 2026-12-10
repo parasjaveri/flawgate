@@ -1216,19 +1216,29 @@ async function runOfflineSuite(cases, adversarialCases) {
       async () => {
         const { runUniversalKernel, runAudit } = await import('../core/index.mjs');
 
-        // 1. Emergency Voice Crisis Mode: skiing injury in Swiss Alps snow, -6C, 18% battery
+        // 1. Emergency Voice Crisis Mode (auto-enabled even WITHOUT explicit voiceMode flag!)
         const ski = runUniversalKernel(
-          'I just twisted my knee hard skiing off-piste near Zermatt, cannot walk, temp -6C, wind 25 km/h, getting dark, battery at 18%',
-          { voiceMode: true }
+          'I just twisted my knee hard skiing off-piste near Zermatt, cannot walk, temp -6C, wind 25 km/h, getting dark, battery at 18%'
         );
         assert.equal(ski.ok, true);
         assert.equal(ski.pluginId, 'emergency-crisis');
         assert.equal(ski.gateAction, 'ANSWER_NOW');
         assert.equal(ski.voiceMode, true);
+        assert.equal(ski.voiceProfile, 'crisis');
         assert.ok(ski.prompt.includes('VOICE_FLIGHT_DIRECTOR_MODE:'));
         assert.ok(ski.evaluation.metrics.emergency_dispatch.includes('1414'));
         assert.ok(ski.evaluation.metrics.wind_chill_c <= -10);
         assert.equal(ski.evaluation.scoring.hasDisqualifier, true);
+
+        // 1b. Normal Voice Conversation Mode (everyday/strategy spoken cadence, zero markdown tables/bullets)
+        const normalVoice = runUniversalKernel(
+          'Should I buy a linen shirt or cotton oxford for a warm evening dinner?',
+          { voiceMode: true, assumeAndRun: true }
+        );
+        assert.equal(normalVoice.ok, true);
+        assert.equal(normalVoice.voiceMode, true);
+        assert.equal(normalVoice.voiceProfile, 'conversation');
+        assert.ok(normalVoice.prompt.includes('VOICE_CONVERSATION_MODE:'));
 
         // 2. Astrophysics & Aerospace: Tsiolkovsky delta-v + 400km LEO + 10 M_sun Schwarzschild radius
         const astro = runAudit('astrophysics-aerospace', {

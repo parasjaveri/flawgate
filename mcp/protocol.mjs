@@ -330,6 +330,10 @@ const TOOLS = [
           type: 'boolean',
           description: 'Density-Only Mode: allow deep exhaustive length with zero fluff or padding.',
         },
+        voice_mode: {
+          type: 'boolean',
+          description: 'Enable spoken Voice Mode (breath-paced natural speech for normal voice conversations, or <=12w Flight-Director commands for emergencies; zero markdown tables/bullets).',
+        },
         luck_mode: {
           type: 'boolean',
           description: 'Include 4th Lens asymmetric upside / luck moves (default true unless sycophancy pressure detected).',
@@ -578,6 +582,7 @@ export function handleMcpMessage(msg) {
         const result = runUniversalKernel(args.query, {
           assumeAndRun: Boolean(args.assume_and_run),
           noCap: typeof args.no_cap === 'boolean' ? args.no_cap : undefined,
+          voiceMode: typeof args.voice_mode === 'boolean' ? args.voice_mode : undefined,
           luckMode: typeof args.luck_mode === 'boolean' ? args.luck_mode : undefined,
           userProfile: args.user_profile && typeof args.user_profile === 'object' ? args.user_profile : undefined,
         });

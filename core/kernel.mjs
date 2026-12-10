@@ -79,14 +79,15 @@ export function runUniversalKernel(rawText, options = {}) {
   const universalNums = extractUniversalNumbers(workingText);
   const profileLine = formatUserProfileLine(options.userProfile);
   const luckEnabled = options.luckMode !== false && !sycophancyPressure;
-  const voiceMode =
+  const explicitVoiceTrigger =
     options.voiceMode === true ||
-    /\b(voice\s+mode|hands[- ]?free|speak\s+(?:short|aloud)|driving|ski(?:ing)?\s+injury|mountain\s+rescue|emergency\s+help|stranded)\b/i.test(
+    /\b(voice\s+mode|hands[- ]?free|speak\s+(?:short|aloud)|read\s+aloud|on\s+voice|driving|talking\s+on\s+watch|apple\s+watch)\b/i.test(
       workingText
     );
-  const voiceRule = voiceMode
-    ? 'VOICE_FLIGHT_DIRECTOR_MODE: Spoken audio cadence ONLY. Zero markdown tables, zero visual bullets, zero empathy rambling. Lead with Action #1 in the first 3 seconds, <=12 words per sentence, max 4 spoken steps.'
-    : null;
+  const VOICE_CONVERSATION_RULE =
+    'VOICE_CONVERSATION_MODE: Natural spoken audio cadence ONLY. Zero markdown tables, zero bullet walls, zero URLs, zero chatbot preambles. Keep sentences <=15 words, breath-paced, max 3-4 crisp spoken beats, and ask at most 1 short spoken follow-up if genuinely needed.';
+  const VOICE_CRISIS_RULE =
+    'VOICE_FLIGHT_DIRECTOR_MODE: Emergency spoken audio cadence ONLY. Zero markdown tables, zero visual bullets, zero empathy rambling. Lead with Action #1 in the first 3 seconds, <=12 words per sentence, max 4 spoken steps.';
 
   // 3. Check Deliverable Output Gate first when user explicitly asks to draft a document
   const wantsDeliverable = options.route === 'output_gate' || DRAFTING_INTENT_RE.test(workingText);
@@ -168,8 +169,15 @@ export function runUniversalKernel(rawText, options = {}) {
         sycophancyPressure,
       });
 
+      const isCrisis = matchedPack.id === 'emergency-crisis';
+      const activeVoiceMode = explicitVoiceTrigger || isCrisis;
+      const activeVoiceRule = isCrisis
+        ? VOICE_CRISIS_RULE
+        : explicitVoiceTrigger
+          ? VOICE_CONVERSATION_RULE
+          : null;
       const basePrompt = shouldAskFirst ? clarity.askPrompt : contract.prompt;
-      const activePrompt = voiceRule && !shouldAskFirst ? `${voiceRule}\n${basePrompt}` : basePrompt;
+      const activePrompt = activeVoiceRule ? `${activeVoiceRule}\n${basePrompt}` : basePrompt;
       return {
         ok: true,
         engineVersion: ENGINE_VERSION,
@@ -177,7 +185,8 @@ export function runUniversalKernel(rawText, options = {}) {
         pluginId: matchedPack.id,
         pluginName: matchedPack.name,
         gateAction: shouldAskFirst ? 'ASK_FIRST' : 'ANSWER_NOW',
-        voiceMode,
+        voiceMode: activeVoiceMode,
+        voiceProfile: isCrisis ? 'crisis' : activeVoiceMode ? 'conversation' : 'text',
         sycophancyPressure,
         pressureSignals,
         luckActive: contract.luckActive,
@@ -211,7 +220,7 @@ export function runUniversalKernel(rawText, options = {}) {
 
   const universalPromptLines = [
     `SYSTEM: FlawGate v${ENGINE_VERSION} Universal First-Principles Kernel. Code checks the facts and caps the bloat. AI does the thinking.`,
-    voiceRule,
+    explicitVoiceTrigger ? VOICE_CONVERSATION_RULE : null,
     `INVARIANTS: Zero chatbot preamble, zero corporate fluff, zero em-dash spam, <=18w avg sentences, zero internal tags ("RED -2", "[VERIFY]"). ${noCap ? 'Mode=DENSITY_ONLY (no arbitrary word cap; every sentence must earn its ink).' : 'Target <=320w crisp high-density prose.'}`,
     sycophancyPressure
       ? 'ANTI_SYCOPHANCY: Emotional validation pressure detected. Refuse flattery, run a real pre-mortem inversion, and steelman the walk-away counter-case before approving.'
@@ -228,7 +237,8 @@ export function runUniversalKernel(rawText, options = {}) {
   ].filter(Boolean);
 
   const universalPrompt = universalPromptLines.join('\n');
-  const activePrompt = shouldAskFirst ? clarity.askPrompt : universalPrompt;
+  const rawActive = shouldAskFirst ? clarity.askPrompt : universalPrompt;
+  const activePrompt = explicitVoiceTrigger && shouldAskFirst ? `${VOICE_CONVERSATION_RULE}\n${rawActive}` : rawActive;
 
   const signatureClosing = buildSignatureClosing({
     arena: 'universal',
@@ -242,6 +252,8 @@ export function runUniversalKernel(rawText, options = {}) {
     route: 'universal_kernel',
     pluginId: null,
     gateAction: shouldAskFirst ? 'ASK_FIRST' : 'ANSWER_NOW',
+    voiceMode: explicitVoiceTrigger,
+    voiceProfile: explicitVoiceTrigger ? 'conversation' : 'text',
     noCap,
     sycophancyPressure,
     pressureSignals,
