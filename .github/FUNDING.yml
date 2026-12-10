@@ -1,7 +1,2 @@
 # Enables the GitHub Sponsor button on github.com/parasjaveri/flawgate
-# Activate under Settings -> Features -> Sponsorships
-github: parasjaveri
-# Optional alternatives (uncomment any you use):
-# buy_me_a_coffee: parasjaveri
-# ko_fi: parasjaveri
-# custom: ['https://paypal.me/parasjaveri']
+custom: ['https://www.paypal.me/PJaveri']
