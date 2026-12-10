@@ -21,8 +21,8 @@
       --surface-2: #EFE8DA;
       --ink: #231E18;
       --ink-2: #4A4238;
-      --muted: #695F52;
-      --faint: #766B5D;
+      --muted: #5E5448;
+      --faint: #5E5448;
       --line: #E4DCCD;
       --line-strong: #CFC3AE;
       --bronze: #7A5026;
@@ -163,10 +163,11 @@
 
     .brand-ver {
       font-size: 12.5px;
-      font-weight: 500;
-      color: var(--faint);
+      font-weight: 600;
+      color: var(--ink-2);
       background: var(--surface-2);
-      padding: 2px 8px;
+      border: 1px solid var(--line);
+      padding: 2px 9px;
       border-radius: 999px;
     }
 
@@ -961,12 +962,20 @@
 
     @media (max-width: 640px) {
       .wrap { padding-inline: 16px; }
+      .brand-mark { font-size: 17px; }
       .brand-ver { display: none; }
       .header-inner { flex-wrap: nowrap; gap: 10px; min-height: 54px; }
-      .header-inner nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+      .header-inner nav {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+      }
       .header-inner nav::-webkit-scrollbar { display: none; }
-      .nav-list { flex-wrap: nowrap; gap: 2px; }
-      .nav-list a { padding: 6px 8px; font-size: 13px; white-space: nowrap; }
+      .nav-list { flex-wrap: nowrap; gap: 2px; padding-inline-end: 28px; }
+      .nav-list a { padding: 6px 8px; font-size: 12.5px; white-space: nowrap; }
       .hero { padding: 48px 0 36px; }
       .section { padding: 54px 0; scroll-margin-top: 64px; }
       .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
