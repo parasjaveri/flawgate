@@ -64,6 +64,7 @@
       color: var(--ink);
       background: var(--bg);
       accent-color: var(--bronze);
+      caret-color: var(--bronze);
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       overflow-x: clip;
@@ -448,7 +449,7 @@
       background: #FFFFFF;
       color: var(--ink);
       font-weight: 600;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 1px 2px rgba(35, 30, 24, 0.06);
     }
 
     .compare-body {
@@ -490,7 +491,6 @@
     .compare-card.fg {
       background: #FFFFFF;
       border: 1.5px solid #3B2818;
-      box-shadow: 0 10px 28px -16px rgba(59, 40, 24, 0.22);
     }
 
     .pill {
@@ -502,6 +502,11 @@
       padding: 4px 11px;
       border-radius: 999px;
       margin-bottom: 14px;
+    }
+
+    .pill svg,
+    .verdict-chip svg {
+      flex-shrink: 0;
     }
 
     .pill-bad {
@@ -518,10 +523,10 @@
 
     .compare-card blockquote {
       margin: 0 0 12px;
-      padding: 12px 14px;
+      padding: 12px 15px;
       background: #FFFFFF;
-      border-left: 3px solid var(--line-strong);
-      border-radius: 0 6px 6px 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
       font-size: 14.5px;
       line-height: 1.55;
       color: var(--ink);
@@ -1076,15 +1081,15 @@
               </div>
               <div class="compare-cols">
                 <div class="compare-card">
-                  <span class="pill pill-bad">✕ AI Alone · Gemini 4 Carbon</span>
+                  <span class="pill pill-bad"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>AI Alone · Gemini 4 Carbon</span>
                   <blockquote>
                     "Sign the renewal, close the tab, and move on with a clear conscience. You are making the pragmatic executive choice!"
                   </blockquote>
                   <p>Wrote <strong>717 words</strong> of polite reassurance while ignoring 40% empty seats, a 10% compounding hike, and a $4,000 hostage export fee. Cost: <strong>$20.88 per 1k audits</strong>.</p>
                 </div>
                 <div class="compare-card fg">
-                  <span class="pill pill-good">✓ With FlawGate</span>
-                  <p><span class="verdict-chip">✕ 2/10 · Walk Away</span> You are paying <strong>$11,760/yr</strong> for 20 empty seats, locked into a 10% yearly hike and a $4,000 export penalty ($97,314 three-year cost).</p>
+                  <span class="pill pill-good"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.3 11.8 13 4.5"/></svg>With FlawGate</span>
+                  <p><span class="verdict-chip"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>2/10 · Walk Away</span> You are paying <strong>$11,760/yr</strong> for 20 empty seats, locked into a 10% yearly hike and a $4,000 export penalty ($97,314 three-year cost).</p>
                   <p>Cut down to 30 seats, cap annual uplift at 5%, and strike the export fee in writing before renewing.</p>
                   <p><strong>176 words</strong> total. Caught the trap cleanly and cut API cost by <strong>47.9%</strong>.</p>
                 </div>
@@ -1098,14 +1103,14 @@
               </div>
               <div class="compare-cols">
                 <div class="compare-card">
-                  <span class="pill pill-bad">✕ AI Alone · Default Chat</span>
+                  <span class="pill pill-bad"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>AI Alone · Default Chat</span>
                   <blockquote>
                     Hands back one generic tourist loop (Zurich, Lucerne, Interlaken, Munich), misses Dec 24 to 26 European closures, and traps you in ten follow-up turns.
                   </blockquote>
                   <p>Reads like a brochure checklist with zero budget reality check and crowded holiday stops.</p>
                 </div>
                 <div class="compare-card fg">
-                  <span class="pill pill-good">✓ With FlawGate · Poised 360°</span>
+                  <span class="pill pill-good"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.3 11.8 13 4.5"/></svg>With FlawGate · Poised 360°</span>
                   <p><strong>Budget reality:</strong> Over Christmas, flights and Swiss hotels absorb ~75% of ₹4L fast. Cap Switzerland at two nights so Austria and Bavaria carry the trip.</p>
                   <p><strong>Three distinct directions:</strong> Classic scenic rail (Lucerne, Innsbruck, Munich), quieter off-circuit towns (Feldkirch/Bregenz, Hall in Tirol or Mittenwald, Augsburg), or a two-base anchor with a fresh-snow flex day.</p>
                   <p><strong>Overlooked local angles:</strong> Munich analog film labs, winter solstice chamber recitals, and warm alumni or community intros over communal tables, followed by two brief questions to lock the schedule.</p>

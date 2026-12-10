@@ -81,7 +81,7 @@ const TOOLS = [
   {
     name: 'list_arenas',
     description:
-      'Discover all 16 FlawGate v2.1.0 decision-audit arenas (SaaS/vendor, startup job offer & equity, LLM API cost, negotiation, career bets, deep research, residential/land/commercial real estate, home loan EMI, investing, shopping, travel, gadgets, cars, health) including 4th Lens Luck Architect defaults. Pass an optional query to filter.',
+      `Discover all 16 FlawGate v${ENGINE_VERSION} decision-audit arenas (SaaS/vendor, startup job offer & equity, LLM API cost, negotiation, career bets, deep research, residential/land/commercial real estate, home loan EMI, investing, shopping, travel, gadgets, cars, health) including 4th Lens Luck Architect defaults. Pass an optional query to filter.`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -96,7 +96,7 @@ const TOOLS = [
   {
     name: 'calculate_deal_math',
     description:
-      'Run FlawGate v2.1.0 deterministic pre-LLM calculators and hard red-flag thresholds on partial or complete numbers across all 16 arenas. Returns exact locked math, triggered penalties, score cap, and missing critical inputs without failing on partial data.',
+      `Run FlawGate v${ENGINE_VERSION} deterministic pre-LLM calculators and hard red-flag thresholds on partial or complete numbers across all 16 arenas. Returns exact locked math, triggered penalties, score cap, and missing critical inputs without failing on partial data.`,
     inputSchema: {
       type: 'object',
       required: ['arena'],
@@ -117,7 +117,7 @@ const TOOLS = [
   {
     name: 'run_audit_rubric',
     description:
-      'Execute deterministic math + red-flag scoring AND compile a Smart 2-Path FlawGate v2.1.0 contract: Path A (<=250w Compute->Attack->Verdict + optional 4th Lens Luck Surface) or Path B (<=320w 4-Lens 360° Discovery Architect with 3 contrasting starters, verifiable [VERIFY] Luck Surface Area, and Fork Questions).',
+      `Execute deterministic math + red-flag scoring AND compile a Silent 3-Path FlawGate v${ENGINE_VERSION} poised-delivery contract: audit (<=250w concise verdict + key numbers), discovery_360 (<=320w 4-Lens discovery with 3 contrasting starters, anti-cliche serendipity, and 2-3 brief questions), or execute_plan (<=380w hour-by-hour day plan).`,
     inputSchema: {
       type: 'object',
       required: ['arena'],
@@ -166,7 +166,7 @@ const TOOLS = [
   {
     name: 'audit_raw_text',
     description:
-      'Zero-LLM raw-text audit & 360° Discovery across all 16 FlawGate v2.1.0 arenas: paste raw messy WhatsApp/email/offer text or an open-ended planning request directly. Auto-detects arena, extracts anchored figures with provenance, detects sycophancy & discovery intent, runs deterministic calculators, and compiles Path A (<=250w audit) or Path B (<=320w 4-Lens 360° Discovery).',
+      `Zero-LLM raw-text audit & Poised 360° Discovery across all 16 FlawGate v${ENGINE_VERSION} arenas: paste raw messy WhatsApp/email/offer text or an open-ended planning request directly. Auto-detects arena, extracts anchored figures with provenance, detects sycophancy & planning intent, runs deterministic calculators silently, and compiles audit (<=250w), discovery_360 (<=320w), or execute_plan (<=380w).`,
     inputSchema: {
       type: 'object',
       required: ['raw_text'],
