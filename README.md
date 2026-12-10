@@ -94,6 +94,20 @@ Tested across 31 real money & engineering deals (`evals/cases.json`: 23 audits a
 
 *\*`gemini-4-carbon (high)` completed all 23/23 math cases and 7/8 adversarial traps (60 live calls) before the `$5` prepaid AI Studio credit cap hit HTTP 402 on case 31; recovered verbatim from live stdout, with pure-math sub-slice & token cost left `N/A` rather than estimated. Official Google AI Studio pricing per 1M in/out tokens: Flash-Lite `$0.30/$2.50`, Hydrogen `$1.50/$7.50`, Neon `$3.00/$15.00`, Carbon `$4.00/$20.00`. Flash-Lite + FlawGate (`$1.07/1k`) outperformed text-only flagship Carbon (`$20.88/1k`) at **19.5× lower cost**.*
 
+### Live 10-Document Output-Gate Benchmark (`gemini-3.5-flash-lite`, 20 Live Calls)
+
+Reproducible via `npm run eval:gate` (`evals/output-gate-cases.json` → saved verbatim in `evals/results-output-gate-gemini_3_5_flash_lite.json`): tests 10 real deliverables (pharma URS, industrial RFQ, B2B SaaS proposal, consulting SOW, exec Go/No-Go memo, incident post-mortem, 2 high-stakes emails, Alps itinerary, 30-day launch plan) with raw prompts vs. `<2ms` `compileOutputGate()`.
+
+| Metric (`gemini-3.5-flash-lite`, 10 Deliverables) | AI Alone (Raw Prompt) | With FlawGate Output Gate (`<2ms`) | Delta |
+| :--- | :---: | :---: | :---: |
+| **Average Document Length** | `838.8w` | **`527.3w`** | **`-37.1%` words** |
+| **Page / Word Ceiling Compliance** | `5/10` (`50%`) | **`9/10` (`90%`)** *(1 miss: `824w` vs `800w`)* | **`+40 pts`** |
+| **Deterministic Signal Score (`0–10`)** | `8.48 / 10` (`3 TIGHTEN`) | **`9.10 / 10` (`10/10 SHIP_IT`)** | **`+0.62`** |
+| **Corporate Filler Hits** | `3` | **`0`** | **`-100%`** |
+| **API Spend / 1k Deliverables** | `$3.66` | **`$2.64`** | **`-27.9%` cost** |
+
+Standout reductions: Incident Post-Mortem `876w → 387w` (`7.0 → 10.0/10`, `-51.6%` cost), Vendor Escalation Email `251w → 106w` (`-57.8%` words), B2B Proposal `1,096w → 586w` (`-46.5%` words), 10-Day Alps Plan `1,194w → 682w` (`6.2 → 8.2/10`).
+
 ### Limitations & Threats to Validity
 1. **Diagnostic suite size (`n = 31`):** 23 deal audits + 8 bad-deal traps form a reproducible diagnostic suite, not a large-scale academic benchmark.
 2. **Evaluation configuration:** Gemini 4 runs were text-only without Python Code Execution. Server-side code execution would improve raw arithmetic, though not emotional sycophancy or unstated domain disqualifiers.
@@ -115,7 +129,7 @@ Tested across 31 real money & engineering deals (`evals/cases.json`: 23 audits a
 
 ---
 
-## All 16 Decision Arenas (`v2.1.4`)
+## All 16 Decision Arenas (`v2.2.1`)
 
 | Pack ID | Format | Category | Pre-LLM Deterministic Math | Hard Red-Flag / Disqualifier Gates |
 | :--- | :---: | :--- | :--- | :--- |
