@@ -89,3 +89,25 @@ Action: $ [1-line copyable install command] + 2 crisp links (Product / Writing)
 - [ ] **One real empirical receipt** (not a vague claim) visible above the fold?
 - [ ] **Custom `1200x630` OG social card uploaded** on GitHub Settings & website (never showing default `0 Stars` card)?
 - [ ] **Average sentence <=18 words**, zero em-dash spam, zero chatbot preambles?
+
+---
+
+## 6. The X Viral Slash-Command Playbook (Observed from 782K–18.9M View Posts)
+
+Distilled from live analysis of `@tivollem` (782K–5.4M), `@Remotion` (18.9M), `@ericzakariasson` (1.2M), `@mirku21` (866K), and `@dani_avila7` (237K):
+
+1. **Stay under 25–45 words total in Post 1 (NEVER trigger `"Show more"`):**
+   - Short 3–4 line posts with blank lines between every line outperform 140-word launch essays by 10x.
+2. **NEVER put an external URL in Post 1 — put the isolated copy-paste command instead:**
+   - Put `$ npx -y <pkg>@latest init` or `/command` on its own blank-separated line in Post 1. Zero outbound-link algorithm penalty + drives **1.5x–2.0x Bookmarks-to-Likes** (the #1 X distribution signal).
+   - Drop the GitHub/website link in the **first self-reply** (`github.com/... 👈`).
+3. **Never post a marketing brochure banner as your X media:**
+   - People scroll straight past static logo banners. They stop for:
+     - **Option A (Best):** An **8–20s square (`1:1`) or `16:9` dark-mode looping screen recording** showing the `/command` catching a real mistake in real time (zero intro slide, zero logo bumper).
+     - **Option B (Fastest):** A **dark-mode `1:1` raw terminal / side-by-side before-vs-after proof screenshot** showing real measured numbers (`4,808 words -> 1,698 words`, `Total Commands Invoked: 258`).
+4. **Drop the "founder pitching my startup" tone — use the "insider tip" voice:**
+   - Bad: *"Excited to announce v3.3 of my open-source pre-LLM framework!"*
+   - Good (lowercase insider, 1.2M pattern): *"this is the slash command i run before every AI prompt to stop 16-page fluff and yes-man answers"*
+   - Good (shock benchmark, 782K pattern): *"my AI went from 4,808 words to 1,698 words on the exact same prompt 😭 / free & open source / `npx -y flawgate@latest init`"*
+5. **Explicit Bookmark Trigger:** On multi-step or utility drops, close with one quiet line (*"save this before your next big AI prompt"*).
+
