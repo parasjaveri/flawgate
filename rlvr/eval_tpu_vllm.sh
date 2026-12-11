@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# FlawGate Truth & Bloat Leaderboard Ã¢â‚¬â€ Self-Hosted Spot TPU vLLM Evaluator (`rlvr/eval_tpu_vllm.sh`)
+# FlawGate Truth & Bloat Leaderboard ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Self-Hosted Spot TPU vLLM Evaluator (`rlvr/eval_tpu_vllm.sh`)
 #
 # Uses official `vllm-tpu` (Python 3.12 + uv) on a 128 GB HBM GCP Spot TPU:
 #   1) Tries TPU v6e-4 (Trillium, 4x32 GB = 128 GB HBM, TP=4) across live v6e zones
-#   2) Falls back to TPU v5litepod-8 (v5e, 8x16 GB = 128 GB HBM, TP=8, ~Ã¢â€šÂ¹240/hr Spot) in europe-west4-b etc.
+#   2) Falls back to TPU v5litepod-8 (v5e, 8x16 GB = 128 GB HBM, TP=8, ~ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹240/hr Spot) in europe-west4-b etc.
 #
 # Safety:
 #   - Strictly `--spot` pricing.
@@ -34,7 +34,7 @@ echo ""
 
 if [[ "$DRY_RUN" == "1" ]]; then
   echo "[DRY-RUN] Candidates: $CANDIDATES_CSV"
-  echo "Dry-run complete. Ã¢â€šÂ¹0 spent."
+  echo "Dry-run complete. ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹0 spent."
   exit 0
 fi
 
@@ -83,28 +83,33 @@ gcloud compute tpus tpu-vm ssh "$TPU_NAME" --project="$PROJECT" --zone="$CREATED
   cd ~/flawgate
 
   if ! command -v node >/dev/null 2>&1; then
-    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - >/dev/null
-    sudo apt-get install -y -qq nodejs >/dev/null
+    curl -fsSL https://nodejs.org/dist/v20.19.0/node-v20.19.0-linux-x64.tar.xz | tar -xJ -C \$HOME
   fi
+  export PATH=\"\$HOME/node-v20.19.0-linux-x64/bin:\$HOME/.local/bin:\$PATH\"
 
   if ! command -v uv >/dev/null 2>&1; then
     curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null
   fi
-  export PATH=\"\$HOME/.local/bin:\$PATH\"
   uv venv ~/vllm_env --python 3.12 --clear
   source ~/vllm_env/bin/activate
   uv pip install vllm-tpu
 
   timeout ${TIMEOUT_SEC} bash -c '
     set -euo pipefail
+    export PATH=\"\$HOME/node-v20.19.0-linux-x64/bin:\$HOME/.local/bin:\$PATH\"
     source ~/vllm_env/bin/activate
     cd ~/flawgate
+    EXTRA_FLAGS=\"\"
+    HELP_OUT=\$(vllm serve --help 2>&1 || true)
+    if [[ \"\$HELP_OUT\" == *\"--language-model-only\"* ]]; then
+      EXTRA_FLAGS=\"--language-model-only\"
+    fi
     vllm serve \"${MODEL}\" \
       --tensor-parallel-size ${ACTIVE_TP} \
       --dtype bfloat16 \
       --max-model-len 8192 \
       --max-num-seqs 16 \
-      --language-model-only \
+      \$EXTRA_FLAGS \
       --port 8000 > ~/vllm.log 2>&1 &
     VLLM_PID=\$!
     trap \"kill \$VLLM_PID 2>/dev/null || true\" EXIT
