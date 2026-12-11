@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# FlawGate Truth & Bloat Leaderboard â€” Self-Hosted Spot TPU vLLM Evaluator (`rlvr/eval_tpu_vllm.sh`)
+# FlawGate Truth & Bloat Leaderboard Ã¢â‚¬â€ Self-Hosted Spot TPU vLLM Evaluator (`rlvr/eval_tpu_vllm.sh`)
 #
 # Uses official `vllm-tpu` (Python 3.12 + uv) on a 128 GB HBM GCP Spot TPU:
 #   1) Tries TPU v6e-4 (Trillium, 4x32 GB = 128 GB HBM, TP=4) across live v6e zones
-#   2) Falls back to TPU v5litepod-8 (v5e, 8x16 GB = 128 GB HBM, TP=8, ~â‚¹240/hr Spot) in europe-west4-b etc.
+#   2) Falls back to TPU v5litepod-8 (v5e, 8x16 GB = 128 GB HBM, TP=8, ~Ã¢â€šÂ¹240/hr Spot) in europe-west4-b etc.
 #
 # Safety:
 #   - Strictly `--spot` pricing.
@@ -19,7 +19,7 @@ MAX_MINUTES="${MAX_MINUTES:-90}"
 DRY_RUN="${DRY_RUN:-1}"
 
 # Candidate pairs: "zone:accelerator_type:runtime_version:tp_size"
-CANDIDATES_CSV="${CANDIDATES_CSV:-europe-west4-a:v6e-4:v2-alpha-tpuv6e:4,us-east1-d:v6e-4:v2-alpha-tpuv6e:4,asia-northeast1-b:v6e-4:v2-alpha-tpuv6e:4,us-south1-a:v6e-4:v2-alpha-tpuv6e:4,europe-west4-b:v5litepod-8:v2-alpha-tpuv5-lite:8,us-west1-c:v5litepod-8:v2-alpha-tpuv5-lite:8,us-west4-a:v5litepod-8:v2-alpha-tpuv5-lite:8}"
+CANDIDATES_CSV="${CANDIDATES_CSV:-us-east5-a:v5p-8:v2-alpha-tpuv5:4,us-central1-a:v5p-8:v2-alpha-tpuv5:4,europe-west4-b:v5p-8:v2-alpha-tpuv5:4,europe-west4-a:v5p-8:v2-alpha-tpuv5:4,europe-west4-b:v5litepod-4:v2-alpha-tpuv5-lite:4}"
 
 CREATED_ZONE=""
 ACTIVE_TYPE=""
@@ -34,7 +34,7 @@ echo ""
 
 if [[ "$DRY_RUN" == "1" ]]; then
   echo "[DRY-RUN] Candidates: $CANDIDATES_CSV"
-  echo "Dry-run complete. â‚¹0 spent."
+  echo "Dry-run complete. Ã¢â€šÂ¹0 spent."
   exit 0
 fi
 
@@ -103,13 +103,15 @@ gcloud compute tpus tpu-vm ssh "$TPU_NAME" --project="$PROJECT" --zone="$CREATED
       --tensor-parallel-size ${ACTIVE_TP} \
       --dtype bfloat16 \
       --max-model-len 8192 \
+      --max-num-seqs 16 \
+      --language-model-only \
       --port 8000 > ~/vllm.log 2>&1 &
     VLLM_PID=\$!
     trap \"kill \$VLLM_PID 2>/dev/null || true\" EXIT
 
-    echo \"Waiting for vLLM-TPU server to load ${MODEL} (up to 15 min for download + XLA compile)...\"
+    echo \"Waiting for vLLM-TPU server to load ${MODEL} (up to 25 min for download + XLA compile)...\"
     READY=0
-    for i in \$(seq 1 180); do
+    for i in \$(seq 1 300); do
       if curl -sf http://127.0.0.1:8000/v1/models >/dev/null 2>&1; then
         READY=1
         echo \"vLLM-TPU server READY after \$((i * 5))s!\"
