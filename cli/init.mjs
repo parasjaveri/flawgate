@@ -22,30 +22,30 @@ const MARKER_START = '<!-- FLAWGATE:START -->';
 const MARKER_END = '<!-- FLAWGATE:END -->';
 
 export const ALWAYS_ON_RULE_BODY = `${MARKER_START}
-## FlawGate Always-On Pre-LLM Layer (v${ENGINE_VERSION})
-Stop AI from guessing, flattering, and rambling. Code checks the facts and caps the bloat. AI does the thinking.
-- Short or open prompt -> call \`universal_gate\` / \`clarify_brief\` FIRST. Pull memory before asking; ask ONLY the 2-4 missing decision-flipping variables in 1 crisp multiple-choice turn.
-- Drafting any URS, spec, proposal, SOW, memo, email, or plan -> call \`gate_output_brief\` FIRST (pass \`no_cap: true\` when deep exhaustive length is genuinely required).
-- Evaluating any major purchase, deal, job offer, loan, or strategy bet -> call \`universal_gate\` / \`audit_raw_text\` FIRST and refuse emotional flattery.
-- Deliver calm, poised prose (<=18w avg sentences, zero em-dash spam, zero internal rubric tags) and close high-stakes answers with the 3-Line Signature Ending (Ready to Send, Won Back, One Quiet Thought).
-- Remote MCP endpoint (9 tools, zero local install): https://flawgate-mcp.parasjaveri.workers.dev/mcp
+## FlawGate Always-On Layer (v${ENGINE_VERSION})
+Stop AI from guessing, flattering, and rambling before it answers.
+- ONE-CALL RULE: Call \`preflight\` ONCE before answering any high-stakes decision, vendor quote, purchase, strategy prompt, or document draft. Never chain multiple FlawGate tools on the same turn.
+- Only call \`grade_draft\` when the user pastes an existing bloated draft to trim (pass \`no_cap: true\` when exhaustive depth is genuinely required).
+- Writing a homepage hero, README, OG card, or launch post -> run \`/flawgate-marketing\` to cut inside-out jargon and pass the 4-Second Plain-English Test.
+- Deliver calm, poised prose (<=18w avg sentences, zero em-dash spam, zero internal tags) and close high-stakes answers with the 3-Line Signature Ending (Ready to Send, Won Back, One Quiet Thought).
+- Remote MCP endpoint (2 atomic tools: \`preflight\`, \`grade_draft\`): https://flawgate-mcp.parasjaveri.workers.dev/mcp
 ${MARKER_END}`;
 
 export const SLASH_COMMAND_MD = `---
-description: Run FlawGate v${ENGINE_VERSION} Universal Kernel, Ask First Clarity Gate, Bloat-Cutter & 3-Line Signature Ending
+description: Run FlawGate v${ENGINE_VERSION} 1-Call Pre-Flight Check (Ask First, Exact Math, Anti-Flattery, Bloat Cutter)
 ---
 
-Run FlawGate (\`universal_gate\`, \`clarify_brief\`, \`gate_output_brief\`, \`grade_output_draft\`, \`distill_raw_text\`, or \`audit_raw_text\` via FlawGate MCP or \`npx -y flawgate@latest\`) BEFORE answering:
-1. Short or open question -> call \`universal_gate\` / \`clarify_brief\`; pull memory first and ask ONLY 2-4 missing decision-flipping choices in 1 turn.
-2. Drafting a deliverable -> call \`gate_output_brief\` first (set \`no_cap: true\` if exhaustive depth is required).
-3. Trimming an existing draft -> call \`grade_output_draft\` first, then deliver the tightened version.
-4. High-stakes buy, deal, or messy thread -> call \`universal_gate\` / \`distill_raw_text\` first and execute silently under the hood.
+ONE-CALL RULE: Call \`preflight\` ONCE via FlawGate MCP (or \`npx -y flawgate@latest run\`) BEFORE answering. Never chain multiple FlawGate tools on the same turn:
+1. Short or open question -> \`preflight\` pulls memory first and triggers 1 crisp multiple-choice turn (\`ASK_FIRST\`) only when >=2 decision-flipping variables are missing.
+2. High-stakes deal, purchase, or messy thread -> \`preflight\` distills noise, runs exact math across 24 built-in packs, and refuses emotional flattery.
+3. Drafting a document -> \`preflight\` locks reader + decision goal + clean page budget (pass \`no_cap: true\` if exhaustive depth is required).
+4. Trimming an existing pasted draft -> call \`grade_draft\` ONCE, then deliver the tightened version.
 
-Deliver calm, poised prose (zero chatbot preambles, zero em-dash spam, zero rubric tags) and close high-stakes calls with the brief 3-Line Signature Ending: Ready to Send, Won Back, and One Quiet Thought.
+Deliver calm, poised prose (zero chatbot preambles, zero em-dash spam, zero rubric tags) and close high-stakes calls with the 3-Line Signature Ending: Ready to Send, Won Back, and One Quiet Thought.
 `;
 
 export const CURSOR_RULE_MDC = `---
-description: FlawGate v${ENGINE_VERSION} Always-On Pre-LLM Layer (Ask First, Check Math, Cut Bloat)
+description: FlawGate v${ENGINE_VERSION} Always-On Layer (Ask First, Check Math, Cut Bloat)
 alwaysApply: true
 ---
 
@@ -99,29 +99,42 @@ export async function runFlawGateInit({
     }
   }
 
-  // 1. Antigravity Skill (`/flawgate`)
+  const marketingSrc = await readTextSafe(path.join(REPO_ROOT, 'skills', 'flawgate-marketing', 'SKILL.md'));
+
+  // 1. Antigravity Skills (`/flawgate` + `/flawgate-marketing`)
   if (t === 'all' || t === 'antigravity') {
     const skillSrc = await readTextSafe(path.join(REPO_ROOT, 'skills', 'flawgate', 'SKILL.md'));
     if (skillSrc) {
       const dest = path.join(homeDir, '.gemini', 'config', 'skills', 'flawgate', 'SKILL.md');
       await writeOrPlan(dest, skillSrc, 'antigravity-skill');
     }
+    if (marketingSrc) {
+      const mDest = path.join(homeDir, '.gemini', 'config', 'skills', 'flawgate-marketing', 'SKILL.md');
+      await writeOrPlan(mDest, marketingSrc, 'antigravity-marketing-skill');
+    }
   }
 
-  // 2. Claude Code (`/flawgate` slash command + always-on `~/.claude/CLAUDE.md`)
+  // 2. Claude Code (`/flawgate` + `/flawgate-marketing` slash commands + always-on `~/.claude/CLAUDE.md`)
   if (t === 'all' || t === 'claude') {
     const cmdPath = path.join(homeDir, '.claude', 'commands', 'flawgate.md');
     await writeOrPlan(cmdPath, SLASH_COMMAND_MD, 'claude-slash-command');
+    if (marketingSrc) {
+      const mCmdPath = path.join(homeDir, '.claude', 'commands', 'flawgate-marketing.md');
+      await writeOrPlan(mCmdPath, marketingSrc, 'claude-marketing-slash-command');
+    }
 
     const claudeMdPath = path.join(homeDir, '.claude', 'CLAUDE.md');
     const existing = await readTextSafe(claudeMdPath);
     await writeOrPlan(claudeMdPath, upsertGuardedBlock(existing, ALWAYS_ON_RULE_BODY), 'claude-always-on-rule');
   }
 
-  // 3. Cursor (`.cursor/rules/flawgate.mdc` alwaysApply + `.cursor/commands/flawgate.md`)
+  // 3. Cursor (`.cursor/rules/flawgate.mdc` alwaysApply + `.cursor/commands/flawgate*.md`)
   if (t === 'all' || t === 'cursor') {
     await writeOrPlan(path.join(cwd, '.cursor', 'rules', 'flawgate.mdc'), CURSOR_RULE_MDC, 'cursor-always-on-rule');
     await writeOrPlan(path.join(cwd, '.cursor', 'commands', 'flawgate.md'), SLASH_COMMAND_MD, 'cursor-slash-command');
+    if (marketingSrc) {
+      await writeOrPlan(path.join(cwd, '.cursor', 'commands', 'flawgate-marketing.md'), marketingSrc, 'cursor-marketing-slash-command');
+    }
   }
 
   // 4. Codex / Windsurf (`AGENTS.md` guarded block)
