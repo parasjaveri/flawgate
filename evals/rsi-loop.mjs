@@ -25,13 +25,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   ENGINE_VERSION,
-  RSI_ENGINE_VERSION,
-  FAILURE_SIGNATURES,
-  ingestAuditTrace,
-  synthesizeAdversarialMutations,
-  extractBoundedLessonCandidates,
-  evaluatePromotionGate,
-  evaluateAdversarialCase,
   normalizeLessonsStore,
   runUniversalKernel,
   detectArena,
@@ -40,6 +33,15 @@ import {
   analyzeClarity,
   gradeOutputDraft,
 } from '../core/index.mjs';
+import {
+  RSI_ENGINE_VERSION,
+  FAILURE_SIGNATURES,
+  ingestAuditTrace,
+  synthesizeAdversarialMutations,
+  extractBoundedLessonCandidates,
+  evaluatePromotionGate,
+  evaluateAdversarialCase,
+} from '../core/rsi.mjs';
 import { loadShadowLogAsTrace } from '../cli/shadow-log.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));

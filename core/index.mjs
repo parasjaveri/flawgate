@@ -65,17 +65,6 @@ import {
   recordLedgerEvent,
   formatLedgerBadge,
 } from './closing.mjs';
-import {
-  RSI_ENGINE_VERSION,
-  FAILURE_SIGNATURES,
-  FAILURE_SIGNATURE_IDS,
-  classifyFailureSignature,
-  ingestAuditTrace,
-  synthesizeAdversarialMutations,
-  extractBoundedLessonCandidates,
-  evaluatePromotionGate,
-  evaluateAdversarialCase,
-} from './rsi.mjs';
 
 /**
  * End-to-end deterministic audit pipeline:
@@ -270,13 +259,4 @@ export {
   normalizeLedger,
   recordLedgerEvent,
   formatLedgerBadge,
-  RSI_ENGINE_VERSION,
-  FAILURE_SIGNATURES,
-  FAILURE_SIGNATURE_IDS,
-  classifyFailureSignature,
-  ingestAuditTrace,
-  synthesizeAdversarialMutations,
-  extractBoundedLessonCandidates,
-  evaluatePromotionGate,
-  evaluateAdversarialCase,
 };

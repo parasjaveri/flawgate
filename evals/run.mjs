@@ -1411,6 +1411,24 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.deepEqual(wmj.primaryTools, ['preflight', 'grade_draft']);
       },
     ],
+    [
+      'v3.4.0 diet & parity gate: SKILL.md byte-parity, RSI decoupled from Worker/core index, no evals/wiki-gen in npm files',
+      async () => {
+        const root = path.resolve(DIR, '..');
+        const mainSkill = await readFile(path.join(root, 'skills', 'flawgate', 'SKILL.md'), 'utf8');
+        const pluginSkill = await readFile(path.join(root, 'plugin', 'skills', 'flawgate', 'SKILL.md'), 'utf8');
+        assert.equal(pluginSkill, mainSkill, 'plugin/skills/flawgate/SKILL.md drifted from skills/flawgate/SKILL.md');
+
+        const coreIndexSrc = await readFile(path.join(root, 'core', 'index.mjs'), 'utf8');
+        assert.ok(!coreIndexSrc.includes('./rsi.mjs'), 'core/index.mjs must not bundle core/rsi.mjs into Worker runtime');
+
+        const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+        const files = pkg.files || [];
+        assert.ok(!files.some((f) => String(f).startsWith('evals/')), 'package.json files must not ship evals/ to npm');
+        assert.ok(!files.includes('wiki-gen/'), 'package.json files must not ship wiki-gen/ to npm');
+        assert.ok(files.includes('!core/rsi.mjs'), 'package.json files must exclude dev-only core/rsi.mjs from npm tarball');
+      },
+    ],
   ];
 
   for (const [label, fn] of checks) {
