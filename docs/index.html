@@ -21,9 +21,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.5.2" />
+  <link rel="stylesheet" href="./site.css?v=3.5.3" />
 </head>
 <body>
+  <canvas id="fg-bg-webgl" aria-hidden="true"></canvas>
   <header class="topbar">
     <div class="wrap topbar__in lg-surface">
       <a class="brand" href="./" aria-current="page">
@@ -114,21 +115,31 @@
         <p class="prompt-box">
           <strong>You paste:</strong> "Vendor wants $29,400/yr for 40 seats. Only 24 people log in. Should we renew?"
         </p>
-
-        <div class="compare">
-          <article class="pane pane--bad lg-surface">
-            <span class="pane__tag">Raw AI · Polite Yes-Man</span>
-            <p>"Seems fair for a growing team. Ask for a 10% loyalty discount and consider a 2-year lock-in."</p>
-            <p class="pane__sub">Misses $11,760/yr in dead seats and fills two screens with fluff.</p>
-          </article>
-          <article class="pane pane--good lg-surface">
-            <span class="pane__tag">With FlawGate · Checked First</span>
-            <p>"Walk away (2/10). 16 idle seats waste $11,760/yr at $735 each. Cut to 25 seats ($18,375/yr) before talking discount."</p>
-            <p class="pane__sub">Real math checked on your machine before AI writes word one.</p>
-          </article>
+        <div class="split-compare" id="fg-compare-slider" aria-label="Drag to compare Raw AI against FlawGate">
+          <div class="split-compare__layer split-compare__layer--after">
+            <span class="split-compare__eyebrow">With FlawGate · Checked Before Token One · 1,698 words</span>
+            <p class="split-compare__quote">"Walk away (2/10). 16 idle seats waste $11,760/yr at $735 each. Cut to 25 seats ($18,375/yr) before asking for a discount."</p>
+            <p class="split-compare__meta">Real math checked locally before AI writes word one. Zero yes-man fluff.</p>
+          </div>
+          <div class="split-compare__layer split-compare__layer--before" aria-hidden="true">
+            <span class="split-compare__eyebrow">Raw AI · Polite Yes-Man · 4,808 words</span>
+            <p class="split-compare__quote">"Seems reasonable for a growing team! You could politely ask for a 10% loyalty discount and consider a 2-year lock-in to stabilize pricing..."</p>
+            <p class="split-compare__meta">Misses $11,760/yr in unused seats and fills two screens with generic advice.</p>
+          </div>
+          <div class="split-compare__divider" aria-hidden="true">
+            <span class="split-compare__knob">⇆ Drag</span>
+          </div>
+          <input
+            type="range"
+            min="8"
+            max="92"
+            value="46"
+            class="split-compare__range"
+            id="fg-compare-range"
+            aria-label="Slide left or right to compare Raw AI vs FlawGate"
+          />
         </div>
-
-        <p class="prompt-box" style="margin-block-start: 14px; margin-block-end: 0;">
+<p class="prompt-box" style="margin-block-start: 14px; margin-block-end: 0;">
           <strong>Honest flaw we fixed:</strong> Our own blind test caught FlawGate firing 5 tool calls per turn. We deleted 7 redundant tools and collapsed it into 1 clean call.
         </p>
       </div>
@@ -194,5 +205,6 @@
 
   <script src="./wave-bg.js?v=3.6.0" defer></script>
   <script src="./site-nav.js?v=3.6.0" defer></script>
+  <script src="./liquid-fx.js?v=3.5.3" defer></script>
 </body>
 </html>
