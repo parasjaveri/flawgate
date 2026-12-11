@@ -112,4 +112,15 @@ Distilled from live analysis of `@tivollem` (782K–5.4M), `@Remotion` (18.9M), 
 5. **Explicit Bookmark Trigger:** On multi-step or utility drops, close with one quiet line (*"save this before your next big AI prompt"*).
 6. **X 7-Day Card Cache-Bust Trick (`?v=3`):** After updating a GitHub Social Preview or website OG image, append `?v=3` to the shared URL (e.g. `github.com/user/repo?v=3`) so X fetches the fresh card immediately instead of serving a stale cached `0 Stars` preview.
 
+---
+
+## 7. Signature Brand Verb & Sign-Off (90-Day Consistency Lock)
+
+Turn **FlawGate** into a repeatable habit verb (same mechanic as `"Keep swarming!"`):
+
+- **Replies & viral hooks:** `Never prompt raw. Gate it first.` (*"Did you gate it first?"* / *"Code gets linted. Prompts get gated."*)
+- **Release notes, tweets & community sign-off:** `Keep gating.`
+- **Hero / OG quality stamp:** `Checked before token one.`
+
+
 

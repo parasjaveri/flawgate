@@ -93,6 +93,16 @@ Same model. Same prompt. 64.7% fewer words, zero flattery 👇
 
 ---
 
+## Part 4: Signature Brand Verb & Sign-Off (The "Keep Swarming!" Play)
+
+Every category tool needs one 2-word verb people repeat without feeling like an ad. Lock this pair for 90 days across all tweets, replies, release notes, and demos:
+
+- **In replies & hooks:** **`Never prompt raw. Gate it first.`** (Reply when someone posts AI fluff or bad math: *"Did you gate it first?"*)
+- **As your signature sign-off:** **`Keep gating.`** (Bottom of X threads, GitHub releases, Discord/PR notes, and launch demos.)
+- **Product quality stamp (hero/OG badge only):** **`Checked before token one.`**
+
+---
+
 ## Use This Automatically in Your Agent
 
 This full playbook is packaged as an installable agent skill at [`skills/flawgate-marketing/SKILL.md`](../skills/flawgate-marketing/SKILL.md) (auto-installed via `npx -y flawgate@latest init`). Run `/flawgate-marketing` before drafting any hero, README, OG card, or X launch post.
