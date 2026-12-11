@@ -41,7 +41,7 @@ You would never push code without a linter. Yet every day we send high-stakes sp
   Dumps a 900-word generic list comparing Postgres, MongoDB, and DynamoDB without knowing
   your throughput, compliance requirements, ops headcount, or budget cap.
 
-[With FlawGate v3.3.4 · 0.4ms Memory-Diff Gate]
+[With FlawGate v3.3.5 · 0.4ms Memory-Diff Gate]
   Pulls known stack/context from local profile & chat memory first.
   Asks ONLY 3 crisp tap choices before answering:
     1. Exact outcome?      [Go vs Walk-Away / Compare top 3 / Step-by-step migration plan]
@@ -124,7 +124,7 @@ Tested across 31 real money & engineering cases (`evals/cases.json` + `evals/adv
 
 ---
 
-## Core Engine Capabilities (`v3.3.4`)
+## Core Engine Capabilities (`v3.3.5`)
 
 ### High-Stakes Engineering & Business Packs (`<2ms` Exact Code Math)
 Where an AI hallucination or polite nod actually costs real capital, compliance sign-off, or uptime:
@@ -214,7 +214,7 @@ node evals/rsi-loop.mjs --ingest-shadow --dry-run
 | [`cli/`](./cli/) | `npx flawgate` (`run`, `clarify`, `init`, `gate`, `grade`, `trim`, `distill`, `learn`, `ledger`, `proxy`, `raw`, `profile`, `mcp`) + local `shadow-log.mjs` telemetry |
 | [`mcp/`](./mcp/) | JSON-RPC 2.0 Atomic 2-Tool MCP Server (`preflight` + `grade_draft` + 9 legacy aliases; stdio + HTTP + Cloudflare Worker) |
 | [`extension/`](./extension/) | Privacy-first MV3 Chrome Side Panel Extension + On-Device Gemini Nano |
-| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` v3.3.4 Agent Skill for Antigravity, Claude Code, Cursor & Codex |
+| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` v3.3.5 Agent Skill for Antigravity, Claude Code, Cursor & Codex |
 | [`evals/`](./evals/) | 160 offline/fuzz/adversarial checks (`adversarial-elon.json`, `rsi-loop.mjs`) + live multi-model & 10-doc Output-Gate benchmark harnesses |
 | [`docs/`](./docs/) | GitHub Pages site (`parasjaveri.github.io/flawgate/`), blind 5v5 [Stress Test Post-Mortem](./docs/stress-test.html), [RSI Architecture](./docs/RSI-ARCHITECTURE.md), and vector visuals |
 

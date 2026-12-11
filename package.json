@@ -1,7 +1,7 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "3.3.4",
+  "version": "3.3.5",
   "description": "Stop AI from guessing, flattering, and rambling before it answers. Works with Claude, ChatGPT, Cursor, Antigravity, and Ollama (1-call MCP, CLI & marketing skill).",
   "type": "module",
   "license": "MIT",
