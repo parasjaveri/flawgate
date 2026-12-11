@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://parasjaveri.github.io/flawgate/">
-    <img src="./docs/banner.svg" alt="FlawGate v3.5.0: Stop AI from guessing, flattering, and rambling. Checked before token one." width="100%" />
+    <img src="./docs/banner.svg" alt="FlawGate v3.5.1: Stop AI from guessing, flattering, and rambling. Checked before token one." width="100%" />
   </a>
 </p>
 
@@ -45,7 +45,7 @@ You would never push code without a linter. Yet every day we send high-stakes sp
 - **Gated Self-Improvement Loop (`evals/rsi-loop.mjs` + `~/.flawgate/shadow-log.jsonl`):** Logs local structural anomalies (zero raw prompts, zero cloud), builds permanent regression tests, and blocks any update with `regressions > 0`. Read the **[Live Receipts Post-Mortem](https://parasjaveri.github.io/flawgate/stress-test.html)** & **[RSI Architecture](./docs/RSI-ARCHITECTURE.md)**.
 
 <p align="center">
-  <img src="./docs/pipeline.svg" alt="FlawGate v3.5.0 pipeline: Ask First, Round Table of 4 Experts, 24 Math Packs, and Bloat Cutter running locally before any AI model answers." width="100%" />
+  <img src="./docs/pipeline.svg" alt="FlawGate v3.5.1 pipeline: Ask First, Round Table of 4 Experts, 24 Math Packs, and Bloat Cutter running locally before any AI model answers." width="100%" />
 </p>
 
 ---
@@ -58,7 +58,7 @@ You would never push code without a linter. Yet every day we send high-stakes sp
   Dumps a 900-word generic list comparing Postgres, MongoDB, and DynamoDB without knowing
   your throughput, compliance requirements, ops headcount, or budget cap.
 
-[With FlawGate v3.5.0 · Ask First + Round Table]
+[With FlawGate v3.5.1 · Ask First + Round Table]
   Pulls known stack/context from local profile & chat memory first.
   Asks ONLY 3 crisp tap choices before answering:
     1. Exact outcome?      [Go vs Walk-Away / Compare top 3 / Step-by-step migration plan]
@@ -144,7 +144,7 @@ Tested across 31 real money & engineering cases (`evals/cases.json` + `evals/adv
 
 ---
 
-## Core Engine Capabilities (`v3.5.0`)
+## Core Engine Capabilities (`v3.5.1`)
 
 ### High-Stakes Engineering & Business Packs (Exact Local Code Math)
 Where an AI hallucination or polite nod actually costs real capital, compliance sign-off, or uptime:
@@ -239,7 +239,7 @@ node evals/rsi-loop.mjs --ingest-shadow --dry-run
 | [`cli/`](./cli/) | `npx flawgate` (`run`, `marketing`, `clarify`, `init`, `gate`, `grade`, `trim`, `distill`, `learn`, `ledger`, `proxy`, `raw`, `profile`, `mcp`) + local `shadow-log.mjs` telemetry |
 | [`mcp/`](./mcp/) | JSON-RPC 2.0 Atomic 2-Tool MCP Server (`preflight` + `grade_draft` + 9 legacy aliases; stdio + HTTP + Cloudflare Worker) |
 | [`extension/`](./extension/) | Privacy-first MV3 Chrome Side Panel Extension + On-Device Gemini Nano |
-| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` & `/flawgate-marketing` v3.5.0 Agent Skills for Antigravity, Claude Code, Cursor & Codex |
+| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` & `/flawgate-marketing` v3.5.1 Agent Skills for Antigravity, Claude Code, Cursor & Codex |
 | [`evals/`](./evals/) | All 5 offline/fuzz/adversarial verification gates, Tiered Gated RSI engine (`rsi.mjs`, `rsi-loop.mjs`, `adversarial-elon.json`) & live benchmark harnesses |
 | [`scripts/`](./scripts/) | Static wiki & `llms.txt` builder (`build-wiki.mjs`) and release helpers |
 | [`docs/`](./docs/) | GitHub Pages site (`parasjaveri.github.io/flawgate/`), [Live Model Leaderboard](./docs/leaderboard.html), [Live Receipts Post-Mortem](./docs/stress-test.html), [RSI Architecture](./docs/RSI-ARCHITECTURE.md), and vector visuals |

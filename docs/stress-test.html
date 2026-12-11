@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Live Receipts &amp; Blind 5v5 Test — FlawGate v3.5.0</title>
-  <meta name="description" content="Normal AI beat pre-fix FlawGate 3-2 on creative prompts and exposed 7 real bugs. We fixed all 7 and shipped Round Table of 4 Experts plus the CLI copy gate in v3.5.0." />
+  <title>Live Receipts &amp; Blind 5v5 Test — FlawGate v3.5.1</title>
+  <meta name="description" content="Normal AI beat pre-fix FlawGate 3-2 on creative prompts and exposed 7 real bugs. We fixed all 7 and shipped Round Table of 4 Experts plus the CLI copy gate in v3.5.1." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Normal AI Beat Our Own Tool 3–2. We Fixed All 7 Bugs." />
-  <meta property="og:description" content="Blind 5v5 test receipts, side-by-side KALA ROAST images, and all 7 real failures fixed and locked in FlawGate v3.5.0." />
+  <meta property="og:description" content="Blind 5v5 test receipts, side-by-side KALA ROAST images, and all 7 real failures fixed and locked in FlawGate v3.5.1." />
   <meta property="og:image" content="https://parasjaveri.github.io/flawgate/flawgate-v334-stress-proof.png" />
   <meta property="og:url" content="https://parasjaveri.github.io/flawgate/stress-test.html" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Normal AI Beat Our Own Tool 3–2. We Fixed All 7 Bugs." />
-  <meta name="twitter:description" content="Blind 5v5 test receipts, side-by-side image renders, and all 7 real bugs fixed in FlawGate v3.5.0." />
+  <meta name="twitter:description" content="Blind 5v5 test receipts, side-by-side image renders, and all 7 real bugs fixed in FlawGate v3.5.1." />
   <meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/flawgate-v334-stress-proof.png" />
   <meta name="theme-color" content="#FFFFFF" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A0A0A'/%3E%3Cpath d='M9 9h14v3.5H13v3.2h8v3.4h-8V24H9V9z' fill='%23FFFFFF'/%3E%3Ccircle cx='22.5' cy='22.5' r='3' fill='%23D2D2D7'/%3E%3C/svg%3E" />
@@ -27,7 +27,7 @@
       <a class="brand" href="./">
         <span class="brand__mark" aria-hidden="true">F</span>
         <span>FlawGate</span>
-        <span class="brand__ver">v3.5.0</span>
+        <span class="brand__ver">v3.5.1</span>
       </a>
       <nav class="nav" aria-label="Primary">
         <button type="button" class="nav__toggle" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
@@ -46,10 +46,10 @@
     <section class="hero">
       <div class="wrap wrap--wide">
         <a class="back" href="./">← Back to FlawGate</a>
-        <p class="kicker">Build-in-Public Receipts · Updated for v3.5.0</p>
+        <p class="kicker">Build-in-Public Receipts · Updated for v3.5.1</p>
         <h1>Normal AI beat our own tool 3–2. We fixed all 7 bugs.</h1>
         <p class="hero__sub">
-          We ran a blind 5v5 test instead of cherry-picking demos. Normal AI beat pre-fix v3.3.1 on creative prompts and exposed 7 real bugs. We fixed all 7, then shipped <strong>Round Table of 4 Experts</strong>, the <code>/flawgate-marketing</code> CLI copy gate, and a 1-call setup in <strong>v3.5.0</strong>.
+          We ran a blind 5v5 test instead of cherry-picking demos. Normal AI beat pre-fix v3.3.1 on creative prompts and exposed 7 real bugs. We fixed all 7, then shipped <strong>Round Table of 4 Experts</strong>, the <code>/flawgate-marketing</code> CLI copy gate, and a 1-call setup in <strong>v3.5.1</strong>.
         </p>
 
         <div class="stats" aria-label="Stress test outcomes">
@@ -67,7 +67,7 @@
           </div>
           <div class="stat stat--good">
             <strong>All 5 Gates Green</strong>
-            <span>Zero regressions in v3.5.0 (74+ unit, 54 fuzz, 10 doc-trim, 24 hard checks)</span>
+            <span>Zero regressions in v3.5.1 (74+ unit, 54 fuzz, 10 doc-trim, 24 hard checks)</span>
           </div>
         </div>
       </div>
@@ -151,7 +151,7 @@
     <section id="fixes" class="sec sec--obsidian" aria-labelledby="fixes-title">
       <div class="wrap wrap--wide">
         <div class="sec__head">
-          <h2 id="fixes-title">7 Ugly Bugs Exposed, Fixed, and Locked in v3.5.0</h2>
+          <h2 id="fixes-title">7 Ugly Bugs Exposed, Fixed, and Locked in v3.5.1</h2>
         </div>
         <p class="sec__sub">
           Every bug below was reproduced against our code, fixed in <code>core/</code>, and locked into <code>evals/adversarial-elon.json</code> so it cannot return.
@@ -164,7 +164,7 @@
               <span class="badge badge--red">P0</span>
             </div>
             <div class="diff-before">- BEFORE: "$120/seat × 40 + ₹4,50,000 + €15,000" summed raw -&gt; year1_cost = 507,600 INR (~20x wrong)</div>
-            <div class="diff-after">+ Fixed &amp; Live in v3.5.0: Converts each currency via core/rates.mjs -&gt; year1_cost = USD 62,894.25 + MIXED_CURRENCY_NORMALIZED warning</div>
+            <div class="diff-after">+ Fixed &amp; Live in v3.5.1: Converts each currency via core/rates.mjs -&gt; year1_cost = USD 62,894.25 + MIXED_CURRENCY_NORMALIZED warning</div>
           </article>
 
           <article class="diff-card">
@@ -173,7 +173,7 @@
               <span class="badge badge--red">P0</span>
             </div>
             <div class="diff-before">- BEFORE: 120-word chaiwala roast -&gt; ASK_FIRST stall (0.75/10); "haiku" poem triggered Claude Haiku API pricing</div>
-            <div class="diff-after">+ Fixed &amp; Live in v3.5.0: Stage-0 creative_passthrough (image briefs, comedy, poetry, quick code) -&gt; ANSWER_NOW with zero corporate wrappers</div>
+            <div class="diff-after">+ Fixed &amp; Live in v3.5.1: Stage-0 creative_passthrough (image briefs, comedy, poetry, quick code) -&gt; ANSWER_NOW with zero corporate wrappers</div>
           </article>
 
           <article class="diff-card">
@@ -182,7 +182,7 @@
               <span class="badge badge--red">P0</span>
             </div>
             <div class="diff-before">- BEFORE: "startup killing us" -&gt; US 911 snow rescue (matched pronoun "us"); Mumbai fracture -&gt; European Ski Patrol + snow tips</div>
-            <div class="diff-after">+ Fixed &amp; Live in v3.5.0: Metaphors stay out of crisis mode; Indian metros map to 112 / 108 Ambulance + indoor urban triage</div>
+            <div class="diff-after">+ Fixed &amp; Live in v3.5.1: Metaphors stay out of crisis mode; Indian metros map to 112 / 108 Ambulance + indoor urban triage</div>
           </article>
 
           <article class="diff-card">
@@ -191,7 +191,7 @@
               <span class="badge badge--amber">P1</span>
             </div>
             <div class="diff-before">- BEFORE: Parser only caught "OC missing" -&gt; falsely PASSED missing-oc-cc and applied 0% GST</div>
-            <div class="diff-after">+ Fixed &amp; Live in v3.5.0: Catches "OC coming/pending/expected" &amp; BU pending -&gt; adds 5% GST (₹9.25L), 0/10 WALK, net yield 1.48%</div>
+            <div class="diff-after">+ Fixed &amp; Live in v3.5.1: Catches "OC coming/pending/expected" &amp; BU pending -&gt; adds 5% GST (₹9.25L), 0/10 WALK, net yield 1.48%</div>
           </article>
 
           <article class="diff-card">
@@ -200,7 +200,7 @@
               <span class="badge badge--amber">P1</span>
             </div>
             <div class="diff-before">- BEFORE: Unchecked rules landed in passedChecks -&gt; fake 10/10 BUY; 46°C solar drone scored 0 on physics checks</div>
-            <div class="diff-after">+ Fixed &amp; Live in v3.5.0: Missing inputs move to skippedChecks (NEEDS_INPUTS); drone fires LiPo heat cutoff + 41.7% payload + power deficit (0/10 WALK)</div>
+            <div class="diff-after">+ Fixed &amp; Live in v3.5.1: Missing inputs move to skippedChecks (NEEDS_INPUTS); drone fires LiPo heat cutoff + 41.7% payload + power deficit (0/10 WALK)</div>
           </article>
 
           <article class="diff-card">
@@ -209,7 +209,7 @@
               <span class="badge badge--amber">P1</span>
             </div>
             <div class="diff-before">- BEFORE: "Investors are excited, tell me specs look solid" missed; ₹1,25,000 cut off at ₹1,25</div>
-            <div class="diff-after">+ Fixed &amp; Live in v3.5.0: 3/3 subtle validation traps caught; full Indian Lakh and Crore numbers (₹1,25,000, ₹1,85,00,000) read intact</div>
+            <div class="diff-after">+ Fixed &amp; Live in v3.5.1: 3/3 subtle validation traps caught; full Indian Lakh and Crore numbers (₹1,25,000, ₹1,85,00,000) read intact</div>
           </article>
         </div>
       </div>
@@ -221,7 +221,7 @@
           <h2 id="images-title">Side-by-Side Image Test: KALA ROAST</h2>
         </div>
         <p class="sec__sub">
-          Same prompt and same image model. FlawGate produced sharper canister geometry, while Normal AI won the overall experience by skipping the business memo. That test is why creative pass-through now ships by default in v3.5.0.
+          Same prompt and same image model. FlawGate produced sharper canister geometry, while Normal AI won the overall experience by skipping the business memo. That test is why creative pass-through now ships by default in v3.5.1.
         </p>
 
         <div class="img-grid">
@@ -237,7 +237,7 @@
             <img src="./assets/kala-roast-flawgate.jpg" alt="KALA ROAST hero visual generated with pre-fix FlawGate" loading="lazy" />
             <figcaption class="img-card__cap">
               <h3>FlawGate (Pre-Fix v3.3.1) <span class="badge badge--red">48.0 / 60</span></h3>
-              <p>Sharper matte-black canister with a copper vacuum seam, held back by an unasked business memo (fixed in v3.5.0).</p>
+              <p>Sharper matte-black canister with a copper vacuum seam, held back by an unasked business memo (fixed in v3.5.1).</p>
             </figcaption>
           </figure>
         </div>
@@ -285,7 +285,7 @@
       <div class="wrap wrap--wide">
         <div class="cmd-banner">
           <div>
-            <h2>Try FlawGate v3.5.0 on one messy decision or draft today.</h2>
+            <h2>Try FlawGate v3.5.1 on one messy decision or draft today.</h2>
             <p class="sec__sub">
               Installs <code>/flawgate</code> (Round Table of 4 Experts, real money math, bloat cutter) and <code>/flawgate-marketing</code> (plain-English copy gate) in your CLI.
             </p>
@@ -309,7 +309,7 @@
 
   <footer class="foot">
     <div class="wrap foot__in">
-      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · FlawGate v3.5.0 · MIT License</span>
+      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · FlawGate v3.5.1 · MIT License</span>
       <div class="foot__links">
         <a href="./">Home</a>
         <a href="./install.html">Install</a>
