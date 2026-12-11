@@ -1,25 +1,25 @@
 <p align="center">
   <a href="https://parasjaveri.github.io/flawgate/">
-    <img src="./docs/banner.svg" alt="FlawGate v3.2.1: Stop AI from guessing, flattering, and rambling." width="100%" />
+    <img src="./docs/banner.svg" alt="FlawGate: The <2ms pre-flight check before AI speaks. Checked before token one." width="100%" />
   </a>
 </p>
 
-> **Stop AI from guessing, flattering, and rambling.**
-> A `<2ms` open-source layer in front of any AI (text or voice; free, local, or frontier). Works on **any topic** via the Universal First-Principles Kernel, asks 2 to 4 missing questions before guessing, runs exact code math across **24 built-in packs**, cuts 14-page bloat to dense truth, and closes calmly with a 3-line Signature Ending + private on-device Wisdom Ledger. **9 MCP tools · 135/135 offline & fuzz tests · Zero dependencies · MIT licensed.**
+> **ESLint before `git push`. FlawGate before AI speaks.**
+> **Checked before token one.** Keep whichever AI you already love (Claude, ChatGPT, Gemini, Cursor, Ollama). Stop sending raw prompts to it. FlawGate runs locally in `<2ms` so AI asks what is missing, checks exact math, disagrees when you are wrong, and cuts 14-page bloat down to 3 crisp pages. **MIT open source · Zero dependencies · 135/135 tests passing.**
 
 Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstart](https://parasjaveri.github.io/flawgate/)** · **[Live `<1ms` Browser Checker](https://parasjaveri.com/flawgate/)** · **[Technical Report](https://parasjaveri.com/journal/deterministic-pre-llm-execution-flawgate-v2/)** · **[npm](https://www.npmjs.com/package/flawgate)**
 
 ---
 
-## Why FlawGate Exists
+## Why FlawGate Exists (The Second Pair of Eyes Before You Sign, Ship, or Spend)
 
-Every language model predicts the next token. By design, that gives you three broken defaults on every AI app:
+You would never push code without a linter. Yet every day we send high-stakes specs, contracts, and architecture calls raw to an AI that has three built-in defaults:
 
 1. **It guesses when it should ask.** Ask AI *"Which database should we migrate our backend to?"* and it dumps 900 words of generic pros and cons without knowing your throughput, compliance, team size, or budget.
 2. **It flatters when it should push back.** Tell AI you fell in love with a `₹1.45 Cr` flat with missing legal paperwork or a `99.99%` SLA with a `45-min` RTO, and it cheers you on.
 3. **It rambles past the point.** Ask for a crisp 3-page customer spec, and it buries your team in 14 pages of corporate padding.
 
-**Code checks the facts and caps the bloat. AI does the thinking.** FlawGate runs in under 2 milliseconds before token one across every model (local Ollama, Flash-Lite, Claude, ChatGPT, Gemini, Grok):
+**Checked before token one.** FlawGate is the `<2ms` pre-flight check in front of whichever AI you already use. Every other prompt tool tries to make AI say *more*. FlawGate makes AI **ask first, write less, and tell you the truth when you are wrong**:
 
 - **Ask First, Not Guess (`universal_gate` / `clarify_brief`):** Pulls what is already known from your local profile, prompt, and chat memory first. Only when `>=2` decision-flipping variables are missing, it pauses for 1 fast multiple-choice turn so you get the right answer on turn one.
 - **Truth Over Flattery (Universal Kernel + 24 Precision Math Packs):** Works on **any topic on earth** with zero dead ends. Blocks yes-man validation pressure universally, and silently snaps in exact zero-dependency calculators whenever hard numbers appear.
