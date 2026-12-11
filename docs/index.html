@@ -295,21 +295,22 @@
       background: rgba(0, 0, 0, 0.1);
     }
 
-    /* Warm Swiss Refraction Stage behind Hero (gives Liquid Glass rich champagne/brown depth to refract) */
+    /* Apple Keynote Monochrome Stage: architectural micro-dot grid + subtle radial titanium light */
     .hero-stage {
       position: relative;
       isolation: isolate;
       background:
-        radial-gradient(62% 56% at 86% 18%, rgba(0, 0, 0, 0.075), rgba(0, 0, 0, 0) 68%),
-        radial-gradient(50% 48% at 12% 84%, rgba(0, 0, 0, 0.055), rgba(0, 0, 0, 0) 70%),
-        linear-gradient(180deg var(--in-oklab), #F5F5F7 0%, #FFFFFF 64%, #F5F5F7 100%);
+        radial-gradient(58% 52% at 50% 0%, rgba(0, 0, 0, 0.055), rgba(0, 0, 0, 0) 70%),
+        radial-gradient(circle, rgba(0, 0, 0, 0.09) 1px, transparent 1.25px),
+        linear-gradient(180deg var(--in-oklab), #FAFAFC 0%, #FFFFFF 68%, #F5F5F7 100%);
+      background-size: 100% 100%, 24px 24px, 100% 100%;
       border-bottom: 1px solid var(--line);
     }
 
-    /* Swiss architectural grid rails + champagne corner rivets */
+    /* Swiss architectural grid rails + precision corner rivets */
     .hero-rail-frame {
       position: relative;
-      border-inline: 1px solid rgba(0, 0, 0, 0.08);
+      border-inline: 1px solid rgba(0, 0, 0, 0.07);
     }
 
     .rivet {
@@ -318,7 +319,7 @@
       height: 7px;
       border-radius: 2px;
       background: #FFFFFF;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.1);
       pointer-events: none;
     }
 
@@ -327,27 +328,32 @@
     .rivet.bl { bottom: -4px; left: -4px; }
     .rivet.br { bottom: -4px; right: -4px; }
 
-    /* Hero — Swiss Precision Apple layout */
+    /* Centered Apple Keynote Hero — zero dead right-side void */
     .hero {
-      padding: clamp(3.25rem, 7dvh, 5.75rem) clamp(1.25rem, 3vw, 2.75rem) clamp(2.5rem, 5.5dvh, 4rem);
+      padding: clamp(2.75rem, 5.5dvh, 4.5rem) clamp(1.25rem, 3vw, 2.75rem) clamp(2rem, 4dvh, 3rem);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .hero-meta {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 500;
-      color: var(--bronze-dark);
-      margin: 0 0 24px;
-      padding: 7px 16px;
+      color: var(--muted);
+      margin: 0 0 22px;
+      padding: 6px 16px;
       border-radius: 999px;
-      background: linear-gradient(180deg var(--in-oklab), rgba(255, 255, 255, 0.86), rgba(245, 245, 247, 0.78));
-      -webkit-backdrop-filter: blur(16px) saturate(155%);
-      backdrop-filter: blur(16px) saturate(155%);
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05), var(--glass-rim);
+      background: linear-gradient(180deg var(--in-oklab), rgba(255, 255, 255, 0.88), rgba(245, 245, 247, 0.72));
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(0, 0, 0, 0.09);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.045), var(--glass-rim);
     }
 
     .hero-meta strong {
@@ -356,14 +362,14 @@
     }
 
     .hero-title {
-      margin: 0 0 22px;
+      margin: 0 auto 18px;
       font-family: var(--display);
-      font-size: clamp(2.35rem, 1.45rem + 3.4vw, 4.7rem);
+      font-size: clamp(2.35rem, 1.4rem + 3.6vw, 4.85rem);
       font-weight: 800;
-      line-height: 1.03;
-      letter-spacing: -0.042em;
-      color: var(--espresso);
-      max-width: 16ch;
+      line-height: 1.02;
+      letter-spacing: -0.045em;
+      color: #0A0A0A;
+      max-width: 18ch;
     }
 
     .hero-title .accent {
@@ -371,33 +377,33 @@
     }
 
     .hero-lede {
-      margin: 0 0 30px;
-      font-size: clamp(1.02rem, 0.94rem + 0.45vw, 1.24rem);
-      line-height: 1.62;
-      color: var(--ink-2);
-      max-width: 58ch;
+      margin: 0 auto 28px;
+      font-size: clamp(1rem, 0.94rem + 0.4vw, 1.18rem);
+      line-height: 1.58;
+      color: #424245;
+      max-width: 56ch;
     }
 
     .hero-lede strong {
-      color: var(--espresso);
+      color: #0A0A0A;
       font-weight: 600;
     }
 
-    /* Signature Hero Liquid Glass Install Dock */
+    /* Iconic Centered Apple Liquid Glass Command Capsule (Single Hero Focal Action) */
     .install-dock {
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
       flex-wrap: wrap;
-      margin: 0 0 22px;
-      padding: 8px 10px 8px 20px;
-      border-radius: 16px;
-      background: linear-gradient(180deg var(--in-oklab), rgba(255, 255, 255, 0.86), rgba(245, 245, 247, 0.78));
-      -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.03);
-      backdrop-filter: blur(22px) saturate(170%) brightness(1.03);
+      margin: 0 auto 18px;
+      padding: 7px 7px 7px 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg var(--in-oklab), rgba(255, 255, 255, 0.9), rgba(245, 245, 247, 0.76));
+      -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.04);
+      backdrop-filter: blur(24px) saturate(190%) brightness(1.04);
       border: 1px solid rgba(0, 0, 0, 0.12);
-      box-shadow: var(--glass-shadow), var(--glass-rim);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.96);
       max-width: 100%;
     }
 
@@ -405,21 +411,78 @@
       font-family: var(--mono);
       font-size: 14.5px;
       font-weight: 500;
-      color: var(--espresso);
+      color: #0A0A0A;
       letter-spacing: -0.01em;
     }
 
     .install-dock .prompt-sym {
-      color: var(--bronze);
+      color: #86868B;
       margin-right: 9px;
-      font-weight: 700;
+      font-weight: 600;
+    }
+
+    .install-dock .copy-btn {
+      border-radius: 999px;
+      background: linear-gradient(180deg var(--in-oklab), #2C2C2E 0%, #0A0A0A 100%);
+      border-color: #0A0A0A;
+      color: #FFFFFF;
+      padding: 8px 18px;
+      min-height: 38px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 220ms ease-out, box-shadow 180ms ease-out, background-color 160ms ease-out;
+      transition: transform 280ms linear(0, 0.45 18%, 1.06 42%, 0.98 68%, 1), box-shadow 180ms ease-out;
+    }
+
+    .install-dock .copy-btn:hover {
+      background: linear-gradient(180deg var(--in-oklab), #3A3A3C 0%, #141416 100%);
+      border-color: #141416;
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .install-dock .copy-btn:active { transform: scale(0.96); }
+
+    .install-dock .copy-btn.is-copied {
+      background: #1D1D1F;
+      border-color: #1D1D1F;
+      color: #FFFFFF;
     }
 
     .cta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .hero-sublinks {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6E6E73;
+    }
+
+    .hero-sublinks a {
+      color: #1D1D1F;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 2px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.16);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .hero-sublinks a:hover {
+      color: #000000;
+      border-bottom-color: #000000;
     }
 
     .btn {
@@ -481,12 +544,12 @@
       color: var(--espresso);
     }
 
-    /* Clean Proof Strip (Swiss grid with champagne glass depth) */
+    /* Compact Centered Proof Strip */
     .metrics-strip {
-      border-top: 1px solid rgba(0, 0, 0, 0.09);
-      background: linear-gradient(180deg var(--in-oklab), rgba(255, 255, 255, 0.78), rgba(245, 245, 247, 0.92));
-      -webkit-backdrop-filter: blur(14px) saturate(140%);
-      backdrop-filter: blur(14px) saturate(140%);
+      border-top: 1px solid rgba(0, 0, 0, 0.07);
+      background: linear-gradient(180deg var(--in-oklab), rgba(255, 255, 255, 0.84), rgba(245, 245, 247, 0.94));
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      backdrop-filter: blur(14px) saturate(150%);
     }
 
     .metrics-grid {
@@ -498,11 +561,12 @@
     }
 
     .metric-cell {
-      padding: 22px 18px;
-      border-right: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 18px 16px;
+      border-right: 1px solid rgba(0, 0, 0, 0.07);
+      text-align: center;
     }
 
-    .metric-cell:first-child { padding-inline-start: clamp(1.25rem, 3vw, 2.75rem); }
+    .metric-cell:first-child { padding-inline-start: 16px; }
     .metric-cell:last-child { border-right: 0; }
 
     .metric-val {
@@ -603,15 +667,17 @@
       min-inline-size: 0;
     }
 
+    /* Segmented Liquid Glass Control with Spring-Physics Sliding Thumb */
     .seg-tabs {
+      position: relative;
       display: inline-flex;
-      gap: 4px;
-      background: rgba(235, 235, 240, 0.82);
-      -webkit-backdrop-filter: blur(12px) saturate(145%);
-      backdrop-filter: blur(12px) saturate(145%);
+      gap: 2px;
+      background: rgba(229, 229, 234, 0.72);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      backdrop-filter: blur(14px) saturate(160%);
       padding: 4px;
       border-radius: 999px;
-      border: 1px solid rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(0, 0, 0, 0.08);
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
       max-inline-size: 100%;
       overflow-x: auto;
@@ -619,7 +685,27 @@
     }
     .seg-tabs::-webkit-scrollbar { display: none; }
 
+    .seg-thumb {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      height: calc(100% - 8px);
+      border-radius: 999px;
+      background: linear-gradient(180deg var(--in-oklab), #FFFFFF, #FAFAFC);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 1px 0 #FFFFFF;
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 280ms ease-out, width 280ms ease-out;
+      transition: transform 360ms linear(0, 0.42 16%, 1.05 42%, 0.99 70%, 1), width 320ms ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .seg-thumb { transition: none; }
+    }
+
     .seg-tabs button {
+      position: relative;
+      z-index: 1;
       appearance: none;
       border: 0;
       background: transparent;
@@ -627,13 +713,13 @@
       font-family: var(--sans);
       font-size: 13px;
       font-weight: 500;
-      padding: 6px 15px;
+      padding: 6px 16px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
       flex: none;
       min-block-size: var(--target-size);
-      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+      transition: color 0.18s ease, transform 0.14s ease;
     }
 
     .seg-tabs button:active { transform: scale(0.97); }
@@ -645,9 +731,12 @@
     }
 
     .seg-tabs button[aria-selected="true"] {
-      background: linear-gradient(180deg var(--in-oklab), #FFFFFF, #FAFAFC);
-      color: var(--espresso);
+      color: #0A0A0A;
       font-weight: 600;
+    }
+
+    .seg-tabs:not(.has-thumb) button[aria-selected="true"] {
+      background: linear-gradient(180deg var(--in-oklab), #FFFFFF, #FAFAFC);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1), inset 0 1px 0 #FFFFFF;
     }
 
@@ -687,10 +776,33 @@
       background: var(--surface);
     }
 
+    /* True Apple Pro Light-vs-Obsidian Hardware Contrast */
     .compare-card.fg {
-      background: linear-gradient(180deg var(--in-oklab), #FFFFFF 0%, #F8F8FA 100%);
-      border: 1.5px solid var(--espresso);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      background: linear-gradient(180deg var(--in-oklab), #161618 0%, #0A0A0C 100%);
+      border: 1px solid #2C2C2E;
+      color: #F5F5F7;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .compare-card.fg p {
+      color: #D1D1D6;
+    }
+
+    .compare-card.fg strong {
+      color: #FFFFFF;
+    }
+
+    .compare-card.fg .pill-good {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .compare-card.fg .verdict-chip {
+      background: #FFFFFF;
+      color: #0A0A0A;
+      border-color: #FFFFFF;
     }
 
     .pill {
@@ -1321,10 +1433,10 @@
               <code><span class="prompt-sym" aria-hidden="true">$</span>npx -y flawgate@latest init</code>
               <button type="button" class="copy-btn" data-copy="npx -y flawgate@latest init">Copy</button>
             </div>
-            <div class="cta-row">
-              <a class="btn btn-primary lg-surface" href="#quickstart">Install in 10 seconds →</a>
-              <a class="btn btn-beige lg-surface" href="#demo">See real receipts</a>
-              <a class="btn lg-surface" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+            <div class="hero-sublinks">
+              <a href="#demo">See real before &amp; after ↓</a>
+              <a href="#quickstart">Claude, ChatGPT &amp; Cursor setup</a>
+              <a href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             </div>
           </section>
         </div>
@@ -1373,7 +1485,7 @@
 
         <div class="compare-shell">
           <div class="compare-head">
-            <span class="compare-caption" id="demo-caption">Open architecture call: pulls context first, asks 3 quick choices (under 1ms)</span>
+            <span class="compare-caption" id="demo-caption">Open architecture call: pulls context first, asks 3 quick choices</span>
             <div class="seg-tabs" role="tablist" aria-label="Example comparisons">
               <button type="button" role="tab" id="demo-tab-arch" aria-selected="true">Backend DB (Ask First)</button>
               <button type="button" role="tab" id="demo-tab-urs" aria-selected="false">14p → 3.5p Spec</button>
@@ -1814,17 +1926,36 @@ npx -y flawgate@latest learn add --doc urs "Always cite USP &lt;1207&gt; and 21 
 
       const demoCaption = document.getElementById('demo-caption');
       const demoTablist = document.querySelector('.seg-tabs');
+      let syncSegThumb = null;
+      if (demoTablist) {
+        const thumb = document.createElement('span');
+        thumb.className = 'seg-thumb';
+        thumb.setAttribute('aria-hidden', 'true');
+        demoTablist.prepend(thumb);
+        demoTablist.classList.add('has-thumb');
+        syncSegThumb = (activeBtn) => {
+          const btn = activeBtn || demoTablist.querySelector('[role="tab"][aria-selected="true"]');
+          if (!btn) return;
+          thumb.style.width = `${btn.offsetWidth}px`;
+          thumb.style.transform = `translateX(${btn.offsetLeft}px)`;
+        };
+        window.requestAnimationFrame(() => syncSegThumb());
+        if ('ResizeObserver' in window) {
+          new ResizeObserver(() => syncSegThumb()).observe(demoTablist);
+        }
+      }
       initTabs(
         demoTablist,
         (tab) => document.getElementById(tab.id.replace('demo-tab-', 'demo-panel-')),
         (tab) => {
+          if (syncSegThumb) syncSegThumb(tab);
           if (!demoCaption) return;
           demoCaption.textContent =
             tab.id === 'demo-tab-urs'
               ? 'Pharma URS draft: 14-page bloat cut to 3.5 dense pages (Output Gate)'
               : tab.id === 'demo-tab-deal'
-                ? 'High-stakes real estate trap: missing OC & flattery blocked (under 1ms)'
-                : 'Open architecture call: pulls context first, asks 3 quick choices (under 1ms)';
+                ? 'High-stakes real estate trap: missing OC & flattery blocked'
+                : 'Open architecture call: pulls context first, asks 3 quick choices';
         }
       );
 
