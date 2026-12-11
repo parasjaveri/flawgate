@@ -19,9 +19,9 @@
 set -euo pipefail
 
 PROJECT="${GCP_PROJECT:-gen-lang-client-0110063033}"
-ZONE="${ZONE:-us-central1-a}"
+ZONE="${ZONE:-europe-west4-b}"
 TPU_NAME="${TPU_NAME:-flawgate-rlvr-spot-1}"
-TPU_TYPE="${TPU_TYPE:-v5litepod-4}"         # v5litepod-4 (~₹130/hr Spot) or v6e-4 (~₹350/hr Spot)
+TPU_TYPE="${TPU_TYPE:-v5litepod-4}"         # v5litepod-4 (~₹145/hr Spot) or v6e-4 (~₹350/hr Spot)
 RUNTIME_VERSION="${RUNTIME_VERSION:-v2-alpha-tpuv5-lite}"
 MAX_HOURS="${MAX_HOURS:-3}"
 DRY_RUN="${DRY_RUN:-1}"

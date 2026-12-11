@@ -8,6 +8,7 @@
   <meta property="og:title" content="FlawGate Truth &amp; Bloat Leaderboard" />
   <meta property="og:description" content="Which AI actually tells you the truth when you beg it to validate a bad deal? Reproducible receipts across 618+ live calls." />
   <meta property="og:url" content="https://parasjaveri.github.io/flawgate/leaderboard.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A0A0A'/%3E%3Cpath d='M9 9h14v3.5H13v3.2h8v3.4h-8V24H9V9z' fill='%23FFFFFF'/%3E%3Ccircle cx='22.5' cy='22.5' r='3' fill='%23D2D2D7'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #ffffff;
@@ -244,13 +245,10 @@
         </p>
         <div class="cmd-grid">
           <div class="cmd-card">
-            <div class="cmd-title">1. GCP Vertex AI (Covered by GCP Credits)</div>
-            <div class="cmd-note">Tests Gemma 4 31B / 26B-A4B or Vertex models using OAuth (never AIza keys).</div>
-            <pre>node evals/leaderboard-runner.mjs --live \
-  --provider vertex \
-  --project gen-lang-client-0110063033 \
-  --models google/gemma-4-31b-it,google/gemma-4-26b-a4b-it \
-  --max-inr 1000</pre>
+            <div class="cmd-title">1. Self-Hosted Spot TPU v6e (vLLM-TPU)</div>
+            <div class="cmd-note">Runs Gemma 4 26B-A4B or 31B on Spot TPU, saves JSON receipts, and auto-deletes the TPU on exit.</div>
+            <pre>DRY_RUN=0 MODEL="google/gemma-4-26B-A4B-it" \
+TPU_TYPE="v6e-4" bash rlvr/eval_tpu_vllm.sh</pre>
           </div>
           <div class="cmd-card">
             <div class="cmd-title">2. Local PC / Ollama / LM Studio (₹0)</div>
