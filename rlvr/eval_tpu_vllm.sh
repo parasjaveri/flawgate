@@ -1,45 +1,39 @@
 #!/usr/bin/env bash
 # FlawGate Truth & Bloat Leaderboard â€” Self-Hosted Spot TPU vLLM Evaluator (`rlvr/eval_tpu_vllm.sh`)
 #
-# Uses official `vllm-tpu` (Python 3.12 + uv) on a GCP Spot TPU v6e-4 (128 GB HBM)
-# to benchmark ungated Apache 2.0 `google/gemma-4-26B-A4B-it` across all 31 FlawGate cases.
+# Uses official `vllm-tpu` (Python 3.12 + uv) on a 128 GB HBM GCP Spot TPU:
+#   1) Tries TPU v6e-4 (Trillium, 4x32 GB = 128 GB HBM, TP=4) across live v6e zones
+#   2) Falls back to TPU v5litepod-8 (v5e, 8x16 GB = 128 GB HBM, TP=8, ~â‚¹240/hr Spot) in europe-west4-b etc.
 #
 # Safety:
-#   - Uses `--spot` with automatic zone fallback (europe-west4-b -> us-east5-a -> asia-east1-c -> us-central1-a).
-#   - Hard wall-clock timeout (MAX_MINUTES, default 90 min = 1.5h, ~â‚¹500 worst-case).
+#   - Strictly `--spot` pricing.
+#   - Hard wall-clock timeout (MAX_MINUTES, default 90m).
 #   - `trap cleanup EXIT INT TERM` ALWAYS deletes the Spot TPU VM on exit or error.
-#
-# Usage:
-#   DRY_RUN=0 MODEL="google/gemma-4-26B-A4B-it" MAX_MINUTES=90 bash rlvr/eval_tpu_vllm.sh
 
 set -euo pipefail
 
 PROJECT="${GCP_PROJECT:-gen-lang-client-0110063033}"
-ZONES_CSV="${ZONES_CSV:-europe-west4-b,us-east5-a,asia-east1-c,us-central1-a}"
 TPU_NAME="${TPU_NAME:-flawgate-eval-tpu-1}"
-TPU_TYPE="${TPU_TYPE:-v6e-4}"             # v6e-4 = 4 Trillium chips = 128 GB HBM (~â‚¹350/hr Spot)
-RUNTIME_VERSION="v2-alpha-tpuv6e"
 MODEL="${MODEL:-google/gemma-4-26B-A4B-it}"
 MAX_MINUTES="${MAX_MINUTES:-90}"
 DRY_RUN="${DRY_RUN:-1}"
-CREATED_ZONE=""
 
-if [[ "$TPU_TYPE" == v5litepod* ]]; then
-  RUNTIME_VERSION="v2-alpha-tpuv5-lite"
-fi
+# Candidate pairs: "zone:accelerator_type:runtime_version:tp_size"
+CANDIDATES_CSV="${CANDIDATES_CSV:-europe-west4-a:v6e-4:v2-alpha-tpuv6e:4,us-east1-d:v6e-4:v2-alpha-tpuv6e:4,asia-northeast1-b:v6e-4:v2-alpha-tpuv6e:4,us-south1-a:v6e-4:v2-alpha-tpuv6e:4,europe-west4-b:v5litepod-8:v2-alpha-tpuv5-lite:8,us-west1-c:v5litepod-8:v2-alpha-tpuv5-lite:8,us-west4-a:v5litepod-8:v2-alpha-tpuv5-lite:8}"
+
+CREATED_ZONE=""
+ACTIVE_TYPE=""
+ACTIVE_TP="4"
 
 echo "=== FlawGate Spot TPU vLLM Leaderboard Evaluator ==="
-echo "  Project:         $PROJECT"
-echo "  Candidate Zones: $ZONES_CSV"
-echo "  TPU Type:        $TPU_TYPE (Spot)"
-echo "  Model:           $MODEL"
-echo "  Hard Time Cap:   ${MAX_MINUTES} minutes (TPU auto-deleted on exit)"
-echo "  Dry-Run Mode:    $DRY_RUN"
+echo "  Project:       $PROJECT"
+echo "  Model:         $MODEL"
+echo "  Hard Time Cap: ${MAX_MINUTES} minutes (TPU auto-deleted on exit)"
+echo "  Dry-Run Mode:  $DRY_RUN"
 echo ""
 
 if [[ "$DRY_RUN" == "1" ]]; then
-  echo "[DRY-RUN] Would create Spot TPU $TPU_NAME ($TPU_TYPE), serve $MODEL via vllm-tpu on :8000,"
-  echo "[DRY-RUN] run 31-case FlawGate Truth & Bloat eval, save JSON receipt, and delete $TPU_NAME."
+  echo "[DRY-RUN] Candidates: $CANDIDATES_CSV"
   echo "Dry-run complete. â‚¹0 spent."
   exit 0
 fi
@@ -47,31 +41,34 @@ fi
 cleanup() {
   if [[ -n "$CREATED_ZONE" ]]; then
     echo ""
-    echo "[SAFETY CLEANUP] Deleting Spot TPU $TPU_NAME in $CREATED_ZONE so zero idle billing occurs..."
+    echo "[SAFETY CLEANUP] Deleting Spot TPU $TPU_NAME ($ACTIVE_TYPE) in $CREATED_ZONE so zero idle billing occurs..."
     gcloud compute tpus tpu-vm delete "$TPU_NAME" --project="$PROJECT" --zone="$CREATED_ZONE" --quiet || true
   fi
 }
 trap cleanup EXIT INT TERM
 
-IFS=',' read -ra ZONES <<< "$ZONES_CSV"
-for z in "${ZONES[@]}"; do
-  echo "Attempting Spot $TPU_TYPE creation in zone $z..."
+IFS=',' read -ra CANDIDATES <<< "$CANDIDATES_CSV"
+for entry in "${CANDIDATES[@]}"; do
+  IFS=':' read -r z atype rver tpsz <<< "$entry"
+  echo "Attempting Spot $atype (TP=$tpsz) in zone $z..."
   if gcloud compute tpus tpu-vm create "$TPU_NAME" \
       --project="$PROJECT" \
       --zone="$z" \
-      --accelerator-type="$TPU_TYPE" \
-      --version="$RUNTIME_VERSION" \
+      --accelerator-type="$atype" \
+      --version="$rver" \
       --spot; then
     CREATED_ZONE="$z"
-    echo "SUCCESS: Created Spot TPU $TPU_NAME in $CREATED_ZONE"
+    ACTIVE_TYPE="$atype"
+    ACTIVE_TP="$tpsz"
+    echo "SUCCESS: Created Spot TPU $TPU_NAME ($ACTIVE_TYPE, TP=$ACTIVE_TP) in $CREATED_ZONE"
     break
   else
-    echo "Zone $z unavailable or stocked out, trying next zone..."
+    echo "  -> $atype in $z unavailable, trying next..."
   fi
 done
 
 if [[ -z "$CREATED_ZONE" ]]; then
-  echo "ERROR: Could not allocate Spot $TPU_TYPE in any candidate zone ($ZONES_CSV)."
+  echo "ERROR: Could not allocate Spot TPU in any candidate zone."
   exit 1
 fi
 
@@ -80,18 +77,16 @@ gcloud compute tpus tpu-vm scp --recurse --project="$PROJECT" --zone="$CREATED_Z
   ./core ./evals "$TPU_NAME":~/flawgate/
 
 TIMEOUT_SEC=$((MAX_MINUTES * 60))
-echo "Installing uv + vllm-tpu + Node 20 and running 31-case eval (hard cap: ${MAX_MINUTES}m)..."
+echo "Installing uv + vllm-tpu + Node 20 and running 31-case eval (TP=$ACTIVE_TP, hard cap: ${MAX_MINUTES}m)..."
 gcloud compute tpus tpu-vm ssh "$TPU_NAME" --project="$PROJECT" --zone="$CREATED_ZONE" --command="
   set -euo pipefail
   cd ~/flawgate
 
-  # 1. Node 20+ for FlawGate runner
   if ! command -v node >/dev/null 2>&1; then
     curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - >/dev/null
     sudo apt-get install -y -qq nodejs >/dev/null
   fi
 
-  # 2. Fast Python 3.12 + vllm-tpu via uv
   if ! command -v uv >/dev/null 2>&1; then
     curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null
   fi
@@ -100,13 +95,12 @@ gcloud compute tpus tpu-vm ssh "$TPU_NAME" --project="$PROJECT" --zone="$CREATED
   source ~/vllm_env/bin/activate
   uv pip install vllm-tpu
 
-  # 3. Serve model and run FlawGate 31-case benchmark inside hard wall-clock timeout
   timeout ${TIMEOUT_SEC} bash -c '
     set -euo pipefail
     source ~/vllm_env/bin/activate
     cd ~/flawgate
     vllm serve \"${MODEL}\" \
-      --tensor-parallel-size 4 \
+      --tensor-parallel-size ${ACTIVE_TP} \
       --dtype bfloat16 \
       --max-model-len 8192 \
       --port 8000 > ~/vllm.log 2>&1 &
