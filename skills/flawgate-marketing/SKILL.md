@@ -110,4 +110,6 @@ Distilled from live analysis of `@tivollem` (782K–5.4M), `@Remotion` (18.9M), 
    - Good (lowercase insider, 1.2M pattern): *"this is the slash command i run before every AI prompt to stop 16-page fluff and yes-man answers"*
    - Good (shock benchmark, 782K pattern): *"my AI went from 4,808 words to 1,698 words on the exact same prompt 😭 / free & open source / `npx -y flawgate@latest init`"*
 5. **Explicit Bookmark Trigger:** On multi-step or utility drops, close with one quiet line (*"save this before your next big AI prompt"*).
+6. **X 7-Day Card Cache-Bust Trick (`?v=3`):** After updating a GitHub Social Preview or website OG image, append `?v=3` to the shared URL (e.g. `github.com/user/repo?v=3`) so X fetches the fresh card immediately instead of serving a stale cached `0 Stars` preview.
+
 
