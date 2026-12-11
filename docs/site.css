@@ -1704,6 +1704,7 @@ code {
 /* Interactive Liquid Distortion Wave Stage */
 .wave-stage {
   position: relative;
+  width: 100%;
   margin-top: 22px;
   border-radius: var(--radius-lg);
   overflow: hidden;
