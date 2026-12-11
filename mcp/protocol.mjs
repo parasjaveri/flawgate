@@ -108,6 +108,7 @@ const TOOLS = [
         no_cap: { type: 'boolean', description: 'Density-Only Mode: deep length allowed, zero fluff.' },
         voice_mode: { type: 'boolean', description: 'Spoken audio cadence, zero tables/bullets.' },
         luck_mode: { type: 'boolean', description: 'Include 4th Lens upside moves.' },
+        council: { type: 'boolean', description: 'Optional override for Dynamic Round Table of 4 (3+1); auto-ON on open strategy/judgment calls.' },
         assume_and_run: { type: 'boolean', description: 'Skip ASK_FIRST and answer immediately.' },
         mode: { type: 'string', enum: ['auto', 'audit', 'discovery_360', 'execute_plan'] },
         user_profile: { type: 'object', description: 'Optional user edge profile.', additionalProperties: true },
@@ -207,6 +208,7 @@ export function handleMcpMessage(msg) {
           noCap: typeof args.no_cap === 'boolean' ? args.no_cap : undefined,
           voiceMode: typeof args.voice_mode === 'boolean' ? args.voice_mode : undefined,
           luckMode: typeof args.luck_mode === 'boolean' ? args.luck_mode : undefined,
+          council: typeof args.council === 'boolean' ? args.council : undefined,
           mode: typeof args.mode === 'string' ? args.mode : undefined,
           userProfile: args.user_profile && typeof args.user_profile === 'object' ? args.user_profile : undefined,
         });

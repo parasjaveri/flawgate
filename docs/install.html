@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Install FlawGate · CLI, MCP, Ollama &amp; Web AI</title>
+  <meta name="description" content="Install FlawGate in 10 seconds across CLI, Claude, Cursor, Antigravity, Cloudflare Remote MCP, Ollama, or zero-install ChatGPT .txt links." />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./site.css?v=3.3.4" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__in">
+      <a class="brand" href="./">
+        <span class="brand__mark" aria-hidden="true">F</span>
+        <span>FlawGate</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="./install.html" aria-current="page">Install</a>
+        <a href="./packs.html">Packs</a>
+        <a href="./stress-test.html">Proof</a>
+        <a class="nav__gh" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <a class="back" href="./">← Back to FlawGate</a>
+        <h1>Install in 10 seconds.</h1>
+        <p class="hero__sub">Pick your setup. Keep whichever AI you already pay for.</p>
+
+        <article class="code-card">
+          <div class="code-card__head">
+            <h3>1. Claude Code, Cursor &amp; Antigravity (Recommended)</h3>
+            <button type="button" class="copy-btn copy-btn--light" data-copy="npx -y flawgate@latest init">Copy</button>
+          </div>
+          <pre><code># Adds /flawgate command + auto-trigger rules (preview first with --dry-run)
+npx -y flawgate@latest init
+
+# Or install Agent Skill only:
+npx skills add parasjaveri/flawgate</code></pre>
+        </article>
+
+        <article class="code-card">
+          <div class="code-card__head">
+            <h3>2. ChatGPT, Claude Web &amp; Perplexity (Zero Install)</h3>
+            <button type="button" class="copy-btn copy-btn--light" data-copy="Read https://parasjaveri.com/flawgate/index.txt and use FlawGate on this:">Copy</button>
+          </div>
+          <pre><code>Read https://parasjaveri.com/flawgate/index.txt and use FlawGate on this:</code></pre>
+          <p class="code-card__note">Paste that line right above any quote, offer, spec, or trip prompt.</p>
+        </article>
+
+        <article class="code-card">
+          <div class="code-card__head">
+            <h3>3. Remote MCP &amp; OpenAPI (Cloudflare Edge)</h3>
+            <button type="button" class="copy-btn copy-btn--light" data-copy="https://flawgate-mcp.parasjaveri.workers.dev/mcp">Copy</button>
+          </div>
+          <pre><code># Streamable HTTP MCP Endpoint:
+https://flawgate-mcp.parasjaveri.workers.dev/mcp
+
+# OpenAPI 3.1.0 Spec (Custom GPT Actions &amp; REST):
+https://flawgate-mcp.parasjaveri.workers.dev/openapi.json</code></pre>
+        </article>
+
+        <article class="code-card">
+          <div class="code-card__head">
+            <h3>4. Local CLI &amp; Ollama / LM Studio Proxy</h3>
+            <button type="button" class="copy-btn copy-btn--light" data-copy="npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1">Copy</button>
+          </div>
+          <pre><code># Run directly on any question:
+npx -y flawgate@latest run "Should we migrate our Postgres DB to DynamoDB?"
+
+# Closed-loop local proxy for Ollama, LM Studio, Groq, or OpenRouter:
+npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="privacy-title">
+      <div class="wrap">
+        <div class="sec__head">
+          <h2 id="privacy-title">Privacy: 100% local by default.</h2>
+        </div>
+        <p class="hero__sub">
+          Zero runtime dependencies. Zero telemetry. Zero accounts. When you run the CLI, local MCP, or Chrome extension, your numbers and prompts never leave your machine. MIT source is auditable on <a href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · MIT License</span>
+      <div class="foot__links">
+        <a href="./">Home</a>
+        <a href="./packs.html">24 Packs</a>
+        <a href="./leaderboard.html">Leaderboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.getAttribute('data-copy');
+        try { await navigator.clipboard.writeText(text); } catch {}
+        const prev = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.setAttribute('data-copied', 'true');
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.removeAttribute('data-copied');
+        }, 1400);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -24,6 +24,7 @@ import {
   detectDocType,
   distillRawText,
 } from '../core/index.mjs';
+import { appendShadowTelemetry } from './shadow-log.mjs';
 
 const DRAFTING_VERB_RE =
   /\b(write|draft|create|prepare|generate|compose|build|make\s+me|produce)\b/i;
@@ -149,6 +150,19 @@ export function injectFlawGateIntoPayload(payload, options = {}) {
   }
   const userText = getLastUserMessageText(payload.messages);
   const decision = classifyAndBuildInjection(userText, options);
+  if (decision.action !== 'passthrough') {
+    appendShadowTelemetry('proxy', { query: userText }, {
+      structuredContent: {
+        engineVersion: ENGINE_VERSION,
+        route: decision.action === 'gate' ? 'output_gate' : 'precision_plugin',
+        pluginId: decision.meta?.arena || null,
+        docType: decision.meta?.docType || null,
+        sycophancyPressure: Boolean(decision.meta?.sycophancyPressure),
+        score: decision.meta?.score ?? null,
+        verdict: decision.meta?.verdict ?? null,
+      },
+    });
+  }
   if (decision.action === 'passthrough' || !decision.systemPrompt) {
     return { payload, decision };
   }

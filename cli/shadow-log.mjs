@@ -113,7 +113,7 @@ export function appendShadowTelemetry(toolName, args, response, customPath) {
 }
 
 /**
- * Convert local JSONL shadow telemetry into the trace shape consumed by `core/rsi.mjs :: ingestAuditTrace`.
+ * Convert local JSONL shadow telemetry into the trace shape consumed by `evals/rsi.mjs :: ingestAuditTrace`.
  */
 export async function loadShadowLogAsTrace(customPath) {
   const filePath = getShadowLogPath(customPath);

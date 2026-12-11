@@ -17,7 +17,7 @@
         </svg>
         <div class="brand-text">
           <h1 class="brand-title">FlawGate</h1>
-          <span class="brand-version" id="engine-version">v2.0.3</span>
+          <span class="brand-version" id="engine-version">v3.4.0</span>
         </div>
       </div>
       <div class="ai-pill" id="ai-status-pill" data-state="local" title="Everything runs locally in your browser">
@@ -27,9 +27,14 @@
     </header>
 
     <main class="main">
+      <div class="mode-switch" id="mode-switch" role="group" aria-label="FlawGate mode">
+        <button type="button" class="mode-btn" data-mode="audit" aria-pressed="true">Check Decision</button>
+        <button type="button" class="mode-btn" data-mode="grade" aria-pressed="false">Cut Bloat</button>
+      </div>
+
       <div class="source-chip" id="source-chip" hidden>
         <div class="source-meta">
-          <span class="source-label">Highlighted from page</span>
+          <span class="source-label" id="source-label">Highlighted from page</span>
           <span class="source-origin" id="source-origin"></span>
         </div>
         <button type="button" class="btn-icon" id="dismiss-source-btn" aria-label="Clear page source">
@@ -42,7 +47,7 @@
       <form id="audit-form" class="audit-form" novalidate>
         <div class="field">
           <div class="field-header">
-            <label for="raw-input" class="field-label">Paste or highlight any quote, offer, or pitch</label>
+            <label for="raw-input" class="field-label" id="raw-input-label">Paste or highlight any quote, offer, or question</label>
             <span class="field-hint" id="raw-input-hint">100% local · stays on device</span>
           </div>
           <textarea
@@ -51,28 +56,41 @@
             class="raw-textarea"
             rows="4"
             aria-describedby="raw-input-hint"
-            placeholder="Paste a SaaS renewal, job offer, mortgage quote, or property listing — or highlight text on any site, right-click, and pick 'Check with FlawGate'."
+            placeholder="Paste a SaaS renewal, job offer, mortgage quote, property listing, or any hard decision. Or right-click selected text on any page."
             required
           ></textarea>
         </div>
 
         <div class="samples-section">
           <span class="samples-label">Try 1-click example</span>
-          <div class="samples-bar" id="samples-bar" role="group" aria-label="1-click example audits">
+          <div class="samples-bar" id="samples-bar" role="group" aria-label="1-click examples">
             <button type="button" class="sample-pill" data-sample="saas" aria-pressed="false">SaaS Renewal</button>
             <button type="button" class="sample-pill" data-sample="job-offer" aria-pressed="false">Job Offer</button>
-            <button type="button" class="sample-pill" data-sample="home-loan" aria-pressed="false">Home Loan</button>
             <button type="button" class="sample-pill" data-sample="real-estate" aria-pressed="false">3BHK Flat</button>
+            <button type="button" class="sample-pill" data-sample="bloated-draft" aria-pressed="false">Bloated Draft</button>
           </div>
         </div>
 
         <div class="controls-grid">
-          <div class="field field-compact">
-            <label for="arena-select" class="field-label">Audit type</label>
+          <div class="field field-compact" id="arena-field">
+            <label for="arena-select" class="field-label">Check type</label>
             <select id="arena-select" name="arena" class="arena-select">
-              <option value="auto">Auto-detect (16 red-flag audits)</option>
+              <option value="auto">Auto-detect (All questions + 24 packs)</option>
             </select>
           </div>
+
+          <div class="field field-compact" id="doc-type-field" hidden>
+            <label for="doc-type-select" class="field-label">Document type</label>
+            <select id="doc-type-select" name="doc_type" class="arena-select">
+              <option value="auto">Auto-detect document type</option>
+            </select>
+          </div>
+
+          <label class="checkbox-row" id="no-cap-row" hidden>
+            <input type="checkbox" id="no-cap-checkbox" name="no_cap">
+            <span>Density only (keep full length, cut only fluff and filler)</span>
+          </label>
+
           <div class="form-actions">
             <button type="submit" id="audit-btn" class="btn btn-primary">Run Reality Check</button>
             <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
@@ -81,20 +99,20 @@
       </form>
 
       <section id="welcome-card" class="welcome-card" aria-labelledby="welcome-heading">
-        <h2 id="welcome-heading" class="welcome-heading">AI Reality Check · 16 Red-Flag Audits</h2>
-        <p class="welcome-lead">AI tells you what you want to hear. FlawGate catches the trap before AI speaks.</p>
+        <h2 id="welcome-heading" class="welcome-heading">Stop AI from guessing, flattering, and rambling.</h2>
+        <p class="welcome-lead">Keep whichever AI you already use. Check numbers, missing facts, and bloat locally before you paste into ChatGPT, Claude, or Gemini.</p>
         <ol class="welcome-steps">
           <li class="welcome-step">
             <span class="step-num" aria-hidden="true">1</span>
-            <span><strong>Highlight &amp; right-click</strong> any quote, offer, or pitch on the web — or click an example above.</span>
+            <span><strong>Highlight and right-click</strong> any quote, offer, email, or AI wall of text on any site, or try an example above.</span>
           </li>
           <li class="welcome-step">
             <span class="step-num" aria-hidden="true">2</span>
-            <span><strong>Run 16 red-flag audits</strong> to see the real numbers and traps in under 1 millisecond, with zero cloud tracking.</span>
+            <span><strong>Check Decisions</strong> across 24 built-in calculators plus any open question, or switch to <strong>Cut Bloat</strong> to grade and trim padded drafts.</span>
           </li>
           <li class="welcome-step">
             <span class="step-num" aria-hidden="true">3</span>
-            <span><strong>Copy the checked prompt</strong> into ChatGPT, Claude, or Gemini — or copy a crisp summary for WhatsApp or Slack.</span>
+            <span><strong>Copy the checked prompt</strong> into ChatGPT, Claude, or Gemini, or copy a crisp summary for WhatsApp or Slack.</span>
           </li>
         </ol>
       </section>
@@ -108,15 +126,20 @@
               <h2 id="audit-arena-title" class="arena-title">Reality Check</h2>
               <span id="confidence-badge" class="meta-badge">AUTO</span>
             </div>
-            <p class="latency-line" id="latency-line">Checked in 0.0ms · 100% offline</p>
+            <p class="latency-line" id="latency-line">Checked locally · 100% offline</p>
           </div>
           <div class="score-cluster">
-            <div class="score-box" aria-label="Deal score out of 10">
+            <div class="score-box" id="score-box" aria-label="Score out of 10">
               <span class="score-value" id="score-value">—</span>
               <span class="score-denom">/10</span>
             </div>
             <span class="verdict-stamp" id="verdict-pill" data-verdict="NEEDS_INPUTS">NEED MORE NUMBERS</span>
           </div>
+        </div>
+
+        <div id="distill-banner" class="info-banner" hidden>
+          <strong class="info-banner-title">Long paste cleaned up automatically</strong>
+          <p class="info-banner-detail" id="distill-detail"></p>
         </div>
 
         <div id="pressure-banner" class="pressure-banner" role="alert" hidden>
@@ -130,6 +153,15 @@
           <p class="pressure-detail" id="pressure-detail"></p>
         </div>
 
+        <section id="ask-first-block" class="sheet-section ask-first-section" aria-labelledby="ask-first-heading" hidden>
+          <div class="section-header">
+            <h3 id="ask-first-heading" class="section-title">Ask First (Missing Facts That Flip the Call)</h3>
+            <span class="section-count" id="ask-first-count"></span>
+          </div>
+          <p class="ask-first-note">Answer these before trusting any AI recommendation so it stops guessing.</p>
+          <ol id="ask-first-list" class="ask-first-list"></ol>
+        </section>
+
         <div class="cta-strip">
           <button type="button" id="copy-contract-btn" class="btn btn-obsidian">
             <span class="btn-label-group">
@@ -137,7 +169,7 @@
                 <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect>
                 <path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"></path>
               </svg>
-              <span>Copy Prompt for ChatGPT / Claude / Gemini</span>
+              <span id="copy-contract-label">Copy Prompt for ChatGPT / Claude / Gemini</span>
             </span>
             <span class="btn-meta" id="contract-tokens">1-click</span>
           </button>
@@ -178,7 +210,7 @@
             <span class="section-count" id="math-count">0 numbers</span>
           </div>
           <dl id="math-grid" class="math-grid"></dl>
-          <p id="math-empty" class="empty-note" hidden>No specific numbers found yet. Paste prices, rates, or seat counts — or pick an audit type above.</p>
+          <p id="math-empty" class="empty-note" hidden>No specific numbers found yet. Paste prices, rates, or seat counts for exact math.</p>
         </section>
 
         <section class="sheet-section" id="flags-block" aria-labelledby="flags-heading">
@@ -187,6 +219,27 @@
             <span class="section-count" id="flags-count">0 flags</span>
           </div>
           <ul id="flags-list" class="flags-list"></ul>
+        </section>
+
+        <section class="sheet-section closing-section" id="closing-block" aria-labelledby="closing-heading" hidden>
+          <div class="section-header">
+            <h3 id="closing-heading" class="section-title">Ready-to-Send Note &amp; Takeaway</h3>
+            <button type="button" id="copy-ready-btn" class="btn-inline">Copy Note</button>
+          </div>
+          <div class="closing-rows">
+            <div class="closing-row" id="closing-ready-row">
+              <span class="closing-label">Ready to Send</span>
+              <p class="closing-text" id="closing-ready-text"></p>
+            </div>
+            <div class="closing-row" id="closing-won-row">
+              <span class="closing-label">Won Back</span>
+              <p class="closing-text" id="closing-won-text"></p>
+            </div>
+            <div class="closing-row" id="closing-quiet-row">
+              <span class="closing-label">One Quiet Thought</span>
+              <p class="closing-text closing-quiet" id="closing-quiet-text"></p>
+            </div>
+          </div>
         </section>
 
         <details id="carbon-details" class="disclosure disclosure-carbon" hidden>
@@ -242,11 +295,16 @@
           </div>
         </details>
       </section>
+
+      <div id="ledger-bar" class="ledger-bar" hidden>
+        <span id="ledger-text" class="ledger-text"></span>
+        <button type="button" id="ledger-reset-btn" class="btn-inline">Reset</button>
+      </div>
     </main>
 
     <footer class="footer">
-      <span>16 Red-Flag Audits · 100% Offline</span>
-      <span id="footer-brand">FlawGate v2.0.3</span>
+      <span>24 Calculators + Bloat-Cutter · 100% Offline</span>
+      <span id="footer-brand">FlawGate v3.4.0</span>
     </footer>
   </div>
 

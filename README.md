@@ -5,7 +5,7 @@
 </p>
 
 > **ESLint before `git push`. FlawGate before AI speaks.**
-> **Checked before token one.** Keep whichever AI you already love (Claude, ChatGPT, Gemini, Cursor, Ollama). Stop sending raw prompts to it. FlawGate runs locally in `<2ms` so AI asks what is missing, verifies multi-currency math, pushes back when you are wrong, cuts 14-page bloat to 3 crisp pages, and stays invisible on creative or quick coding prompts. **MIT open source · Zero dependencies · 161/161 checks passing.**
+> **Checked before token one.** Keep whichever AI you already love (Claude, ChatGPT, Gemini, Cursor, Ollama). Stop sending raw prompts to it. FlawGate runs locally in `<2ms` so AI asks what is missing, verifies multi-currency math, pushes back when you are wrong, cuts 14-page bloat to 3 crisp pages, and stays invisible on creative or quick coding prompts. **MIT open source · Zero dependencies · 162/162 checks passing.**
 
 Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstart](https://parasjaveri.github.io/flawgate/)** · **[Blind 5v5 Stress Test](https://parasjaveri.github.io/flawgate/stress-test.html)** · **[Live `<1ms` Browser Checker](https://parasjaveri.com/flawgate/)** · **[npm](https://www.npmjs.com/package/flawgate)**
 
@@ -41,7 +41,7 @@ You would never push code without a linter. Yet every day we send high-stakes sp
   Dumps a 900-word generic list comparing Postgres, MongoDB, and DynamoDB without knowing
   your throughput, compliance requirements, ops headcount, or budget cap.
 
-[With FlawGate v3.4.0 · 0.4ms Memory-Diff Gate]
+[With FlawGate v3.5.0 · 0.4ms Memory-Diff Gate]
   Pulls known stack/context from local profile & chat memory first.
   Asks ONLY 3 crisp tap choices before answering:
     1. Exact outcome?      [Go vs Walk-Away / Compare top 3 / Step-by-step migration plan]
@@ -124,7 +124,7 @@ Tested across 31 real money & engineering cases (`evals/cases.json` + `evals/adv
 
 ---
 
-## Core Engine Capabilities (`v3.4.0`)
+## Core Engine Capabilities (`v3.5.0`)
 
 ### High-Stakes Engineering & Business Packs (`<2ms` Exact Code Math)
 Where an AI hallucination or polite nod actually costs real capital, compliance sign-off, or uptime:
@@ -194,10 +194,10 @@ npx -y flawgate@latest profile set --home-city "Ahmedabad" --skin-undertone "war
 }
 ```
 
-### Verification & Self-Improvement Suite (`161/161` Checks)
+### Verification & Self-Improvement Suite (`162/162` Checks)
 ```bash
 npm run check               # Syntax check across all 34 ESM modules
-npm test                    # 73 unit, adversarial, proxy & Worker tests
+npm test                    # 74 unit, adversarial, proxy & Worker tests
 npm run test:fuzz           # 54 parser & lossless distiller fuzz tests
 npm run eval:gate:offline   # 10 output-gate deliverable benchmarks
 npm run test:elon           # 24 blind-stress-test adversarial regressions + 5-gate RSI loop
@@ -210,12 +210,13 @@ node evals/rsi-loop.mjs --ingest-shadow --dry-run
 
 | Path | Purpose |
 | :--- | :--- |
-| [`core/`](./core/) | Zero-`node:fs` ESM engine: Universal Kernel, Stage-0 Creative Pass-Through, Memory-Diff Clarity Gate, Multi-Currency FX & Rates, Output Gate, Distiller, Scoped Learn, Tiered Gated RSI Engine (`rsi.mjs`), zero-`eval()` DSL, 24 Precision Packs |
+| [`core/`](./core/) | Zero-`node:fs` ESM flight software: Universal Kernel, Stage-0 Creative Pass-Through, Memory-Diff Clarity Gate, Multi-Currency FX & Rates, Output Gate, Distiller, Scoped Learn, zero-`eval()` DSL, 24 Precision Packs |
 | [`cli/`](./cli/) | `npx flawgate` (`run`, `clarify`, `init`, `gate`, `grade`, `trim`, `distill`, `learn`, `ledger`, `proxy`, `raw`, `profile`, `mcp`) + local `shadow-log.mjs` telemetry |
 | [`mcp/`](./mcp/) | JSON-RPC 2.0 Atomic 2-Tool MCP Server (`preflight` + `grade_draft` + 9 legacy aliases; stdio + HTTP + Cloudflare Worker) |
 | [`extension/`](./extension/) | Privacy-first MV3 Chrome Side Panel Extension + On-Device Gemini Nano |
-| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` v3.4.0 Agent Skill for Antigravity, Claude Code, Cursor & Codex |
-| [`evals/`](./evals/) | 161 offline/fuzz/adversarial checks (`adversarial-elon.json`, `rsi-loop.mjs`) + live multi-model & 10-doc Output-Gate benchmark harnesses |
+| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` v3.5.0 Agent Skill for Antigravity, Claude Code, Cursor & Codex |
+| [`evals/`](./evals/) | 162 offline/fuzz/adversarial checks, Tiered Gated RSI engine (`rsi.mjs`, `rsi-loop.mjs`, `adversarial-elon.json`) & live benchmark harnesses |
+| [`scripts/`](./scripts/) | Static wiki & `llms.txt` builder (`build-wiki.mjs`) and release helpers |
 | [`docs/`](./docs/) | GitHub Pages site (`parasjaveri.github.io/flawgate/`), blind 5v5 [Stress Test Post-Mortem](./docs/stress-test.html), [RSI Architecture](./docs/RSI-ARCHITECTURE.md), and vector visuals |
 
 ---

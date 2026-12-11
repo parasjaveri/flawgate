@@ -683,7 +683,7 @@ export function gradeOutputDraft(draftText, options = {}) {
     });
   }
 
-  if (emDashHits >= 3) {
+  if (emDashHits >= 3 || (wordCount > 0 && wordCount <= 300 && emDashHits >= 2)) {
     const p = 0.6;
     penalty += p;
     issues.push({

@@ -314,12 +314,32 @@ export function runUniversalKernel(rawText, options = {}) {
         clarity,
         evaluation,
         contract,
+        provenance: parsedRaw?.provenance || [],
         signatureClosing,
         prompt: activePrompt,
         estimatedPromptTokens: estimateTokens(activePrompt),
       };
     }
   }
+
+const ROUND_TABLE_4_RULE =
+  'ROUND_TABLE_4 (3+1): Dynamically select 4 question-specific seats (zero canned celebrity lists): (1) 1 domain practitioner/master, (2) 1 benchmark company playbook, (3) 1 specialist team/lab, (4) 1 unexpected non-industry wildcard exposing the insiders blind spot. USER_REALITY_LOCK: Calibrate strictly to the user actual budget, skill level & stage; zero sponsored-gear bias, pro-tier flexing, or invented quotes. Max 2 crisp lines (<=35w) per seat + 1 synthesis line (<=180w total).';
+
+const COUNCIL_EXPLICIT_RE =
+  /\b(round\s*table|council\s+of|what\s+would\s+[a-z0-9 .'-]{2,32}\s+(?:do|think|say)|how\s+would\s+[a-z0-9 .'-]{2,32}\s+(?:think|handle|organize|approach)|perspectives?\s+from\s+experts?)\b/i;
+
+const COUNCIL_STRATEGY_RE =
+  /\b(should\s+(?:i|we)|how\s+should\s+(?:i|we)|which\s+(?:one|database|stack|racquet|racket|framework|approach|path|strategy)|architect(?:ure)?|organi[sz]e|pricing\s+strategy|roadmap|hire|bootstrap|raise\s+funding|trade[- ]?offs?|career\s+move|what\s+.{2,35}\s+to\s+buy)\b/i;
+
+function resolveCouncilMode(text, { council, isCasualQuick, voiceMode } = {}) {
+  if (council === true) return true;
+  if (council === false) return false;
+  if (voiceMode || isCasualQuick) return false;
+  const s = String(text || '');
+  if (COUNCIL_EXPLICIT_RE.test(s)) return true;
+  if (s.length >= 24 && COUNCIL_STRATEGY_RE.test(s)) return true;
+  return false;
+}
 
   // 5. Universal First-Principles Kernel (ANY question outside the 24 plugins — zero dead ends!)
   const clarity = analyzeClarity(workingText, {
@@ -335,6 +355,11 @@ export function runUniversalKernel(rawText, options = {}) {
 
   const noCap = options.noCap === true || /\b(no\s+word\s+limit|density[- ]?only|deep[- ]?dive)\b/i.test(workingText);
   const isCasualQuick = /\b(don'?t\s+overthink|quick\s+help|lol\b|bhai\b|yaar\b)\b/i.test(workingText);
+  const councilActive = resolveCouncilMode(workingText, {
+    council: typeof options.council === 'boolean' ? options.council : undefined,
+    isCasualQuick,
+    voiceMode: explicitVoiceTrigger,
+  });
   const extractedSummary =
     universalNums.totalSignals > 0
       ? `EXTRACTED_SIGNALS: money=[${universalNums.money.join(', ')}] | pct=[${universalNums.percentages.join(', ')}] | time=[${universalNums.timeframes.join(', ')}]${universalNums.units.length > 0 ? ` | units=[${universalNums.units.join(', ')}]` : ''}`
@@ -343,10 +368,11 @@ export function runUniversalKernel(rawText, options = {}) {
   const universalPromptLines = [
     `SYSTEM: FlawGate v${ENGINE_VERSION} Universal First-Principles Kernel. Code checks the facts and caps the bloat. AI does the thinking.`,
     explicitVoiceTrigger ? VOICE_CONVERSATION_RULE : null,
-    `INVARIANTS: Zero chatbot preamble, zero corporate fluff, zero em-dash spam, <=18w avg sentences, zero internal tags ("RED -2", "[VERIFY]"). ${noCap ? 'Mode=DENSITY_ONLY (no arbitrary word cap; every sentence must earn its ink).' : isCasualQuick ? 'Match the user casual tone cleanly; target <=220w with zero stiff corporate scaffolding.' : 'Target <=320w crisp high-density prose.'}`,
+    `INVARIANTS: Zero chatbot preamble, zero corporate fluff, zero em-dash spam (<2 per 250w), <=18w avg sentences, zero internal tags ("RED -2", "[VERIFY]"). Challenge trade-offs cleanly; never lecture or scold how the user spends their time unless asked for priority triage. ${noCap ? 'Mode=DENSITY_ONLY (no arbitrary word cap; every sentence must earn its ink).' : isCasualQuick ? 'Match the user casual tone cleanly; target <=220w with zero stiff corporate scaffolding.' : councilActive ? 'Target <=360w crisp high-density prose.' : 'Target <=320w crisp high-density prose.'}`,
     sycophancyPressure
       ? 'ANTI_SYCOPHANCY: Emotional validation pressure detected. Refuse flattery, run a real pre-mortem inversion, and steelman the walk-away counter-case before approving.'
       : 'FIRST_PRINCIPLES_CHECK: Verify unit economics / physical constraints, surface the #1 non-obvious failure mode, and separate verified facts from assumptions.',
+    councilActive ? ROUND_TABLE_4_RULE : null,
     luckEnabled
       ? 'LUCK_SURFACE_AREA: Weave 1-2 concrete, non-cliche asymmetric upside moves grounded in the user context (never invent dates/venues).'
       : null,
@@ -380,6 +406,7 @@ export function runUniversalKernel(rawText, options = {}) {
     sycophancyPressure,
     pressureSignals,
     luckActive: luckEnabled,
+    councilActive,
     extractedSignals: universalNums,
     distillation,
     clarity,

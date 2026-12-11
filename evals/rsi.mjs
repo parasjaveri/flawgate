@@ -1,5 +1,5 @@
 /**
- * FlawGate Tiered Gated Recursive Self-Improvement Engine (`core/rsi.mjs`)
+ * FlawGate Tiered Gated Recursive Self-Improvement Engine (`evals/rsi.mjs`)
  * Pure ESM, zero runtime dependencies, zero `node:fs` (edge-, browser-, and Worker-safe).
  *
  * Design Law (Elon / SpaceX + DeepMind Gated RSI):
@@ -10,14 +10,14 @@
  * 5. Promote ONLY when `regressions === 0` AND `adversarial_pass_delta > 0`.
  */
 
-import { ENGINE_VERSION } from './engine.mjs';
-import { estimateTokens } from './compiler.mjs';
+import { ENGINE_VERSION } from '../core/engine.mjs';
+import { estimateTokens } from '../core/compiler.mjs';
 import {
   MAX_RULE_CHARS,
   MAX_LEARNING_BLOCK_TOKENS,
   normalizeLessonsStore,
   selectScopedLessons,
-} from './learn.mjs';
+} from '../core/learn.mjs';
 
 export const RSI_ENGINE_VERSION = '1.0.0';
 

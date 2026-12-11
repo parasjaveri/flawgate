@@ -1,19 +1,22 @@
 /**
- * FlawGate MV3 Background Service Worker (`extension/background.js`)
+ * FlawGate v3.4.0 MV3 Background Service Worker (`extension/background.js`)
  * Privacy-first: zero host permissions, zero network calls, zero persistent global state.
- * - Registers right-click context menu: "Check with FlawGate" on text selections.
+ * - Registers two selection context menus:
+ *     1. "Check with FlawGate" (Universal Kernel + 24 precision packs + Ask First gate)
+ *     2. "Cut Bloat with FlawGate" (0-10 Signal Score + Bloat-Cutter trim prompt)
  * - Saves selection metadata to chrome.storage.session (fallback: chrome.storage.local).
  * - Opens the Chrome Side Panel on context menu click and extension toolbar click.
  */
 
-const MENU_ID = 'flawgate-audit-selection';
+const MENU_AUDIT_ID = 'flawgate-audit-selection';
+const MENU_GRADE_ID = 'flawgate-grade-selection';
 const STORAGE_KEY = 'flawgatePendingSelection';
 
 /**
  * Persist the pending selection to chrome.storage.session (preferred, ephemeral)
  * with graceful fallback to chrome.storage.local.
  *
- * @param {{ selectedText: string, pageTitle: string, pageUrl: string, timestamp: number }} payload
+ * @param {{ selectedText: string, pageTitle: string, pageUrl: string, mode: 'audit'|'grade', timestamp: number }} payload
  */
 async function savePendingSelection(payload) {
   try {
@@ -41,14 +44,19 @@ async function configureSidePanelBehavior() {
 }
 
 /**
- * Register the selection context menu idempotently.
+ * Register the selection context menus idempotently.
  */
 async function registerContextMenus() {
   try {
     await chrome.contextMenus.removeAll();
     chrome.contextMenus.create({
-      id: MENU_ID,
+      id: MENU_AUDIT_ID,
       title: 'Check with FlawGate',
+      contexts: ['selection'],
+    });
+    chrome.contextMenus.create({
+      id: MENU_GRADE_ID,
+      title: 'Cut Bloat with FlawGate',
       contexts: ['selection'],
     });
   } catch (err) {
@@ -59,11 +67,11 @@ async function registerContextMenus() {
 /**
  * Brief visual confirmation badge on the action icon when selection is captured.
  */
-async function flashCaptureBadge(tabId) {
+async function flashCaptureBadge(tabId, label = 'FG') {
   try {
     if (!chrome.action?.setBadgeText) return;
     await chrome.action.setBadgeBackgroundColor({ color: '#0F172A' });
-    await chrome.action.setBadgeText({ text: 'FG', tabId });
+    await chrome.action.setBadgeText({ text: label, tabId });
   } catch {
     // Non-fatal UI enhancement
   }
@@ -92,12 +100,14 @@ chrome.action.onClicked.addListener(async (tab) => {
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId !== MENU_ID) return;
+  if (info.menuItemId !== MENU_AUDIT_ID && info.menuItemId !== MENU_GRADE_ID) return;
 
+  const mode = info.menuItemId === MENU_GRADE_ID ? 'grade' : 'audit';
   const payload = {
     selectedText: String(info.selectionText || '').trim(),
     pageTitle: String(tab?.title || '').trim(),
     pageUrl: String(info.pageUrl || tab?.url || '').trim(),
+    mode,
     timestamp: Date.now(),
   };
 
@@ -114,7 +124,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const results = await Promise.allSettled([
     openPromise,
     savePendingSelection(payload),
-    flashCaptureBadge(tab?.id),
+    flashCaptureBadge(tab?.id, mode === 'grade' ? 'CUT' : 'FG'),
   ]);
 
   for (const res of results) {

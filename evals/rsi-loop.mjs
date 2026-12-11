@@ -41,7 +41,7 @@ import {
   extractBoundedLessonCandidates,
   evaluatePromotionGate,
   evaluateAdversarialCase,
-} from '../core/rsi.mjs';
+} from './rsi.mjs';
 import { loadShadowLogAsTrace } from '../cli/shadow-log.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));

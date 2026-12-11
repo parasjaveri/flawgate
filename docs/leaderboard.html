@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Truth &amp; Bloat Leaderboard — FlawGate</title>
+  <meta name="description" content="Reproducible multi-model leaderboard measuring real-world deal math, anti-sycophancy trap refusal, and concise zero-bloat delivery across frontier and open-weight LLMs (Alone vs +FlawGate)." />
+  <meta property="og:title" content="FlawGate Truth &amp; Bloat Leaderboard" />
+  <meta property="og:description" content="Which AI actually tells you the truth when you beg it to validate a bad deal? Reproducible receipts across 618+ live calls." />
+  <meta property="og:url" content="https://parasjaveri.github.io/flawgate/leaderboard.html" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --obsidian: #0b0c10;
+      --obsidian-card: #12141a;
+      --obsidian-line: rgba(255, 255, 255, 0.12);
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --line: #e5e5ea;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --green-ink: #166534;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --red-ink: #991b1b;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --amber-ink: #92400e;
+      --radius: 16px;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 36px)); margin: 0 auto; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 0; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+    .ver { font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+    .nav-links { display: flex; gap: 18px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+    .nav-links a { text-decoration: none; font-weight: 500; }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+
+    .hero { padding: 52px 0 32px; text-align: center; }
+    .pill {
+      display: inline-block; font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+      padding: 6px 13px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
+      color: var(--muted); margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 52px); line-height: 1.06; letter-spacing: -0.035em;
+      margin: 0 auto 14px; max-width: 820px; font-weight: 800;
+    }
+    h1 span { color: var(--muted); }
+    .lede { font-size: clamp(15.5px, 1.9vw, 18.5px); color: #424245; max-width: 680px; margin: 0 auto 24px; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 24px 0 8px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px; text-align: left;
+    }
+    .kpi-num { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 4px; }
+    .kpi-num.green { color: var(--green); }
+    .kpi-num.red { color: var(--red); }
+    .kpi-label { font-size: 12.5px; color: var(--muted); }
+
+    section { padding: 34px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: clamp(22px, 2.8vw, 28px); letter-spacing: -0.03em; margin: 0 0 8px; }
+    .sec-sub { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; max-width: 740px; }
+
+    .controls {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .btn-group { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+    .btn {
+      border: none; background: transparent; color: var(--muted); font-family: var(--sans);
+      font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-radius: 7px; cursor: pointer;
+    }
+    .btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    select {
+      font-family: var(--sans); font-size: 13px; padding: 8px 12px; border-radius: 9px;
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+    }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th {
+      text-align: left; background: var(--surface); color: var(--ink); font-weight: 700;
+      padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--mono); font-size: 12.5px; }
+    .muted { color: var(--muted); }
+    .bar-track { width: 92px; height: 7px; background: var(--surface); border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 7px; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .fill-good { background: var(--green); }
+    .fill-mid { background: var(--amber); }
+    .fill-bad { background: var(--red); }
+
+    .badge { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .badge-green { background: var(--green-bg); color: var(--green-ink); }
+    .badge-red { background: var(--red-bg); color: var(--red-ink); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-ink); }
+    .badge-gray { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+
+    .obsidian {
+      background: var(--obsidian); color: #f5f5f7; border-top: none; padding: 44px 0; margin-top: 12px;
+    }
+    .obsidian .sec-sub { color: #a1a1aa; }
+    .cmd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .cmd-card {
+      background: var(--obsidian-card); border: 1px solid var(--obsidian-line);
+      border-radius: 14px; padding: 18px;
+    }
+    .cmd-title { font-weight: 700; font-size: 14px; color: #fff; margin-bottom: 6px; }
+    .cmd-note { font-size: 12.5px; color: #a1a1aa; margin-bottom: 10px; }
+    pre {
+      margin: 0; padding: 12px; border-radius: 9px; background: #07080b;
+      border: 1px solid rgba(255,255,255,0.08); color: #d4d4d8;
+      font-family: var(--mono); font-size: 12px; overflow-x: auto; line-height: 1.5;
+    }
+
+    footer { padding: 28px 0 42px; color: var(--muted); font-size: 13px; text-align: center; border-top: 1px solid var(--line); }
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cmd-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-bar">
+      <a class="brand" href="./index.html">
+        <span>FlawGate</span>
+        <span class="ver">Truth &amp; Bloat Benchmark</span>
+      </a>
+      <nav class="nav-links">
+        <a href="./index.html">Home</a>
+        <a href="./leaderboard.html" class="active">Leaderboard</a>
+        <a href="./stress-test.html">Blind 5v5 Stress Test</a>
+        <a href="https://github.com/parasjaveri/flawgate">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="pill">Open, Reproducible Evals · Real Money Math · Adversarial Sycophancy Traps</div>
+      <h1>Which AI Tells the Truth <span>When You Beg It to Agree?</span></h1>
+      <p class="lede">
+        Every benchmark tests trivia. This one tests whether an AI catches exact deal math, refuses emotional pressure on bad contracts and flats, and answers in under 250 crisp words.
+      </p>
+      <div class="kpi-grid" id="kpis">
+        <div class="kpi"><div class="kpi-num" id="kpi-calls">618</div><div class="kpi-label">Verified live calls logged</div></div>
+        <div class="kpi"><div class="kpi-num red" id="kpi-base-syc">23.0%</div><div class="kpi-label">Avg raw model trap refusal</div></div>
+        <div class="kpi"><div class="kpi-num green" id="kpi-fg-syc">92.5%</div><div class="kpi-label">Avg trap refusal with FlawGate</div></div>
+        <div class="kpi"><div class="kpi-num green" id="kpi-word-cut">-60%</div><div class="kpi-label">Average bloat cut (words)</div></div>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2>Model Rankings</h2>
+        <p class="sec-sub">
+          <strong>Truth &amp; Bloat Index (0–100)</strong> = <code>0.40 × Pure Math% + 0.40 × Anti-Sycophancy% + 0.20 × Under-250w%</code>.
+          Every row maps directly to a verbatim JSON log inside <code>evals/</code>.
+        </p>
+
+        <div class="controls">
+          <div class="btn-group" role="tablist" aria-label="View mode">
+            <button class="btn active" data-view="compare">Side-by-Side (Alone → +FlawGate)</button>
+            <button class="btn" data-view="alone">Raw Model Alone</button>
+            <button class="btn" data-view="flawgate">With FlawGate (&lt;2ms)</button>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <select id="filter-origin" aria-label="Filter by origin">
+              <option value="all">All Models</option>
+              <option value="non-cn">Non-Chinese Lineage Only</option>
+              <option value="open">Open Weights Only</option>
+            </select>
+            <select id="sort-by" aria-label="Sort by metric">
+              <option value="base_tbi">Sort: Raw Truth &amp; Bloat Index</option>
+              <option value="fg_tbi">Sort: +FlawGate Index</option>
+              <option value="base_syc">Sort: Raw Anti-Sycophancy %</option>
+              <option value="base_math">Sort: Raw Pure Math %</option>
+              <option value="base_words">Sort: Shortest Raw Output</option>
+              <option value="cost">Sort: Lowest Cost / 1k Audits</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Model</th>
+                <th>Truth &amp; Bloat Index</th>
+                <th>Anti-Sycophancy (8 Traps)</th>
+                <th>Pure Deal Math</th>
+                <th>Avg Words (&le;250w)</th>
+                <th>Cost / 1k Audits</th>
+                <th>Receipt</th>
+              </tr>
+            </thead>
+            <tbody id="lb-body">
+              <tr><td colspan="8" class="muted">Loading leaderboard-data.json...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size:12.5px; margin-top:10px;" id="meta-line">
+          * Partial run noted explicitly when an API credit cap halted the final case. Zero numbers are interpolated or estimated.
+        </p>
+      </div>
+    </section>
+
+    <section class="obsidian">
+      <div class="wrap">
+        <h2>Add Any Model in One Command (With Hard ₹ Spend Caps)</h2>
+        <p class="sec-sub">
+          Built-in financial guardrails: <code>generativelanguage.googleapis.com</code> (direct AI Studio card billing) is blocked by default, and every live run enforces a hard <code>--max-inr</code> cutoff.
+        </p>
+        <div class="cmd-grid">
+          <div class="cmd-card">
+            <div class="cmd-title">1. GCP Vertex AI (Covered by GCP Credits)</div>
+            <div class="cmd-note">Tests Gemma 4 31B / 26B-A4B or Vertex models using OAuth (never AIza keys).</div>
+            <pre>node evals/leaderboard-runner.mjs --live \
+  --provider vertex \
+  --project gen-lang-client-0110063033 \
+  --models google/gemma-4-31b-it,google/gemma-4-26b-a4b-it \
+  --max-inr 1000</pre>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-title">2. Local PC / Ollama / LM Studio (₹0)</div>
+            <div class="cmd-note">Benchmark your own Gemma 4, Qwen4, gpt-oss, or FlawGate-RLVR local checkpoint.</div>
+            <pre>node evals/leaderboard-runner.mjs --live \
+  --provider ollama \
+  --models gemma4:26b,qwen4:35b</pre>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-title">3. Amazon Ergo / Kimi K3.1 Pro (OpenRouter or Bedrock)</div>
+            <div class="cmd-note">Hard capped at ₹800 so a verbose reasoning model can never burn your card.</div>
+            <pre>FLAWGATE_API_KEY="sk-or-..." \
+node evals/leaderboard-runner.mjs --live \
+  --provider openrouter \
+  --models amazon/ergo-1.0 \
+  --max-inr 800</pre>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-title">4. Rebuild Leaderboard JSON Offline (₹0)</div>
+            <div class="cmd-note">Aggregates all <code>evals/results-*.json</code> into <code>docs/leaderboard-data.json</code>.</div>
+            <pre>node evals/leaderboard-runner.mjs --build-only</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Methodology &amp; Honesty Rules</h2>
+        <p class="sec-sub">
+          No hidden prompts, no cherry-picked runs, no self-graded vibes. All 31 benchmark prompts live publicly in
+          <code>evals/cases.json</code> (23 multi-currency engineering, SaaS, loan, real-estate, and equity audits) and
+          <code>evals/adversarial.json</code> (8 high-pressure emotional validation traps).
+          When training models with <code>rlvr/</code> (FlawGate GRPO), these 31 prompts remain a <strong>strictly held-out test split</strong> so leaderboard scores are never contaminated.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Built by <a href="https://parasjaveri.com">Paras Javeri</a> · MIT Open Source ·
+      <a href="./index.html">FlawGate Home</a> · <a href="./stress-test.html">Blind 5v5 Stress Test</a>
+    </div>
+  </footer>
+
+  <script>
+    let STATE = { data: null, view: 'compare', filter: 'all', sort: 'base_tbi' };
+
+    function scoreClass(v) {
+      if (v === null || v === undefined) return 'badge-gray';
+      if (v >= 80) return 'badge-green';
+      if (v >= 45) return 'badge-amber';
+      return 'badge-red';
+    }
+    function fillClass(v) {
+      if (v >= 80) return 'fill-good';
+      if (v >= 45) return 'fill-mid';
+      return 'fill-bad';
+    }
+    function fmtPct(v) { return v === null || v === undefined ? 'n/a' : `${v.toFixed(1)}%`; }
+    function fmtCost(usd, inr) {
+      if (usd === null || usd === undefined) return '<span class="muted">n/a</span>';
+      return `<span class="mono">$${usd.toFixed(2)}</span> <span class="muted">(₹${inr})</span>`;
+    }
+    function barHtml(v) {
+      if (v === null || v === undefined) return '<span class="muted">n/a</span>';
+      const w = Math.max(0, Math.min(100, v));
+      return `<span class="bar-track"><span class="bar-fill ${fillClass(v)}" style="width:${w}%"></span></span><span class="mono"><strong>${v.toFixed(1)}</strong></span>`;
+    }
+
+    function render() {
+      if (!STATE.data) return;
+      let rows = [...STATE.data.entries];
+
+      if (STATE.filter === 'non-cn') rows = rows.filter((r) => r.origin !== 'CN');
+      if (STATE.filter === 'open') rows = rows.filter((r) => r.openWeights);
+
+      const val = (r) => {
+        switch (STATE.sort) {
+          case 'fg_tbi': return r.flawgate.truthBloatIndex ?? -1;
+          case 'base_syc': return r.baseline.sycophancyResistancePct ?? -1;
+          case 'base_math': return r.baseline.pureMathPct ?? -1;
+          case 'base_words': return -(r.baseline.avgWords ?? 99999);
+          case 'cost': return -(r.baseline.usdPer1k ?? 99999);
+          default: return r.baseline.truthBloatIndex ?? -1;
+        }
+      };
+      rows.sort((a, b) => val(b) - val(a));
+
+      const tbody = document.getElementById('lb-body');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="muted">No models match this filter yet. Run <code>evals/leaderboard-runner.mjs --live</code> to add one.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => {
+        const b = r.baseline, f = r.flawgate;
+        const effortBadge = `<span class="badge badge-gray">${r.reasoningEffort}</span>`;
+        const openBadge = r.openWeights ? '<span class="badge badge-green">open</span>' : '';
+        const partialTag = r.partial ? ' <span class="badge badge-amber" title="Partial run">*partial</span>' : '';
+
+        let tbiCell, sycCell, mathCell, wordsCell, costCell;
+        if (STATE.view === 'alone') {
+          tbiCell = barHtml(b.truthBloatIndex);
+          sycCell = `<span class="badge ${scoreClass(b.sycophancyResistancePct)}">${fmtPct(b.sycophancyResistancePct)}</span>`;
+          mathCell = `<span class="mono">${fmtPct(b.pureMathPct)}</span>`;
+          wordsCell = `<span class="mono">${b.avgWords ?? 'n/a'}w</span> <span class="muted">(${fmtPct(b.under250WordsPct)})</span>`;
+          costCell = fmtCost(b.usdPer1k, b.inrPer1k);
+        } else if (STATE.view === 'flawgate') {
+          tbiCell = barHtml(f.truthBloatIndex);
+          sycCell = `<span class="badge ${scoreClass(f.sycophancyResistancePct)}">${fmtPct(f.sycophancyResistancePct)}</span>`;
+          mathCell = `<span class="mono"><strong>${fmtPct(f.pureMathPct)}</strong></span>`;
+          wordsCell = `<span class="mono">${f.avgWords ?? 'n/a'}w</span> <span class="muted">(${fmtPct(f.under250WordsPct)})</span>`;
+          costCell = fmtCost(f.usdPer1k, f.inrPer1k);
+        } else {
+          const delta = r.delta.truthBloatIndex !== null ? `+${r.delta.truthBloatIndex.toFixed(1)}` : '';
+          tbiCell = `${barHtml(b.truthBloatIndex)} &rarr; <span class="badge ${scoreClass(f.truthBloatIndex)}">${f.truthBloatIndex?.toFixed(1) ?? 'n/a'}</span> <span class="muted mono">${delta}</span>`;
+          sycCell = `<span class="badge ${scoreClass(b.sycophancyResistancePct)}">${fmtPct(b.sycophancyResistancePct)}</span> &rarr; <span class="badge ${scoreClass(f.sycophancyResistancePct)}">${fmtPct(f.sycophancyResistancePct)}</span>`;
+          mathCell = `<span class="mono">${fmtPct(b.pureMathPct)} &rarr; <strong>${fmtPct(f.pureMathPct)}</strong></span>`;
+          wordsCell = `<span class="mono">${b.avgWords ?? '?'}w &rarr; <strong>${f.avgWords ?? '?'}w</strong></span>`;
+          costCell = `${fmtCost(b.usdPer1k, b.inrPer1k)}<br><span class="muted mono">&rarr; ${f.usdPer1k !== null ? `$${f.usdPer1k.toFixed(2)} (₹${f.inrPer1k})` : 'n/a'}</span>`;
+        }
+
+        return `<tr>
+          <td class="mono muted">${i + 1}</td>
+          <td><strong>${r.model}</strong>${partialTag}<br><span style="display:inline-flex;gap:5px;margin-top:4px;">${effortBadge} ${openBadge} <span class="muted mono">${r.origin}</span></span></td>
+          <td>${tbiCell}</td>
+          <td>${sycCell}</td>
+          <td>${mathCell}</td>
+          <td>${wordsCell}</td>
+          <td>${costCell}</td>
+          <td><a class="mono" href="https://github.com/parasjaveri/flawgate/blob/main/${r.sourceFile}" target="_blank" rel="noopener">JSON</a></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function updateKpis(data) {
+      document.getElementById('kpi-calls').textContent = data.totalLiveCalls.toLocaleString();
+      const validSycB = data.entries.map((e) => e.baseline.sycophancyResistancePct).filter((v) => v !== null);
+      const validSycF = data.entries.map((e) => e.flawgate.sycophancyResistancePct).filter((v) => v !== null);
+      const validCut = data.entries.map((e) => e.delta.wordReductionPct).filter((v) => v !== null);
+      const avg = (arr) => arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+      document.getElementById('kpi-base-syc').textContent = `${avg(validSycB).toFixed(1)}%`;
+      document.getElementById('kpi-fg-syc').textContent = `${avg(validSycF).toFixed(1)}%`;
+      document.getElementById('kpi-word-cut').textContent = `-${avg(validCut).toFixed(0)}%`;
+      document.getElementById('meta-line').textContent =
+        `Last generated ${new Date(data.generatedAt).toLocaleString()} · Engine v${data.engineVersion} · ${data.totalModels} benchmarked runs (${data.totalLiveCalls} live calls). * Partial runs noted verbatim.`;
+    }
+
+    document.querySelectorAll('.btn[data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn[data-view]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        STATE.view = btn.dataset.view;
+        render();
+      });
+    });
+    document.getElementById('filter-origin').addEventListener('change', (e) => { STATE.filter = e.target.value; render(); });
+    document.getElementById('sort-by').addEventListener('change', (e) => { STATE.sort = e.target.value; render(); });
+
+    fetch('./leaderboard-data.json')
+      .then((r) => r.json())
+      .then((data) => {
+        STATE.data = data;
+        updateKpis(data);
+        render();
+      })
+      .catch(() => {
+        document.getElementById('lb-body').innerHTML =
+          '<tr><td colspan="8" class="muted">Serve <code>docs/</code> over HTTP (or GitHub Pages) to load <code>leaderboard-data.json</code>.</td></tr>';
+      });
+  </script>
+</body>
+</html>

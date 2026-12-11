@@ -1,6 +1,7 @@
 # FlawGate: AI Reality Check — Privacy Policy
 
-**Effective Date:** December 9, 2026  
+**Effective Date:** December 11, 2026  
+**Version:** 3.4.0  
 **Publisher:** Paras Javeri (`https://parasjaveri.com`)  
 **Repository:** `https://github.com/parasjaveri/flawgate`
 
@@ -10,18 +11,20 @@
 
 ## How FlawGate Processes Text
 
-1. **100% Local Execution:** When you highlight text and click *"Check with FlawGate"* (or paste text into the Side Panel), the text parser and all 16 red-flag audits run **entirely inside your local Chrome browser**.
+1. **100% Local Execution:** When you highlight text and click *"Check with FlawGate"* or *"Cut Bloat with FlawGate"* (or paste text into the Side Panel), the text parser, Universal Kernel, all 24 built-in calculators, and the Draft Bloat-Cutter run **entirely inside your local Chrome browser**.
 2. **Zero External Network Calls:** The extension makes **zero** network requests to external servers, analytics endpoints, ad networks, or third-party APIs.
 3. **Optional On-Device Gemini Nano:** If you click *"Get Instant AI Verdict (Free · On-Device)"*, FlawGate invokes Chrome's local built-in AI (`LanguageModel` API), which runs on-device without sending your text to FlawGate servers.
-4. **Minimal Temporary Storage:** Selected text is stored temporarily in `chrome.storage.session` (or `chrome.storage.local` fallback) solely to populate the Side Panel UI after clicking the context menu. It is never transmitted off your device.
+4. **Local-Only Storage:**
+   - Selected text is held temporarily in `chrome.storage.session` (or `chrome.storage.local` fallback) solely to populate the Side Panel UI after clicking a context menu action.
+   - Aggregate counters for your private on-device Impact Ledger (clear calls, traps caught, pages of noise cut) are stored locally in `chrome.storage.local` and can be cleared anytime via the **Reset** button. None of this data ever leaves your device.
 
 ## Permissions Used
 
 - **`activeTab`:** Grants temporary access only when you explicitly invoke the extension.
-- **`contextMenus`:** Adds the *"Check with FlawGate"* right-click menu item when text is selected.
-- **`sidePanel`:** Displays the local FlawGate AI Reality Check card (16 red-flag audits) in Chrome's Side Panel.
-- **`storage`:** Passes your highlighted text from the context menu handler into the Side Panel UI locally.
-- **`clipboardWrite`:** Powers the one-click *"Copy Prompt for ChatGPT / Claude / Gemini"* and *"Copy Summary (WhatsApp / Slack)"* buttons.
+- **`contextMenus`:** Adds the *"Check with FlawGate"* and *"Cut Bloat with FlawGate"* right-click menu items when text is selected.
+- **`sidePanel`:** Displays FlawGate's local check and bloat-cutter panel cleanly in Chrome's Side Panel.
+- **`storage`:** Passes highlighted text locally to the Side Panel and stores local Impact Ledger counts.
+- **`clipboardWrite`:** Powers the one-click *"Copy Prompt for ChatGPT / Claude / Gemini"*, *"Copy Summary (WhatsApp / Slack)"*, and *"Copy Note"* buttons.
 
 ## Contact
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * FlawGate Static Wiki & llms.txt Protocol Generator (`wiki-gen/build.mjs`)
+ * FlawGate Static Wiki & llms.txt Protocol Generator (`scripts/build-wiki.mjs`)
  * Emits ultra-compact plain-text protocols (<=250 tokens each), a human/AI index,
  * and an llms.txt discovery block ready to drop into parasjaveri.com/flawgate/.
  */

@@ -753,7 +753,7 @@ async function runOfflineSuite(cases, adversarialCases) {
           'core/rates.mjs',
           'core/clarify.mjs',
           'core/kernel.mjs',
-          'core/rsi.mjs',
+          'evals/rsi.mjs',
           'core/index.mjs',
         ]) {
           const src = await readFile(path.join(ROOT, rel), 'utf8');
@@ -1412,7 +1412,7 @@ async function runOfflineSuite(cases, adversarialCases) {
       },
     ],
     [
-      'v3.4.0 diet & parity gate: SKILL.md byte-parity, RSI decoupled from Worker/core index, no evals/wiki-gen in npm files',
+      'v3.4.0 diet & parity gate: SKILL.md byte-parity, RSI lives in evals/ not core/, no evals/scripts in npm files',
       async () => {
         const root = path.resolve(DIR, '..');
         const mainSkill = await readFile(path.join(root, 'skills', 'flawgate', 'SKILL.md'), 'utf8');
@@ -1420,13 +1420,71 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.equal(pluginSkill, mainSkill, 'plugin/skills/flawgate/SKILL.md drifted from skills/flawgate/SKILL.md');
 
         const coreIndexSrc = await readFile(path.join(root, 'core', 'index.mjs'), 'utf8');
-        assert.ok(!coreIndexSrc.includes('./rsi.mjs'), 'core/index.mjs must not bundle core/rsi.mjs into Worker runtime');
+        assert.ok(!coreIndexSrc.includes('rsi.mjs'), 'core/index.mjs must not bundle rsi.mjs into Worker runtime');
+
+        let rsiInCore = true;
+        try {
+          await readFile(path.join(root, 'core', 'rsi.mjs'), 'utf8');
+        } catch {
+          rsiInCore = false;
+        }
+        assert.equal(rsiInCore, false, 'rsi.mjs belongs in evals/rsi.mjs, not core/');
 
         const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
         const files = pkg.files || [];
         assert.ok(!files.some((f) => String(f).startsWith('evals/')), 'package.json files must not ship evals/ to npm');
-        assert.ok(!files.includes('wiki-gen/'), 'package.json files must not ship wiki-gen/ to npm');
-        assert.ok(files.includes('!core/rsi.mjs'), 'package.json files must exclude dev-only core/rsi.mjs from npm tarball');
+        assert.ok(!files.includes('wiki-gen/') && !files.includes('scripts/'), 'package.json files must not ship build scripts to npm');
+      },
+    ],
+    [
+      'v3.5.0 Round Table of 4 (3+1 auto-trigger + USER_REALITY_LOCK), non-preachy invariant & short-draft em-dash guard',
+      async () => {
+        const { runUniversalKernel } = await import('../core/index.mjs');
+        // 1. Auto-ON on open strategy & "what would X think" calls with USER_REALITY_LOCK
+        const strat = runUniversalKernel('How should I organize our startup engineering repo and pricing strategy?', {
+          assumeAndRun: true,
+        });
+        assert.equal(strat.councilActive, true);
+        assert.ok(strat.prompt.includes('ROUND_TABLE_4 (3+1):'));
+        assert.ok(strat.prompt.includes('USER_REALITY_LOCK:'));
+        assert.ok(strat.prompt.includes('never lecture or scold'));
+
+        const gear = runUniversalKernel('What tennis racquet should I buy for weekend club play on a ₹12,000 budget?', {
+          assumeAndRun: true,
+        });
+        assert.equal(gear.councilActive, true);
+        assert.ok(gear.prompt.includes('zero sponsored-gear bias'));
+
+        // 2. Explicit override council: false suppresses it cleanly
+        const muted = runUniversalKernel('How should I organize our startup engineering repo?', {
+          assumeAndRun: true,
+          council: false,
+        });
+        assert.equal(muted.councilActive, false);
+        assert.ok(!muted.prompt.includes('ROUND_TABLE_4'));
+
+        // 3. Stays OFF on creative pass-through, casual quick, and voice mode
+        const creative = runUniversalKernel('Write a brutal 120-word comedy roast of LinkedIn AI gurus', {
+          assumeAndRun: true,
+        });
+        assert.equal(creative.route, 'creative_passthrough');
+        assert.ok(!creative.prompt.includes('ROUND_TABLE_4'));
+
+        const voiced = runUniversalKernel('How should I hire a VP of sales?', {
+          assumeAndRun: true,
+          voiceMode: true,
+        });
+        assert.equal(voiced.councilActive, false);
+
+        // 4. Short-draft em-dash guard catches >=2 em-dashes in <=300w text
+        const emGraded = gradeOutputDraft(
+          'Ship the update today — wait until tests pass — then verify live metrics cleanly.',
+          { docType: 'email', maxWords: 120 }
+        );
+        assert.ok(
+          emGraded.issues.some((i) => i.id === 'em-dash-ai-tell'),
+          'Expected em-dash-ai-tell to trigger on >=2 em-dashes in short draft'
+        );
       },
     ],
   ];

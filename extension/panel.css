@@ -1,6 +1,6 @@
-/* FlawGate Side Panel v2.0.3 — Braun / Leica Industrial Steel & Obsidian Instrument
+/* FlawGate Side Panel v3.4.0 — Braun / Leica Industrial Steel & Obsidian Instrument
  * Pure White (#FFFFFF) · Cool Machined Steel (#F8FAFC / #334155 / #64748B) · Obsidian Black (#0F172A)
- * Surgical Danger Red (#CE1141) strictly for WALK AWAY / Red Flags / Logo Dot · Zero Blue · Zero Beige
+ * Surgical Danger Red (#CE1141) strictly for WALK AWAY / CUT BLOAT / Red Flags / Logo Dot · Zero Blue · Zero Beige
  */
 
 :root {
@@ -706,16 +706,32 @@ body {
   white-space: nowrap;
 }
 
-.verdict-stamp[data-verdict="WALK"] {
+.verdict-stamp[data-verdict="WALK"],
+.verdict-stamp[data-verdict="CUT_BLOAT"] {
   background-color: var(--chicago-red);
   border-color: var(--chicago-red);
   color: #FFFFFF;
 }
 
-.verdict-stamp[data-verdict="NEGOTIATE"] {
+.verdict-stamp[data-verdict="NEGOTIATE"],
+.verdict-stamp[data-verdict="TIGHTEN"],
+.verdict-stamp[data-verdict="ASK_FIRST"] {
   background-color: var(--bg-surface);
   border-color: var(--amber);
   color: var(--amber);
+}
+
+.verdict-stamp[data-verdict="SHIP_IT"] {
+  background-color: var(--green-soft);
+  border-color: var(--green-border);
+  color: var(--green);
+}
+
+.verdict-stamp[data-verdict="UNIVERSAL"],
+.verdict-stamp[data-verdict="DIRECT"] {
+  background-color: var(--bg-subtle);
+  border-color: var(--obsidian);
+  color: var(--obsidian);
 }
 
 .verdict-stamp[data-verdict="BUY"] {
@@ -1216,6 +1232,172 @@ body {
   margin: 0;
   font-size: 0.79rem;
   color: var(--ink-muted);
+}
+
+/* v3.4.0 Mode Switcher (Check Decision vs Cut Bloat) */
+.mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.mode-btn {
+  appearance: none;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  min-block-size: 32px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background-color: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.mode-btn:hover {
+  color: var(--obsidian);
+}
+
+.mode-btn[aria-pressed="true"] {
+  background-color: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--obsidian);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.77rem;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  min-block-size: 28px;
+}
+
+.checkbox-row input[type="checkbox"] {
+  accent-color: var(--obsidian);
+  inline-size: 15px;
+  block-size: 15px;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* Info / Distillation Banner */
+.info-banner {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-subtle);
+}
+
+.info-banner-title {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--obsidian);
+}
+
+.info-banner-detail {
+  margin: 3px 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+/* Ask First Clarity Gate */
+.ask-first-section {
+  border-color: var(--amber-border);
+  background-color: var(--bg-surface);
+}
+
+.ask-first-note {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+.ask-first-list {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ask-first-item {
+  font-size: 0.8rem;
+  line-height: 1.44;
+  color: var(--obsidian);
+}
+
+.ask-first-why {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+  margin-block-start: 2px;
+}
+
+/* 3-Line Signature Ending Card */
+.closing-section {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.closing-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.closing-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.closing-label {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--steel-muted);
+}
+
+.closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--ink-primary);
+}
+
+.closing-quiet {
+  color: var(--ink-secondary);
+  font-style: italic;
+}
+
+/* Private On-Device Impact Ledger Strip */
+.ledger-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.ledger-text {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--ink-secondary);
+  line-height: 1.4;
 }
 
 /* Footer */

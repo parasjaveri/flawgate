@@ -47,6 +47,7 @@ import {
   setLocalAnchor,
   clearLocalLessons,
 } from './learn-store.mjs';
+import { loadShadowLogAsTrace } from './shadow-log.mjs';
 import {
   getLedgerPath,
   loadLocalLedger,
@@ -748,6 +749,7 @@ async function main() {
       docType: typeof flags.doc === 'string' ? flags.doc : undefined,
       tier: flags.tier === 'small' ? 'small' : 'frontier',
       luckMode: resolveLuckFlag(flags),
+      council: flags.council ? true : flags.no_council ? false : undefined,
       noCap: flags.no_cap ? true : undefined,
       voiceMode: flags.voice ? true : undefined,
       assumeAndRun: Boolean(flags.assume),
@@ -998,6 +1000,28 @@ async function main() {
     return;
   }
 
+  if (cmd === 'shadow') {
+    const loaded = await loadShadowLogAsTrace(typeof flags.path === 'string' ? flags.path : undefined);
+    const byAnomaly = {};
+    for (const t of loaded.trace.traces) {
+      byAnomaly[t.signature] = (byAnomaly[t.signature] || 0) + 1;
+    }
+    if (flags.json) {
+      console.log(JSON.stringify({ ok: true, ...loaded, byAnomaly }, null, 2));
+      return;
+    }
+    console.log(`=== FlawGate v${ENGINE_VERSION} Local Shadow Telemetry (100% On-Device) ===`);
+    console.log(`Path: ${loaded.filePath} (opt-out: FLAWGATE_NO_SHADOW=1 | zero raw prompts by default)`);
+    console.log(`Events logged: ${loaded.totalEvents} | Anomalies captured: ${loaded.anomalyEvents}`);
+    if (loaded.anomalyEvents > 0) {
+      for (const [sig, count] of Object.entries(byAnomaly)) {
+        console.log(`  - ${sig}: ${count}`);
+      }
+      console.log('\nFeed into RSI loop: node evals/rsi-loop.mjs --ingest-shadow --dry-run');
+    }
+    return;
+  }
+
   if (cmd === 'ledger') {
     const sub = (positionals[1] || 'show').toLowerCase();
     if (sub === 'clear') {
@@ -1049,7 +1073,7 @@ async function main() {
   }
 
   if (cmd === 'export-wiki') {
-    const { buildWiki } = await import('../wiki-gen/build.mjs');
+    const { buildWiki } = await import('../scripts/build-wiki.mjs');
     const outDir = typeof flags.out === 'string' ? flags.out : undefined;
     await buildWiki({ outDir });
     return;

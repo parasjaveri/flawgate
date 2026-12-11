@@ -8,11 +8,11 @@ FlawGate separates **fast bounded adaptation** (scope-isolated lessons capped at
 
 ```mermaid
 flowchart TD
-    S1["Stage 1: Shadow Telemetry & Blind-Judge Ingestion<br/>core/rsi.mjs :: ingestAuditTrace()"]
+    S1["Stage 1: Shadow Telemetry & Blind-Judge Ingestion<br/>evals/rsi.mjs :: ingestAuditTrace()"]
     T1["7-Signature Failure Taxonomy<br/>routing_miss | false_ask_first | sycophancy_miss<br/>math_corruption | crisis_hijack | lexical_collision | output_bloat"]
-    S2["Stage 2: Adversarial Mutator & Case Synthesizer<br/>core/rsi.mjs :: synthesizeAdversarialMutations()"]
+    S2["Stage 2: Adversarial Mutator & Case Synthesizer<br/>evals/rsi.mjs :: synthesizeAdversarialMutations()"]
     E1["Permanent Regression Bank<br/>evals/adversarial-elon.json + Synthesized Mutants"]
-    S3A["Stage 3A: Bounded Scoped Lesson Proposer<br/>core/rsi.mjs :: extractBoundedLessonCandidates()<br/>Strict <=140 tok/scope via core/learn.mjs"]
+    S3A["Stage 3A: Bounded Scoped Lesson Proposer<br/>evals/rsi.mjs :: extractBoundedLessonCandidates()<br/>Strict <=140 tok/scope via core/learn.mjs"]
     S3B["Stage 3B: Sandboxed Branch Code Patch<br/>git checkout -b rsi/cycle-* (main untouched)"]
     S4["Stage 4: Deterministic + Blind-Judge Promotion Gate<br/>evals/rsi-loop.mjs :: check + test + fuzz + output-gate + elon"]
     G{"regressions === 0<br/>AND<br/>adversarial_pass_delta > 0?"}
@@ -34,10 +34,10 @@ flowchart TD
 
 ## 2. Stage-by-Stage Engineering Contract
 
-### Stage 1 — Live Local Shadow Telemetry & Finite Failure Taxonomy (`cli/shadow-log.mjs` + `core/rsi.mjs`)
+### Stage 1 — Live Local Shadow Telemetry & Finite Failure Taxonomy (`cli/shadow-log.mjs` + `evals/rsi.mjs`)
 - **Zero-cloud on-device capture (`cli/shadow-log.mjs`):** Wired directly into `mcp/stdio.mjs`, every local `preflight` or `grade_draft` call appends structural metadata and anomaly hints (`false_ask_first_short_prompt`, `high_draft_bloat`, `mixed_currency_detected`, `possible_crisis_hijack`, `routing_partial_inputs`) to `~/.flawgate/shadow-log.jsonl`.
   - **Privacy by default:** Raw user prompts are never written unless `FLAWGATE_SHADOW_RAW=1` is explicitly set; opt out completely with `FLAWGATE_NO_SHADOW=1`.
-- **Pure zero-dependency classifier (`core/rsi.mjs`):** Zero `node:fs` imports (runs identically in Node, Cloudflare Workers, and browsers). Ingests either blind-judge audit reports (`judge_report.json`) or local shadow logs (`--ingest-shadow`) via `ingestAuditTrace()`.
+- **Pure zero-dependency classifier (`evals/rsi.mjs`):** Zero `node:fs` imports (runs identically in Node, Cloudflare Workers, and browsers). Ingests either blind-judge audit reports (`judge_report.json`) or local shadow logs (`--ingest-shadow`) via `ingestAuditTrace()`.
 - Maps every escaped bug deterministically into 7 finite signatures:
   1. `routing_miss` — Prompt missed its true precision domain pack or hit an unrelated pack.
   2. `false_ask_first` — Creative, comedy, poetry, image-brief, or trivial coding prompt stalled behind a corporate quiz.
