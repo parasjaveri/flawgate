@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>FlawGate · Stop AI from guessing, flattering, and rambling.</title>
-  <meta name="description" content="A <2ms local pre-flight check before AI writes token one. Asks what is missing, checks exact math, refuses bad deals, and cuts 14-page bloat to 3 crisp pages. MIT open source." />
+  <meta name="description" content="ESLint before git push. FlawGate before AI answers. Keep whichever AI you already use. Asks what is missing, checks the math locally, pushes back when you are wrong, and cuts 14-page bloat to 3 crisp pages." />
   <meta property="og:title" content="FlawGate · Stop AI from guessing, flattering, and rambling." />
-  <meta property="og:description" content="A <2ms local pre-flight check before AI writes token one. Asks what is missing, verifies exact math, and cuts 14-page bloat to 3 pages." />
+  <meta property="og:description" content="ESLint before git push. FlawGate before AI answers. Keep whichever AI you already use. Checked before token one." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://parasjaveri.github.io/flawgate/" />
   <meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.5.0" />
+  <link rel="stylesheet" href="./site.css?v=3.5.1" />
 </head>
 <body>
   <header class="topbar">
@@ -30,7 +30,7 @@
       </a>
       <nav class="nav" aria-label="Primary">
         <a href="./install.html">Install</a>
-        <a href="./packs.html">Packs</a>
+        <a href="./packs.html">Checks</a>
         <a href="./stress-test.html">Proof</a>
         <a class="nav__gh" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>
@@ -40,10 +40,10 @@
   <main>
     <section class="hero">
       <div class="wrap">
-        <p class="kicker">MIT Open Source · v3.5.0 · &lt;2ms local</p>
+        <p class="kicker">Checked before token one · MIT · v3.5.0</p>
         <h1>Stop AI from guessing, flattering, and rambling.</h1>
         <p class="hero__sub">
-          ESLint runs before git push. FlawGate runs before AI speaks. It asks what is missing, checks exact math locally, and cuts 14-page bloat to 3 crisp pages.
+          ESLint runs before git push. FlawGate runs before AI answers. Keep whichever AI you already use. Stop sending raw prompts to it.
         </p>
 
         <div class="cli-bar" role="region" aria-label="Install FlawGate">
@@ -57,11 +57,11 @@
           <a class="btn btn--ghost" href="./stress-test.html">See Live Receipts</a>
         </div>
 
-        <div class="stats" aria-label="Verified benchmark summary">
-          <div class="stat"><strong>&lt;2ms</strong><span>Pre-flight check</span></div>
-          <div class="stat"><strong>8 / 8</strong><span>Bad deals refused</span></div>
-          <div class="stat"><strong>-37%</strong><span>Less output bloat</span></div>
-          <div class="stat"><strong>-48%</strong><span>Lower API spend</span></div>
+        <div class="stats" aria-label="Real measured outcomes">
+          <div class="stat"><strong>4,808 → 1,698</strong><span>Words on same chat</span></div>
+          <div class="stat"><strong>14p → 3.5p</strong><span>Spec bloat trimmed</span></div>
+          <div class="stat"><strong>$11,760/yr</strong><span>Idle seats caught live</span></div>
+          <div class="stat"><strong>100% Local</strong><span>Your numbers stay private</span></div>
         </div>
       </div>
     </section>
@@ -69,64 +69,68 @@
     <section class="sec" aria-labelledby="proof-title">
       <div class="wrap">
         <div class="sec__head">
-          <h2 id="proof-title">One real example.</h2>
-          <a class="sec__link" href="./stress-test.html">All receipts &amp; 618-call test →</a>
+          <h2 id="proof-title">Same model. Same prompt.</h2>
+          <a class="sec__link" href="./stress-test.html">All live receipts →</a>
         </div>
 
         <p class="prompt-box">
-          <strong>Prompt:</strong> "SaaS vendor wants $29,400/yr for 40 seats (24 active). Worth renewing?"
+          <strong>You paste:</strong> "Vendor wants $29,400/yr for 40 seats. Only 24 people log in. Should we renew?"
         </p>
 
         <div class="compare">
           <article class="pane pane--bad">
-            <span class="pane__tag">Raw AI · Flattery</span>
-            <p>"Seems reasonable for a growing team. Ask for a 10% loyalty discount and lock in a 2-year rate."</p>
-            <p class="pane__sub">Misses $11,760/yr in idle licenses and writes 600 words of filler.</p>
+            <span class="pane__tag">Raw AI · Polite Yes-Man</span>
+            <p>"Seems fair for a growing team. Ask for a 10% loyalty discount and consider a 2-year lock-in."</p>
+            <p class="pane__sub">Misses $11,760/yr in dead seats and fills two screens with fluff.</p>
           </article>
           <article class="pane pane--good">
-            <span class="pane__tag">With FlawGate · Code First</span>
-            <p>"Walk away (2/10). 16 unused seats cost $11,760/yr at $735/seat. Cut to 25 seats ($18,375/yr) before talking discount."</p>
-            <p class="pane__sub">Exact math computed locally in &lt;2ms before token one.</p>
+            <span class="pane__tag">With FlawGate · Checked First</span>
+            <p>"Walk away (2/10). 16 idle seats waste $11,760/yr at $735 each. Cut to 25 seats ($18,375/yr) before talking discount."</p>
+            <p class="pane__sub">Real math checked on your machine before AI writes word one.</p>
           </article>
         </div>
+
+        <p class="prompt-box" style="margin-top: 12px; margin-bottom: 0;">
+          <strong>Honest flaw we fixed:</strong> Our own blind test caught FlawGate firing 5 tool calls per turn, so we deleted 7 redundant tools and collapsed it into 1 clean call.
+        </p>
       </div>
     </section>
 
     <section class="sec" aria-labelledby="more-title">
       <div class="wrap">
         <div class="sec__head">
-          <h2 id="more-title">Go deeper only where you need it.</h2>
+          <h2 id="more-title">Only open what you need.</h2>
         </div>
 
         <div class="hub-grid">
           <a class="hub-card" href="./install.html">
             <div>
               <h3>Install &amp; Privacy</h3>
-              <p>CLI, Claude/Cursor MCP, Cloudflare endpoint, Ollama proxy, and ChatGPT .txt links.</p>
+              <p>Add /flawgate to Claude, Cursor, Antigravity, ChatGPT, or local Ollama in 10 seconds.</p>
             </div>
             <span class="hub-card__arrow" aria-hidden="true">→</span>
           </a>
 
           <a class="hub-card" href="./packs.html">
             <div>
-              <h3>24 Exact Math Packs</h3>
-              <p>CapEx, legal, security SLAs, SaaS, equity, real estate, loans, investing, and more.</p>
+              <h3>24 Real-Money Checks</h3>
+              <p>SaaS renewals, job equity, contracts, home loans, real estate, travel, and 18 more.</p>
             </div>
             <span class="hub-card__arrow" aria-hidden="true">→</span>
           </a>
 
           <a class="hub-card" href="./leaderboard.html">
             <div>
-              <h3>618-Call Leaderboard</h3>
-              <p>4 Gemini tiers tested across low, medium, and high thinking. Code beats more tokens.</p>
+              <h3>Live Model Leaderboard</h3>
+              <p>618 real audits showing why checking the math beats burning bigger thinking budgets.</p>
             </div>
             <span class="hub-card__arrow" aria-hidden="true">→</span>
           </a>
 
           <a class="hub-card" href="./stress-test.html">
             <div>
-              <h3>Live Stress-Test Receipts</h3>
-              <p>Full before/after transcripts across deals, architecture, and 14-page URS bloat.</p>
+              <h3>Unedited Before &amp; Afters</h3>
+              <p>Full receipts across messy contracts, architecture calls, and 14-page bloated specs.</p>
             </div>
             <span class="hub-card__arrow" aria-hidden="true">→</span>
           </a>
