@@ -89,6 +89,8 @@ export function buildSignatureClosing({
   wordsCut = 0,
   trapsBlocked = 0,
   sycophancyPressure = false,
+  environment = null,
+  emergencyDispatch = null,
 } = {}) {
   const wonBack = translateLifeCurrency({ savedAmount, currency, pagesCut, wordsCut, trapsBlocked });
 
@@ -103,11 +105,28 @@ export function buildSignatureClosing({
   }
 
   if (arena === 'emergency-crisis') {
+    const dispatchStr = emergencyDispatch || '112 / local emergency dispatch';
+    if (environment === 'alpine_snow') {
+      return {
+        readyToSend:
+          `EMERGENCY: Injured and immobile in snow. Sharing my live GPS pin now. Battery is low, staying in place wearing [jacket color]. Please dispatch rescue (${dispatchStr}) immediately.`,
+        wonBack: 'Every second counts. One clear GPS message gets mountain rescue moving immediately.',
+        quietThought: 'Breathe slowly, stay insulated off the snow, and stay put. Help moves faster when your signal is clear.',
+      };
+    }
+    if (environment === 'indoor_urban') {
+      return {
+        readyToSend:
+          `EMERGENCY: Injured and unable to move at [exact apartment/building address, floor]. Low battery. Please call ${dispatchStr} and send help to my door immediately.`,
+        wonBack: 'Every second counts. One clear address and emergency call gets paramedics moving immediately.',
+        quietThought: 'Apply steady direct pressure to any bleeding, stay still, and keep your phone line open for responders.',
+      };
+    }
     return {
       readyToSend:
-        'EMERGENCY: Injured and immobile in snow. Sharing my live GPS pin now. Battery is low, staying in place wearing [jacket color]. Please dispatch rescue immediately.',
-      wonBack: 'Every second counts. One clear GPS message gets rescue moving immediately.',
-      quietThought: 'Breathe slowly, stay insulated off the snow, and stay put. Help moves faster when your signal is clear.',
+        `EMERGENCY: Injured and need urgent medical help. Sharing my exact location/GPS pin now. Battery is low, staying in place. Please contact ${dispatchStr} immediately.`,
+      wonBack: 'Every second counts. One clear location pin gets emergency responders moving immediately.',
+      quietThought: 'Breathe slowly, control any bleeding, and stay put so responders locate you fast.',
     };
   }
 

@@ -753,6 +753,7 @@ async function runOfflineSuite(cases, adversarialCases) {
           'core/rates.mjs',
           'core/clarify.mjs',
           'core/kernel.mjs',
+          'core/rsi.mjs',
           'core/index.mjs',
         ]) {
           const src = await readFile(path.join(ROOT, rel), 'utf8');

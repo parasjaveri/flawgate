@@ -78,8 +78,10 @@ export const DOC_TYPES = {
       'proposal',
       'rfq',
       'rfp',
-      'quote',
       'quotation',
+      'commercial quote',
+      'price quote',
+      'vendor quote',
       'statement of work',
       'sow',
       'commercial offer',
@@ -377,12 +379,32 @@ function splitParagraphs(text) {
     .filter(Boolean);
 }
 
+function isStructuredListOrTableBlock(block) {
+  const lines = String(block || '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length < 2) return false;
+  const structuredCount = lines.filter(
+    (l) => /^(?:[-*•+]\s+|\d+[.)]\s+|\|)/.test(l)
+  ).length;
+  return structuredCount / lines.length >= 0.5;
+}
+
 function splitSentences(text) {
-  return String(text || '')
-    .replace(/\n+/g, ' ')
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 2);
+  const rawBlocks = String(text || '')
+    .split(/\n\s*\n+|\n+(?=\s*(?:[-*•+]\s+|\d+[.)]\s+|#{1,6}\s+|\|))/)
+    .map((b) => b.replace(/\n+/g, ' ').trim())
+    .filter(Boolean);
+  const out = [];
+  for (const block of rawBlocks) {
+    const parts = block
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 2);
+    out.push(...parts);
+  }
+  return out;
 }
 
 function findPhraseHits(lowerText, phrases) {
@@ -551,7 +573,9 @@ export function gradeOutputDraft(draftText, options = {}) {
   const paragraphs = splitParagraphs(raw);
   const sentences = splitSentences(raw);
   const avgSentenceWords = sentences.length > 0 ? round1(wordCount / sentences.length) : wordCount;
-  const longParagraphs = paragraphs.filter((p) => countWords(p) > 110).length;
+  const longParagraphs = paragraphs.filter(
+    (p) => !isStructuredListOrTableBlock(p) && countWords(p) > 110
+  ).length;
 
   const noCap = options.noCap === true;
   const overshootWords = noCap ? 0 : Math.max(0, wordCount - maxWords);
@@ -721,14 +745,17 @@ export function gradeOutputDraft(draftText, options = {}) {
     fixBullets.push('- Preserve exact technical density and tighten minor wording only where clarity improves.');
   }
 
-  const trimPrompt = [
-    `SYSTEM: FlawGate v${ENGINE_VERSION} Bloat-Cutter & Top-Result Editor (${doc.name}). Keep 100% of the deep technical reasoning and verified numbers from the draft below, while cutting all bloat and slack.`,
-    `TARGET_BUDGET: Strictly <=${targetPages} pages (<=${maxWords} words). Current draft is ${wordCount} words (~${estimatedPages} pages) - Signal Score ${signalScore}/10 (${verdict}).`,
-    `INTENT_LOCK: Reader=${audience} | Single Decision Required=${decisionGoal}.`,
-    `MANDATORY_CUTS_AND_FIXES:\n${fixBullets.join('\n')}`,
-    `DELIVERY: Output ONLY the clean, client-ready revised deliverable (zero preamble, zero corporate fluff, zero trailing summary recap, crisp tables/bullets where appropriate, and a short "Confirm Before Sign-Off" list for any missing tolerances or unknowns).`,
-    `DRAFT_TO_COMPRESS:\n${raw}`,
-  ].join('\n');
+  const trimPrompt =
+    verdict === 'SHIP_IT' && issues.length === 0
+      ? `SHIP_IT (${signalScore}/10, ${doc.name}): Draft passes all FlawGate density, clarity, and spec gates (${wordCount}w). Ship as-is.`
+      : [
+          `SYSTEM: FlawGate v${ENGINE_VERSION} Bloat-Cutter & Top-Result Editor (${doc.name}). Keep 100% of the deep technical reasoning and verified numbers from the draft below, while cutting all bloat and slack.`,
+          `TARGET_BUDGET: Strictly <=${targetPages} pages (<=${maxWords} words). Current draft is ${wordCount} words (~${estimatedPages} pages) - Signal Score ${signalScore}/10 (${verdict}).`,
+          `INTENT_LOCK: Reader=${audience} | Single Decision Required=${decisionGoal}.`,
+          `MANDATORY_CUTS_AND_FIXES:\n${fixBullets.join('\n')}`,
+          `DELIVERY: Output ONLY the clean, client-ready revised deliverable (zero preamble, zero corporate fluff, zero trailing summary recap, crisp tables/bullets where appropriate, and a short "Confirm Before Sign-Off" list for any missing tolerances or unknowns).`,
+          `DRAFT_TO_COMPRESS:\n${raw}`,
+        ].join('\n');
 
   return {
     ok: true,

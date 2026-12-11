@@ -15,6 +15,17 @@ export const DEFAULT_RATES = {
     us_treasury_hurdle_pct: 4.35,
     us_30yr_mortgage_benchmark_pct: 6.45,
   },
+  fxToUsd: {
+    USD: 1.0,
+    EUR: 1.08,
+    GBP: 1.27,
+    INR: 0.011765, // ~85 INR per 1 USD reference rate
+    CHF: 1.12,
+    AED: 0.2723,
+    SGD: 0.74,
+    CAD: 0.72,
+    AUD: 0.65,
+  },
   llmPricingPer1MTokensUsd: {
     'gemini-3.5-flash-lite': { input: 0.30, output: 2.50, provider: 'google' },
     'gemini-2.5-flash': { input: 0.30, output: 2.50, provider: 'google' },
@@ -42,11 +53,41 @@ export function mergeLiveRates(override = null) {
     ...DEFAULT_RATES,
     updatedAt: typeof override.updatedAt === 'string' ? override.updatedAt : DEFAULT_RATES.updatedAt,
     macro: { ...DEFAULT_RATES.macro, ...(override.macro || {}) },
+    fxToUsd: { ...DEFAULT_RATES.fxToUsd, ...(override.fxToUsd || {}) },
     llmPricingPer1MTokensUsd: {
       ...DEFAULT_RATES.llmPricingPer1MTokensUsd,
       ...(override.llmPricingPer1MTokensUsd || {}),
     },
   };
+}
+
+export function normalizeCurrencyCode(code) {
+  const s = String(code || '').trim().toUpperCase();
+  if (!s) return null;
+  if (s === '₹' || s === 'RS' || s === 'RS.' || s === 'INR') return 'INR';
+  if (s === '$' || s === 'US$' || s === 'USD') return 'USD';
+  if (s === '€' || s === 'EUR') return 'EUR';
+  if (s === '£' || s === 'GBP') return 'GBP';
+  return s;
+}
+
+export function getFxRate(fromCurrency, toCurrency, rates = DEFAULT_RATES) {
+  const from = normalizeCurrencyCode(fromCurrency);
+  const to = normalizeCurrencyCode(toCurrency);
+  if (!from || !to) return null;
+  if (from === to) return 1;
+  const table = rates?.fxToUsd || DEFAULT_RATES.fxToUsd;
+  const fromUsd = table[from];
+  const toUsd = table[to];
+  if (!Number.isFinite(fromUsd) || !Number.isFinite(toUsd) || toUsd <= 0) return null;
+  return fromUsd / toUsd;
+}
+
+export function convertCurrency(amount, fromCurrency, toCurrency, rates = DEFAULT_RATES) {
+  if (typeof amount !== 'number' || !Number.isFinite(amount)) return null;
+  const rate = getFxRate(fromCurrency, toCurrency, rates);
+  if (rate === null) return null;
+  return Math.round(amount * rate * 100) / 100;
 }
 
 export function getModelPrice(modelId, rates = DEFAULT_RATES) {

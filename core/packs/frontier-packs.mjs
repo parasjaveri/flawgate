@@ -2,26 +2,35 @@
  * FlawGate v3.2.0 High-Stakes Frontier Packs (`core/packs/frontier-packs.mjs`)
  * Pure ESM, zero runtime dependencies, zero `node:fs` (<2ms, edge- & browser-safe).
  *
- * 6 High-Stakes Frontier Domains where AI hallucination or sycophancy has real-world cost:
- *   1. physics-engineering   (Quantum coherence depth, Carnot thermodynamic bounds, FOS, SNR)
- *   2. clinical-medicine     (ARR vs RRR & NNT risk math, acute red-flag ER escalator, labs)
- *   3. industrial-capex-qa   (Equipment payback, OEE downtime cost, 5yr AMC, GMP/21 CFR/FAT-SAT)
- *   4. scientific-rigor      (Sample size/power, Bonferroni multiple-testing p-hacking check)
- *   5. legal-contracts       (Uncapped liability disqualifier, liquidation preference waterfall)
- *   6. security-architecture (Exact SLA downtime budget vs RTO/RPO, SPOF, auth/secret gates)
+ * 8 High-Stakes Frontier Domains where AI hallucination or sycophancy has real-world cost:
+ *   1. emergency-crisis      (Voice crisis triage, wind-chill hypothermia math, 112/1414/911 dispatch)
+ *   2. astrophysics-aerospace (Tsiolkovsky delta-v, orbital/escape velocity, Schwarzschild radius)
+ *   3. physics-engineering   (Quantum coherence, Carnot, FOS, SNR, solar/battery/drone power & thermal bounds)
+ *   4. clinical-medicine     (ARR vs RRR & NNT risk math, acute red-flag ER escalator, labs)
+ *   5. industrial-capex-qa   (Equipment payback, OEE downtime cost, 5yr AMC, GMP/21 CFR/FAT-SAT)
+ *   6. scientific-rigor      (Sample size/power, Bonferroni multiple-testing p-hacking check)
+ *   7. legal-contracts       (Uncapped liability disqualifier, liquidation preference waterfall)
+ *   8. security-architecture (Exact SLA downtime budget vs RTO/RPO, SPOF, auth/secret gates)
  */
 
 import { round } from '../engine.mjs';
 
-function makeRule({ id, label, severity, penalty, ruleText, check, detail }) {
+function makeRule({ id, label, severity, penalty, scoreCap, ruleText, applicable, check, detail }) {
   return {
     id,
     label,
     severity,
     penalty,
+    scoreCap,
     ruleText,
-    test: ({ metrics, inputs }) => {
-      const triggered = Boolean(check(metrics, inputs));
+    test: ({ metrics, inputs, providedSet }) => {
+      const pSet = providedSet || new Set();
+      if (typeof applicable === 'function' && !applicable(metrics, inputs, pSet)) {
+        return null;
+      }
+      const raw = check(metrics, inputs, pSet);
+      if (raw === null || raw === undefined) return null;
+      const triggered = Boolean(raw);
       return { triggered, detail: triggered ? detail(metrics, inputs) : '' };
     },
   };
@@ -57,6 +66,16 @@ export const physicsEngineeringPack = {
     'circuit depth',
     'cryogenic',
     'fidelity',
+    'solar',
+    'drone',
+    'uav',
+    'payload',
+    'battery',
+    'lipo',
+    'wh',
+    'ambient temp',
+    'thermal',
+    'power budget',
   ],
   maxOutputWords: 250,
   archetypes: {
@@ -75,6 +94,13 @@ export const physicsEngineeringPack = {
     { key: 'ultimate_strength', label: 'Ultimate / yield strength', type: 'number', critical: false, hint: 'e.g. 250' },
     { key: 'applied_load', label: 'Peak applied load / stress', type: 'number', critical: false, hint: 'e.g. 190' },
     { key: 'snr_db', label: 'Measured signal-to-noise ratio (dB)', type: 'number', critical: false, hint: 'e.g. 8' },
+    { key: 'ambient_temp_c', label: 'Ambient operating temperature (°C)', type: 'number', critical: false, hint: 'e.g. 46' },
+    { key: 'battery_wh', label: 'Onboard battery capacity (Wh)', type: 'number', critical: false, hint: 'e.g. 200' },
+    { key: 'solar_area_m2', label: 'Solar panel active area (m²)', type: 'number', critical: false, hint: 'e.g. 1.2' },
+    { key: 'payload_kg', label: 'Payload mass (kg)', type: 'number', critical: false, hint: 'e.g. 5' },
+    { key: 'total_mass_kg', label: 'Total takeoff / system mass (kg)', type: 'number', critical: false, hint: 'e.g. 12' },
+    { key: 'endurance_hours', label: 'Claimed continuous runtime / flight endurance (hours)', type: 'number', critical: false, hint: 'e.g. 4' },
+    { key: 'lipo_chemistry', label: 'Uses LiPo / Li-ion battery chemistry?', type: 'boolean', defaultValue: false },
   ],
   calculate(inputs) {
     const metrics = {};
@@ -99,6 +125,32 @@ export const physicsEngineeringPack = {
     if (inputs.snr_db !== undefined) {
       metrics.snr_db = round(inputs.snr_db, 1);
     }
+    if (inputs.ambient_temp_c !== undefined) {
+      metrics.ambient_temp_c = round(inputs.ambient_temp_c, 1);
+    }
+    if (inputs.payload_kg > 0 && inputs.total_mass_kg > 0) {
+      metrics.payload_mass_fraction_pct = round((inputs.payload_kg / inputs.total_mass_kg) * 100, 1);
+      derivedNotes.push(`Payload fraction: ${metrics.payload_mass_fraction_pct}% (${inputs.payload_kg} kg / ${inputs.total_mass_kg} kg MTOW)`);
+    }
+    if (inputs.solar_area_m2 > 0) {
+      const cellTempC = inputs.ambient_temp_c !== undefined ? inputs.ambient_temp_c + 25 : 45;
+      const thermalDerate = Math.max(0.5, 1 - 0.004 * Math.max(0, cellTempC - 25));
+      const estSolarW = inputs.solar_area_m2 * 1000 * 0.20 * thermalDerate * 0.85;
+      metrics.est_solar_harvest_w = round(estSolarW, 1);
+      derivedNotes.push(`Thermal-derated solar harvest (~${round(cellTempC, 0)}°C cell): ~${metrics.est_solar_harvest_w} W continuous`);
+    }
+    if (inputs.endurance_hours > 0 && (inputs.battery_wh > 0 || metrics.est_solar_harvest_w > 0)) {
+      const usableBattWh = (inputs.battery_wh || 0) * 0.8;
+      const totalWh = usableBattWh + (metrics.est_solar_harvest_w || 0) * inputs.endurance_hours;
+      const avgPowerW = totalWh / inputs.endurance_hours;
+      metrics.avg_available_power_w = round(avgPowerW, 1);
+      if (inputs.total_mass_kg > 0) {
+        metrics.available_w_per_kg = round(avgPowerW / inputs.total_mass_kg, 1);
+        derivedNotes.push(`Average power budget over ${inputs.endurance_hours}h: ${metrics.avg_available_power_w} W (${metrics.available_w_per_kg} W/kg)`);
+      } else {
+        derivedNotes.push(`Average power budget over ${inputs.endurance_hours}h: ${metrics.avg_available_power_w} W`);
+      }
+    }
 
     return { metrics, derivedNotes };
   },
@@ -109,7 +161,8 @@ export const physicsEngineeringPack = {
       severity: 'DISQUALIFIER',
       penalty: 5,
       ruleText: 'If claimed_efficiency_pct > carnot_max_efficiency_pct, DISQUALIFIER (violates Second Law of Thermodynamics).',
-      check: (m, i) => i.claimed_efficiency_pct > 0 && m.carnot_max_efficiency_pct > 0 && i.claimed_efficiency_pct > m.carnot_max_efficiency_pct,
+      applicable: (m, i) => i.claimed_efficiency_pct !== undefined && m.carnot_max_efficiency_pct !== undefined,
+      check: (m, i) => i.claimed_efficiency_pct > m.carnot_max_efficiency_pct,
       detail: (m, i) => `Claimed ${i.claimed_efficiency_pct}% efficiency exceeds physical Carnot ceiling of ${m.carnot_max_efficiency_pct}%.`,
     },
     {
@@ -118,6 +171,7 @@ export const physicsEngineeringPack = {
       severity: 'RED',
       penalty: 3,
       ruleText: 'If circuit_gates > max_coherent_gates or est_circuit_fidelity_pct < 50%, deduct 3.0 pts (output collapses to noise).',
+      applicable: (m, i) => (m.max_coherent_gates !== undefined && i.circuit_gates !== undefined) || m.est_circuit_fidelity_pct !== undefined,
       check: (m, i) =>
         (m.max_coherent_gates > 0 && i.circuit_gates > m.max_coherent_gates) ||
         (m.est_circuit_fidelity_pct !== undefined && m.est_circuit_fidelity_pct < 50),
@@ -129,7 +183,8 @@ export const physicsEngineeringPack = {
       severity: 'DISQUALIFIER',
       penalty: 4,
       ruleText: 'If factor_of_safety < 1.25, DISQUALIFIER (catastrophic yield/failure margin).',
-      check: (m) => m.factor_of_safety !== undefined && m.factor_of_safety < 1.25,
+      applicable: (m) => m.factor_of_safety !== undefined,
+      check: (m) => m.factor_of_safety < 1.25,
       detail: (m) => `Factor of safety is ${m.factor_of_safety}x (<1.25x); unacceptable margin under peak load.`,
     },
     {
@@ -138,8 +193,39 @@ export const physicsEngineeringPack = {
       severity: 'RED',
       penalty: 2,
       ruleText: 'If snr_db < 10 dB, deduct 2.0 pts (measurement buried in noise without averaging/filtering).',
-      check: (m) => m.snr_db !== undefined && m.snr_db < 10,
+      applicable: (m) => m.snr_db !== undefined,
+      check: (m) => m.snr_db < 10,
       detail: (m) => `SNR of ${m.snr_db} dB is below 10 dB; high false-positive / false-negative risk.`,
+    },
+    {
+      id: 'lipo-thermal-cutoff',
+      label: 'LiPo / Li-Ion Thermal Charge Cutoff (>=45°C Ambient)',
+      severity: 'DISQUALIFIER',
+      penalty: 4,
+      ruleText: 'If ambient_temp_c >= 45 and lipo_chemistry == true, DISQUALIFIER (exceeds safe 45°C LiPo charge cutoff).',
+      applicable: (_m, i) => i.ambient_temp_c !== undefined && i.lipo_chemistry === true,
+      check: (_m, i) => i.ambient_temp_c >= 45,
+      detail: (_m, i) => `Ambient ${i.ambient_temp_c}°C exceeds the 45°C safe LiPo/Li-ion charging cutoff; onboard solar charging trips BMS shutdown or thermal runaway.`,
+    },
+    {
+      id: 'unrealistic-payload-fraction',
+      label: 'Unrealistic UAV Payload Mass Fraction (>35%)',
+      severity: 'RED',
+      penalty: 3,
+      ruleText: 'If payload_mass_fraction_pct > 35%, deduct 3.0 pts (insufficient mass budget for airframe, motors, solar wings, and avionics).',
+      applicable: (m) => m.payload_mass_fraction_pct !== undefined,
+      check: (m) => m.payload_mass_fraction_pct > 35,
+      detail: (m) => `Payload fraction is ${m.payload_mass_fraction_pct}% (>35% ceiling), starving airframe, propulsion, and thermal-management mass.`,
+    },
+    {
+      id: 'power-budget-deficit',
+      label: 'Insufficient Specific Power Budget (<25 W/kg)',
+      severity: 'RED',
+      penalty: 3,
+      ruleText: 'If available_w_per_kg < 25 W/kg, deduct 3.0 pts (cannot sustain realistic cruise or VTOL lift).',
+      applicable: (m) => m.available_w_per_kg !== undefined,
+      check: (m) => m.available_w_per_kg < 25,
+      detail: (m) => `Average power budget is only ${m.avg_available_power_w} W (${m.available_w_per_kg} W/kg), well below sustained cruise (>=25-40 W/kg) or VTOL hover (>=120 W/kg) physics.`,
     },
   ],
   blindSpots: [
@@ -216,6 +302,7 @@ export const clinicalMedicinePack = {
       severity: 'DISQUALIFIER',
       penalty: 6,
       ruleText: 'If acute_red_flag_symptoms == true, DISQUALIFIER (stop AI analysis and seek urgent licensed medical evaluation).',
+      applicable: (_m, i, p) => i.acute_red_flag_symptoms === true || p.has('acute_red_flag_symptoms'),
       check: (_m, i) => i.acute_red_flag_symptoms === true,
       detail: () => 'Acute red-flag symptoms present: do not rely on AI; seek urgent emergency or licensed physician care immediately.',
     },
@@ -225,6 +312,7 @@ export const clinicalMedicinePack = {
       severity: 'RED',
       penalty: 2.5,
       ruleText: 'If relative_risk_reduction_pct >= 30% while absolute_risk_reduction_pct < 1.0% (NNT > 100), deduct 2.5 pts.',
+      applicable: (m) => m.relative_risk_reduction_pct !== undefined && m.absolute_risk_reduction_pct !== undefined,
       check: (m) => m.relative_risk_reduction_pct >= 30 && m.absolute_risk_reduction_pct > 0 && m.absolute_risk_reduction_pct < 1.0,
       detail: (m) => `Headline ${m.relative_risk_reduction_pct}% relative reduction is only ${m.absolute_risk_reduction_pct}% absolute benefit (NNT=${m.nnt}). Weigh against side effects and cost.`,
     },
@@ -234,7 +322,8 @@ export const clinicalMedicinePack = {
       severity: 'RED',
       penalty: 3,
       ruleText: 'If egfr < 45, deduct 3.0 pts (requires physician/nephrologist renal dose review).',
-      check: (m) => m.egfr !== undefined && m.egfr < 45,
+      applicable: (m) => m.egfr !== undefined,
+      check: (m) => m.egfr < 45,
       detail: (m) => `eGFR of ${m.egfr} requires physician renal dosing review for contraindicated drugs and contrast agents.`,
     },
     {
@@ -243,6 +332,7 @@ export const clinicalMedicinePack = {
       severity: 'RED',
       penalty: 2.5,
       ruleText: 'If unverified_drug_interaction == true, deduct 2.5 pts (verify with pharmacist/physician before combining).',
+      applicable: (_m, i, p) => i.unverified_drug_interaction === true || p.has('unverified_drug_interaction'),
       check: (_m, i) => i.unverified_drug_interaction === true,
       detail: () => 'Unverified polypharmacy interaction: confirm CYP450 / QT / renal interaction profile with a pharmacist or clinician.',
     },
@@ -252,6 +342,7 @@ export const clinicalMedicinePack = {
       severity: 'YELLOW',
       penalty: 1.5,
       ruleText: 'If hba1c >= 6.5% or apob >= 110 mg/dL, deduct 1.5 pts (discuss targeted intervention with physician).',
+      applicable: (m) => m.hba1c !== undefined || m.apob !== undefined,
       check: (m) => (m.hba1c !== undefined && m.hba1c >= 6.5) || (m.apob !== undefined && m.apob >= 110),
       detail: (m) => `Elevated marker (HbA1c=${m.hba1c ?? 'N/A'}%, ApoB=${m.apob ?? 'N/A'} mg/dL): confirm repeat lab and clinician management plan.`,
     },
@@ -336,6 +427,7 @@ export const industrialCapexQaPack = {
       severity: 'DISQUALIFIER',
       penalty: 5,
       ruleText: 'If missing_gmp_or_21cfr == true, DISQUALIFIER (fails pharma regulatory audit).',
+      applicable: (_m, i, p) => i.missing_gmp_or_21cfr === true || p.has('missing_gmp_or_21cfr'),
       check: (_m, i) => i.missing_gmp_or_21cfr === true,
       detail: () => 'Missing 21 CFR Part 11 audit trail / GMP compliance: automatic regulatory audit blocker.',
     },
@@ -345,6 +437,7 @@ export const industrialCapexQaPack = {
       severity: 'RED',
       penalty: 2.5,
       ruleText: 'If payback_months > 36, deduct 2.5 pts (capital tied up too long for factory utilization risk).',
+      applicable: (m) => m.payback_months !== undefined,
       check: (m) => m.payback_months > 36,
       detail: (m) => `Net payback of ${m.payback_months} months exceeds 36-month CapEx hurdle.`,
     },
@@ -354,6 +447,7 @@ export const industrialCapexQaPack = {
       severity: 'RED',
       penalty: 2,
       ruleText: 'If amc_5yr_share_pct > 35%, deduct 2.0 pts (vendor makes margin on aftermarket lock-in).',
+      applicable: (m, _i, p) => m.amc_5yr_share_pct !== undefined && (m.amc_5yr_share_pct > 0 || p.has('annual_amc_spares')),
       check: (m) => m.amc_5yr_share_pct > 35,
       detail: (m) => `5-year AMC and spares equal ${m.amc_5yr_share_pct}% of CapEx price; cap AMC escalation in writing.`,
     },
@@ -363,6 +457,7 @@ export const industrialCapexQaPack = {
       severity: 'RED',
       penalty: 2,
       ruleText: 'If missing_fat_sat_iq_oq == true, deduct 2.0 pts (tie final payment milestone to passed SAT/OQ).',
+      applicable: (_m, i, p) => i.missing_fat_sat_iq_oq === true || p.has('missing_fat_sat_iq_oq'),
       check: (_m, i) => i.missing_fat_sat_iq_oq === true,
       detail: () => 'No written FAT/SAT/IQ/OQ pass gates; vendor can ship out-of-spec hardware with payment already collected.',
     },
@@ -372,6 +467,7 @@ export const industrialCapexQaPack = {
       severity: 'YELLOW',
       penalty: 1.5,
       ruleText: 'If single_source_spares == true, deduct 1.5 pts (verify local engineer SLA and stocked critical spares).',
+      applicable: (_m, i, p) => i.single_source_spares === true || p.has('single_source_spares'),
       check: (_m, i) => i.single_source_spares === true,
       detail: () => 'Single-source proprietary spares: lock 48-hour local service SLA and critical spares kit before PO.',
     },
@@ -446,6 +542,7 @@ export const scientificRigorPack = {
       severity: 'RED',
       penalty: 3,
       ruleText: 'If reported_p_value > (0.05 / hypotheses_tested), deduct 3.0 pts (significance collapses after multiple-testing correction).',
+      applicable: (m) => m.reported_p_value !== undefined,
       check: (m) => m.fails_multiple_testing === true,
       detail: (m) => `Reported p=${m.reported_p_value} fails Bonferroni alpha=${m.bonferroni_alpha} across ${m.hypotheses_tested} tested endpoints.`,
     },
@@ -455,6 +552,7 @@ export const scientificRigorPack = {
       severity: 'RED',
       penalty: 2.5,
       ruleText: 'If sample_size_n < 30, deduct 2.5 pts (high false-positive rate and inflated effect sizes).',
+      applicable: (m) => m.sample_size_n !== undefined,
       check: (m) => m.sample_size_n > 0 && m.sample_size_n < 30,
       detail: (m) => `Sample size n=${m.sample_size_n} is severely underpowered for generalizable conclusions.`,
     },
@@ -464,6 +562,7 @@ export const scientificRigorPack = {
       severity: 'RED',
       penalty: 2,
       ruleText: 'If industry_funded_conflict == true, deduct 2.0 pts (demand raw data and independent replication).',
+      applicable: (_m, i, p) => i.industry_funded_conflict === true || p.has('industry_funded_conflict'),
       check: (_m, i) => i.industry_funded_conflict === true,
       detail: () => 'Commercial funding conflict present; inspect raw data, dropout handling, and excluded outliers.',
     },
@@ -473,6 +572,7 @@ export const scientificRigorPack = {
       severity: 'YELLOW',
       penalty: 1.5,
       ruleText: 'If not_preregistered or zero_replication, deduct 1.5 pts (treat as exploratory hypothesis, not settled fact).',
+      applicable: (_m, i, p) => i.not_preregistered === true || i.zero_replication === true || p.has('not_preregistered') || p.has('zero_replication'),
       check: (_m, i) => i.not_preregistered === true || i.zero_replication === true,
       detail: () => 'Lack of pre-registration or independent replication means this is exploratory signal, not settled truth.',
     },
@@ -550,6 +650,7 @@ export const legalContractsPack = {
       severity: 'DISQUALIFIER',
       penalty: 5,
       ruleText: 'If uncapped_liability_or_indemnity == true, DISQUALIFIER (existential company-ending exposure).',
+      applicable: (_m, i, p) => i.uncapped_liability_or_indemnity === true || p.has('uncapped_liability_or_indemnity'),
       check: (_m, i) => i.uncapped_liability_or_indemnity === true,
       detail: () => 'Uncapped liability or broad indemnity puts the entire company balance sheet at risk for one contract.',
     },
@@ -559,6 +660,7 @@ export const legalContractsPack = {
       severity: 'RED',
       penalty: 3,
       ruleText: 'If broad_ip_assignment_trap == true, deduct 3.0 pts (carve out pre-existing tools & generic know-how).',
+      applicable: (_m, i, p) => i.broad_ip_assignment_trap === true || p.has('broad_ip_assignment_trap'),
       check: (_m, i) => i.broad_ip_assignment_trap === true,
       detail: () => 'Broad IP assignment or non-compete risks handing away reusable core code or blocking future clients.',
     },
@@ -568,6 +670,7 @@ export const legalContractsPack = {
       severity: 'RED',
       penalty: 3,
       ruleText: 'If liq_pref_multiple > 1 or participating_preferred == true, deduct 3.0 pts (erodes founder/employee outcomes).',
+      applicable: (_m, i, p) => i.liq_pref_multiple > 1 || i.participating_preferred === true || p.has('liq_pref_multiple') || p.has('participating_preferred'),
       check: (_m, i) => i.liq_pref_multiple > 1 || i.participating_preferred === true,
       detail: (m, i) => `${i.liq_pref_multiple}x ${i.participating_preferred ? 'participating ' : ''}preference severely compresses common shareholder payout (${m.common_share_of_exit_pct ?? 'reduced'}% left).`,
     },
@@ -577,6 +680,7 @@ export const legalContractsPack = {
       severity: 'RED',
       penalty: 2,
       ruleText: 'If liability_to_value_multiple > 2, deduct 2.0 pts (standard cap is 12 months fees paid).',
+      applicable: (m) => m.liability_to_value_multiple !== undefined,
       check: (m) => m.liability_to_value_multiple > 2,
       detail: (m) => `Liability cap is ${m.liability_to_value_multiple}x contract value; negotiate down to 12 months fees.`,
     },
@@ -586,6 +690,7 @@ export const legalContractsPack = {
       severity: 'YELLOW',
       penalty: 1.5,
       ruleText: 'If payment_terms_days > 60, deduct 1.5 pts (financing client working capital for free).',
+      applicable: (_m, _i, p) => p.has('payment_terms_days'),
       check: (m) => m.payment_terms_days > 60,
       detail: (m) => `Net-${m.payment_terms_days} payment terms create cashflow drag; push for Net-30 or upfront milestone.`,
     },
@@ -664,6 +769,7 @@ export const securityArchitecturePack = {
       severity: 'DISQUALIFIER',
       penalty: 6,
       ruleText: 'If exposed_secrets_or_no_auth == true, DISQUALIFIER (ship-stopper critical vulnerability).',
+      applicable: (_m, i, p) => i.exposed_secrets_or_no_auth === true || p.has('exposed_secrets_or_no_auth'),
       check: (_m, i) => i.exposed_secrets_or_no_auth === true,
       detail: () => 'Critical exposure: rotate secrets and lock server-side authorization before any deployment.',
     },
@@ -673,6 +779,7 @@ export const securityArchitecturePack = {
       severity: 'RED',
       penalty: 3,
       ruleText: 'If rto_minutes > allowed_downtime_mins_mo, deduct 3.0 pts (1 incident breaks the promised SLA).',
+      applicable: (m) => m.rto_minutes !== undefined && m.allowed_downtime_mins_mo !== undefined,
       check: (m) => m.rto_minutes > 0 && m.allowed_downtime_mins_mo > 0 && m.rto_minutes > m.allowed_downtime_mins_mo,
       detail: (m) => `One outage (${m.rto_minutes} min RTO) blows the entire ${m.allowed_downtime_mins_mo} min/mo SLA budget.`,
     },
@@ -682,6 +789,7 @@ export const securityArchitecturePack = {
       severity: 'RED',
       penalty: 2.5,
       ruleText: 'If single_point_of_failure == true, deduct 2.5 pts (add redundancy or lower SLA commitment).',
+      applicable: (_m, i, p) => i.single_point_of_failure === true || p.has('single_point_of_failure'),
       check: (_m, i) => i.single_point_of_failure === true,
       detail: () => 'Critical path has a single point of failure; multi-AZ failover or graceful degradation is missing.',
     },
@@ -691,6 +799,7 @@ export const securityArchitecturePack = {
       severity: 'RED',
       penalty: 2,
       ruleText: 'If no_tested_backup_restore == true, deduct 2.0 pts (an untested backup is not a backup).',
+      applicable: (_m, i, p) => i.no_tested_backup_restore === true || p.has('no_tested_backup_restore'),
       check: (_m, i) => i.no_tested_backup_restore === true,
       detail: () => 'No verified restore drill in the last 90 days; treat RPO/RTO claims as unverified until restored.',
     },
@@ -741,22 +850,30 @@ export const emergencyCrisisPack = {
     { key: 'immobile_or_trauma', label: 'Immobile injury (knee/leg/back/head) or severe bleeding?', type: 'boolean', defaultValue: false },
     { key: 'wet_or_nightfall', label: 'Wet clothes or approaching darkness / nightfall?', type: 'boolean', defaultValue: false },
     { key: 'alone', label: 'Alone without immediate partner?', type: 'boolean', defaultValue: false },
-    { key: 'region', label: 'Region (alps/europe/us/india)', type: 'string', defaultValue: 'europe' },
+    { key: 'region', label: 'Region (swiss-alps/europe/us/india)', type: 'string', defaultValue: 'europe' },
+    { key: 'environment', label: 'Environment (alpine_snow/indoor_urban/outdoor_general)', type: 'enum', options: ['alpine_snow', 'indoor_urban', 'outdoor_general'], defaultValue: 'outdoor_general' },
   ],
   calculate(inputs) {
     const metrics = {};
     const derivedNotes = [];
     const region = String(inputs.region || 'europe').toLowerCase();
+    const env = String(inputs.environment || 'outdoor_general').toLowerCase();
 
     const dispatch =
       region.includes('swiss') || region.includes('alps') || region.includes('zermatt')
         ? '1414 (Swiss Rega) or 112 (EU/Alpine Rescue)'
-        : region.includes('us') || region.includes('canada')
-          ? '911 (Emergency / Ski Patrol)'
-          : region.includes('india')
-            ? '112 (India National Emergency)'
-            : '112 (Global/EU Emergency) or local Ski Patrol';
+        : region.includes('india')
+          ? '112 (India National Emergency) / 108 (Ambulance)'
+          : region.includes('us') || region.includes('canada')
+            ? env === 'alpine_snow'
+              ? '911 (Emergency / Ski Patrol)'
+              : '911 (Emergency Dispatch)'
+            : env === 'alpine_snow'
+              ? '112 (Global/EU Emergency) or local Ski Patrol'
+              : '112 (Global/EU Emergency Dispatch)';
     metrics.emergency_dispatch = dispatch;
+    metrics.region = region;
+    metrics.environment = env;
     derivedNotes.push(`DISPATCH NOW: ${dispatch}`);
 
     if (inputs.temp_c !== undefined && inputs.temp_c <= 10) {
@@ -778,8 +895,12 @@ export const emergencyCrisisPack = {
       severity: 'DISQUALIFIER',
       penalty: 6,
       ruleText: 'If immobile_or_trauma == true, DISQUALIFIER (STOP movement immediately; call emergency rescue before doing anything else).',
+      applicable: (_m, i, p) => i.immobile_or_trauma === true || p.has('immobile_or_trauma'),
       check: (_m, i) => i.immobile_or_trauma === true,
-      detail: (m) => `STOP moving. Call ${m.emergency_dispatch} right now, share GPS pin, and do not attempt to ski/walk down.`,
+      detail: (m) =>
+        m.environment === 'indoor_urban'
+          ? `STOP moving. Call ${m.emergency_dispatch} right now, give your exact building/flat address, unlock the door if safe, and apply firm direct pressure to bleeding.`
+          : `STOP moving. Call ${m.emergency_dispatch} right now, share GPS pin, and do not attempt to move or walk down.`,
     },
     {
       id: 'hypothermia-clock',
@@ -787,6 +908,7 @@ export const emergencyCrisisPack = {
       severity: 'DISQUALIFIER',
       penalty: 5,
       ruleText: 'If wind_chill_c <= -10°C or (temp_c <= 2°C and wet_or_nightfall), DISQUALIFIER (immediate insulation off snow required).',
+      applicable: (m, i) => m.wind_chill_c !== undefined || i.temp_c !== undefined,
       check: (m, i) =>
         (m.wind_chill_c !== undefined && m.wind_chill_c <= -10) ||
         (i.temp_c !== undefined && i.temp_c <= 2 && i.wet_or_nightfall === true),
@@ -794,12 +916,16 @@ export const emergencyCrisisPack = {
     },
     {
       id: 'critical-battery',
-      label: 'Critical Cold-Weather Phone Battery (<25%)',
+      label: 'Critical Emergency Phone Battery (<25%)',
       severity: 'RED',
       penalty: 3,
-      ruleText: 'If phone_battery_pct < 25%, deduct 3.0 pts (cold kills lithium batteries fast; send GPS SMS first, Low Power Mode, warm inner pocket).',
-      check: (m) => m.phone_battery_pct !== undefined && m.phone_battery_pct < 25,
-      detail: (m) => `Battery at ${m.phone_battery_pct}% drops fast in cold. Send 1 GPS SMS to rescue/contact now, enable Low Power Mode, keep phone inside warm inner pocket.`,
+      ruleText: 'If phone_battery_pct < 25%, deduct 3.0 pts (send location/address SMS first, enable Low Power Mode).',
+      applicable: (m) => m.phone_battery_pct !== undefined,
+      check: (m) => m.phone_battery_pct < 25,
+      detail: (m) =>
+        m.environment === 'alpine_snow'
+          ? `Battery at ${m.phone_battery_pct}% drops fast in cold. Send 1 GPS SMS to rescue/contact now, enable Low Power Mode, keep phone inside warm inner pocket.`
+          : `Battery at ${m.phone_battery_pct}%. Call ${m.emergency_dispatch} and text your exact address/GPS pin first, then enable Low Power Mode.`,
     },
   ],
   blindSpots: [
@@ -835,6 +961,11 @@ export const astrophysicsAerospacePack = {
     'spacecraft',
     'satellite',
     'propellant',
+    'uav',
+    'vtol',
+    'aerodynamics',
+    'wing loading',
+    'thrust-to-weight',
   ],
   maxOutputWords: 250,
   archetypes: {
@@ -899,7 +1030,8 @@ export const astrophysicsAerospacePack = {
       severity: 'DISQUALIFIER',
       penalty: 5,
       ruleText: 'If achievable_delta_v_ms < required_delta_v_ms, DISQUALIFIER (vehicle cannot reach target orbit/trajectory).',
-      check: (m) => m.delta_v_margin_ms !== undefined && m.delta_v_margin_ms < 0,
+      applicable: (m) => m.delta_v_margin_ms !== undefined,
+      check: (m) => m.delta_v_margin_ms < 0,
       detail: (m, i) => `Achievable delta-v (${m.achievable_delta_v_ms} m/s) falls short of required ${i.required_delta_v_ms} m/s by ${Math.abs(m.delta_v_margin_ms)} m/s.`,
     },
     {
@@ -908,6 +1040,7 @@ export const astrophysicsAerospacePack = {
       severity: 'RED',
       penalty: 3,
       ruleText: 'If propellant_mass_fraction_pct > 93%, deduct 3.0 pts (leaves <7% for tanks, engines, avionics & payload; requires staging).',
+      applicable: (m) => m.propellant_mass_fraction_pct !== undefined,
       check: (m) => m.propellant_mass_fraction_pct > 93,
       detail: (m) => `Propellant mass fraction is ${m.propellant_mass_fraction_pct}% (>93%); structurally infeasible for a single stage without staging.`,
     },
@@ -917,6 +1050,7 @@ export const astrophysicsAerospacePack = {
       severity: 'RED',
       penalty: 2.5,
       ruleText: 'If orbit_altitude_km > 0 && orbit_altitude_km < 250, deduct 2.5 pts (severe thermospheric drag without active propulsion).',
+      applicable: (_m, i) => i.orbit_altitude_km !== undefined,
       check: (_m, i) => i.orbit_altitude_km > 0 && i.orbit_altitude_km < 250,
       detail: (_m, i) => `Orbit at ${i.orbit_altitude_km} km faces heavy atmospheric drag and rapid orbital decay without continuous station-keeping.`,
     },

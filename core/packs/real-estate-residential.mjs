@@ -64,10 +64,10 @@ export const realEstateResidentialPack = {
     },
     {
       key: 'gst_pct',
-      label: 'GST % (0 if OC received, 5 if under-construction)',
+      label: 'GST % (0 if OC received, 5 if under-construction / OC pending)',
       type: 'number',
-      defaultValue: 0,
-      defaultNote: 'Assumed 0% (ready-to-move); set 5% if under construction',
+      critical: false,
+      hint: '0 for ready-to-move with OC; 5 for under-construction / pending OC',
     },
     {
       key: 'extras_cost',
@@ -87,9 +87,16 @@ export const realEstateResidentialPack = {
       key: 'oc_cc_status',
       label: 'Occupancy / Completion Certificate status',
       type: 'enum',
-      options: ['received', 'pending', 'missing'],
-      defaultValue: 'pending',
-      defaultNote: 'Unverified — assumed pending until physically checked',
+      options: ['received', 'pending', 'missing', 'unverified'],
+      defaultValue: 'unverified',
+      defaultNote: 'Unverified — confirm physical OC / BU permission before booking',
+    },
+    {
+      key: 'has_oc_cc',
+      label: 'Has verified Occupancy Certificate / BU Permission in hand?',
+      type: 'boolean',
+      critical: false,
+      hint: 'true if OC/BU received; false if pending or missing',
     },
     {
       key: 'fd_post_tax_pct',
@@ -115,11 +122,35 @@ export const realEstateResidentialPack = {
       gst_pct,
       extras_cost,
       monthly_rent_est,
+      oc_cc_status,
+      has_oc_cc,
       fd_post_tax_pct,
       currency,
     } = inputs;
 
+    const effectiveHasOc =
+      has_oc_cc !== undefined
+        ? has_oc_cc
+        : oc_cc_status === 'received'
+          ? true
+          : oc_cc_status === 'missing' || oc_cc_status === 'pending'
+            ? false
+            : undefined;
+
+    const effectiveGstPct =
+      gst_pct !== undefined
+        ? gst_pct
+        : oc_cc_status === 'pending'
+          ? 5
+          : 0;
+
     const metrics = { currency };
+    if (effectiveHasOc !== undefined) {
+      metrics.has_oc_cc = effectiveHasOc;
+    }
+    if (effectiveGstPct > 0 || gst_pct !== undefined) {
+      metrics.applied_gst_pct = round(effectiveGstPct, 2);
+    }
     const notes = [];
 
     if (super_built_up_sqft > 0 && carpet_sqft > 0 && carpet_sqft <= super_built_up_sqft) {
@@ -133,9 +164,13 @@ export const realEstateResidentialPack = {
     }
 
     if (quoted_price > 0) {
-      const taxFactor = 1 + ((stamp_duty_reg_pct || 0) + (gst_pct || 0)) / 100;
+      const taxFactor = 1 + ((stamp_duty_reg_pct || 0) + effectiveGstPct) / 100;
       const landedCost = quoted_price * taxFactor + (extras_cost || 0);
       metrics.all_in_landed_cost = round(landedCost, 0);
+      if (effectiveGstPct > 0) {
+        metrics.gst_amount = round((quoted_price * effectiveGstPct) / 100, 0);
+        notes.push(`Includes ${effectiveGstPct}% non-recoverable GST (${currency} ${metrics.gst_amount}) because OC/BU is not yet received.`);
+      }
 
       if (super_built_up_sqft > 0) {
         metrics.quoted_rate_per_sbu_sqft = round(quoted_price / super_built_up_sqft, 0);
@@ -161,10 +196,15 @@ export const realEstateResidentialPack = {
 
       if (monthly_rent_est > 0) {
         const grossYield = ((monthly_rent_est * 12) / landedCost) * 100;
-        const requiredAppreciationCagr = Math.max(0, (fd_post_tax_pct || 6.5) - grossYield);
+        // Deduct ~25% maintenance, property tax, vacancy & income-tax drag before comparing against post-tax FD
+        const netPostTaxYield = grossYield * 0.75;
+        const requiredAppreciationCagr = Math.max(0, (fd_post_tax_pct || 6.5) - netPostTaxYield);
         metrics.gross_rental_yield_pct = round(grossYield, 2);
+        metrics.net_yield_pct = round(netPostTaxYield, 2);
         metrics.required_appreciation_cagr_pct = round(requiredAppreciationCagr, 2);
-        notes.push('Property must appreciate at required_appreciation_cagr_pct/yr just to match FD.');
+        notes.push(
+          `Property must appreciate at ${metrics.required_appreciation_cagr_pct}%/yr (after ~25% rental maintenance/tax drag -> ${metrics.net_yield_pct}% net yield) just to match ${fd_post_tax_pct || 6.5}% post-tax FD.`
+        );
       }
     }
 
@@ -177,12 +217,21 @@ export const realEstateResidentialPack = {
       label: 'Missing OC / CC Legal Disqualifier',
       penalty: 4.0,
       scoreCap: 3,
-      ruleText: 'If oc_cc_status == missing, DISQUALIFY (cap score at 3/10).',
-      test: ({ inputs }) => {
-        if (!inputs.oc_cc_status) return null;
+      ruleText: 'If oc_cc_status == missing or pending (has_oc_cc == false), DISQUALIFY (cap score at 3/10).',
+      test: ({ inputs, metrics }) => {
+        if (metrics.has_oc_cc === undefined && (!inputs.oc_cc_status || inputs.oc_cc_status === 'unverified')) {
+          return null;
+        }
+        const noOc =
+          metrics.has_oc_cc === false ||
+          inputs.oc_cc_status === 'missing' ||
+          inputs.oc_cc_status === 'pending';
         return {
-          triggered: inputs.oc_cc_status === 'missing',
-          detail: 'No OC/CC exposes buyer to demolition/municipal penalty and bank resale rejection.',
+          triggered: noOc,
+          detail:
+            inputs.oc_cc_status === 'pending'
+              ? 'OC/BU pending/verbal: exposes buyer to 5% GST, municipal penalty & loan/resale block.'
+              : 'No OC/CC/BU exposes buyer to municipal penalty and bank resale rejection.',
         };
       },
     },
@@ -233,19 +282,22 @@ export const realEstateResidentialPack = {
       severity: 'YELLOW',
       label: 'Under-Construction GST & Delay Exposure',
       penalty: 1.5,
-      ruleText: 'If gst_pct > 0 and oc_cc_status != received, deduct 1.5 pts (sunk tax + possession delay risk).',
-      test: ({ inputs }) => {
-        if (inputs.gst_pct == null) return null;
+      ruleText: 'If applied_gst_pct > 0 and oc_cc_status != received, deduct 1.5 pts (sunk tax + possession delay risk).',
+      test: ({ inputs, metrics }) => {
+        const effGst = metrics.applied_gst_pct ?? inputs.gst_pct;
+        if (effGst == null && inputs.oc_cc_status === 'unverified') return null;
+        const gstVal = effGst || 0;
+        if (gstVal === 0 && inputs.oc_cc_status !== 'received' && inputs.gst_pct === undefined) return null;
         return {
-          triggered: inputs.gst_pct > 0 && inputs.oc_cc_status !== 'received',
-          detail: `${inputs.gst_pct}% non-recoverable GST plus builder delay risk before OC.`,
+          triggered: gstVal > 0 && inputs.oc_cc_status !== 'received',
+          detail: `${gstVal}% non-recoverable GST${metrics.gst_amount ? ` (${metrics.currency} ${metrics.gst_amount})` : ''} plus builder delay risk before OC/BU issuance.`,
         };
       },
     },
   ],
   blindSpots: [
-    'Verify state RERA registration, quarterly construction progress, and builder past delay record [VERIFY]',
-    'Check Undivided Share of Land (UDS), waterlogging/drainage history, and sunlight/ventilation',
-    'Compare 5-year resale liquidity against 2-to-4-year-old ready resale inventory in the same micro-market',
+    'Verify state RERA registration, progress, and builder delay record [VERIFY]',
+    'Check UDS land share, waterlogging/drainage history, and sunlight/ventilation',
+    'Compare 5-yr resale liquidity vs 2-4yr ready resale flats in the same micro-market',
   ],
 };

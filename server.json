@@ -3,7 +3,7 @@
   "name": "io.github.parasjaveri/flawgate",
   "title": "FlawGate · The <2ms Pre-Flight Check Before AI Speaks",
   "description": "ESLint before git push. FlawGate before AI speaks. Checked before token one: asks what is missing, checks exact math across 24 packs, refuses bad deals, and cuts 14-page bloat to 3 crisp pages.",
-  "version": "3.3.2",
+  "version": "3.3.4",
   "websiteUrl": "https://parasjaveri.github.io/flawgate/",
   "repository": {
     "url": "https://github.com/parasjaveri/flawgate",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "flawgate",
-      "version": "3.3.2",
+      "version": "3.3.4",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

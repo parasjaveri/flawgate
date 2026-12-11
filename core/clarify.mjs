@@ -140,7 +140,8 @@ const UNIVERSAL_VARIABLES = [
   {
     id: 'goal_metric',
     label: 'Primary Decision Goal',
-    detectPrompt: /\b(goal|decide|choose|compare|negotiate|buy|build|hire|launch|reduce|save|cut|avoid|plan)\b/i,
+    detectPrompt:
+      /\b(goal|decide|choose|compare|negotiate|buy|build|hire|launch|reduce|save|cut|avoid|plan|should\s+i|should\s+we|worth\s+(?:it|taking|buying|learning|switching|renewing)|learn|pivot|shut\s+down|replace|upgrade|renew|vs\.?|versus|\bor\b)\b/i,
     profileKey: null,
     question: 'What exact decision or outcome do you want from this?',
     options: ['Buy / Go vs Walk-Away verdict', 'Compare top 3 concrete options', 'Step-by-step execution plan', 'Client-ready draft or script'],
@@ -148,15 +149,17 @@ const UNIVERSAL_VARIABLES = [
   {
     id: 'budget_stakes',
     label: 'Budget, Price & Hard Constraints',
-    detectPrompt: /([₹$€£]\s*\d+|\b\d+(?:\.\d+)?\s*(?:%|k|m|cr|lakh|lakhs|hrs?|hours?|days?|weeks?|months?|years?|usd|inr|eur)\b|\bbudget\b|\bfree\b|\bzero\s+cash\b)/i,
+    detectPrompt:
+      /([₹$€£]\s*\d+|\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?[- ]?(?:k|m|cr|lakh|lakhs|l|hrs?|hours?|days?|weeks?|months?|years?|usd|inr|eur|gbp|kg|g|mg|ml|wh|kw|w|km|sqft|sq\.ft|words?|lines?|pages?)\b|\bbudget\b|\bfree\b|\bzero\s+cash\b|\bdaily\b|\bweekly\b|\bmonthly\b)/i,
     profileKey: null,
     question: 'What are your hard numbers (budget, timeline, or limits)?',
-    options: ['Lean / strict cap', 'Mid-tier value sweet spot', 'High-stakes / quality over cost', 'Zero cash — time & leverage only'],
+    options: ['Lean / strict cap', 'Mid-tier value sweet spot', 'High-stakes / quality over cost', 'Zero cash: time and existing reach only'],
   },
   {
     id: 'context_env',
     label: 'Real-World Context & Environment',
-    detectPrompt: /\b(india|us|uk|eu|europe|ahmedabad|mumbai|remote|enterprise|b2b|b2c|solo|team|humid|winter|summer|pharma|saas|local|offline)\b/i,
+    detectPrompt:
+      /\b(india|indian|gujarat|ahmedabad|mumbai|delhi|bengaluru|bangalore|pune|hyderabad|chennai|kolkata|silicon\s+valley|us|usa|uk|eu|europe|remote|enterprise|b2b|b2c|solo|team|humid|winter|summer|monsoon|sunlight|outdoor|pharma|saas|local|offline|backend|frontend|microservices?|devops|cloud|mobile|web|python|javascript|typescript|rust|go|golang|css|html|sql|vegetarian|vegan|home|office|startup|seed|series\s+[a-d]|amazon|online|student|mba|laptop|macbook|iphone|phone|battery)\b/i,
     profileKey: 'homeCity',
     question: 'What real-world context or constraints shape this choice?',
     options: ['Use my saved profile & chat memory', 'India / local market context', 'Global / US-EU context', 'Specific constraints I will add below'],
@@ -164,7 +167,9 @@ const UNIVERSAL_VARIABLES = [
   {
     id: 'depth_preference',
     label: 'Output Depth',
-    detectPrompt: /\b(\d+\s*(?:pages?|words?)|short|brief|concise|deep[- ]?dive|no\s+word\s+limit|detailed|exhaustive)\b/i,
+    blocker: false,
+    detectPrompt:
+      /\b(\d+(?:\.\d+)?\s*(?:[-–]\s*\d+(?:\.\d+)?\s*)?[- ]?(?:pages?|words?|lines?)|short|brief|concise|quick|deep[- ]?dive|no\s+word\s+limit|detailed|exhaustive|don'?t\s+overthink)\b/i,
     profileKey: null,
     question: 'How should FlawGate deliver the final answer?',
     options: ['Sharp & compact (high signal, zero fluff)', '3 contrasting options + Luck upside', 'Full deep-dive (--no-cap Density-Only)'],
@@ -214,15 +219,17 @@ export function analyzeClarity(rawText, options = {}) {
   const hasRichNumbers = (text.match(/\d+(?:\.\d+)?/g) || []).length >= 3;
   const isSpecificEnough = hasRichNumbers && wordCount >= 18;
 
-  // Trigger ASK_FIRST only when >=2 high-impact variables are genuinely missing
+  const blockingMissing = missingVariables.filter((v) => v.blocker !== false);
+
+  // Trigger ASK_FIRST only when >=2 high-impact blocking variables are genuinely missing
   // and the user isn't asking for an immediate pressure audit or forced answer.
   const shouldAsk =
     !assumeAndRun &&
     !sycophancyPressure &&
     !isSpecificEnough &&
-    missingVariables.length >= 2;
+    blockingMissing.length >= 2;
 
-  const questions = missingVariables.slice(0, 4).map((v) => ({
+  const questions = (shouldAsk ? blockingMissing : missingVariables).slice(0, 4).map((v) => ({
     id: v.id,
     label: v.label,
     question: v.question,

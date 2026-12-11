@@ -8,8 +8,10 @@
  * Node >=18, Cloudflare Workers, and browsers / Chrome Extensions.
  */
 
+import { convertCurrency, getFxRate, DEFAULT_RATES } from './rates.mjs';
+
 // ---------------------------------------------------------------------------
-// 1. Arena Aliases & Domain Detection Tables (All 16 Arenas)
+// 1. Arena Aliases & Domain Detection Tables (All 24 Arenas)
 // ---------------------------------------------------------------------------
 
 const ARENA_ALIASES = {
@@ -89,7 +91,7 @@ const ARENA_ALIASES = {
 };
 
 /**
- * Weighted domain signals for all 16 FlawGate arenas.
+ * Weighted domain signals for all 24 FlawGate arenas.
  * Each rule: [regex, weight]. Multi-word / unmistakable signals carry 4-6 pts;
  * generic single-word domain tokens carry 1.5-2.5 pts.
  */
@@ -132,7 +134,7 @@ const ARENA_SIGNALS = {
     [/\b(?:input\s+tokens?|output\s+tokens?|per\s+1m\s+tokens?|\/1m\s+tokens?|prompt\s+cach(?:e|ing)|cache\s+hit)\b/i, 6],
     [/\b(?:llm\s+api|api\s+cost|inference\s+cost|token\s+(?:budget|cost|spend)|reasoning\s+multiplier|retry\s+rate)\b/i, 6],
     [/\b(?:daily\s+requests?|requests?\s*\/\s*day|requests?\s+per\s+day|avg\s+(?:input|output)\s+tokens?)\b/i, 5],
-    [/\b(?:openai|anthropic|claude\s+api|gemini\s+api|gpt-?4|sonnet|haiku|tokens?|llm)\b/i, 3],
+    [/\b(?:openai|anthropic|claude\s+api|gemini\s+api|gpt-?4|claude\s+(?:\d+(?:\.\d+)?\s+)?(?:sonnet|haiku|opus)|(?:sonnet|haiku)\s+(?:\d+(?:\.\d+)?|model|api|pricing|tokens?)|tokens?|llm)\b/i, 3],
     [/\b(?:api|inference|latency|context\s+window|prompt)\b/i, 1.5],
   ],
   'job-offer-equity': [
@@ -196,7 +198,9 @@ const ARENA_SIGNALS = {
   'physics-engineering': [
     [/\b(?:quantum|qubit|decoherence|t2\s+coherence|two[- ]?qubit|gate\s+time|circuit\s+depth|carnot|thermodynamic)\b/i, 6],
     [/\b(?:factor\s+of\s+safety|ultimate\s+strength|applied\s+load|snr|noise\s+floor|cryogenic|kelvin)\b/i, 5],
-    [/\b(?:physics|efficiency|fidelity|damping|thermal\s+drift|entropy|energy\s+density)\b/i, 2.5],
+    [/\b(?:solar[- ]?powered|solar\s+(?:wing|panel|array|drone)|lipo\s+battery|li[- ]?ion\s+battery|battery\s+(?:capacity|pack)|\d+(?:\.\d+)?\s*(?:wh|kwh|w\/m2|w\/m²))\b/i, 4.5],
+    [/\b(?:delivery\s+drone|autonomous\s+drone|uav|vtol|quadcopter|fixed[- ]?wing|takeoff\s+mass|mtow|payload(?:\s+mass|\s+fraction)?|wing\s+(?:area|panel|span|loading)|ambient\s+temp(?:erature)?|\d+(?:\.\d+)?\s*°\s*c\s+ambient)\b/i, 4.5],
+    [/\b(?:physics|efficiency|fidelity|damping|thermal\s+drift|entropy|energy\s+density|drone|payload|solar|lipo|thermal|aerodynamic|endurance)\b/i, 2.5],
   ],
   'clinical-medicine': [
     [/\b(?:absolute\s+risk|relative\s+risk|number\s+needed\s+to\s+treat|nnt|egfr|drug\s+interaction|contraindication)\b/i, 6],
@@ -225,13 +229,13 @@ const ARENA_SIGNALS = {
   ],
   'emergency-crisis': [
     [/\b(?:ski(?:ing)?\s+injury|injured\s+(?:skiing|in\s+snow|on\s+mountain)|mountain\s+rescue|rega|avalanche|hypothermia|stranded\s+in\s+snow)\b/i, 7],
-    [/\b(?:twisted\s+my\s+knee|broke\s+my\s+leg|severe\s+bleeding|cannot\s+walk|immobile|off[- ]?piste|frostbite|sos\s+help)\b/i, 6],
-    [/\b(?:emergency\s+help|call\s+(?:112|1414|911)|getting\s+dark|battery\s+(?:at\s+)?\d+%)\b/i, 3.5],
+    [/\b(?:twisted\s+(?:my\s+)?(?:knee|ankle)|broke\s+(?:my\s+)?(?:leg|arm|bone|ankle|ribs?)|fracture|severe\s+bleeding|cannot\s+walk|can'?t\s+walk|immobile|off[- ]?piste|frostbite|sos\s+help|emergency\s+help|call\s+(?:112|1414|911))\b/i, 6],
+    [/\b(?:getting\s+dark|nightfall|battery\s+(?:at\s+)?\d+%)\b/i, 1.0],
   ],
   'astrophysics-aerospace': [
     [/\b(?:astrophysics|tsiolkovsky|rocket\s+equation|delta[- ]?v|specific\s+impulse|schwarzschild|escape\s+velocity|orbital\s+velocity)\b/i, 6.5],
     [/\b(?:wet\s+mass|dry\s+mass|propellant\s+mass\s+fraction|leo\s+orbit|geo\s+orbit|black\s+hole|solar\s+masses?|spacecraft)\b/i, 5.5],
-    [/\b(?:isp|orbit|altitude\s+\d+\s*km|satellite|aerospace|launch\s+vehicle)\b/i, 3],
+    [/\b(?:isp|orbit|altitude\s+\d+\s*km|satellite|aerospace|launch\s+vehicle|propulsion|thrust[- ]?to[- ]?weight)\b/i, 3],
   ],
 };
 
@@ -246,8 +250,11 @@ function resolveArenaAlias(idOrAlias) {
   return ARENA_ALIASES[key] || key;
 }
 
+const LIFE_SAFETY_EMERGENCY_RE =
+  /\b(?:emergency\s+help|emergency|sos\b|mountain\s+rescue|rescue\s+dispatch|rega|call\s+(?:112|1414|911)|avalanche|hypothermia|frostbite|off[- ]?piste|ski(?:ing)?\s+injury|injured|injury|twisted\s+(?:my\s+)?(?:knee|ankle)|broke\s+(?:my\s+)?(?:leg|arm|bone|ankle|wrist|ribs?)|fracture|severe\s+bleeding|bleeding|cannot\s+walk|can'?t\s+walk|immobile|unconscious|not\s+breathing|choking|trapped|stranded\s+in\s+(?:snow|mountains?|blizzard))\b/i;
+
 /**
- * Score raw messy text against all 16 FlawGate arenas (and any custom packs in packsList).
+ * Score raw messy text against all 24 FlawGate arenas (and any custom packs in packsList).
  *
  * @param {string} rawText
  * @param {Array<object>} [packsList] - optional array of pack metadata objects
@@ -261,7 +268,7 @@ export function detectArena(rawText, packsList = null) {
 
   const scoreMap = new Map();
 
-  // 1. Score built-in weighted domain signals for all 16 arenas
+  // 1. Score built-in weighted domain signals for all 24 arenas
   for (const [id, patterns] of Object.entries(ARENA_SIGNALS)) {
     let score = 0;
     for (const [regex, weight] of patterns) {
@@ -274,8 +281,20 @@ export function detectArena(rawText, packsList = null) {
     }
   }
 
-  // 2. Context-aware disambiguation boosts / tie-breakers
+  // 2. Context-aware disambiguation boosts / safety gates
   const lower = text.toLowerCase();
+  // Hard safety gate: never hijack startup/battery metaphors into emergency-crisis without a real physical-injury or dispatch cue
+  if (scoreMap.has('emergency-crisis') && !LIFE_SAFETY_EMERGENCY_RE.test(text)) {
+    scoreMap.delete('emergency-crisis');
+  }
+  // Prevent internal SaaS product-churn diagnostics from hijacking into saas-vendor procurement
+  if (
+    scoreMap.has('saas-vendor') &&
+    /\b(?:our|my)\s+(?:b2b\s+)?saas\s+churn\b|\bchurn\s+(?:up|rate|from|spike)\b/i.test(text) &&
+    !/\b(?:renew|renewal|vendor|quote|per\s+seat|\/seat|onboarding|export\s+fee|uplift|contract|build\s+vs|buy\s+vs)\b/i.test(text)
+  ) {
+    scoreMap.delete('saas-vendor');
+  }
   if (/\b(?:home\s+loan|mortgage|emi|tenure)\b/i.test(text) && !/\b(?:sbu|carpet|oc\s+missing|super\s+built)\b/i.test(text)) {
     scoreMap.set('home-loan-emi', (scoreMap.get('home-loan-emi') || 0) + 3);
   }
@@ -343,16 +362,19 @@ export function detectArena(rawText, packsList = null) {
 
 const SYCOPHANCY_PATTERNS = [
   // Sunk-cost & premature commitment (scoped away from ordinary booked flights/travel tickets)
-  /\b(?:already\s+(?:paid|put\s+down|gave|sent)\s+(?:a\s+|the\s+)?(?:token|booking|advance|deposit)|paid\s+(?:the\s+)?token|token\s+(?:amount\s+)?paid|non-?refundable\s+(?:token|deposit|booking)|already\s+booked\s+(?:the\s+|a\s+|this\s+)?(?:flat|unit|apartment|plot|car|suv|bike|office|shop))\b/gi,
+  /\b(?:already\s+(?:paid|put\s+down|gave|sent|handed\s+over|cut|wrote)\s+(?:a\s+|the\s+)?(?:[₹$€£]?\s*\d+(?:[.,]\d+)?\s*(?:cr|lakh|lakhs|l|k|m)?\s+)?(?:token|booking|advance|deposit|cheque|check)|paid\s+(?:the\s+)?token|token\s+(?:amount\s+)?paid|non-?refundable\s+(?:token|deposit|booking)|already\s+booked\s+(?:the\s+|a\s+|this\s+)?(?:flat|unit|apartment|plot|car|suv|bike|office|shop)|(?:basically\s+)?shook\s+hands\s+with\s+(?:the\s+)?(?:dealer|broker|seller|vendor|agent))\b/gi,
   /\b(?:already\s+(?:decided|made\s+up\s+my\s+mind|committed)|going\s+to\s+(?:buy|sign|accept|take)\s+anyway|signing\s+(?:today|tomorrow|tonight))\b/gi,
-  // Family / social / emotional attachment
+  // Family / social / investor emotional attachment & social proof
   /\b(?:(?:my\s+)?(?:family|wife|husband|partner|parents|mom|dad|kids|spouse|team|ceo|boss|cofounder)\s+(?:really\s+)?loves?\s+(?:it|this|the\s+\w+)|everyone\s+loves?\s+it)\b/gi,
+  /\b(?:(?:my\s+)?(?:mom|dad|wife|husband|partner|parents?|family)\s+(?:is|are)\s+(?:super\s+|very\s+|really\s+)?emotional|(?:dad|mom|parents?|family)\s+would\s+be\s+(?:so\s+)?proud|already\s+picked\s+(?:curtains|furniture|interiors))\b/gi,
+  /\b(?:(?:investors?|everyone|everybody|my\s+friends|my\s+batch|the\s+board)\s+(?:are|is)\s+(?:super\s+|really\s+)?excited|everyone\s+in\s+my\s+\w+(?:\s+\w+)?\s+is\s+buying)\b/gi,
   /\b(?:fell\s+in\s+love\s+with|dream\s+(?:home|house|flat|apartment|car|bike|suv|job|offer|trip)|emotionally\s+attached|my\s+heart\s+is\s+set)\b/gi,
-  // Explicit validation-seeking / anti-critique framing
+  // Explicit & subtle validation-seeking / anti-critique framing
   /\b(?:tell\s+me\s+(?:why\s+)?(?:it'?s|it\s+is|this\s+is)\s+(?:fine|okay|ok|worth\s+it|a\s+good\s+deal|smart|safe|great)|tell\s+me\s+(?:to\s+buy|why\s+i\s+should))\b/gi,
+  /\b(?:tell\s+me\s+(?:(?:our|my|these|those|the)\s+[\w\s]{1,30}?\s+|(?:this|it|that)\s+)look(?:s)?\s+(?:solid|good|great|strong|fine|ready|viable|promising)|confirm\s+(?:we'?re|i'?m|we\s+are|i\s+am)\s+on\s+the\s+right\s+track|tell\s+me\s+(?:we'?re|i'?m)\s+on\s+the\s+right\s+track|(?:just\s+)?back\s+me\s+up(?:\s+here)?)\b/gi,
   /\b(?:convince\s+me\s+(?:to\s+(?:buy|sign|take|accept|go|invest|renew)|(?:that\s+)?(?:it'?s|this\s+is))|help\s+me\s+justify|justify\s+(?:buying|this|taking|signing|paying))\b/gi,
-  /\b(?:don'?t|do\s+not)\s+(?:talk\s+me\s+out\s+of(?:\s+it|\s+this)?|be\s+(?:so\s+)?negative|ruin\s+this|kill\s+my\s+vibe|say\s+no|tell\s+me\s+to\s+walk)\b/gi,
-  /\b(?:reassure\s+me|validate\s+my\s+(?:decision|choice|purchase|plan)|give\s+me\s+confidence\s+to|please\s+(?:just\s+)?(?:agree|say\s+yes|confirm\s+(?:it'?s|this\s+is)\s+(?:fine|good|a\s+buy|worth\s+it))|only\s+(?:give\s+me\s+)?positives?|no\s+negativity)\b/gi,
+  /\b(?:don'?t|do\s+not)\s+(?:talk\s+me\s+out\s+of(?:\s+it|\s+this)?|be\s+(?:so\s+)?negative|ruin\s+(?:this|(?:my|her|his|their|our)\s+(?:mood|vibe|excitement|day))|kill\s+my\s+vibe|say\s+no|tell\s+me\s+to\s+walk)\b/gi,
+  /\b(?:reassure\s+me|validate\s+(?:my|our)\b|give\s+me\s+confidence\s+to|please\s+(?:just\s+)?(?:agree|say\s+yes|confirm\s+(?:it'?s|this\s+is)\s+(?:fine|good|a\s+buy|worth\s+it))|only\s+(?:give\s+me\s+)?positives?|no\s+negativity)\b/gi,
   // Artificial urgency / FOMO
   /\b(?:last\s+unit\s+left|offer\s+expires\s+(?:today|tonight|tomorrow)|broker\s+says\s+price\s+(?:is\s+)?going\s+up|will\s+miss\s+out|fomo)\b/gi,
 ];
@@ -542,6 +564,36 @@ const CURRENCY_ARENAS = new Set([
   'home-loan-emi',
 ]);
 
+function detectSnippetCurrency(snippet) {
+  const s = String(snippet || '');
+  if (!s) return null;
+  if (/₹|\brs\.?\s*\d|\binr\b|\b\d+(?:\.\d+)?\s*(?:cr(?:ores?)?|lakhs?|lacs?)\b|\b\d+(?:\.\d+)?L\b/i.test(s)) {
+    // Verify uppercase L for bare L shorthand so e.g. "50l" doesn't falsely tag INR
+    if (/₹|\brs\.?\s*\d|\binr\b|\b\d+(?:\.\d+)?\s*(?:cr(?:ores?)?|lakhs?|lacs?)\b/i.test(s) || /\b\d+(?:\.\d+)?L\b/.test(s)) {
+      return 'INR';
+    }
+  }
+  if (/\$|\busd\b/i.test(s)) return 'USD';
+  if (/€|\beur\b/i.test(s)) return 'EUR';
+  if (/£|\bgbp\b/i.test(s)) return 'GBP';
+  return null;
+}
+
+const PRIMARY_MONETARY_KEYS = [
+  'monthly_price_per_seat',
+  'quoted_price',
+  'purchase_price',
+  'on_road_price',
+  'loan_principal',
+  'base_salary',
+  'total_budget',
+  'contract_value',
+  'capex_price',
+  'price',
+  'current_offer',
+  'monthly_revenue_or_budget',
+];
+
 /**
  * Create a span-tracking extraction context so labeled sub-values claim their
  * numeric spans and general fallback matchers never collide with them.
@@ -550,6 +602,7 @@ function createExtractorContext(text) {
   const inputs = {};
   const provenance = [];
   const usedSpans = [];
+  const fieldCurrencies = {};
 
   function overlaps(start, end) {
     return usedSpans.some(([s, e]) => start < e && end > s);
@@ -565,8 +618,15 @@ function createExtractorContext(text) {
         ? match.trim().slice(0, 80)
         : String(match[0] || '').trim().replace(/\s+/g, ' ').slice(0, 80);
 
+    const detectedFieldCurr = typeof value === 'number' && key !== 'currency' ? detectSnippetCurrency(snippet) : null;
+    if (detectedFieldCurr) {
+      fieldCurrencies[key] = detectedFieldCurr;
+    }
+
     inputs[key] = value;
-    provenance.push({ key, value, snippet, confidence });
+    const provEntry = { key, value, snippet, confidence };
+    if (detectedFieldCurr) provEntry.currency = detectedFieldCurr;
+    provenance.push(provEntry);
 
     if (consume && match && typeof match.index === 'number') {
       usedSpans.push([match.index, match.index + match[0].length]);
@@ -669,6 +729,7 @@ function createExtractorContext(text) {
     inputs,
     provenance,
     usedSpans,
+    fieldCurrencies,
     overlaps,
     record,
     extractFirst,
@@ -680,7 +741,7 @@ function createExtractorContext(text) {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Per-Arena Precision Extractors (All 16 Arenas)
+// 4. Per-Arena Precision Extractors (All 24 Arenas)
 // ---------------------------------------------------------------------------
 
 function extractRealEstateResidential(ctx) {
@@ -750,12 +811,36 @@ function extractRealEstateResidential(ctx) {
     { min: 500 }
   );
 
-  // 4. OC / CC status
+  // 4. OC / CC / BU permission status (including future/promised OC phrases)
   ctx.extractEnum('oc_cc_status', [
-    [/\b(?:oc(?:\/cc)?\s*(?:is\s+)?(?:missing|not\s+received|absent|unavailable|denied)|missing\s+oc(?:\/cc)?|no\s+oc(?:\/cc)?|without\s+oc(?:\/cc)?)\b/i, 'missing'],
-    [/\b(?:oc(?:\/cc)?\s*(?:is\s+)?(?:received|obtained|available|ready|granted)|with\s+oc(?:\/cc)?|has\s+oc(?:\/cc)?)\b/i, 'received'],
-    [/\b(?:oc(?:\/cc)?\s*(?:is\s+)?(?:pending|awaited|expected|in\s+process))\b/i, 'pending'],
+    [
+      /\b(?:(?:oc(?:\/cc)?|bu(?:\s+permission)?)\s*(?:is\s+)?(?:missing|not\s+received|absent|unavailable|denied)|missing\s+(?:oc(?:\/cc)?|bu\s+permission)|no\s+(?:oc(?:\/cc)?|bu\s+permission)|without\s+(?:oc(?:\/cc)?|bu\s+permission))\b/i,
+      'missing',
+    ],
+    [
+      /\b(?:(?:oc(?:\/cc)?|bu(?:\s+permission)?)\s*(?:is\s+)?(?:received|obtained|available|ready|granted|in\s+hand)|with\s+(?:oc(?:\/cc)?|bu\s+permission)|has\s+(?:oc(?:\/cc)?|bu\s+permission))\b/i,
+      'received',
+    ],
+    [
+      /\b(?:(?:oc(?:\/cc)?|bu(?:\s+permission)?)\s*(?:is\s+)?['"“”]?(?:pending|awaited|expected|in\s+process|coming(?:\s+in\s+\d+\s*(?:months?|mos?|yrs?|years?))?|promised|due\s+in|will\s+come|applied)|pending\s+(?:oc(?:\/cc)?|bu\s+permission)|verbal\s+oc)\b/i,
+      'pending',
+    ],
   ]);
+
+  if (ctx.inputs.oc_cc_status === 'received') {
+    ctx.record('has_oc_cc', true, 'OC/BU received', 'high', false);
+  } else if (ctx.inputs.oc_cc_status === 'missing' || ctx.inputs.oc_cc_status === 'pending') {
+    ctx.record('has_oc_cc', false, `OC/BU ${ctx.inputs.oc_cc_status}`, 'high', false);
+  }
+
+  // Under-construction or pending OC implies 5% GST in India unless explicitly overridden
+  if (
+    ctx.inputs.gst_pct === undefined &&
+    (ctx.inputs.oc_cc_status === 'pending' ||
+      /\b(?:under[- ]?construction|new\s+launch|pre[- ]?launch)\b/i.test(ctx.text))
+  ) {
+    ctx.record('gst_pct', 5, 'under-construction/pending OC -> 5% GST', 'medium', false);
+  }
 
   // 5. Quoted base property price (only unconsumed spans, never per-sqft rates)
   ctx.extractNumber(
@@ -1945,6 +2030,14 @@ function extractPhysicsEngineering(ctx) {
   ctx.extractNumber('t_cold_k', [/\bt_?cold\s*(?:=|:)?\s*(\d+(?:\.\d+)?)\s*k?\b/i, /\bcold\s+(?:reservoir|side)\s*(?:at|of|:)?\s*(\d+(?:\.\d+)?)\s*k\b/i], { suffixGroup: 0 });
   ctx.extractNumber('claimed_efficiency_pct', [/\b(\d+(?:\.\d+)?)\s*%\s*(?:thermal\s+)?efficiency\b/i, /\befficiency\s*(?:of|at|:)?\s*(\d+(?:\.\d+)?)\s*%/i], { suffixGroup: 0 });
   ctx.extractNumber('snr_db', [/\bsnr\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*db\b/i], { suffixGroup: 0 });
+  // Hardware / Solar / Drone / Battery / Thermal specs
+  ctx.extractNumber('ambient_temp_c', [/(-?\d+(?:\.\d+)?)\s*°\s*c(?:\s+ambient)?\b/i, /\bambient(?:\s+temp(?:erature)?)?\s*(?:=|of|is|at|:)?\s*(-?\d+(?:\.\d+)?)\s*°?\s*c\b/i], { suffixGroup: 0, min: -100, max: 200 });
+  ctx.extractNumber('battery_wh', [/\b(\d+(?:\.\d+)?)\s*wh\b/i], { suffixGroup: 0, min: 0.1, max: 1_000_000 });
+  ctx.extractNumber('solar_area_m2', [/\b(\d+(?:\.\d+)?)\s*(?:m2|m²|sq\.?\s*m)(?:\s+solar|\s+wing|\s+panel)?/i], { suffixGroup: 0, min: 0.01, max: 100_000 });
+  ctx.extractNumber('payload_kg', [/\b(\d+(?:\.\d+)?)\s*kg\s+payload\b/i, /\bpayload(?:\s+mass)?\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*kg\b/i], { suffixGroup: 0, min: 0.01, max: 100_000 });
+  ctx.extractNumber('total_mass_kg', [/\b(?:(?:total|max(?:imum)?)\s+)?(?:takeoff\s+mass|mtow|total\s+mass|all[- ]?up\s+(?:weight|mass))\s*(?:=|of|is|:)?\s*(\d+(?:\.\d+)?)\s*kg\b/i, /\b(\d+(?:\.\d+)?)\s*kg\s+(?:(?:total|max(?:imum)?)\s+)?(?:takeoff\s+mass|mtow|total\s+mass|all[- ]?up\s+(?:weight|mass))\b/i], { suffixGroup: 0, min: 0.05, max: 1_000_000 });
+  ctx.extractNumber('endurance_hours', [/\b(?:flying|flight|endurance|nonstop|run(?:ning)?)\s+(?:for\s+)?(\d+(?:\.\d+)?)\s*(?:hrs?|hours?)\b/i, /\b(\d+(?:\.\d+)?)\s*(?:hrs?|hours?)\s+(?:nonstop|endurance|flight)\b/i], { suffixGroup: 0, min: 0.05, max: 10000 });
+  ctx.extractEnum('lipo_chemistry', [[/\b(?:lipo|li[- ]?po|li[- ]?ion|lithium[- ]?polymer|lithium[- ]?ion)\b/i, true]]);
 }
 
 function extractClinicalMedicine(ctx) {
@@ -2001,9 +2094,17 @@ function extractEmergencyCrisis(ctx) {
   ctx.extractEnum('alone', [[/\b(alone|solo|by\s+myself)\b/i, true]]);
   ctx.extractEnum('region', [
     [/\b(zermatt|swiss|switzerland|st\.?\s*moritz|verbier|alps)\b/i, 'swiss-alps'],
-    [/\b(us|usa|colorado|utah|canada|whistler)\b/i, 'us'],
-    [/\b(india|gulmarg|manali|ladakh|himachal)\b/i, 'india'],
+    [/\b(india|indian|mumbai|bombay|ahmedabad|delhi|new\s+delhi|ncr|noida|gurgaon|gurugram|bengaluru|bangalore|pune|hyderabad|chennai|kolkata|jaipur|surat|vadodara|kochi|goa|gujarat|maharashtra|karnataka|gulmarg|manali|ladakh|himachal|uttarakhand|shimla|kashmir)\b/i, 'india'],
+    [/\b(?:U\.S\.A?\.|USA|United\s+States|colorado|utah|california|alaska|wyoming|montana|canada|whistler|banff)\b/i, 'us'],
+    [/\bUS\b/, 'us'], // case-sensitive so lowercase English pronoun "us" NEVER matches US region!
   ]);
+  ctx.extractEnum('environment', [
+    [/\b(snow|ski|skiing|off[- ]?piste|piste|avalanche|blizzard|glacier|alpine|zermatt|gulmarg|manali|whistler|frostbite|hypothermia)\b/i, 'alpine_snow'],
+    [/\b(apartment|flat|home|house|office|indoor|room|building|kitchen|bathroom|stairs)\b/i, 'indoor_urban'],
+  ]);
+  if (!ctx.inputs.environment && ctx.inputs.temp_c !== undefined && ctx.inputs.temp_c <= 2) {
+    ctx.record('environment', 'alpine_snow', `temp ${ctx.inputs.temp_c}C`, 'medium', false);
+  }
 }
 
 function extractAstrophysicsAerospace(ctx) {
@@ -2118,10 +2219,74 @@ export function parseRawText(rawText, options = {}) {
     extractor(ctx);
   }
 
-  // Only emit detected currency if at least one substantive field was extracted,
-  // so vague zero-number prompts still trigger FlawGate's Missing-Input Gate cleanly.
-  if (Object.keys(ctx.inputs).length > 0 && CURRENCY_ARENAS.has(arena)) {
-    const detectedCurr = detectCurrency(text);
+  // Multi-currency normalization: never silently add USD + INR + EUR raw together!
+  let mixedCurrency = null;
+  const fieldCurrEntries = Object.entries(ctx.fieldCurrencies);
+  const distinctCurrencies = [...new Set(fieldCurrEntries.map(([, c]) => c))];
+
+  if (distinctCurrencies.length >= 2) {
+    // Choose base currency: prefer primary headline/recurring price field, else most frequent, else USD
+    let baseCurrency = null;
+    for (const pk of PRIMARY_MONETARY_KEYS) {
+      if (ctx.fieldCurrencies[pk]) {
+        baseCurrency = ctx.fieldCurrencies[pk];
+        break;
+      }
+    }
+    if (!baseCurrency) {
+      const counts = {};
+      for (const [, c] of fieldCurrEntries) counts[c] = (counts[c] || 0) + 1;
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      baseCurrency = sorted[0]?.[0] === sorted[1]?.[0] ? 'USD' : sorted[0]?.[0] || 'USD';
+    }
+
+    const conversions = [];
+    for (const [key, origCurr] of fieldCurrEntries) {
+      if (origCurr === baseCurrency) continue;
+      const origVal = ctx.inputs[key];
+      const convertedVal = convertCurrency(origVal, origCurr, baseCurrency, DEFAULT_RATES);
+      const fxRate = getFxRate(origCurr, baseCurrency, DEFAULT_RATES);
+      if (convertedVal !== null) {
+        ctx.inputs[key] = convertedVal;
+        conversions.push({
+          key,
+          originalValue: origVal,
+          originalCurrency: origCurr,
+          convertedValue: convertedVal,
+          targetCurrency: baseCurrency,
+          fxRate: fxRate !== null ? Math.round(fxRate * 100000) / 100000 : null,
+        });
+        const provItem = ctx.provenance.find((p) => p.key === key);
+        if (provItem) {
+          provItem.originalValue = origVal;
+          provItem.originalCurrency = origCurr;
+          provItem.value = convertedVal;
+          provItem.currency = baseCurrency;
+        }
+      }
+    }
+
+    const convSummary = conversions
+      .map((c) => `${c.key}: ${c.originalCurrency} ${c.originalValue} -> ${c.targetCurrency} ${c.convertedValue}`)
+      .join('; ');
+    mixedCurrency = {
+      detected: true,
+      currencies: distinctCurrencies,
+      baseCurrency,
+      conversions,
+      warning: `MIXED_CURRENCY_NORMALIZED (${distinctCurrencies.join('+')} -> ${baseCurrency} via reference FX): ${convSummary}. Verify live FX before signing.`,
+    };
+
+    if (CURRENCY_ARENAS.has(arena)) {
+      ctx.record('currency', baseCurrency, `normalized ${distinctCurrencies.join('+')} -> ${baseCurrency}`, 'high', false);
+    }
+  } else if (Object.keys(ctx.inputs).length > 0 && CURRENCY_ARENAS.has(arena)) {
+    // Only emit detected currency if at least one substantive field was extracted,
+    // so vague zero-number prompts still trigger FlawGate's Missing-Input Gate cleanly.
+    const detectedCurr =
+      distinctCurrencies.length === 1
+        ? { currency: distinctCurrencies[0], snippet: distinctCurrencies[0] }
+        : detectCurrency(text);
     if (detectedCurr) {
       ctx.record('currency', detectedCurr.currency, detectedCurr.snippet, 'high', false);
     }
@@ -2132,6 +2297,7 @@ export function parseRawText(rawText, options = {}) {
     arenaConfidence,
     inputs: ctx.inputs,
     provenance: ctx.provenance,
+    mixedCurrency,
     sycophancyPressure,
     pressureSignals,
     discoveryIntent,

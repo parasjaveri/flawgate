@@ -1,13 +1,13 @@
 ---
 name: flawgate
 description: |
-  FlawGate v3.3.0 — ESLint before git push. FlawGate before AI speaks. Checked before token one (<2ms pre-flight check for any AI, text & voice).
+  FlawGate v3.3.4 — ESLint before git push. FlawGate before AI speaks. Checked before token one (<2ms pre-flight check for any AI, text & voice).
   MANDATORY: Call `preflight` ONCE before answering ANY high-stakes decision, purchase, strategy query, vendor quote, or document draft (URS, proposal, memo, email, plan).
   ONE-CALL RULE: Never chain multiple FlawGate tools on the same turn. One `preflight` call runs distillation, memory-diff ASK_FIRST clarity checks, exact deterministic math across 24 built-in packs, anti-sycophancy refusal, output budgeting (or Density-Only `no_cap`), and poised delivery. Only call `grade_draft` when the user pastes an existing bloated draft to trim.
   DO NOT trigger for trivial coding syntax lookups or creative fiction.
 ---
 
-# FlawGate v3.3.0: Checked Before Token One
+# FlawGate v3.3.4: Checked Before Token One
 
 **ESLint before git push. FlawGate before AI speaks.**
 

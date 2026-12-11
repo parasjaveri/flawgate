@@ -47,7 +47,14 @@ import {
   normalizeLessonsStore,
   selectScopedLessons,
 } from './learn.mjs';
-import { DEFAULT_RATES, mergeLiveRates, getModelPrice } from './rates.mjs';
+import {
+  DEFAULT_RATES,
+  mergeLiveRates,
+  getModelPrice,
+  normalizeCurrencyCode,
+  getFxRate,
+  convertCurrency,
+} from './rates.mjs';
 import { analyzeClarity } from './clarify.mjs';
 import { runUniversalKernel } from './kernel.mjs';
 import {
@@ -58,6 +65,17 @@ import {
   recordLedgerEvent,
   formatLedgerBadge,
 } from './closing.mjs';
+import {
+  RSI_ENGINE_VERSION,
+  FAILURE_SIGNATURES,
+  FAILURE_SIGNATURE_IDS,
+  classifyFailureSignature,
+  ingestAuditTrace,
+  synthesizeAdversarialMutations,
+  extractBoundedLessonCandidates,
+  evaluatePromotionGate,
+  evaluateAdversarialCase,
+} from './rsi.mjs';
 
 /**
  * End-to-end deterministic audit pipeline:
@@ -147,6 +165,9 @@ export function auditRawText(rawText, options = {}) {
   };
 
   const evaluation = evaluatePack(pack, mergedInputs);
+  if (parsed.mixedCurrency?.detected && parsed.mixedCurrency.warning) {
+    evaluation.derivedNotes.push(parsed.mixedCurrency.warning);
+  }
   const contract = compileAuditContract(pack, evaluation, {
     tier: options.tier === 'frontier' ? 'frontier' : 'small',
     userQuery: text,
@@ -156,6 +177,7 @@ export function auditRawText(rawText, options = {}) {
     userProfile: options.userProfile,
     lessonsStore: options.lessonsStore,
     sycophancyPressure,
+    mixedCurrency: parsed.mixedCurrency || null,
   });
 
   return {
@@ -237,6 +259,9 @@ export {
   DEFAULT_RATES,
   mergeLiveRates,
   getModelPrice,
+  normalizeCurrencyCode,
+  getFxRate,
+  convertCurrency,
   analyzeClarity,
   runUniversalKernel,
   SIGNATURE_CLOSING_RULE,
@@ -245,4 +270,13 @@ export {
   normalizeLedger,
   recordLedgerEvent,
   formatLedgerBadge,
+  RSI_ENGINE_VERSION,
+  FAILURE_SIGNATURES,
+  FAILURE_SIGNATURE_IDS,
+  classifyFailureSignature,
+  ingestAuditTrace,
+  synthesizeAdversarialMutations,
+  extractBoundedLessonCandidates,
+  evaluatePromotionGate,
+  evaluateAdversarialCase,
 };

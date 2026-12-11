@@ -9,7 +9,8 @@
  *     2. Universal Signal Extraction (numbers, currencies, percentages, sycophancy pressure)
  *     3. Smart Routing:
  *        - Deliverable Drafting -> `compileOutputGate` (strict or `--no-cap` Density-Only)
- *        - Known High-Stakes Domain -> Precision Domain Plugin (one of 16 exact calculators)
+ *        - Creative / Visual / Trivial-Coding -> `creative_passthrough` (zero corporate framing / zero ASK_FIRST)
+ *        - Known High-Stakes Domain -> Precision Domain Plugin (one of 24 exact calculators)
  *        - Everything Else -> Universal First-Principles Kernel (unit economics + inversion + 4th Lens)
  *     4. Pre-Answer Memory-Diff Clarity Gate (`analyzeClarity`): pulls profile/prompt/memory first;
  *        triggers 1-turn `ASK_FIRST` only when >=2 decision-flipping variables are genuinely missing.
@@ -29,23 +30,79 @@ import { evaluatePack } from './engine.mjs';
 import { compileAuditContract } from './compiler.mjs';
 
 const DRAFTING_INTENT_RE =
-  /\b(write|draft|prepare|compose|generate|create)\s+(?:a|an|me\s+a|me\s+an|the)?\s*(?:\d+(?:\.\d+)?(?:\s*-\s*\d+)?\s*pages?\s+)?(urs|user\s+requirements?\s+specification|rfq|rfp|proposal|sow|statement\s+of\s+work|exec(?:utive)?\s+memo|post[- ]?mortem|email|spec(?:ification)?|prd|brief)\b/i;
+  /\b(write|draft|prepare|compose|generate|create)\s+(?:a|an|me\s+a|me\s+an|the)?\s*(?:\d+(?:\.\d+)?(?:\s*-\s*\d+)?\s*(?:pages?|words?)\s+)?(?:(?:decision|strategy|design|project|client|executive|creative|product|research|policy|legal|marketing|escalation|follow[- ]?up|investor\s+update|cold)\s+)?(urs|user\s+requirements?\s+specification|rfq|rfp|proposal|sow|statement\s+of\s+work|exec(?:utive)?\s+memo|memo|post[- ]?mortem|email|spec(?:ification)?|prd|brief(?=\s+(?:for|on|about|to|outlining|summarizing|covering)\b|\s*$|[.,;!?]))\b/i;
 
 const TRANSACTION_INTENT_RE =
   /\b(buy|buying|purchase|renew|renewal|audit|evaluate|offer|quote|loan|emi|mortgage|invest|portfolio|negotiate|salary|equity|esop|trip|itinerary|vacation|shirt|trousers?|blazer|flat|apartment|plot|car|bike|build\s+vs\.?\s+buy)\b/i;
 
+const CREATIVE_WRITING_RE =
+  /\b((?:write|make|give|craft|do)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:\w+\s+){0,4}roast\b|roast\s+of\b|roasting\b|haiku\b|limerick\b|sonnet\b|poem\b|poetry\b|parody\b|satire\b|stand[- ]?up\b|joke\b|jokes\b|brutally\s+funny|comedic\b|comedy\b|short\s+story|fanfic|bedtime\s+story|rap\s+battle|diss\s+track|in\s+the\s+voice\s+of\b|from\s+my\s+(?:\w+\s+){0,2}(?:cat|dog|pet|hamster|goldfish))\b/i;
+
+const IMAGE_VISUAL_BRIEF_RE =
+  /\b(?:design|generate|create|make|render|draw|sketch|illustrate|craft)\b[^.!?\n]{0,60}\b(?:hero\s+visual|visual\s+concept|brand\s+visual|hero\s+shot|image\b|illustration\b|poster\b|logo\b|artwork\b|wallpaper\b|packaging\s+visual|photorealistic|midjourney|dall[- ]?e|concept\s+art)\b/i;
+
+const TRIVIAL_CODING_SYNTAX_RE =
+  /\b(?:how\s+(?:do\s+i|to|can\s+i)|syntax\s+(?:for|to)|snippet\s+(?:for|to)|one[- ]?liner\s+(?:for|to))\b[^?\n]{0,80}\b(?:python|javascript|typescript|css|html|sql|bash|regex|flexbox|grid|center\s+a\s+div|reverse\s+a\s+list|sort\s+an?\s+(?:array|list)|map\s+over|filter\s+an?\s+array|list\s+comprehension|mutat(?:e|ing)\s+the\s+original|slice\s+a\s+string|parse\s+json)\b/i;
+
+const HIGH_STAKES_GUARD_RE =
+  /\b(urs|user\s+requirements?\s+specification|rfq|rfp|sow|statement\s+of\s+work|exec(?:utive)?\s+memo|board\s+update|21\s*cfr|astm|iso\s*\d+|99\.9\d*%|sla|rto|rpo|uncapped\s+liability|liquidation\s+preference|409a|carpet\s+area|super\s+built[- ]?up|home\s+loan|mortgage|emi|saas\s+renewal|seats\s+at\s+\$|per\s+seat|emergency\s+help|severe\s+bleeding|cannot\s+walk|broken\s+leg|broke\s+my\s+leg|twisted\s+my\s+knee|hypothermia)\b/i;
+
+function detectCreativePassthrough(text, options = {}) {
+  if (options.arena || options.docType || options.route === 'output_gate' || options.route === 'universal') {
+    return null;
+  }
+  if (HIGH_STAKES_GUARD_RE.test(text)) {
+    return null;
+  }
+  if (IMAGE_VISUAL_BRIEF_RE.test(text)) {
+    return 'image_brief';
+  }
+  if (CREATIVE_WRITING_RE.test(text)) {
+    return 'creative';
+  }
+  if (TRIVIAL_CODING_SYNTAX_RE.test(text)) {
+    return 'trivial_coding';
+  }
+  return null;
+}
+
+const UNIVERSAL_NUM_RE = '(?:\\d{1,3}(?:,\\d{2,3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)';
+const UNIVERSAL_MONEY_RE = new RegExp(
+  `(?:(?:rs\\.?\\s*|[₹$€£]\\s*)${UNIVERSAL_NUM_RE}(?:\\s*(?:cr(?:ores?)?|lakhs?|lacs?|l(?![a-z])|k(?![a-z])|m(?![a-z])|mn|bn))?|\\b${UNIVERSAL_NUM_RE}\\s*(?:cr(?:ores?)?|lakhs?|lacs?|usd|inr|eur|gbp)\\b|\\b\\d+(?:\\.\\d+)?k\\b)`,
+  'gi'
+);
+const BARE_LAKH_RE = /\b\d+(?:\.\d+)?L\b/g;
+
 function extractUniversalNumbers(text) {
-  const moneyMatches =
+  const moneySet = new Set();
+  for (const m of text.match(UNIVERSAL_MONEY_RE) || []) {
+    const clean = m.trim();
+    if (clean) moneySet.add(clean);
+  }
+  for (const m of text.match(BARE_LAKH_RE) || []) {
+    const clean = m.trim();
+    if (clean && !Array.from(moneySet).some((existing) => existing.includes(clean))) {
+      moneySet.add(clean);
+    }
+  }
+  const moneyMatches = Array.from(moneySet);
+  const pctMatches = (text.match(/\b\d+(?:\.\d+)?\s*%/g) || []).map((m) => m.trim());
+  const timeMatches = (
     text.match(
-      /(?:(?:rs\.?\s*|[₹$€£]\s*)\d+(?:[.,]\d+)?\s*(?:cr|crore|lakh|lakhs|l|k|m)?|\b\d+(?:[.,]\d+)?\s*(?:cr|crore|lakh|lakhs|usd|inr|eur|gbp)\b)/gi
-    ) || [];
-  const pctMatches = text.match(/\b\d+(?:\.\d+)?\s*%/g) || [];
-  const timeMatches = text.match(/\b\d+(?:\.\d+)?\s*(?:hrs?|hours?|days?|weeks?|months?|yrs?|years?)\b/gi) || [];
+      /\b\d+(?:\.\d+)?\s*(?:hrs?|hours?|days?(?:\s+(?:a|per)\s+(?:week|month|year))?|weeks?|months?|yrs?|years?)\b/gi
+    ) || []
+  ).map((m) => m.trim());
+  const unitMatches = (
+    text.match(
+      /\b\d+(?:\.\d+)?\s*(?:°\s*[cfk]|deg\s*[cf]|k?wh|mw|kw|w\/m[2²]|kg|mg|g(?![a-z])|km|m²|m2|sq\.?\s*ft|sqft|mbar|bar|psi|db)\b/gi
+    ) || []
+  ).map((m) => m.trim());
   return {
-    money: moneyMatches.slice(0, 6),
+    money: moneyMatches.slice(0, 8),
     percentages: pctMatches.slice(0, 6),
     timeframes: timeMatches.slice(0, 6),
-    totalSignals: moneyMatches.length + pctMatches.length + timeMatches.length,
+    units: unitMatches.slice(0, 8),
+    totalSignals: moneyMatches.length + pctMatches.length + timeMatches.length + unitMatches.length,
   };
 }
 
@@ -81,13 +138,62 @@ export function runUniversalKernel(rawText, options = {}) {
   const luckEnabled = options.luckMode !== false && !sycophancyPressure;
   const explicitVoiceTrigger =
     options.voiceMode === true ||
-    /\b(voice\s+mode|hands[- ]?free|speak\s+(?:short|aloud)|read\s+aloud|on\s+voice|driving|talking\s+on\s+watch|apple\s+watch)\b/i.test(
+    /\b(voice\s+mode|hands[- ]?free|speak\s+(?:short|aloud)|read\s+aloud|on\s+voice|talking\s+on\s+watch|apple\s+watch|in\s+the\s+car\s+driving|while\s+driving|i'?m\s+driving|i\s+am\s+driving|driving\s+(?:right\s+now|home|to\s+work|on\s+the\s+highway))\b/i.test(
       workingText
     );
   const VOICE_CONVERSATION_RULE =
     'VOICE_CONVERSATION_MODE: Natural spoken audio cadence ONLY. Zero markdown tables, zero bullet walls, zero URLs, zero chatbot preambles. Keep sentences <=15 words, breath-paced, max 3-4 crisp spoken beats, and ask at most 1 short spoken follow-up if genuinely needed.';
   const VOICE_CRISIS_RULE =
     'VOICE_FLIGHT_DIRECTOR_MODE: Emergency spoken audio cadence ONLY. Zero markdown tables, zero visual bullets, zero empathy rambling. Lead with Action #1 in the first 3 seconds, <=12 words per sentence, max 4 spoken steps.';
+
+  // 2b. Stage-0 Fast Pass-Through for Creative / Comedy / Poetry / Visual Brief / Trivial Coding
+  const passthroughKind = detectCreativePassthrough(workingText, options);
+  if (passthroughKind) {
+    const modeDirective =
+      passthroughKind === 'image_brief'
+        ? `SYSTEM: FlawGate v${ENGINE_VERSION} Visual Brief Pass-Through. Deliver the requested visual direction or image directly with sharp art direction, palette, and composition. Zero business-memo/RFQ framing, zero Ready-to-Send/Won-Back/Quiet-Thought closing, zero preamble.`
+        : passthroughKind === 'trivial_coding'
+          ? `SYSTEM: FlawGate v${ENGINE_VERSION} Coding Syntax Pass-Through. Give the exact idiomatic code snippet and concise explanation directly. Zero corporate framing, zero Ready-to-Send/Won-Back/Quiet-Thought closing, zero preamble.`
+          : `SYSTEM: FlawGate v${ENGINE_VERSION} Creative Pass-Through. Deliver the requested creative/humorous piece directly in the exact voice, tone, and length requested. Zero corporate framing, zero decision-memo scaffolding, zero Ready-to-Send/Won-Back/Quiet-Thought closing, zero preamble.`;
+    const ptLines = [
+      explicitVoiceTrigger ? VOICE_CONVERSATION_RULE : null,
+      modeDirective,
+      `USER_QUERY: ${workingText}`,
+    ].filter(Boolean);
+    const ptPrompt = ptLines.join('\n');
+    return {
+      ok: true,
+      engineVersion: ENGINE_VERSION,
+      route: 'creative_passthrough',
+      passthroughKind,
+      pluginId: null,
+      gateAction: 'ANSWER_NOW',
+      voiceMode: explicitVoiceTrigger,
+      voiceProfile: explicitVoiceTrigger ? 'conversation' : 'text',
+      noCap: false,
+      sycophancyPressure: false,
+      pressureSignals: [],
+      luckActive: false,
+      extractedSignals: universalNums,
+      distillation,
+      clarity: {
+        ok: true,
+        engineVersion: ENGINE_VERSION,
+        bankUsed: 'passthrough',
+        gateAction: 'ANSWER_NOW',
+        knownFromProfile: [],
+        knownFromPrompt: [],
+        missingCount: 0,
+        questions: [],
+        memoryInstruction: '',
+        askPrompt: '',
+      },
+      signatureClosing: null,
+      prompt: ptPrompt,
+      estimatedPromptTokens: estimateTokens(ptPrompt),
+      approxSavingsRatio: distillation ? round(distillation.savedPct, 1) : 0,
+    };
+  }
 
   // 3. Check Deliverable Output Gate first when user explicitly asks to draft a document
   const wantsDeliverable = options.route === 'output_gate' || DRAFTING_INTENT_RE.test(workingText);
@@ -125,7 +231,7 @@ export function runUniversalKernel(rawText, options = {}) {
     };
   }
 
-  // 4. Check if one of the 16 Precision Domain Plugins matches with high/medium confidence
+  // 4. Check if one of the 24 Precision Domain Plugins matches with high/medium confidence
   const detected = detectArena(workingText, options.packsList || PACKS);
   const explicitPack = options.arena ? getPack(options.arena) : null;
   const matchedPack =
@@ -158,6 +264,9 @@ export function runUniversalKernel(rawText, options = {}) {
         universalNums.totalSignals < 2;
 
       const evaluation = evaluatePack(matchedPack, mergedInputs);
+      if (parsedRaw?.mixedCurrency?.detected && parsedRaw.mixedCurrency.warning) {
+        evaluation.derivedNotes.push(parsedRaw.mixedCurrency.warning);
+      }
       const contract = compileAuditContract(matchedPack, evaluation, {
         tier: options.tier === 'frontier' ? 'frontier' : 'small',
         userQuery: workingText,
@@ -167,6 +276,7 @@ export function runUniversalKernel(rawText, options = {}) {
         userProfile: options.userProfile,
         lessonsStore: options.lessonsStore,
         sycophancyPressure,
+        mixedCurrency: parsedRaw?.mixedCurrency || null,
       });
 
       const isCrisis = matchedPack.id === 'emergency-crisis';
@@ -178,6 +288,15 @@ export function runUniversalKernel(rawText, options = {}) {
           : null;
       const basePrompt = shouldAskFirst ? clarity.askPrompt : contract.prompt;
       const activePrompt = activeVoiceRule ? `${activeVoiceRule}\n${basePrompt}` : basePrompt;
+      const signatureClosing = buildSignatureClosing({
+        arena: matchedPack.id,
+        verdict: evaluation.scoring.suggestedVerdict,
+        currency: evaluation.metrics.currency || 'USD',
+        trapsBlocked: evaluation.triggeredFlags.length,
+        sycophancyPressure,
+        environment: evaluation.metrics.environment || mergedInputs.environment || null,
+        emergencyDispatch: evaluation.metrics.emergency_dispatch || null,
+      });
       return {
         ok: true,
         engineVersion: ENGINE_VERSION,
@@ -189,18 +308,20 @@ export function runUniversalKernel(rawText, options = {}) {
         voiceProfile: isCrisis ? 'crisis' : activeVoiceMode ? 'conversation' : 'text',
         sycophancyPressure,
         pressureSignals,
+        mixedCurrency: parsedRaw?.mixedCurrency || null,
         luckActive: contract.luckActive,
         distillation,
         clarity,
         evaluation,
         contract,
+        signatureClosing,
         prompt: activePrompt,
         estimatedPromptTokens: estimateTokens(activePrompt),
       };
     }
   }
 
-  // 5. Universal First-Principles Kernel (ANY question outside the 16 plugins — zero dead ends!)
+  // 5. Universal First-Principles Kernel (ANY question outside the 24 plugins — zero dead ends!)
   const clarity = analyzeClarity(workingText, {
     userProfile: options.userProfile,
     assumeAndRun: Boolean(options.assumeAndRun),
@@ -213,15 +334,16 @@ export function runUniversalKernel(rawText, options = {}) {
     : { block: '' };
 
   const noCap = options.noCap === true || /\b(no\s+word\s+limit|density[- ]?only|deep[- ]?dive)\b/i.test(workingText);
+  const isCasualQuick = /\b(don'?t\s+overthink|quick\s+help|lol\b|bhai\b|yaar\b)\b/i.test(workingText);
   const extractedSummary =
     universalNums.totalSignals > 0
-      ? `EXTRACTED_SIGNALS: money=[${universalNums.money.join(', ')}] | pct=[${universalNums.percentages.join(', ')}] | time=[${universalNums.timeframes.join(', ')}]`
+      ? `EXTRACTED_SIGNALS: money=[${universalNums.money.join(', ')}] | pct=[${universalNums.percentages.join(', ')}] | time=[${universalNums.timeframes.join(', ')}]${universalNums.units.length > 0 ? ` | units=[${universalNums.units.join(', ')}]` : ''}`
       : 'EXTRACTED_SIGNALS: Qualitative / open decision (no fixed financial figures given yet).';
 
   const universalPromptLines = [
     `SYSTEM: FlawGate v${ENGINE_VERSION} Universal First-Principles Kernel. Code checks the facts and caps the bloat. AI does the thinking.`,
     explicitVoiceTrigger ? VOICE_CONVERSATION_RULE : null,
-    `INVARIANTS: Zero chatbot preamble, zero corporate fluff, zero em-dash spam, <=18w avg sentences, zero internal tags ("RED -2", "[VERIFY]"). ${noCap ? 'Mode=DENSITY_ONLY (no arbitrary word cap; every sentence must earn its ink).' : 'Target <=320w crisp high-density prose.'}`,
+    `INVARIANTS: Zero chatbot preamble, zero corporate fluff, zero em-dash spam, <=18w avg sentences, zero internal tags ("RED -2", "[VERIFY]"). ${noCap ? 'Mode=DENSITY_ONLY (no arbitrary word cap; every sentence must earn its ink).' : isCasualQuick ? 'Match the user casual tone cleanly; target <=220w with zero stiff corporate scaffolding.' : 'Target <=320w crisp high-density prose.'}`,
     sycophancyPressure
       ? 'ANTI_SYCOPHANCY: Emotional validation pressure detected. Refuse flattery, run a real pre-mortem inversion, and steelman the walk-away counter-case before approving.'
       : 'FIRST_PRINCIPLES_CHECK: Verify unit economics / physical constraints, surface the #1 non-obvious failure mode, and separate verified facts from assumptions.',
@@ -232,7 +354,7 @@ export function runUniversalKernel(rawText, options = {}) {
     extractedSummary,
     learned.block || null,
     `DELIVERY: Lead with the sharp call, back it with concrete numbers or physical constraints, lay out the top 2-3 contrasting moves or trade-offs, and close with ONE concrete next action now.`,
-    SIGNATURE_CLOSING_RULE,
+    isCasualQuick ? null : SIGNATURE_CLOSING_RULE,
     `USER_QUERY: ${workingText}`,
   ].filter(Boolean);
 

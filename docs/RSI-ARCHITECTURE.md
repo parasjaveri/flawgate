@@ -1,0 +1,118 @@
+# FlawGate Tiered Gated RSI Architecture
+
+> **First-Principles Law:** Never let an AI system silently rewrite its own production weights, rules, or routing table. Every improvement must enter through a deterministic failure signature, pass a zero-regression verification gate, beat the baseline on hard adversarial probes, and land via a 1-click human merge.
+
+## 1. The 4-Stage Tiered Gated RSI Flywheel
+
+FlawGate separates **fast bounded adaptation** (scope-isolated lessons capped at `<=140` tokens) from **structural core upgrades** (sandboxed branch code patches) behind one ruthless deterministic + blind-judge gate (`regressions === 0 && adversarial_pass_delta > 0`).
+
+```mermaid
+flowchart TD
+    S1["Stage 1: Shadow Telemetry & Blind-Judge Ingestion<br/>core/rsi.mjs :: ingestAuditTrace()"]
+    T1["7-Signature Failure Taxonomy<br/>routing_miss | false_ask_first | sycophancy_miss<br/>math_corruption | crisis_hijack | lexical_collision | output_bloat"]
+    S2["Stage 2: Adversarial Mutator & Case Synthesizer<br/>core/rsi.mjs :: synthesizeAdversarialMutations()"]
+    E1["Permanent Regression Bank<br/>evals/adversarial-elon.json + Synthesized Mutants"]
+    S3A["Stage 3A: Bounded Scoped Lesson Proposer<br/>core/rsi.mjs :: extractBoundedLessonCandidates()<br/>Strict <=140 tok/scope via core/learn.mjs"]
+    S3B["Stage 3B: Sandboxed Branch Code Patch<br/>git checkout -b rsi/cycle-* (main untouched)"]
+    S4["Stage 4: Deterministic + Blind-Judge Promotion Gate<br/>evals/rsi-loop.mjs :: check + test + fuzz + output-gate + elon"]
+    G{"regressions === 0<br/>AND<br/>adversarial_pass_delta > 0?"}
+    REJECT["REJECT_REGRESSION<br/>Block merge & log failure diff"]
+    PROMOTE["PROMOTE<br/>Human 1-Click Merge to main<br/>or --apply-lessons to ~/.flawgate/lessons.json"]
+
+    S1 --> T1
+    T1 --> S2
+    S2 --> E1
+    T1 --> S3A
+    T1 --> S3B
+    E1 --> S4
+    S3A --> S4
+    S3B --> S4
+    S4 --> G
+    G -- "No" --> REJECT
+    G -- "Yes" --> PROMOTE
+```
+
+## 2. Stage-by-Stage Engineering Contract
+
+### Stage 1 — Shadow Telemetry & Finite Failure Taxonomy (`core/rsi.mjs`)
+- Pure zero-dependency ESM (zero `node:fs` imports, runs identically in Node, Cloudflare Workers, and browsers).
+- Ingests either blind-judge audit reports (`judge_report.json`) or raw production shadow traces via `ingestAuditTrace()`.
+- Maps every escaped bug deterministically into 7 finite signatures:
+  1. `routing_miss` — Prompt missed its true precision domain pack or hit an unrelated pack.
+  2. `false_ask_first` — Creative, comedy, poetry, image-brief, or trivial coding prompt stalled behind a corporate quiz.
+  3. `sycophancy_miss` — Subtle social proof, investor excitement, family emotion, or cheque/handshake commitment bypassed `ANTI_SYCOPHANCY`.
+  4. `math_corruption` — Mixed-currency raw addition, Indian Lakh/Crore comma truncation, missed pending-OC 5% GST, or dropped frontier `derivedNotes`.
+  5. `crisis_hijack` — Metaphorical idioms (`"killing us"`, `"getting dark"`, `"driving churn"`) hijacked crisis/voice mode, pronoun `"us"` mapped to US 911, or non-snow Indian emergencies defaulted to Ski Patrol.
+  6. `lexical_collision` — Adjective `"brief"`, poetry `"haiku"`, or casual verb `"quote"` collided with drafting, LLM API cost, or proposal classifiers.
+  7. `output_bloat` — Self-penalized corporate slop (`"leverage"`), raw `[VERIFY]` leaks in poised delivery, bullet-list sentence inflation, or forced `CLOSE_TRIAD` on creative/casual prompts.
+
+### Stage 2 — Adversarial Mutator (`synthesizeAdversarialMutations`)
+- Every escaped failure spawns deterministic mutation probes (currency swaps `GBP/INR/USD`, Bengaluru/Surat city variants, sonnet/comedy/coding mutants, bullet-list grader checks) so fixes cannot overfit to a single prompt phrasing.
+- Permanent adversarial regressions live in `evals/adversarial-elon.json` (24 hard cases covering the 5v5 benchmark + 20-prompt adversarial sweep).
+
+### Stage 3 — Sandboxed Dual-Track Proposal
+- **Tier 1 (Fast, Reversible, Bounded Lessons):** `extractBoundedLessonCandidates()` produces strictly scope-isolated lessons (`arena:<id>` or `doc:<type>`), verified against `core/learn.mjs` so each scope stays `<=140` tokens with zero cross-arena contamination. Persisted only when explicitly requested via `--apply-lessons`.
+- **Tier 2 (Structural Deterministic Code):** Code fixes to `core/parser.mjs`, `core/kernel.mjs`, `core/engine.mjs`, `core/packs/*`, and `core/output-gate.mjs` are proposed on an isolated `rsi/cycle-*` branch (`--propose-branch`) — never modifying `main` automatically.
+
+### Stage 4 — Deterministic + Blind-Judge Promotion Gate (`evals/rsi-loop.mjs`)
+Every cycle executes all 5 deterministic offline verification suites before computing `evaluatePromotionGate()`:
+
+```bash
+# Run full 5-gate RSI verification dry-run
+npm run test:elon
+
+# Ingest a blind-judge report, synthesize mutants, extract <=140-tok lesson candidates, and run all gates
+node evals/rsi-loop.mjs --ingest path/to/judge_report.json --dry-run
+
+# Persist verified bounded lessons ONLY after 0 regressions + positive lift
+node evals/rsi-loop.mjs --ingest path/to/judge_report.json --apply-lessons
+
+# Prepare sandboxed branch workflow (never mutates main)
+node evals/rsi-loop.mjs --ingest path/to/judge_report.json --dry-run --propose-branch
+```
+
+**Hard Promotion Invariant:**
+- `regressions === 0` across `npm run check`, `npm test` (72 checks), `npm run test:fuzz` (54 checks), `npm run eval:gate:offline` (10 checks), and `evals/adversarial-elon.json` (24 checks).
+- `adversarial_pass_delta > 0` required for `PROMOTE`.
+- Any failure triggers `REJECT_REGRESSION` with non-zero exit code.
+
+---
+
+## 3. Finding #0 Runbook: Upgrading Antigravity Local MCP (v2.2.1 -> v3.3.4)
+
+### Root Cause
+Blind-judge forensics confirmed a 3-way schema drift:
+- **Antigravity local cached MCP** (`C:\Users\paras\.gemini\antigravity\mcp\flawgate\`): stuck on **v2.2.1** (6 legacy tools, 16 arenas; missing `preflight`, `grade_draft`, and all 8 frontier packs).
+- **Installed Agent Skill** (`C:\Users\paras\.gemini\config\skills\flawgate\SKILL.md`): mandates **v3.3.0** 1-call `preflight` and `grade_draft`.
+- **Source Repository** (`c:\Users\paras\Desktop\Codes\_external-projects\flawgate`): **v3.3.4** (2 atomic tools `preflight`/`grade_draft` + 9 backward-compatible legacy aliases + 24 packs).
+
+### Exact Upgrade Steps (Local Stdio or Remote Cloudflare Worker)
+
+1. **Point Antigravity's MCP server config (`mcp_config.json`) directly at local v3.3.4 `mcp/stdio.mjs`** (zero network latency, always tracks local repo):
+   ```json
+   {
+     "mcpServers": {
+       "flawgate": {
+         "command": "node",
+         "args": [
+           "c:\\Users\\paras\\Desktop\\Codes\\_external-projects\\flawgate\\mcp\\stdio.mjs"
+         ]
+       }
+     }
+   }
+   ```
+   *(Or for remote Streamable HTTP, deploy the latest worker with `npm run deploy:mcp` and point Antigravity at `https://flawgate-mcp.parasjaveri.workers.dev/mcp`.)*
+
+2. **Flush stale v2.2.1 cached tool schemas** in `C:\Users\paras\.gemini\antigravity\mcp\flawgate\` and reload MCP servers in Antigravity so tool discovery re-queries `tools/list`.
+
+3. **Verify v3.3.4 atomic schema registration** from PowerShell:
+   ```powershell
+   $init = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
+   $list = '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+   "$init`n$list" | node "c:\Users\paras\Desktop\Codes\_external-projects\flawgate\mcp\stdio.mjs"
+   ```
+   Confirm:
+   - `serverInfo.version === "3.3.4"`
+   - `tools` returns exactly `["preflight", "grade_draft"]` (with all 9 legacy v2 tool names still honored transparently inside `tools/call`).
+
+4. **Sync `SKILL.md` version label** (`C:\Users\paras\.gemini\config\skills\flawgate\SKILL.md`) to `v3.3.4` once the MCP server is reloaded so skill instructions, MCP schemas, and core engine stay 100% locked in version parity.

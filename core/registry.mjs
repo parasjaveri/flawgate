@@ -1,6 +1,6 @@
 /**
  * FlawGate Pack Registry (`core/registry.mjs`)
- * Single source of truth for all 16 validated domain packs (13 JS + 3 declarative JSON DSL packs).
+ * Single source of truth for all 24 validated domain packs (8 High-Stakes Frontier + 16 Everyday: 13 JS + 3 declarative JSON DSL packs).
  * Pure ESM with zero filesystem reads so it runs identically in Node, CLI, MCP, browsers, and Cloudflare Workers.
  */
 

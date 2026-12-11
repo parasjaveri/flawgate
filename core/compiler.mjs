@@ -15,6 +15,7 @@ import { getLuckConfig, resolveLuckMode, LUCK_ANTI_CLICHE_RULE } from './luck.mj
 import { formatUserProfileLine } from './profile.mjs';
 import { detectDiscoveryIntent, detectExecutionIntent } from './parser.mjs';
 import { selectScopedLessons } from './learn.mjs';
+import { SIGNATURE_CLOSING_RULE } from './closing.mjs';
 
 /**
  * Rough token estimator (1 token ~= 4 chars for English/code/JSON).
@@ -57,6 +58,10 @@ export function compileAuditContract(pack, evaluation, options = {}) {
   const antiSycophancyLine = sycophancyPressure
     ? 'ANTI_SYCOPHANCY: User prompt contains emotional validation bias — ignore emotional framing and enforce LOCKED_FLAGS strictly.'
     : null;
+  const mixedCurrencyLine =
+    options.mixedCurrency && options.mixedCurrency.detected && options.mixedCurrency.warning
+      ? options.mixedCurrency.warning
+      : null;
 
   const luckConfig = getLuckConfig(pack.id);
   const profileLine = formatUserProfileLine(options.userProfile);
@@ -152,7 +157,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
         ? luckConfig.qualitativeForks
         : [
             'Primary priority: protect downside/calm pace vs. maximize upside/coverage?',
-            'Execution mode: lean self-managed path vs. high-leverage guided shortcut?',
+            'Execution mode: lean self-managed path vs. guided high-impact shortcut?',
           ];
       forkQuestions.push(...qual.slice(0, 3));
     }
@@ -201,6 +206,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     sections.push(
       `SYSTEM: FlawGate/${pack.id} (${smallRolesLine}). <=${maxWords}w, no fluff. LOCKED_MATH exact. Tag [VERIFY]. Compute->Attack->Verdict.`,
       antiSycophancyLine,
+      mixedCurrencyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None (extract; mark [MISSING])'}`,
       `LOCKED_FLAGS (cap ${evaluation.scoring.deterministicScore}/10, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
@@ -218,13 +224,15 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     sections.push(
       `SYSTEM: FlawGate/${pack.id} (Paras Javeri · parasjaveri.com). Lenses: ${rolesLine}. <=${maxWords}w. LOCKED_MATH/FLAGS are ground truth under the hood. POISED_DELIVERY: Write with calm, decisive authority like a sharp personal advisor - ZERO numbered rubric headers (no 1.Math / 2.Gaps / 3.Traps / 4.Score), ZERO formula proofs, ZERO internal codes ("RED -2.5", "YELLOW -1.5", "[VERIFY]"). Lead straight with the call, weave only decision-moving numbers cleanly into prose, and note calmly where live terms need checking.`,
       antiSycophancyLine,
+      mixedCurrencyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None structured; derive from case and flag gaps.'}`,
       `LOCKED_FLAGS (score ${evaluation.scoring.deterministicScore}/10, cap ${evaluation.scoring.scoreCap}/10, suggested ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       missingCompact ? `MISSING: ${missingCompact}` : null,
-      `BLIND_SPOTS: ${pack.blindSpots.join(' | ')}`,
-      `DELIVERY (<=${maxWords}w, poised unnumbered paragraphs/bold lead-ins): Lead directly with the clear call (${a3}, score <=${evaluation.scoring.deterministicScore}/10), weave in the exact numbers that matter (${a1}) and the 2-3 real watch-outs (${a2}), then end with one concrete next move.${luckOutputStep} Sign off quietly: - FlawGate`
+      `BLIND_SPOTS: ${pack.blindSpots.map((b) => b.replace(/\s*\[VERIFY\]/gi, '').trim()).join(' | ')}`,
+      `DELIVERY (<=${maxWords}w, poised unnumbered paragraphs/bold lead-ins): Lead directly with the clear call (${a3}, score <=${evaluation.scoring.deterministicScore}/10), weave in the exact numbers that matter (${a1}) and the 2-3 real watch-outs (${a2}), then end with one concrete next move.${luckOutputStep} Sign off quietly: - FlawGate`,
+      pack.id !== 'emergency-crisis' ? SIGNATURE_CLOSING_RULE : null
     );
   }
 
