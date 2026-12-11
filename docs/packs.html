@@ -3,13 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>24 Real-Money Checks · FlawGate</title>
-  <meta name="description" content="Works on any question. Runs exact local math whenever real money, contracts, engineering, or high-stakes choices are on the line." />
+  <title>24 Real-Money Checks &amp; Round Table · FlawGate</title>
+  <meta name="description" content="Exact local math across 24 real-money domains, plus an automatic Round Table of 4 Experts calibrated to your budget and stage on any open call." />
+  <meta property="og:title" content="24 Real-Money Checks &amp; Round Table · FlawGate" />
+  <meta property="og:description" content="Runs exact local checks when money or contracts are on the line, and convenes a Round Table of 4 Experts on any open decision." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://parasjaveri.github.io/flawgate/packs.html" />
+  <meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="24 Real-Money Checks &amp; Round Table · FlawGate" />
+  <meta name="twitter:description" content="24 exact local math packs plus a Round Table of 4 Experts for open decisions. Zero dead ends." />
+  <meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
   <meta name="theme-color" content="#FFFFFF" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A0A0A'/%3E%3Cpath d='M9 9h14v3.5H13v3.2h8v3.4h-8V24H9V9z' fill='%23FFFFFF'/%3E%3Ccircle cx='22.5' cy='22.5' r='3' fill='%23D2D2D7'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.5.1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./site.css?v=3.5.2" />
 </head>
 <body>
   <header class="topbar">
@@ -17,12 +29,17 @@
       <a class="brand" href="./">
         <span class="brand__mark" aria-hidden="true">F</span>
         <span>FlawGate</span>
+        <span class="brand__ver">v3.5.0</span>
       </a>
       <nav class="nav" aria-label="Primary">
-        <a href="./install.html">Install</a>
-        <a href="./packs.html" aria-current="page">Checks</a>
-        <a href="./stress-test.html">Proof</a>
-        <a class="nav__gh" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <button type="button" class="nav__toggle" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
+        <ul id="site-menu" class="nav__list" popover="auto">
+          <li><a href="./install.html">Install</a></li>
+          <li><a href="./packs.html" aria-current="page">Checks</a></li>
+          <li><a href="./leaderboard.html">Leaderboard</a></li>
+          <li><a href="./stress-test.html">Receipts</a></li>
+          <li><a class="nav__gh" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
       </nav>
     </div>
   </header>
@@ -33,8 +50,12 @@
         <a class="back" href="./">← Back to FlawGate</a>
         <h1>Works on any topic. Checks the math when stakes are real.</h1>
         <p class="hero__sub">
-          FlawGate handles any everyday prompt, and switches into exact local calculators whenever money, contracts, or engineering numbers show up.
+          FlawGate runs exact local calculators across 24 real-money domains whenever quotes, contracts, or engineering numbers show up.
         </p>
+
+        <div class="prompt-box" style="margin-block-end: 0;">
+          <strong>Outside these 24 math packs? Zero dead ends.</strong> When you ask an open call like hiring, pricing, system architecture, or buying gear, FlawGate automatically convenes a <strong>Round Table of 4 Experts</strong> calibrated to your real budget and stage: 3 tailored domain specialists plus 1 outsider wildcard.
+        </div>
       </div>
     </section>
 
@@ -94,13 +115,19 @@
 
   <footer class="foot">
     <div class="wrap foot__in">
-      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · MIT License</span>
+      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · FlawGate v3.5.0 · MIT License</span>
       <div class="foot__links">
         <a href="./">Home</a>
         <a href="./install.html">Install</a>
+        <a href="./packs.html">24 Checks</a>
+        <a href="./leaderboard.html">Leaderboard</a>
         <a href="./stress-test.html">Live Receipts</a>
+        <a href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.npmjs.com/package/flawgate" target="_blank" rel="noopener noreferrer">npm</a>
       </div>
     </div>
   </footer>
+
+  <script src="./site-nav.js?v=3.5.2" defer></script>
 </body>
 </html>

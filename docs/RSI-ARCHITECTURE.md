@@ -1,6 +1,6 @@
 # FlawGate Tiered Gated RSI Architecture
 
-> **First-Principles Law:** Never let an AI system silently rewrite its own production weights, rules, or routing table. Every improvement must enter through a deterministic failure signature, pass a zero-regression verification gate, beat the baseline on hard adversarial probes, and land via a 1-click human merge.
+> **Core Engineering Law:** Never let an AI system silently rewrite its own production weights, rules, or routing table. Every improvement must enter through a verifiable failure signature, pass a zero-regression verification gate, beat the baseline on hard adversarial probes, and land via a 1-click human merge.
 
 ## 1. The 4-Stage Tiered Gated RSI Flywheel
 
@@ -76,23 +76,23 @@ node evals/rsi-loop.mjs --ingest path/to/judge_report.json --dry-run --propose-b
 ```
 
 **Hard Promotion Invariant:**
-- `regressions === 0` across `npm run check`, `npm test` (72 checks), `npm run test:fuzz` (54 checks), `npm run eval:gate:offline` (10 checks), and `evals/adversarial-elon.json` (24 checks).
+- `regressions === 0` across all 5 offline verification suites: `npm run check` (all ESM modules), `npm test` (full unit, CLI, marketing, proxy & Worker suite), `npm run test:fuzz` (54 parser & distiller checks), `npm run eval:gate:offline` (10 deliverable benchmarks), and `evals/adversarial-elon.json` (24 hard adversarial regressions).
 - `adversarial_pass_delta > 0` required for `PROMOTE`.
 - Any failure triggers `REJECT_REGRESSION` with non-zero exit code.
 
 ---
 
-## 3. Finding #0 Runbook: Upgrading Antigravity Local MCP (v2.2.1 -> v3.3.4)
+## 3. Finding #0 Runbook: Upgrading Antigravity Local MCP (v2.2.1 -> v3.5.0)
 
 ### Root Cause
 Blind-judge forensics confirmed a 3-way schema drift:
 - **Antigravity local cached MCP** (`C:\Users\paras\.gemini\antigravity\mcp\flawgate\`): stuck on **v2.2.1** (6 legacy tools, 16 arenas; missing `preflight`, `grade_draft`, and all 8 frontier packs).
-- **Installed Agent Skill** (`C:\Users\paras\.gemini\config\skills\flawgate\SKILL.md`): mandates **v3.3.0** 1-call `preflight` and `grade_draft`.
-- **Source Repository** (`c:\Users\paras\Desktop\Codes\_external-projects\flawgate`): **v3.3.4** (2 atomic tools `preflight`/`grade_draft` + 9 backward-compatible legacy aliases + 24 packs).
+- **Installed Agent Skill** (`C:\Users\paras\.gemini\config\skills\flawgate\SKILL.md`): mandates **v3.5.0** 1-call `preflight` and `grade_draft`.
+- **Source Repository** (`c:\Users\paras\Desktop\Codes\_external-projects\flawgate`): **v3.5.0** (2 atomic tools `preflight`/`grade_draft` + 9 backward-compatible legacy aliases + 24 packs).
 
 ### Exact Upgrade Steps (Local Stdio or Remote Cloudflare Worker)
 
-1. **Point Antigravity's MCP server config (`mcp_config.json`) directly at local v3.3.4 `mcp/stdio.mjs`** (zero network latency, always tracks local repo):
+1. **Point Antigravity's MCP server config (`mcp_config.json`) directly at local v3.5.0 `mcp/stdio.mjs`** (zero network latency, always tracks local repo):
    ```json
    {
      "mcpServers": {
@@ -109,14 +109,14 @@ Blind-judge forensics confirmed a 3-way schema drift:
 
 2. **Flush stale v2.2.1 cached tool schemas** in `C:\Users\paras\.gemini\antigravity\mcp\flawgate\` and reload MCP servers in Antigravity so tool discovery re-queries `tools/list`.
 
-3. **Verify v3.3.4 atomic schema registration** from PowerShell:
+3. **Verify v3.5.0 atomic schema registration** from PowerShell:
    ```powershell
    $init = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
    $list = '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
    "$init`n$list" | node "c:\Users\paras\Desktop\Codes\_external-projects\flawgate\mcp\stdio.mjs"
    ```
    Confirm:
-   - `serverInfo.version === "3.3.4"`
+   - `serverInfo.version === "3.5.0"`
    - `tools` returns exactly `["preflight", "grade_draft"]` (with all 9 legacy v2 tool names still honored transparently inside `tools/call`).
 
-4. **Sync `SKILL.md` version label** (`C:\Users\paras\.gemini\config\skills\flawgate\SKILL.md`) to `v3.3.4` once the MCP server is reloaded so skill instructions, MCP schemas, and core engine stay 100% locked in version parity.
+4. **Sync `SKILL.md` version label** (`C:\Users\paras\.gemini\config\skills\flawgate\SKILL.md`) to `v3.5.0` once the MCP server is reloaded so skill instructions, MCP schemas, and core engine stay 100% locked in version parity.

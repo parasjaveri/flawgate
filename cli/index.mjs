@@ -39,6 +39,8 @@ import {
   distillRawText,
   analyzeClarity,
   runUniversalKernel,
+  auditMarketingCopy,
+  getMarketingGuide,
 } from '../core/index.mjs';
 import {
   getLessonsPath,
@@ -68,6 +70,11 @@ const BOOLEAN_FLAGS = new Set([
   'no_repair',
   'assume',
   'voice',
+  'council',
+  'no_council',
+  'x',
+  'guide',
+  'prompt',
 ]);
 
 function getProfilePath() {
@@ -321,7 +328,10 @@ function printHelp() {
   console.log(`FlawGate v${ENGINE_VERSION} — Universal Bloat-Cutter, Output Rater & Decision Engine (by Paras Javeri · parasjaveri.com)
 
 Usage:
-  flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--luck|--no-luck] [--json]
+  flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--council|--no-council] [--luck|--no-luck] [--json]
+                                      (auto-convenes a Round Table of 4 Experts on open calls, or exact math on 24 packs)
+  flawgate marketing ["<copy>"] [--file <path>] [--x] [--prompt] [--json] [--guide]
+                                      (Plain-English copy & X post gate; bare command or --guide prints quick reference)
   flawgate clarify "<short/vague brief>" [--arena <id>] [--doc <type>] [--json]
   flawgate init [--target all|antigravity|claude|cursor|codex] [--dry-run] [--json]
   flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--audience "..."] [--goal "..."] [--json]
@@ -343,6 +353,9 @@ Usage:
   flawgate export-wiki [--out dist/wiki]
 
 Examples:
+  flawgate run "Should we raise prices 25% or add a team tier for our 40-customer B2B SaaS?" --assume
+  flawgate marketing "Our revolutionary AI-powered pre-LLM ecosystem runs in <2ms."
+  flawgate marketing --x --file ./launch-post.txt
   flawgate gate "Write a 3-4 page pharma URS for a package leak detector" --doc urs --pages 3.5
   flawgate grade --file ./bloated-urs.md --doc urs --pages 3.5
   flawgate trim --file ./bloated-urs.md --pages 3.5
@@ -997,6 +1010,53 @@ async function main() {
       console.log('\nClean pass: ready to ship.');
     }
     console.log('\nTip: run with `flawgate trim` (or `--prompt`) to print the 1-click compression prompt.');
+    return;
+  }
+
+  if (cmd === 'marketing') {
+    let copyText = positionals.slice(1).join(' ').trim();
+    if (typeof flags.file === 'string' && flags.file.trim()) {
+      copyText = (await readFile(path.resolve(flags.file.trim()), 'utf8')).trim();
+    }
+    if (flags.guide || !copyText) {
+      const guide = getMarketingGuide();
+      if (flags.json) {
+        console.log(JSON.stringify({ ok: true, engineVersion: ENGINE_VERSION, mode: 'guide', guide }, null, 2));
+        return;
+      }
+      console.log(guide);
+      return;
+    }
+    const result = auditMarketingCopy(copyText, { xMode: Boolean(flags.x) });
+    if (flags.json) {
+      console.log(JSON.stringify(result, null, 2));
+      if (!result.ok) process.exitCode = 1;
+      return;
+    }
+    if (!result.ok) {
+      console.error(`[flawgate:marketing] ${result.error}`);
+      process.exitCode = 1;
+      return;
+    }
+    if (flags.prompt) {
+      console.log(result.rewritePrompt);
+      return;
+    }
+    const m = result.metrics;
+    console.log(`=== FlawGate v${ENGINE_VERSION} Plain-English Marketing Gate${m.x_mode ? ' (X Post Mode)' : ''} ===`);
+    console.log(`Score:   ${result.score}/10 (${result.verdict})`);
+    console.log(
+      `Metrics: ${m.word_count}w${m.x_mode ? ` (max ${m.x_max_words}w)` : ''} | ${m.avg_sentence_words}w/sentence (target <=${m.target_avg_sentence_words}w) | ${m.banned_jargon_hits} jargon | ${m.ai_slop_hits} AI slop | ${m.em_dash_hits} em-dashes`
+    );
+    if (result.issues.length > 0) {
+      console.log('\nIssues Caught:');
+      for (const issue of result.issues) {
+        console.log(`  - [${issue.severity} -${issue.penalty}] ${issue.label}: ${issue.detail}`);
+      }
+    } else {
+      console.log('\nClean pass: passes the 4-Second Dinner Test. Ready to ship.');
+    }
+    console.log('\nTip: run with `--prompt` to print the ready-to-paste AI rewrite prompt, or `--guide` for the quick reference.');
     return;
   }
 

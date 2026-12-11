@@ -1,66 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 280" width="1280" height="280" role="img" aria-label="FlawGate v3.0 Architecture: Memory-Diff Clarity Gate, Universal Kernel &amp; 16 Math Plugins, and Density Output Gate in under 2ms before any AI model thinks.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 280" width="1280" height="280" role="img" aria-label="FlawGate v3.5.0 pipeline: Ask First, Round Table of 4 Experts, 24 Math Packs, and Bloat Cutter running locally before any AI model answers via 1-Call MCP, /flawgate and /flawgate-marketing slash commands, CLI, or local proxy.">
   <defs>
     <style>
       .display { font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
       .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     </style>
+    <linearGradient id="surfaceGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F5F5F7"/>
+    </linearGradient>
+    <linearGradient id="obsidianCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2C2C2E"/>
+      <stop offset="100%" stop-color="#0A0A0A"/>
+    </linearGradient>
   </defs>
 
-  <rect x="0.5" y="0.5" width="1279" height="279" rx="16" fill="#FFFFFF" stroke="#E4DCCD" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="1279" height="279" rx="18" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1"/>
 
   <!-- Step 1: Raw Input -->
-  <rect x="36" y="34" width="280" height="212" rx="12" fill="#F7F3EB" stroke="#E4DCCD" stroke-width="1"/>
-  <text x="56" y="64" class="display" font-size="12.5" font-weight="600" fill="#7A5026">Step 1 · Any Real-World Prompt</text>
-  <text x="56" y="94" class="display" font-size="18.5" font-weight="700" fill="#231E18">Everyday, work, or money</text>
-  <text x="56" y="124" class="display" font-size="13.5" fill="#5E5448">• "I want to buy a linen shirt"</text>
-  <text x="56" y="148" class="display" font-size="13.5" fill="#5E5448">• 3.5-page URS / client proposal</text>
-  <text x="56" y="172" class="display" font-size="13.5" fill="#5E5448">• ₹45L CNC machine or flat pitch</text>
-  <text x="56" y="196" class="display" font-size="13.5" fill="#5E5448">• Bloated 14-page draft to cut</text>
-  <text x="56" y="220" class="display" font-size="13.5" fill="#5E5448">• Messy forwarded thread / email</text>
+  <rect x="24" y="28" width="268" height="224" rx="14" fill="#F5F5F7" stroke="#E5E5EA" stroke-width="1"/>
+  <text x="44" y="56" class="display" font-size="12" font-weight="600" fill="#6E6E73">Step 1 · Any Real-World Prompt</text>
+  <text x="44" y="84" class="display" font-size="18" font-weight="700" fill="#0A0A0A">Open calls, docs, or deals</text>
+  <text x="44" y="116" class="display" font-size="12.5" fill="#424245">• "Which database should we pick?"</text>
+  <text x="44" y="140" class="display" font-size="12.5" fill="#424245">• 3.5-page URS or client proposal</text>
+  <text x="44" y="164" class="display" font-size="12.5" fill="#424245">• ₹45L machine or SaaS renewal</text>
+  <text x="44" y="188" class="display" font-size="12.5" fill="#424245">• Homepage hero or X launch copy</text>
+  <text x="44" y="212" class="display" font-size="12.5" fill="#424245">• Bloated 14-page draft to cut</text>
 
   <!-- Arrow 1 -->
-  <line x1="326" y1="140" x2="362" y2="140" stroke="#B6A58B" stroke-width="2"/>
-  <polygon points="362,134 374,140 362,146" fill="#7A5026"/>
+  <line x1="298" y1="140" x2="322" y2="140" stroke="#A1A1A6" stroke-width="2"/>
+  <polygon points="322,134 332,140 322,146" fill="#0A0A0A"/>
 
-  <!-- Step 2: FlawGate Core -->
-  <rect x="384" y="24" width="474" height="232" rx="14" fill="#FFFFFF" stroke="#7A5026" stroke-width="1.75"/>
-  <rect x="406" y="42" width="182" height="24" rx="12" fill="#F6EFE2" stroke="#DECBB0" stroke-width="1"/>
-  <text x="497" y="58" text-anchor="middle" class="display" font-size="12" font-weight="700" fill="#7A5026">FlawGate v3.0 Core · &lt;2ms</text>
-  <text x="406" y="92" class="display" font-size="19.5" font-weight="800" fill="#231E18">Ask First · Check Math · Cut Bloat</text>
+  <!-- Step 2: FlawGate v3.5.0 Core -->
+  <rect x="336" y="20" width="548" height="240" rx="16" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.75"/>
+  <rect x="356" y="36" width="166" height="24" rx="12" fill="#0A0A0A"/>
+  <text x="439" y="52" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#FFFFFF">FlawGate v3.5.0</text>
+  <text x="864" y="52" text-anchor="end" class="mono" font-size="11.5" fill="#6E6E73">100% Local · Zero Deps</text>
+  <text x="356" y="86" class="display" font-size="16.5" font-weight="800" letter-spacing="-0.3" fill="#0A0A0A">Ask First · Round Table · 24 Math Packs · Bloat Cutter</text>
 
-  <!-- Left box: Memory-Diff Clarity Gate -->
-  <rect x="406" y="108" width="210" height="58" rx="8" fill="#F7F3EB" stroke="#E4DCCD"/>
-  <text x="418" y="128" class="display" font-size="13" font-weight="700" fill="#231E18">Memory-Diff Clarity Gate</text>
-  <text x="418" y="146" class="display" font-size="11.5" fill="#5E5448">Pulls profile · Asks 2-4 missing</text>
-  <text x="418" y="160" class="mono" font-size="10.5" fill="#7A5026">ASK_FIRST · zero guessing</text>
+  <!-- Tile 1: Ask First -->
+  <rect x="356" y="102" width="248" height="64" rx="10" fill="url(#surfaceGrad)" stroke="#E5E5EA"/>
+  <text x="368" y="122" class="display" font-size="13" font-weight="700" fill="#0A0A0A">Ask First (Zero Guessing)</text>
+  <text x="368" y="140" class="display" font-size="11.5" fill="#424245">Reads local profile &amp; chat context first</text>
+  <text x="368" y="155" class="mono" font-size="10.5" fill="#6E6E73">Asks 2–3 tap choices only if needed</text>
 
-  <!-- Right box: Density & Output Gate -->
-  <rect x="628" y="108" width="210" height="58" rx="8" fill="#F6EFE2" stroke="#DECBB0"/>
-  <text x="640" y="128" class="display" font-size="13" font-weight="700" fill="#7A5026">Density &amp; Output Gate</text>
-  <text x="640" y="146" class="display" font-size="11.5" fill="#5E5448">14p → 3.5p · or --no-cap deep</text>
-  <text x="640" y="160" class="mono" font-size="10.5" fill="#5C3B1A">-37% words · 0 filler hits</text>
+  <!-- Tile 2: Round Table of 4 Experts -->
+  <rect x="616" y="102" width="248" height="64" rx="10" fill="url(#surfaceGrad)" stroke="#E5E5EA"/>
+  <text x="628" y="122" class="display" font-size="13" font-weight="700" fill="#0A0A0A">Round Table of 4 Experts</text>
+  <text x="628" y="140" class="display" font-size="11.5" fill="#424245">3 specialists + 1 outsider wildcard</text>
+  <text x="628" y="155" class="mono" font-size="10.5" fill="#6E6E73">Calibrated to your budget &amp; stage</text>
 
-  <!-- Bottom box: Universal Kernel + 16 Math Plugins -->
-  <rect x="406" y="178" width="432" height="58" rx="8" fill="#F7F3EB" stroke="#E4DCCD"/>
-  <text x="418" y="198" class="display" font-size="13" font-weight="700" fill="#231E18">Universal Kernel + 24 Built-In Exact Math Packs</text>
-  <text x="418" y="216" class="display" font-size="12" fill="#5E5448">CapEx/QA · Statistics · Legal · Security · Everyday Money · Voice Mode</text>
+  <!-- Tile 3: 24 Exact Math Packs -->
+  <rect x="356" y="176" width="248" height="64" rx="10" fill="url(#surfaceGrad)" stroke="#E5E5EA"/>
+  <text x="368" y="196" class="display" font-size="13" font-weight="700" fill="#0A0A0A">24 Exact Math Packs</text>
+  <text x="368" y="214" class="display" font-size="11.5" fill="#424245">Multi-currency · CapEx · Legal · SLA</text>
+  <text x="368" y="229" class="mono" font-size="10.5" fill="#6E6E73">Refuses flattery &amp; bad deals</text>
+
+  <!-- Tile 4: Bloat Cutter & Copy Gate -->
+  <rect x="616" y="176" width="248" height="64" rx="10" fill="url(#obsidianCard)"/>
+  <text x="628" y="196" class="display" font-size="13" font-weight="700" fill="#FFFFFF">Bloat Cutter &amp; Copy Gate</text>
+  <text x="628" y="214" class="display" font-size="11.5" fill="#D2D2D7">14p → 3.5p · or --no-cap deep mode</text>
+  <text x="628" y="229" class="mono" font-size="10.5" fill="#A1A1A6">-64% bloat · /flawgate-marketing</text>
 
   <!-- Arrow 2 -->
-  <line x1="868" y1="140" x2="904" y2="140" stroke="#B6A58B" stroke-width="2"/>
-  <polygon points="904,134 916,140 904,146" fill="#7A5026"/>
+  <line x1="890" y1="140" x2="914" y2="140" stroke="#A1A1A6" stroke-width="2"/>
+  <polygon points="914,134 924,140 914,146" fill="#0A0A0A"/>
 
-  <!-- Step 3: Every Model Ladder -->
-  <rect x="926" y="34" width="318" height="212" rx="12" fill="#F6EFE2" stroke="#DECBB0" stroke-width="1"/>
-  <text x="946" y="64" class="display" font-size="12.5" font-weight="600" fill="#5C3B1A">Step 3 · AI Does the Thinking</text>
-  <text x="946" y="94" class="display" font-size="18.5" font-weight="700" fill="#231E18">Every Model Ladder</text>
+  <!-- Step 3: Every Model & Interface -->
+  <rect x="928" y="28" width="328" height="224" rx="14" fill="#F5F5F7" stroke="#E5E5EA" stroke-width="1"/>
+  <text x="948" y="56" class="display" font-size="12" font-weight="600" fill="#6E6E73">Step 3 · Keep Your Favorite AI</text>
+  <text x="948" y="84" class="display" font-size="18" font-weight="700" fill="#0A0A0A">Every Model &amp; Setup</text>
 
-  <rect x="946" y="110" width="278" height="44" rx="8" fill="#FFFFFF" stroke="#DECBB0"/>
-  <text x="958" y="128" class="display" font-size="12.5" font-weight="700" fill="#231E18">Free, Cheap &amp; Local AI</text>
-  <text x="958" y="144" class="display" font-size="11.5" fill="#5E5448">Ollama · Flash-Lite · Free Chat ($1.07/1k)</text>
+  <rect x="948" y="100" width="288" height="46" rx="10" fill="#FFFFFF" stroke="#E5E5EA"/>
+  <text x="960" y="119" class="display" font-size="12.5" font-weight="700" fill="#0A0A0A">Fast, Free &amp; Local AI</text>
+  <text x="960" y="136" class="display" font-size="11.5" fill="#6E6E73">Ollama · Flash-Lite · Free Web Chat</text>
 
-  <rect x="946" y="162" width="278" height="44" rx="8" fill="#3B2818"/>
-  <text x="958" y="180" class="display" font-size="12.5" font-weight="700" fill="#FFFFFF">Frontier High-Thinking</text>
-  <text x="958" y="196" class="display" font-size="11.5" fill="#DFC59B">Carbon · Opus · GPT · Grok (zero bloat)</text>
+  <rect x="948" y="156" width="288" height="46" rx="10" fill="url(#obsidianCard)"/>
+  <text x="960" y="175" class="display" font-size="12.5" font-weight="700" fill="#FFFFFF">Frontier Thinking Models</text>
+  <text x="960" y="192" class="display" font-size="11.5" fill="#D2D2D7">Claude · ChatGPT · Gemini · Cursor</text>
 
-  <text x="946" y="230" class="mono" font-size="11.5" fill="#5C3B1A">9-tool MCP · CLI · Proxy · /flawgate</text>
+  <text x="948" y="224" class="mono" font-size="11" font-weight="600" fill="#1D1D1F">1-Call MCP · CLI · Local Proxy</text>
+  <text x="948" y="240" class="mono" font-size="11" fill="#6E6E73">/flawgate &amp; /flawgate-marketing</text>
 </svg>

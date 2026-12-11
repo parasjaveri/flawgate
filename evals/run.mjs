@@ -48,6 +48,8 @@ import {
   gradeOutputDraft,
   detectDocType,
   parseLengthBudget,
+  auditMarketingCopy,
+  getMarketingGuide,
 } from '../core/index.mjs';
 import { handleMcpMessage } from '../mcp/protocol.mjs';
 import worker from '../mcp/worker.mjs';
@@ -748,6 +750,7 @@ async function runOfflineSuite(cases, adversarialCases) {
           'core/compiler.mjs',
           'core/parser.mjs',
           'core/output-gate.mjs',
+          'core/marketing.mjs',
           'core/distill.mjs',
           'core/learn.mjs',
           'core/rates.mjs',
@@ -1485,6 +1488,103 @@ async function runOfflineSuite(cases, adversarialCases) {
           emGraded.issues.some((i) => i.id === 'em-dash-ai-tell'),
           'Expected em-dash-ai-tell to trigger on >=2 em-dashes in short draft'
         );
+      },
+    ],
+    [
+      'v3.5.0 marketing gate: catches banned jargon, AI-slop tells, em-dash spam, X 45-word + URL rules, passes clean copy & CLI --x/--file/--json',
+      async () => {
+        const { execFileSync } = await import('node:child_process');
+        const { unlink } = await import('node:fs/promises');
+        const os = await import('node:os');
+
+        // 1. Banned inside-out jargon detection
+        const jargonCopy =
+          'Our revolutionary next-gen AI-powered deterministic neuro-symbolic pre-LLM ecosystem runs micro-calculators in <2ms from first principles with seamless synergy, honest software, and reproducible model benchmarks.';
+        const jargonRes = auditMarketingCopy(jargonCopy);
+        assert.equal(jargonRes.ok, true);
+        assert.equal(jargonRes.verdict, 'REWRITE');
+        assert.ok(jargonRes.score < 5, `Expected <5 score on jargon flood, got ${jargonRes.score}`);
+        assert.ok(jargonRes.issues.some((i) => i.id === 'banned-jargon'));
+        assert.equal(jargonRes.metrics.banned_jargon_hits, 14);
+        assert.ok(jargonRes.rewritePrompt.includes('4_SECOND_DINNER_TEST:'));
+        assert.ok(jargonRes.rewritePrompt.includes('FIVE_ADVISOR_FILTER:'));
+        assert.ok(jargonRes.rewritePrompt.includes('SIX_CINEMA_FRAMING_LAWS:'));
+
+        // 2. AI-slop tells: "it's not X, it's Y", "no X, no Y, no Z", chatbot preamble, em-dash spam
+        const slopCopy =
+          "Sure! Here is a draft for you. It's not a wrapper, it's a thinking layer. No setup, no bloat, no headaches. Fast results — zero friction — shipped today.";
+        const slopRes = auditMarketingCopy(slopCopy);
+        assert.equal(slopRes.ok, true);
+        assert.equal(slopRes.verdict, 'REWRITE');
+        assert.ok(slopRes.issues.some((i) => i.id === 'ai-slop-contrast'));
+        assert.ok(slopRes.issues.some((i) => i.id === 'ai-slop-triad'));
+        assert.ok(slopRes.issues.some((i) => i.id === 'chatbot-preamble'));
+        assert.ok(slopRes.issues.some((i) => i.id === 'em-dash-spam'));
+
+        // 3. Clean plain-English copy -> SHIP_IT
+        const cleanCopy =
+          'Stop AI from guessing, flattering, and rambling. Keep whichever AI you already use. FlawGate checks your prompt locally so AI asks what is missing and cuts bloat.';
+        const cleanRes = auditMarketingCopy(cleanCopy);
+        assert.equal(cleanRes.ok, true);
+        assert.equal(cleanRes.verdict, 'SHIP_IT');
+        assert.equal(cleanRes.score, 10);
+        assert.equal(cleanRes.issues.length, 0);
+
+        // 4. X mode: catches >45 words + external URL, passes <=45w post with isolated command
+        const badXPost =
+          'Today I am sharing a brand new tool that I built over several weekends to help founders and engineers get shorter answers from their favorite coding assistants without wasting time editing bloated drafts or arguing with polite answers. Check it out right now at https://github.com/parasjaveri/flawgate and let me know what breaks first!';
+        const badXRes = auditMarketingCopy(badXPost, { xMode: true });
+        assert.equal(badXRes.ok, true);
+        assert.ok(badXRes.verdict !== 'SHIP_IT');
+        assert.ok(badXRes.issues.some((i) => i.id === 'x-word-limit'));
+        assert.ok(badXRes.issues.some((i) => i.id === 'x-external-url'));
+        assert.equal(badXRes.metrics.external_url_count, 1);
+
+        const goodXPost =
+          'my AI went from 4,808 words to 1,698 words on the exact same prompt.\n\nfree & open source:\n\nnpx -y flawgate@latest init';
+        const goodXRes = auditMarketingCopy(goodXPost, { xMode: true });
+        assert.equal(goodXRes.ok, true);
+        assert.equal(goodXRes.verdict, 'SHIP_IT');
+        assert.equal(goodXRes.score, 10);
+
+        // 5. getMarketingGuide() returns concise reference with init slash-command tip
+        const guide = getMarketingGuide();
+        assert.ok(guide.includes('4-SECOND DINNER TEST'));
+        assert.ok(guide.includes('6 CINEMA FRAMING LAWS'));
+        assert.ok(guide.includes('npx -y flawgate@latest init'));
+        assert.ok(guide.includes('/flawgate') && guide.includes('/flawgate-marketing'));
+
+        // 6. CLI execution: bare guide, inline --json, and --x --file --json
+        const cliPath = path.join(ROOT, 'cli', 'index.mjs');
+        const guideOut = execFileSync(process.execPath, [cliPath, 'marketing'], { encoding: 'utf8' });
+        assert.ok(guideOut.includes('4-SECOND DINNER TEST'));
+
+        const jsonOut = execFileSync(
+          process.execPath,
+          [cliPath, 'marketing', 'Our seamless AI-powered ecosystem runs in <2ms.', '--json'],
+          { encoding: 'utf8' }
+        );
+        const parsedJson = JSON.parse(jsonOut);
+        assert.equal(parsedJson.ok, true);
+        assert.ok(parsedJson.issues.some((i) => i.id === 'banned-jargon'));
+        assert.ok(parsedJson.verdict !== 'SHIP_IT');
+
+        const tmpFile = path.join(os.tmpdir(), `flawgate-marketing-test-${Date.now()}.txt`);
+        await writeFile(tmpFile, badXPost, 'utf8');
+        try {
+          const fileJsonOut = execFileSync(
+            process.execPath,
+            [cliPath, 'marketing', '--x', '--file', tmpFile, '--json'],
+            { encoding: 'utf8' }
+          );
+          const parsedFile = JSON.parse(fileJsonOut);
+          assert.equal(parsedFile.ok, true);
+          assert.equal(parsedFile.metrics.x_mode, true);
+          assert.ok(parsedFile.issues.some((i) => i.id === 'x-word-limit'));
+          assert.ok(parsedFile.issues.some((i) => i.id === 'x-external-url'));
+        } finally {
+          await unlink(tmpFile).catch(() => {});
+        }
       },
     ],
   ];

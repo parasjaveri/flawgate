@@ -4,22 +4,24 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>FlawGate · Stop AI from guessing, flattering, and rambling.</title>
-  <meta name="description" content="ESLint before git push. FlawGate before AI answers. Keep whichever AI you already use. Asks what is missing, checks the math locally, pushes back when you are wrong, and cuts 14-page bloat to 3 crisp pages." />
+  <meta name="description" content="Keep whichever AI you use. FlawGate convenes a Round Table of 4 experts, verifies real math locally, cuts 14-page bloat to 3.5 pages, and installs /flawgate and /flawgate-marketing in your CLI." />
   <meta property="og:title" content="FlawGate · Stop AI from guessing, flattering, and rambling." />
-  <meta property="og:description" content="ESLint before git push. FlawGate before AI answers. Keep whichever AI you already use. Checked before token one." />
+  <meta property="og:description" content="Round Table of 4 experts, exact local math, and 64% less fluff on any AI. Installs /flawgate and /flawgate-marketing in 10 seconds." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://parasjaveri.github.io/flawgate/" />
   <meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FlawGate · Stop AI from guessing, flattering, and rambling." />
+  <meta name="twitter:description" content="Round Table of 4 experts, exact local math, and 64% less fluff on any AI. Checked before token one." />
   <meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
   <meta name="theme-color" content="#FFFFFF" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A0A0A'/%3E%3Cpath d='M9 9h14v3.5H13v3.2h8v3.4h-8V24H9V9z' fill='%23FFFFFF'/%3E%3Ccircle cx='22.5' cy='22.5' r='3' fill='%23D2D2D7'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.5.1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./site.css?v=3.5.2" />
 </head>
 <body>
   <header class="topbar">
@@ -27,12 +29,17 @@
       <a class="brand" href="./" aria-current="page">
         <span class="brand__mark" aria-hidden="true">F</span>
         <span>FlawGate</span>
+        <span class="brand__ver">v3.5.0</span>
       </a>
       <nav class="nav" aria-label="Primary">
-        <a href="./install.html">Install</a>
-        <a href="./packs.html">Checks</a>
-        <a href="./stress-test.html">Proof</a>
-        <a class="nav__gh" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <button type="button" class="nav__toggle" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
+        <ul id="site-menu" class="nav__list" popover="auto">
+          <li><a href="./install.html">Install</a></li>
+          <li><a href="./packs.html">Checks</a></li>
+          <li><a href="./leaderboard.html">Leaderboard</a></li>
+          <li><a href="./stress-test.html">Receipts</a></li>
+          <li><a class="nav__gh" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+        </ul>
       </nav>
     </div>
   </header>
@@ -43,13 +50,34 @@
         <p class="kicker">Checked before token one · MIT · v3.5.0</p>
         <h1>Stop AI from guessing, flattering, and rambling.</h1>
         <p class="hero__sub">
-          ESLint runs before git push. FlawGate runs before AI answers. Keep whichever AI you already use. Stop sending raw prompts to it.
+          Keep whichever AI you use. FlawGate runs a <strong>Round Table of 4 experts</strong> on open calls, verifies real math, cuts fluff, and installs <code>/flawgate</code> and <code>/flawgate-marketing</code> in your CLI.
         </p>
+
+        <div class="star-grid" aria-label="Core capabilities">
+          <article class="star-card">
+            <span class="star-card__tag">Open Calls</span>
+            <h2>Round Table of 4 Experts</h2>
+            <p>3 domain specialists plus 1 outsider wildcard tailored to your real budget and stage on any open decision.</p>
+          </article>
+          <article class="star-card">
+            <span class="star-card__tag">Any Answer</span>
+            <h2>Sharper, Shorter Answers</h2>
+            <p>Cuts 64% bloat, checks real money math locally, and pushes back when you are wrong.</p>
+          </article>
+          <article class="star-card">
+            <span class="star-card__tag">One Command</span>
+            <h2>2 CLI Slash Commands</h2>
+            <p>One install adds <code>/flawgate</code> for decisions and <code>/flawgate-marketing</code> for plain-English copy, plus terminal CLI.</p>
+          </article>
+        </div>
 
         <div class="cli-bar" role="region" aria-label="Install FlawGate">
           <span class="cli-bar__prompt" aria-hidden="true">$</span>
           <code id="hero-cmd">npx -y flawgate@latest init</code>
-          <button type="button" class="copy-btn" data-copy="npx -y flawgate@latest init">Copy</button>
+          <span class="copy-wrap">
+            <button type="button" class="copy-btn" command="--copy" commandfor="hero-cmd">Copy<span class="sr-only"> install command</span></button>
+            <span class="copy-tip" role="status"></span>
+          </span>
         </div>
 
         <div class="actions">
@@ -90,8 +118,8 @@
           </article>
         </div>
 
-        <p class="prompt-box" style="margin-top: 12px; margin-bottom: 0;">
-          <strong>Honest flaw we fixed:</strong> Our own blind test caught FlawGate firing 5 tool calls per turn, so we deleted 7 redundant tools and collapsed it into 1 clean call.
+        <p class="prompt-box" style="margin-block-start: 12px; margin-block-end: 0;">
+          <strong>Honest flaw we fixed:</strong> Our own blind test caught FlawGate firing 5 tool calls per turn. We deleted 7 redundant tools and collapsed it into 1 clean call.
         </p>
       </div>
     </section>
@@ -105,8 +133,8 @@
         <div class="hub-grid">
           <a class="hub-card" href="./install.html">
             <div>
-              <h3>Install &amp; Privacy</h3>
-              <p>Add /flawgate to Claude, Cursor, Antigravity, ChatGPT, or local Ollama in 10 seconds.</p>
+              <h3>Install &amp; CLI Commands</h3>
+              <p>Add /flawgate, /flawgate-marketing, and terminal CLI to Claude, Cursor, Antigravity, ChatGPT, or Ollama.</p>
             </div>
             <span class="hub-card__arrow" aria-hidden="true">→</span>
           </a>
@@ -114,7 +142,7 @@
           <a class="hub-card" href="./packs.html">
             <div>
               <h3>24 Real-Money Checks</h3>
-              <p>SaaS renewals, job equity, contracts, home loans, real estate, travel, and 18 more.</p>
+              <p>SaaS renewals, job equity, contracts, home loans, real estate, plus Round Table of 4 Experts for open calls.</p>
             </div>
             <span class="hub-card__arrow" aria-hidden="true">→</span>
           </a>
@@ -122,7 +150,7 @@
           <a class="hub-card" href="./leaderboard.html">
             <div>
               <h3>Live Model Leaderboard</h3>
-              <p>618 real audits showing why checking the math beats burning bigger thinking budgets.</p>
+              <p>618 real audits showing which AI tells the truth when you beg it to approve a bad deal.</p>
             </div>
             <span class="hub-card__arrow" aria-hidden="true">→</span>
           </a>
@@ -130,7 +158,7 @@
           <a class="hub-card" href="./stress-test.html">
             <div>
               <h3>Unedited Before &amp; Afters</h3>
-              <p>Full receipts across messy contracts, architecture calls, and 14-page bloated specs.</p>
+              <p>Full receipts across blind tests, 7 fixed bugs, and 14-page specs trimmed to 3.5 pages.</p>
             </div>
             <span class="hub-card__arrow" aria-hidden="true">→</span>
           </a>
@@ -141,29 +169,19 @@
 
   <footer class="foot">
     <div class="wrap foot__in">
-      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · MIT License</span>
+      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · FlawGate v3.5.0 · MIT License</span>
       <div class="foot__links">
+        <a href="./">Home</a>
+        <a href="./install.html">Install</a>
+        <a href="./packs.html">24 Checks</a>
+        <a href="./leaderboard.html">Leaderboard</a>
+        <a href="./stress-test.html">Live Receipts</a>
         <a href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://www.npmjs.com/package/flawgate" target="_blank" rel="noopener noreferrer">npm</a>
-        <a href="https://parasjaveri.com/flawgate/">Live Browser Checker</a>
       </div>
     </div>
   </footer>
 
-  <script>
-    document.querySelectorAll('[data-copy]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const text = btn.getAttribute('data-copy');
-        try { await navigator.clipboard.writeText(text); } catch {}
-        const prev = btn.textContent;
-        btn.textContent = 'Copied';
-        btn.setAttribute('data-copied', 'true');
-        setTimeout(() => {
-          btn.textContent = prev;
-          btn.removeAttribute('data-copied');
-        }, 1400);
-      });
-    });
-  </script>
+  <script src="./site-nav.js?v=3.5.2" defer></script>
 </body>
 </html>

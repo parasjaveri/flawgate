@@ -65,6 +65,11 @@ import {
   recordLedgerEvent,
   formatLedgerBadge,
 } from './closing.mjs';
+import {
+  BANNED_MARKETING_JARGON,
+  auditMarketingCopy,
+  getMarketingGuide,
+} from './marketing.mjs';
 
 /**
  * End-to-end deterministic audit pipeline:
@@ -259,4 +264,7 @@ export {
   normalizeLedger,
   recordLedgerEvent,
   formatLedgerBadge,
+  BANNED_MARKETING_JARGON,
+  auditMarketingCopy,
+  getMarketingGuide,
 };
