@@ -19,7 +19,13 @@ import {
   DEFAULT_RATES,
   listDocTypes,
 } from '../core/index.mjs';
-import { handleMcpMessage, renderCompactWikiProtocol, renderWikiIndex, SERVER_INFO } from './protocol.mjs';
+import {
+  handleMcpMessage,
+  renderCompactWikiProtocol,
+  renderWikiIndex,
+  SERVER_INFO,
+  SINGLE_CALL_PREFLIGHT_DIRECTIVE,
+} from './protocol.mjs';
 
 const CORS_HEADERS = {
   'access-control-allow-origin': '*',
@@ -546,7 +552,7 @@ export default {
       return jsonResponse({ ...graded, version: ENGINE_VERSION });
     }
 
-    if (request.method === 'POST' && url.pathname === '/api/run') {
+    if (request.method === 'POST' && (url.pathname === '/api/run' || url.pathname === '/api/preflight')) {
       let body;
       try {
         body = await request.json();
@@ -559,14 +565,27 @@ export default {
       }
       const res = runUniversalKernel(query, {
         arena: typeof body.arena === 'string' ? body.arena : undefined,
+        inputs: body.inputs && typeof body.inputs === 'object' ? body.inputs : undefined,
         docType: typeof body.doc_type === 'string' ? body.doc_type : undefined,
+        targetPages: typeof body.target_pages === 'number' ? body.target_pages : undefined,
+        maxWords: typeof body.max_words === 'number' ? body.max_words : undefined,
+        audience: typeof body.audience === 'string' ? body.audience : undefined,
+        decisionGoal: typeof body.decision_goal === 'string' ? body.decision_goal : undefined,
         assumeAndRun: Boolean(body.assume_and_run),
         noCap: typeof body.no_cap === 'boolean' ? body.no_cap : undefined,
         voiceMode: typeof body.voice_mode === 'boolean' ? body.voice_mode : undefined,
         luckMode: typeof body.luck_mode === 'boolean' ? body.luck_mode : undefined,
+        mode: typeof body.mode === 'string' ? body.mode : undefined,
         userProfile: body.user_profile && typeof body.user_profile === 'object' ? body.user_profile : undefined,
       });
-      return jsonResponse({ ...res, version: ENGINE_VERSION });
+      const isPreflight = url.pathname === '/api/preflight';
+      return jsonResponse({
+        ...res,
+        ...(isPreflight
+          ? { singleCallComplete: true, prompt: `${SINGLE_CALL_PREFLIGHT_DIRECTIVE}\n${res.prompt}` }
+          : {}),
+        version: ENGINE_VERSION,
+      });
     }
 
     if (request.method === 'POST' && url.pathname === '/api/clarify') {
@@ -715,7 +734,9 @@ export default {
         transport: 'streamable-http',
         endpoint: 'POST /mcp',
         url: `${url.origin}/mcp`,
-        tools: 9,
+        tools: 2,
+        primaryTools: ['preflight', 'grade_draft'],
+        legacyToolAliases: 9,
         arenas: listPacks().length,
         liveChecker: 'https://parasjaveri.com/flawgate/',
         docs: 'https://parasjaveri.github.io/flawgate/',

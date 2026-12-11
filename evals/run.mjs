@@ -389,16 +389,14 @@ async function runOfflineSuite(cases, adversarialCases) {
       },
     ],
     [
-      'MCP tools/list exposes 9 tools including universal_gate, clarify_brief, audit_raw_text, gate_output_brief, grade_output_draft & distill_raw_text',
+      'MCP tools/list exposes 2 atomic tools (preflight & grade_draft) with compact schema and 1-call rule',
       () => {
         const res = handleMcpMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-        assert.equal(res.result.tools.length, 9);
-        assert.ok(res.result.tools.some((t) => t.name === 'universal_gate'));
-        assert.ok(res.result.tools.some((t) => t.name === 'clarify_brief'));
-        assert.ok(res.result.tools.some((t) => t.name === 'audit_raw_text'));
-        assert.ok(res.result.tools.some((t) => t.name === 'gate_output_brief'));
-        assert.ok(res.result.tools.some((t) => t.name === 'grade_output_draft'));
-        assert.ok(res.result.tools.some((t) => t.name === 'distill_raw_text'));
+        assert.equal(res.result.tools.length, 2);
+        assert.ok(res.result.tools.some((t) => t.name === 'preflight'));
+        assert.ok(res.result.tools.some((t) => t.name === 'grade_draft'));
+        const schemaBytes = Buffer.byteLength(JSON.stringify(res.result.tools), 'utf8');
+        assert.ok(schemaBytes < 3500, `Expected compact 2-tool schema <3500B, got ${schemaBytes}B`);
       },
     ],
     [
@@ -692,16 +690,14 @@ async function runOfflineSuite(cases, adversarialCases) {
       },
     ],
     [
-      'v2.1 MCP & Worker: exposes luck_mode, mode, user_profile schemas and executes discovery_360 over Worker /mcp',
+      'v2.1 MCP & Worker: exposes luck_mode, mode, user_profile schemas on preflight and executes legacy audit_raw_text discovery_360 over Worker /mcp',
       async () => {
         const listRes = handleMcpMessage({ jsonrpc: '2.0', id: 210, method: 'tools/list' });
-        for (const toolName of ['audit_raw_text', 'run_audit_rubric']) {
-          const tool = listRes.result.tools.find((t) => t.name === toolName);
-          assert.ok(tool, `Missing tool ${toolName}`);
-          assert.ok(tool.inputSchema.properties.luck_mode, `${toolName}: missing luck_mode`);
-          assert.ok(tool.inputSchema.properties.mode, `${toolName}: missing mode`);
-          assert.ok(tool.inputSchema.properties.user_profile, `${toolName}: missing user_profile`);
-        }
+        const preflightTool = listRes.result.tools.find((t) => t.name === 'preflight');
+        assert.ok(preflightTool, 'Missing primary preflight tool');
+        assert.ok(preflightTool.inputSchema.properties.luck_mode, 'preflight: missing luck_mode');
+        assert.ok(preflightTool.inputSchema.properties.mode, 'preflight: missing mode');
+        assert.ok(preflightTool.inputSchema.properties.user_profile, 'preflight: missing user_profile');
 
         const resp = await worker.fetch(
           new Request('https://flawgate-mcp.workers.dev/mcp', {
@@ -1313,6 +1309,105 @@ async function runOfflineSuite(cases, adversarialCases) {
         });
         assert.ok(sec.evaluation.metrics.allowed_downtime_mins_mo < 5);
         assert.ok(sec.evaluation.triggeredFlags.some((f) => f.id === 'sla-rto-impossible'));
+      },
+    ],
+    [
+      'v3.3.0 Atomic 1-Call MCP preflight + grade_draft + Worker /api/preflight + 100% legacy alias compatibility',
+      async () => {
+        // 1. Atomic preflight on a SaaS quote returns SINGLE_CALL_COMPLETE + deterministic math in 1 call
+        const pre = handleMcpMessage({
+          jsonrpc: '2.0',
+          id: 330,
+          method: 'tools/call',
+          params: {
+            name: 'preflight',
+            arguments: {
+              query:
+                'Vendor quote: $95/seat/month for 60 seats on 24-month lock-in, $18,000 onboarding, 14% uplift, $12,000 export fee. Only 22 active users.',
+            },
+          },
+        });
+        assert.ok(pre.result.content[0].text.startsWith('SINGLE_CALL_COMPLETE:'));
+        assert.equal(pre.result.structuredContent.singleCallComplete, true);
+        assert.equal(pre.result.structuredContent.ok, true);
+        assert.equal(pre.result.structuredContent.route, 'precision_plugin');
+        assert.equal(pre.result.structuredContent.pluginId, 'saas-vendor');
+
+        // 2. Atomic preflight on deliverable memo routes straight to output_gate with 1 call
+        const memo = handleMcpMessage({
+          jsonrpc: '2.0',
+          id: 331,
+          method: 'tools/call',
+          params: {
+            name: 'preflight',
+            arguments: {
+              query: 'Write an executive memo for our CEO and board recommending staying on Postgres.',
+              doc_type: 'memo',
+              target_pages: 1.5,
+              assume_and_run: true,
+            },
+          },
+        });
+        assert.ok(memo.result.content[0].text.startsWith('SINGLE_CALL_COMPLETE:'));
+        assert.equal(memo.result.structuredContent.route, 'output_gate');
+        assert.equal(memo.result.structuredContent.docType, 'memo');
+
+        // 3. grade_draft returns SINGLE_CALL_COMPLETE + deterministic signal score
+        const gd = handleMcpMessage({
+          jsonrpc: '2.0',
+          id: 332,
+          method: 'tools/call',
+          params: {
+            name: 'grade_draft',
+            arguments: {
+              draft_text: 'Certainly! I would be delighted to help you leverage synergistic best-in-class solutions.',
+              doc_type: 'email',
+              max_words: 120,
+            },
+          },
+        });
+        assert.ok(gd.result.content[0].text.startsWith('SINGLE_CALL_COMPLETE:'));
+        assert.equal(gd.result.structuredContent.singleCallComplete, true);
+        assert.ok(gd.result.structuredContent.signalScore < 8);
+
+        // 4. All legacy tools remain 100% callable via tools/call
+        for (const [toolName, toolArgs] of [
+          ['list_arenas', { query: 'saas' }],
+          ['distill_raw_text', { raw_text: 'Quote is $95/seat.\nSent from my iPhone' }],
+          ['clarify_brief', { query: 'Which database should we migrate to?' }],
+          ['universal_gate', { query: 'Should we hire a VP of Sales?', assume_and_run: true }],
+        ]) {
+          const r = handleMcpMessage({
+            jsonrpc: '2.0',
+            id: 333,
+            method: 'tools/call',
+            params: { name: toolName, arguments: toolArgs },
+          });
+          assert.ok(!r.error && !r.result?.isError, `Legacy alias ${toolName} failed`);
+        }
+
+        // 5. Cloudflare Worker POST /api/preflight & GET /mcp JSON metadata
+        const wp = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/api/preflight', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ query: 'Should we keep Postgres or move to MongoDB?', assume_and_run: true }),
+          })
+        );
+        assert.equal(wp.status, 200);
+        const wj = await wp.json();
+        assert.equal(wj.ok, true);
+        assert.equal(wj.singleCallComplete, true);
+        assert.ok(wj.prompt.startsWith('SINGLE_CALL_COMPLETE:'));
+
+        const wm = await worker.fetch(
+          new Request('https://flawgate-mcp.workers.dev/mcp', {
+            headers: { accept: 'application/json' },
+          })
+        );
+        const wmj = await wm.json();
+        assert.equal(wmj.tools, 2);
+        assert.deepEqual(wmj.primaryTools, ['preflight', 'grade_draft']);
       },
     ],
   ];

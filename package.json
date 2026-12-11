@@ -1,7 +1,7 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "description": "ESLint before git push. FlawGate before AI speaks. Checked before token one: <2ms open-source pre-flight check for any AI (asks what is missing, checks exact math across 24 packs, refuses bad deals, cuts 14-page bloat to 3 crisp pages).",
   "type": "module",
   "license": "MIT",

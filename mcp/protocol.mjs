@@ -31,9 +31,15 @@ export const MCP_PROTOCOL_VERSION = '2025-03-26';
 export const SERVER_INFO = {
   name: 'flawgate',
   version: ENGINE_VERSION,
-  title: 'FlawGate Decision-Audit Engine (by Paras Javeri)',
+  title: 'FlawGate Pre-Flight Check (by Paras Javeri)',
   websiteUrl: 'https://parasjaveri.com/flawgate/',
 };
+
+export const SINGLE_CALL_PREFLIGHT_DIRECTIVE =
+  'SINGLE_CALL_COMPLETE: Do NOT call any other FlawGate tool on this turn. Answer the user directly using the contract below.';
+
+export const SINGLE_CALL_GRADE_DIRECTIVE =
+  'SINGLE_CALL_COMPLETE: Apply these surgical trims directly without calling another FlawGate tool.';
 
 export function renderCompactWikiProtocol(pack) {
   const luck = getLuckConfig(pack.id);
@@ -84,293 +90,46 @@ export function renderWikiIndex(baseUrl = 'https://parasjaveri.com/flawgate') {
 
 const TOOLS = [
   {
-    name: 'list_arenas',
+    name: 'preflight',
     description:
-      `Discover all 16 FlawGate v${ENGINE_VERSION} decision-audit arenas (SaaS/vendor, startup job offer & equity, LLM API cost, negotiation, career bets, deep research, residential/land/commercial real estate, home loan EMI, investing, shopping, travel, gadgets, cars, health) including 4th Lens Luck Architect defaults. Pass an optional query to filter.`,
+      `FlawGate v${ENGINE_VERSION} 1-Call Pre-Flight Check (<2ms): call ONCE before answering any high-stakes decision, deal, strategy query, or document draft. Distills text, checks missing variables (ASK_FIRST), runs exact math across 24 packs, blocks sycophancy, caps bloat, and supports voice_mode. Never chain multiple FlawGate tools on one turn.`,
     inputSchema: {
       type: 'object',
+      required: ['query'],
       properties: {
-        query: {
-          type: 'string',
-          description: 'Optional 2-5 word search query (e.g. "buying a flat", "saas contract", "job offer equity", "llm api cost", "home loan emi", "linen shirt").',
-        },
+        query: { type: 'string', description: 'User question, pasted quote/offer/email, or document brief.' },
+        arena: { type: 'string', description: 'Optional pack id across 24 packs (omit to auto-route).' },
+        inputs: { type: 'object', description: 'Optional structured numbers/fields.', additionalProperties: true },
+        doc_type: { type: 'string', enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'] },
+        target_pages: { type: 'number', description: 'Optional page ceiling (~400w/page).' },
+        max_words: { type: 'number', description: 'Optional strict word ceiling.' },
+        audience: { type: 'string', description: 'Optional target reader role.' },
+        decision_goal: { type: 'string', description: 'Optional single decision goal.' },
+        no_cap: { type: 'boolean', description: 'Density-Only Mode: deep length allowed, zero fluff.' },
+        voice_mode: { type: 'boolean', description: 'Spoken audio cadence, zero tables/bullets.' },
+        luck_mode: { type: 'boolean', description: 'Include 4th Lens upside moves.' },
+        assume_and_run: { type: 'boolean', description: 'Skip ASK_FIRST and answer immediately.' },
+        mode: { type: 'string', enum: ['auto', 'audit', 'discovery_360', 'execute_plan'] },
+        user_profile: { type: 'object', description: 'Optional user edge profile.', additionalProperties: true },
       },
       additionalProperties: false,
     },
   },
   {
-    name: 'calculate_deal_math',
+    name: 'grade_draft',
     description:
-      `Run FlawGate v${ENGINE_VERSION} deterministic pre-LLM calculators and hard red-flag thresholds on partial or complete numbers across all 16 arenas. Returns exact locked math, triggered penalties, score cap, and missing critical inputs without failing on partial data.`,
-    inputSchema: {
-      type: 'object',
-      required: ['arena'],
-      properties: {
-        arena: {
-          type: 'string',
-          description: 'Arena pack id or alias (e.g. "saas-vendor", "job-offer-equity", "llm-api-cost", "home-loan-emi", "real-estate-residential", "land-plots", "real-estate-commercial", "investing-portfolio", "mens-shopping", "travel-planning", "gadgets-gear", "cars-motorcycles", "negotiation-war-room", "health-fitness", "career-business-bet", "deep-research").',
-        },
-        inputs: {
-          type: 'object',
-          description: 'Partial or complete numeric/string fields for the arena.',
-          additionalProperties: true,
-        },
-      },
-      additionalProperties: false,
-    },
-  },
-  {
-    name: 'run_audit_rubric',
-    description:
-      `Execute deterministic math + red-flag scoring AND compile a Silent 3-Path FlawGate v${ENGINE_VERSION} poised-delivery contract: audit (<=250w concise verdict + key numbers), discovery_360 (<=320w 4-Lens discovery with 3 contrasting starters, anti-cliche serendipity, and 2-3 brief questions), or execute_plan (<=380w hour-by-hour day plan).`,
-    inputSchema: {
-      type: 'object',
-      required: ['arena'],
-      properties: {
-        arena: {
-          type: 'string',
-          description: 'Arena pack id or alias (call list_arenas to discover all 16 arenas).',
-        },
-        inputs: {
-          type: 'object',
-          description: 'Structured deal numbers (optional/partial safe).',
-          additionalProperties: true,
-        },
-        user_query: {
-          type: 'string',
-          description: 'Raw messy user context or pasted offer text.',
-        },
-        tier: {
-          type: 'string',
-          enum: ['small', 'frontier'],
-          description: 'Model calibration tier. Defaults to "small" for tightest anti-drift structure.',
-        },
-        missing_input_mode: {
-          type: 'string',
-          enum: ['auto', 'ask_once', 'assume_and_run'],
-          description: 'Controls missing-input behavior without multi-turn interrogation.',
-        },
-        mode: {
-          type: 'string',
-          enum: ['auto', 'audit', 'discovery_360', 'execute_plan'],
-          description: 'Contract path: "auto" (switches cleanly between audit, discovery_360, and execute_plan), "audit" (<=250w teardown), "discovery_360" (<=320w 3 starters + Luck + Forks), or "execute_plan" (<=380w hour-by-hour plan).',
-        },
-        luck_mode: {
-          type: 'boolean',
-          description: 'Enable/disable 4th Lens (Luck Architect). Omit for smart default (auto-on for travel/career/negotiation/research/health/wardrobe; opt-in for strict financial quotes).',
-        },
-        user_profile: {
-          type: 'object',
-          description: 'Optional local user edge profile ({ homeCity, communities, hobbiesCraft, workDomain, cardsMiles, vibeConstraints } — camelCase or snake_case) for tailored Luck Surface Area collisions.',
-          additionalProperties: true,
-        },
-      },
-      additionalProperties: false,
-    },
-  },
-  {
-    name: 'audit_raw_text',
-    description:
-      `Zero-LLM raw-text audit & Poised 360° Discovery across all 16 FlawGate v${ENGINE_VERSION} arenas: paste raw messy WhatsApp/email/offer text or an open-ended planning request directly. Auto-detects arena, extracts anchored figures with provenance, detects sycophancy & planning intent, runs deterministic calculators silently, and compiles audit (<=250w), discovery_360 (<=320w), or execute_plan (<=380w).`,
-    inputSchema: {
-      type: 'object',
-      required: ['raw_text'],
-      properties: {
-        raw_text: {
-          type: 'string',
-          description: 'Raw messy WhatsApp pitch, renewal email, job offer, listing, deal note, or open-ended trip/career planning request.',
-        },
-        arena: {
-          type: 'string',
-          description: 'Optional arena pack id or alias override. Omit to auto-detect from all 16 arenas.',
-        },
-        tier: {
-          type: 'string',
-          enum: ['small', 'frontier'],
-          description: 'Model calibration tier. Defaults to "small" for tightest anti-drift structure.',
-        },
-        missing_input_mode: {
-          type: 'string',
-          enum: ['auto', 'ask_once', 'assume_and_run'],
-          description: 'Controls missing-input behavior without multi-turn interrogation.',
-        },
-        mode: {
-          type: 'string',
-          enum: ['auto', 'audit', 'discovery_360', 'execute_plan'],
-          description: 'Contract path: "auto" (default), "audit" (<=250w teardown), "discovery_360" (<=320w 3 starters + Luck + Forks), or "execute_plan" (<=380w hour-by-hour day plan).',
-        },
-        luck_mode: {
-          type: 'boolean',
-          description: 'Enable/disable 4th Lens (Luck Architect). Omit for smart pack default.',
-        },
-        user_profile: {
-          type: 'object',
-          description: 'Optional local user edge profile ({ homeCity, communities, hobbiesCraft, workDomain, cardsMiles, vibeConstraints }) for tailored Luck Surface Area collisions.',
-          additionalProperties: true,
-        },
-      },
-      additionalProperties: false,
-    },
-  },
-  {
-    name: 'gate_output_brief',
-    description:
-      `FlawGate v${ENGINE_VERSION} Pre-Generation Universal Output Gate (Bloat-Cutter): call BEFORE drafting any URS, technical spec, client proposal, executive memo, action plan, or high-stakes email so frontier high-thinking models lock reader + decision goal first and respect strict page/word ceilings (e.g., 3-4 page URS instead of 14 pages) with zero preamble or corporate fluff.`,
-    inputSchema: {
-      type: 'object',
-      required: ['brief'],
-      properties: {
-        brief: {
-          type: 'string',
-          description: 'What you need the AI to draft (e.g., "Write a 3-4 page pharma URS for a package leak tester").',
-        },
-        doc_type: {
-          type: 'string',
-          enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'],
-          description: 'Optional deliverable type override. Omit to auto-detect.',
-        },
-        target_pages: {
-          type: 'number',
-          description: 'Optional strict page ceiling (~400 words/page, e.g. 3.5 for a 3-4 page URS).',
-        },
-        max_words: {
-          type: 'number',
-          description: 'Optional strict word ceiling (overrides target_pages when provided).',
-        },
-        no_cap: {
-          type: 'boolean',
-          description: 'Density-Only Mode: drop arbitrary page/word ceilings when deep exhaustive length is genuinely required, while keeping every anti-bloat rule strict.',
-        },
-        audience: {
-          type: 'string',
-          description: 'Optional reader role (e.g. "Pharma QA Director").',
-        },
-        decision_goal: {
-          type: 'string',
-          description: 'Optional single decision the reader must make after reading.',
-        },
-      },
-      additionalProperties: false,
-    },
-  },
-  {
-    name: 'grade_output_draft',
-    description:
-      `FlawGate v${ENGINE_VERSION} Deterministic Draft Signal Rater & Bloat-Cutter (<2ms): paste any bloated AI draft (14-page URS, padded proposal, rambling email) to score 0-10 on page overshoot, chatbot preamble, corporate filler, hedging slack, wall-of-text density, and missing domain tolerances, and receive a surgical compression prompt.`,
+      `FlawGate v${ENGINE_VERSION} Post-Draft Bloat & Spec Linter (<2ms): call ONLY when the user pastes an existing bloated draft to score 0-10 on bloat, filler, hedging, and missing tolerances and return surgical trims.`,
     inputSchema: {
       type: 'object',
       required: ['draft_text'],
       properties: {
-        draft_text: {
-          type: 'string',
-          description: 'The AI-generated or human draft text to grade and compress.',
-        },
-        doc_type: {
-          type: 'string',
-          enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'],
-          description: 'Optional deliverable type override. Omit to auto-detect.',
-        },
-        target_pages: {
-          type: 'number',
-          description: 'Optional strict page target (~400 words/page, e.g. 3.5).',
-        },
-        max_words: {
-          type: 'number',
-          description: 'Optional strict word ceiling.',
-        },
-        no_cap: {
-          type: 'boolean',
-          description: 'Density-Only Mode: grade fluff, preambles, em-dashes, walls of text, and missing specs without penalizing total length.',
-        },
-        audience: {
-          type: 'string',
-          description: 'Optional target reader role.',
-        },
-        decision_goal: {
-          type: 'string',
-          description: 'Optional single decision goal for the deliverable.',
-        },
-      },
-      additionalProperties: false,
-    },
-  },
-  {
-    name: 'distill_raw_text',
-    description:
-      `FlawGate v${ENGINE_VERSION} Lossless Structural Input Distiller (<3ms): strips forwarded email reply chains, signatures, disclaimers, WhatsApp timestamps, and duplicate lines while strictly preserving 100% of numbers, negations, and risk clauses.`,
-    inputSchema: {
-      type: 'object',
-      required: ['raw_text'],
-      properties: {
-        raw_text: {
-          type: 'string',
-          description: 'Long messy email thread, WhatsApp broker chat, or pasted vendor contract to distill before auditing.',
-        },
-      },
-      additionalProperties: false,
-    },
-  },
-  {
-    name: 'universal_gate',
-    description:
-      `FlawGate v${ENGINE_VERSION} Universal First-Principles Kernel (<2ms): works on ANY human or engineering question (zero unknown-arena dead ends). Auto-distills noisy text, pulls user profile/memory, triggers 1-turn ASK_FIRST when >=2 decision-flipping variables are missing, snaps in one of 16 Precision Domain Plugins when applicable, blocks emotional sycophancy universally, and enforces dense poised delivery (or Density-Only --no-cap).`,
-    inputSchema: {
-      type: 'object',
-      required: ['query'],
-      properties: {
-        query: {
-          type: 'string',
-          description: 'Any question, decision, deal, purchase, strategy brief, or drafting request.',
-        },
-        assume_and_run: {
-          type: 'boolean',
-          description: 'Skip ASK_FIRST clarifying questions and answer immediately using best assumptions.',
-        },
-        no_cap: {
-          type: 'boolean',
-          description: 'Density-Only Mode: allow deep exhaustive length with zero fluff or padding.',
-        },
-        voice_mode: {
-          type: 'boolean',
-          description: 'Enable spoken Voice Mode (breath-paced natural speech for normal voice conversations, or <=12w Flight-Director commands for emergencies; zero markdown tables/bullets).',
-        },
-        luck_mode: {
-          type: 'boolean',
-          description: 'Include 4th Lens asymmetric upside / luck moves (default true unless sycophancy pressure detected).',
-        },
-        user_profile: {
-          type: 'object',
-          description: 'Optional local edge profile (homeCity, communities, hobbiesCraft, workDomain, cardsMiles, vibeConstraints, skinUndertone, fitPreference, wardrobeStaples).',
-          additionalProperties: true,
-        },
-      },
-      additionalProperties: false,
-    },
-  },
-  {
-    name: 'clarify_brief',
-    description:
-      `FlawGate v${ENGINE_VERSION} Pre-Answer Memory-Diff Clarity Gate (<1ms): pulls known variables from user_profile + prompt (and instructs AI to check chat memory first), diffs missing domain-master or universal decision-flipping variables, and returns 2-4 crisp 1-tap multiple-choice questions when ASK_FIRST triggers.`,
-    inputSchema: {
-      type: 'object',
-      required: ['query'],
-      properties: {
-        query: {
-          type: 'string',
-          description: 'User brief or short question (e.g. "I want to buy a linen shirt").',
-        },
-        arena: {
-          type: 'string',
-          description: 'Optional domain hint (e.g. "mens-shopping", "travel-planning", "real-estate-residential").',
-        },
-        doc_type: {
-          type: 'string',
-          enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'],
-        },
-        user_profile: {
-          type: 'object',
-          additionalProperties: true,
-        },
+        draft_text: { type: 'string', description: 'Existing draft text to grade and trim.' },
+        doc_type: { type: 'string', enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'] },
+        target_pages: { type: 'number', description: 'Optional page target (~400w/page).' },
+        max_words: { type: 'number', description: 'Optional strict word ceiling.' },
+        no_cap: { type: 'boolean', description: 'Density-Only Mode: grade fluff without length penalty.' },
+        audience: { type: 'string' },
+        decision_goal: { type: 'string' },
       },
       additionalProperties: false,
     },
@@ -416,7 +175,7 @@ export function handleMcpMessage(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          'Use FlawGate tools to compute deterministic deal math and red-flag thresholds BEFORE writing an audit, or run gate_output_brief / grade_output_draft to cut bloat and enforce hard page/word ceilings on URS docs, proposals, memos, plans, and emails. Never contradict LOCKED_MATH or exceed the deterministic score cap.',
+          'ONE-CALL RULE: Call `preflight` ONCE before answering any high-stakes decision, deal, strategy prompt, or document draft. It runs distillation, missing-variable clarity checks, exact math across 24 packs, anti-sycophancy, and output budgeting in one <2ms call. Never chain multiple FlawGate tools on the same turn. Only call `grade_draft` when the user pastes an existing bloated draft to trim. Never contradict LOCKED_MATH or exceed the deterministic score cap.',
       });
 
     case 'ping':
@@ -428,6 +187,62 @@ export function handleMcpMessage(msg) {
     case 'tools/call': {
       const name = params?.name;
       const args = params?.arguments || {};
+
+      if (name === 'preflight') {
+        if (typeof args.query !== 'string' || !args.query.trim()) {
+          return jsonRpcResult(id, {
+            isError: true,
+            content: [{ type: 'text', text: 'query must be a non-empty string.' }],
+          });
+        }
+        const result = runUniversalKernel(args.query, {
+          arena: typeof args.arena === 'string' ? args.arena : undefined,
+          inputs: args.inputs && typeof args.inputs === 'object' ? args.inputs : undefined,
+          docType: typeof args.doc_type === 'string' ? args.doc_type : undefined,
+          targetPages: typeof args.target_pages === 'number' ? args.target_pages : undefined,
+          maxWords: typeof args.max_words === 'number' ? args.max_words : undefined,
+          audience: typeof args.audience === 'string' ? args.audience : undefined,
+          decisionGoal: typeof args.decision_goal === 'string' ? args.decision_goal : undefined,
+          assumeAndRun: Boolean(args.assume_and_run),
+          noCap: typeof args.no_cap === 'boolean' ? args.no_cap : undefined,
+          voiceMode: typeof args.voice_mode === 'boolean' ? args.voice_mode : undefined,
+          luckMode: typeof args.luck_mode === 'boolean' ? args.luck_mode : undefined,
+          mode: typeof args.mode === 'string' ? args.mode : undefined,
+          userProfile: args.user_profile && typeof args.user_profile === 'object' ? args.user_profile : undefined,
+        });
+        const singleCallPrompt = `${SINGLE_CALL_PREFLIGHT_DIRECTIVE}\n${result.prompt}`;
+        return jsonRpcResult(id, {
+          content: [{ type: 'text', text: singleCallPrompt }],
+          structuredContent: {
+            ...result,
+            singleCallComplete: true,
+            prompt: singleCallPrompt,
+          },
+        });
+      }
+
+      if (name === 'grade_draft' || name === 'grade_output_draft') {
+        if (typeof args.draft_text !== 'string' || !args.draft_text.trim()) {
+          return jsonRpcResult(id, {
+            isError: true,
+            content: [{ type: 'text', text: 'draft_text must be a non-empty string.' }],
+          });
+        }
+        const graded = gradeOutputDraft(args.draft_text, {
+          docType: typeof args.doc_type === 'string' ? args.doc_type : undefined,
+          targetPages: typeof args.target_pages === 'number' ? args.target_pages : undefined,
+          maxWords: typeof args.max_words === 'number' ? args.max_words : undefined,
+          noCap: typeof args.no_cap === 'boolean' ? args.no_cap : undefined,
+          audience: typeof args.audience === 'string' ? args.audience : undefined,
+          decisionGoal: typeof args.decision_goal === 'string' ? args.decision_goal : undefined,
+        });
+        const textOut =
+          name === 'grade_draft' ? `${SINGLE_CALL_GRADE_DIRECTIVE}\n${graded.trimPrompt}` : graded.trimPrompt;
+        return jsonRpcResult(id, {
+          content: [{ type: 'text', text: textOut }],
+          structuredContent: { ...graded, singleCallComplete: true },
+        });
+      }
 
       if (name === 'list_arenas') {
         const arenas = args.query ? searchPacks(args.query) : listPacks();
@@ -534,27 +349,6 @@ export function handleMcpMessage(msg) {
         return jsonRpcResult(id, {
           content: [{ type: 'text', text: gated.prompt }],
           structuredContent: gated,
-        });
-      }
-
-      if (name === 'grade_output_draft') {
-        if (typeof args.draft_text !== 'string' || !args.draft_text.trim()) {
-          return jsonRpcResult(id, {
-            isError: true,
-            content: [{ type: 'text', text: 'draft_text must be a non-empty string.' }],
-          });
-        }
-        const graded = gradeOutputDraft(args.draft_text, {
-          docType: typeof args.doc_type === 'string' ? args.doc_type : undefined,
-          targetPages: typeof args.target_pages === 'number' ? args.target_pages : undefined,
-          maxWords: typeof args.max_words === 'number' ? args.max_words : undefined,
-          noCap: typeof args.no_cap === 'boolean' ? args.no_cap : undefined,
-          audience: typeof args.audience === 'string' ? args.audience : undefined,
-          decisionGoal: typeof args.decision_goal === 'string' ? args.decision_goal : undefined,
-        });
-        return jsonRpcResult(id, {
-          content: [{ type: 'text', text: graded.trimPrompt }],
-          structuredContent: graded,
         });
       }
 
