@@ -1,7 +1,7 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "description": "Stop AI from guessing, flattering, and rambling before it answers. Works with Claude, ChatGPT, Cursor, Antigravity, and Ollama (1-call MCP, CLI & marketing skill).",
   "type": "module",
   "license": "MIT",
@@ -49,9 +49,11 @@
     "wiki-gen/",
     "evals/cases.json",
     "evals/adversarial.json",
+    "evals/adversarial-elon.json",
     "evals/output-gate-cases.json",
     "evals/output-gate-eval.mjs",
     "evals/fuzz-parser.mjs",
+    "evals/rsi-loop.mjs",
     "evals/run.mjs",
     "server.json",
     "README.md",
@@ -60,6 +62,8 @@
   "scripts": {
     "test": "node evals/run.mjs --offline",
     "test:fuzz": "node evals/fuzz-parser.mjs",
+    "test:elon": "node evals/rsi-loop.mjs --dry-run",
+    "rsi": "node evals/rsi-loop.mjs",
     "eval:live": "node evals/run.mjs --live",
     "eval:gate": "node evals/output-gate-eval.mjs --live",
     "eval:gate:offline": "node evals/output-gate-eval.mjs --offline",
@@ -69,6 +73,6 @@
     "proxy": "node cli/index.mjs proxy",
     "init": "node cli/index.mjs init",
     "deploy:mcp": "npx wrangler deploy",
-    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/distill.mjs && node --check core/learn.mjs && node --check core/rates.mjs && node --check core/clarify.mjs && node --check core/closing.mjs && node --check core/kernel.mjs && node --check core/packs/frontier-packs.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check cli/proxy.mjs && node --check cli/init.mjs && node --check cli/learn-store.mjs && node --check cli/ledger.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check wiki-gen/build.mjs && node --check evals/run.mjs && node --check evals/output-gate-eval.mjs && node --check evals/fuzz-parser.mjs"
+    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/distill.mjs && node --check core/learn.mjs && node --check core/rates.mjs && node --check core/clarify.mjs && node --check core/closing.mjs && node --check core/kernel.mjs && node --check core/rsi.mjs && node --check core/packs/frontier-packs.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check cli/proxy.mjs && node --check cli/init.mjs && node --check cli/learn-store.mjs && node --check cli/ledger.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check wiki-gen/build.mjs && node --check evals/run.mjs && node --check evals/output-gate-eval.mjs && node --check evals/fuzz-parser.mjs && node --check evals/rsi-loop.mjs"
   }
 }

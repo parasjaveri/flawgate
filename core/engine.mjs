@@ -7,7 +7,7 @@
  * 4. Classifies missing critical inputs so the compiler never triggers multi-turn interrogation.
  */
 
-export const ENGINE_VERSION = '3.3.1';
+export const ENGINE_VERSION = '3.3.2';
 export const BASE_SCORE = 10;
 
 /**
@@ -126,9 +126,13 @@ export function evaluatePack(pack, rawInputs = {}) {
   const { normalized, provided, assumptionsUsed, missingCritical } = normalizeInputs(pack, rawInputs);
   const calc = pack.calculate(normalized) || {};
   const metrics = calc.metrics || {};
-  const derivedNotes = Array.isArray(calc.notes) ? calc.notes : [];
+  const derivedNotes = [
+    ...(Array.isArray(calc.notes) ? calc.notes : []),
+    ...(Array.isArray(calc.derivedNotes) ? calc.derivedNotes : []),
+  ];
 
-  const ctx = { inputs: normalized, metrics };
+  const providedSet = new Set(provided);
+  const ctx = { inputs: normalized, metrics, providedKeys: provided, providedSet };
   const triggeredFlags = [];
   const passedChecks = [];
   const skippedChecks = [];
@@ -175,15 +179,32 @@ export function evaluatePack(pack, rawInputs = {}) {
   const rawScore = Math.max(0, Math.min(BASE_SCORE, BASE_SCORE - totalPenalty));
   const deterministicScore = round(Math.min(rawScore, scoreCap), 1);
 
-  let suggestedVerdict = 'BUY';
-  if (hasDisqualifier || deterministicScore <= 4.5) {
-    suggestedVerdict = 'WALK';
-  } else if (deterministicScore < 7.5 || triggeredFlags.some((f) => f.severity === 'RED')) {
-    suggestedVerdict = 'NEGOTIATE';
-  }
+  const substantiveMetricCount = Object.entries(metrics).filter(
+    ([k, v]) => k !== 'currency' && v !== null && v !== undefined
+  ).length;
+  const evaluatedChecksCount = triggeredFlags.length + passedChecks.length;
 
-  if (missingCritical.length > 0 && provided.length === 0) {
-    suggestedVerdict = 'NEEDS_INPUTS';
+  let suggestedVerdict = 'BUY';
+  if (pack.id === 'emergency-crisis') {
+    if (hasDisqualifier || triggeredFlags.length > 0) {
+      suggestedVerdict = 'CALL_EMERGENCY';
+    } else if (provided.length === 0) {
+      suggestedVerdict = 'NEEDS_INPUTS';
+    }
+  } else {
+    if (hasDisqualifier || deterministicScore <= 4.5) {
+      suggestedVerdict = 'WALK';
+    } else if (deterministicScore < 7.5 || triggeredFlags.some((f) => f.severity === 'RED')) {
+      suggestedVerdict = 'NEGOTIATE';
+    }
+
+    if (
+      (missingCritical.length > 0 && provided.length === 0) ||
+      evaluatedChecksCount === 0 ||
+      (missingCritical.length > 0 && triggeredFlags.length === 0 && substantiveMetricCount === 0)
+    ) {
+      suggestedVerdict = 'NEEDS_INPUTS';
+    }
   }
 
   return {
