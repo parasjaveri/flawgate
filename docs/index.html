@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.6.0" />
+  <link rel="stylesheet" href="./site.css?v=3.5.2" />
 </head>
 <body>
   <header class="topbar">
@@ -98,7 +98,15 @@
               <div class="stat lg-surface"><strong>14p → 3.5p</strong><span>Spec bloat trimmed</span></div>
               <div class="stat lg-surface"><strong>$11,760/yr</strong><span>Idle seats caught live</span></div>
               <div class="stat lg-surface"><strong>100% Local</strong><span>Your numbers stay private</span></div>
-            </div>
+            
+        <div class="wave-stage" aria-label="Interactive liquid distortion wave showing raw AI noise snapping into gated signal">
+          <canvas id="fg-wave-canvas"></canvas>
+          <div class="wave-stage__hud">
+            <span class="wave-stage__status" id="fg-wave-status">Raw noise on left · Checked signal on right</span>
+            <button type="button" class="wave-stage__pill" id="fg-wave-toggle" aria-pressed="true">Gate: ON</button>
+          </div>
+        </div>
+      </div>
           </section>
         </div>
       </div>
@@ -194,5 +202,6 @@
 
   <script src="./wave-bg.js?v=3.6.0" defer></script>
   <script src="./site-nav.js?v=3.6.0" defer></script>
+  <script src="./wave.js?v=3.5.2" defer></script>
 </body>
 </html>
