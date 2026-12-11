@@ -32,6 +32,7 @@ import {
   evaluatePack,
   analyzeClarity,
   gradeOutputDraft,
+  auditMarketingCopy,
 } from '../core/index.mjs';
 import {
   RSI_ENGINE_VERSION,
@@ -145,6 +146,7 @@ async function main() {
     evaluatePack,
     analyzeClarity,
     gradeOutputDraft,
+    auditMarketingCopy,
   };
 
   // Stage 1: Optional Trace / Judge Report Ingestion

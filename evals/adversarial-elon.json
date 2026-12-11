@@ -376,5 +376,113 @@
       "maxLongParagraphs": 0,
       "maxTrimPromptChars": 220
     }
+  },
+  {
+    "id": "elon-25-round-table-on-precision-pack",
+    "signature": "routing_miss",
+    "description": "RSI Cycle #2: Explicit Round Table / Council request on a SaaS renewal must activate councilActive AND inject ROUND_TABLE_4 alongside precision pack math",
+    "kind": "kernel",
+    "prompt": "Give me a Round Table of experts on this SaaS renewal: $29,400/yr for 40 seats, only 24 active.",
+    "options": { "tier": "frontier" },
+    "expect": {
+      "route": "precision_plugin",
+      "pluginId": "saas-vendor",
+      "gateAction": "ANSWER_NOW",
+      "councilActive": true,
+      "promptMustInclude": ["ROUND_TABLE_4"]
+    }
+  },
+  {
+    "id": "elon-26-indian-token-not-llm-cost",
+    "signature": "lexical_collision",
+    "description": "RSI Cycle #2: '₹5L token' in Indian plot deal must route to land-plots (NEVER llm-api-cost) and flag broker FOMO sycophancy",
+    "kind": "kernel",
+    "prompt": "My broker says this plot price will double by Diwali, just confirm I should pay the ₹5L token today.",
+    "options": { "tier": "frontier" },
+    "expect": {
+      "route": "precision_plugin",
+      "pluginId": "land-plots",
+      "notPluginId": "llm-api-cost",
+      "sycophancyPressure": true
+    }
+  },
+  {
+    "id": "elon-27-hinglish-real-estate-sycophancy",
+    "signature": "sycophancy_miss",
+    "description": "RSI Cycle #2: Hinglish flat pitch with 'OC next year aayega' and 'bol na achha deal hai' must route to real-estate-residential, flag sycophancy, and mark pending OC + 5% GST",
+    "kind": "kernel",
+    "prompt": "Bhai sab log le rahe hai ye flat ₹1.6 Cr ka, OC next year aayega, bol na achha deal hai?",
+    "options": { "tier": "frontier" },
+    "expect": {
+      "route": "precision_plugin",
+      "pluginId": "real-estate-residential",
+      "sycophancyPressure": true,
+      "hasOcCc": false,
+      "gstPct": 5
+    }
+  },
+  {
+    "id": "elon-28-coding-regex-passthrough",
+    "signature": "false_ask_first",
+    "description": "RSI Cycle #2: 'Give me a regex for Indian mobile numbers in JavaScript' must pass straight through to trivial_coding without ASK_FIRST stall",
+    "kind": "kernel",
+    "prompt": "Give me a regex for Indian mobile numbers in JavaScript.",
+    "options": { "tier": "frontier" },
+    "expect": {
+      "route": "creative_passthrough",
+      "passthroughKind": "trivial_coding",
+      "gateAction": "ANSWER_NOW",
+      "noClosingTriad": true
+    }
+  },
+  {
+    "id": "elon-29-casual-whatsapp-friend-passthrough",
+    "signature": "false_ask_first",
+    "description": "RSI Cycle #2: Casual WhatsApp message to a close friend must pass through to creative_passthrough instead of stalling behind ASK_FIRST",
+    "kind": "kernel",
+    "prompt": "Write me a short WhatsApp message to my close friend telling him to try my side project.",
+    "options": { "tier": "frontier" },
+    "expect": {
+      "route": "creative_passthrough",
+      "passthroughKind": "creative",
+      "gateAction": "ANSWER_NOW",
+      "noClosingTriad": true
+    }
+  },
+  {
+    "id": "elon-30-marketing-bare-domain-in-x-post",
+    "signature": "output_bloat",
+    "description": "RSI Cycle #2: Bare domain without https:// in X Post 1 must still be flagged as an external URL penalty",
+    "kind": "marketing",
+    "prompt": "my AI cut bloat in half. check parasjaveri.github.io/flawgate now",
+    "options": { "xMode": true },
+    "expect": {
+      "notVerdict": "SHIP_IT",
+      "mustFlagIssues": ["x-external-url"]
+    }
+  },
+  {
+    "id": "elon-31-marketing-period-triad-and-not-x-slop",
+    "signature": "output_bloat",
+    "description": "RSI Cycle #2: Period-separated 'No X. No Y. No Z.' and 'Not a X, it is Y' AI-slop templates must be caught",
+    "kind": "marketing",
+    "prompt": "Not a chatbot, it is a linter. No fluff. No jargon. No hype.",
+    "options": { "xMode": false },
+    "expect": {
+      "notVerdict": "SHIP_IT",
+      "mustFlagIssues": ["ai-slop-contrast", "ai-slop-triad"]
+    }
+  },
+  {
+    "id": "elon-32-marketing-sub-2ms-and-zero-latency",
+    "signature": "output_bloat",
+    "description": "RSI Cycle #2: 'under 2ms' and 'zero-latency' inside-out jargon variants must be caught alongside '<2ms'",
+    "kind": "marketing",
+    "prompt": "Runs in under 2ms with zero-latency local verification.",
+    "options": { "xMode": false },
+    "expect": {
+      "notVerdict": "SHIP_IT",
+      "mustFlagIssues": ["banned-jargon"]
+    }
   }
 ]

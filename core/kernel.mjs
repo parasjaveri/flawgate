@@ -42,7 +42,29 @@ const IMAGE_VISUAL_BRIEF_RE =
   /\b(?:design|generate|create|make|render|draw|sketch|illustrate|craft)\b[^.!?\n]{0,60}\b(?:hero\s+visual|visual\s+concept|brand\s+visual|hero\s+shot|image\b|illustration\b|poster\b|logo\b|artwork\b|wallpaper\b|packaging\s+visual|photorealistic|midjourney|dall[- ]?e|concept\s+art)\b/i;
 
 const TRIVIAL_CODING_SYNTAX_RE =
-  /\b(?:how\s+(?:do\s+i|to|can\s+i)|syntax\s+(?:for|to)|snippet\s+(?:for|to)|one[- ]?liner\s+(?:for|to))\b[^?\n]{0,80}\b(?:python|javascript|typescript|css|html|sql|bash|regex|flexbox|grid|center\s+a\s+div|reverse\s+a\s+list|sort\s+an?\s+(?:array|list)|map\s+over|filter\s+an?\s+array|list\s+comprehension|mutat(?:e|ing)\s+the\s+original|slice\s+a\s+string|parse\s+json)\b/i;
+  /\b(?:(?:how\s+(?:do\s+i|to|can\s+i)|syntax\s+(?:for|to)|snippet\s+(?:for|to)|one[- ]?liner\s+(?:for|to)|(?:give|write|show|help)\s+(?:me\s+)?(?:a\s+|an\s+|to\s+)?)\b[^?\n]{0,80}\b(?:python|javascript|typescript|css|html|sql|bash|regex|flexbox|grid|center\s+a\s+div|reverse\s+a\s+list|sort\s+an?\s+(?:array|list)|map\s+over|filter\s+an?\s+array|list\s+comprehension|mutat(?:e|ing)\s+the\s+original|slice\s+a\s+string|parse\s+json)\b|(?:give|write)\s+(?:me\s+)?a\s+regex\s+for\b)/i;
+
+const CASUAL_MESSAGE_RE =
+  /\b(?:write|draft|send|compose|give)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:short\s+|quick\s+|casual\s+|warm\s+|friendly\s+)?(?:whatsapp|text|dm|sms)\s*(?:message|msg|note|reply)?\s+(?:to|for)\s+(?:my\s+)?(?:close\s+|best\s+)?(?:friend|buddy|bro|bhai|yaar|sister|brother|mom|dad|family|cousin|colleague)\b/i;
+
+const ROUND_TABLE_4_RULE =
+  'ROUND_TABLE_4 (3+1): Dynamically select 4 question-specific seats (zero canned celebrity lists): (1) 1 domain practitioner/master, (2) 1 benchmark company playbook, (3) 1 specialist team/lab, (4) 1 unexpected non-industry wildcard exposing the insiders blind spot. USER_REALITY_LOCK: Calibrate strictly to the user actual budget, skill level & stage; zero sponsored-gear bias, pro-tier flexing, or invented quotes. Max 2 crisp lines (<=35w) per seat + 1 synthesis line (<=180w total).';
+
+const COUNCIL_EXPLICIT_RE =
+  /\b(round\s*table|council\s+of|what\s+would\s+[a-z0-9 .'-]{2,32}\s+(?:do|think|say)|how\s+would\s+[a-z0-9 .'-]{2,32}\s+(?:think|handle|organize|approach)|perspectives?\s+from\s+experts?)\b/i;
+
+const COUNCIL_STRATEGY_RE =
+  /\b(should\s+(?:i|we)|how\s+should\s+(?:i|we)|which\s+(?:one|database|stack|racquet|racket|framework|approach|path|strategy)|architect(?:ure)?|organi[sz]e|pricing\s+strategy|roadmap|hire|bootstrap|raise\s+funding|trade[- ]?offs?|career\s+move|what\s+.{2,35}\s+to\s+buy)\b/i;
+
+function resolveCouncilMode(text, { council, isCasualQuick, voiceMode, explicitOnly = false } = {}) {
+  if (council === true) return true;
+  if (council === false) return false;
+  if (voiceMode || isCasualQuick) return false;
+  const s = String(text || '');
+  if (COUNCIL_EXPLICIT_RE.test(s)) return true;
+  if (!explicitOnly && s.length >= 24 && COUNCIL_STRATEGY_RE.test(s)) return true;
+  return false;
+}
 
 const HIGH_STAKES_GUARD_RE =
   /\b(urs|user\s+requirements?\s+specification|rfq|rfp|sow|statement\s+of\s+work|exec(?:utive)?\s+memo|board\s+update|21\s*cfr|astm|iso\s*\d+|99\.9\d*%|sla|rto|rpo|uncapped\s+liability|liquidation\s+preference|409a|carpet\s+area|super\s+built[- ]?up|home\s+loan|mortgage|emi|saas\s+renewal|seats\s+at\s+\$|per\s+seat|emergency\s+help|severe\s+bleeding|cannot\s+walk|broken\s+leg|broke\s+my\s+leg|twisted\s+my\s+knee|hypothermia)\b/i;
@@ -57,7 +79,7 @@ function detectCreativePassthrough(text, options = {}) {
   if (IMAGE_VISUAL_BRIEF_RE.test(text)) {
     return 'image_brief';
   }
-  if (CREATIVE_WRITING_RE.test(text)) {
+  if (CREATIVE_WRITING_RE.test(text) || CASUAL_MESSAGE_RE.test(text)) {
     return 'creative';
   }
   if (TRIVIAL_CODING_SYNTAX_RE.test(text)) {
@@ -286,8 +308,18 @@ export function runUniversalKernel(rawText, options = {}) {
         : explicitVoiceTrigger
           ? VOICE_CONVERSATION_RULE
           : null;
+      const pluginCouncilActive =
+        !isCrisis &&
+        !shouldAskFirst &&
+        resolveCouncilMode(workingText, {
+          council: typeof options.council === 'boolean' ? options.council : undefined,
+          isCasualQuick: false,
+          voiceMode: activeVoiceMode,
+          explicitOnly: true,
+        });
       const basePrompt = shouldAskFirst ? clarity.askPrompt : contract.prompt;
-      const activePrompt = activeVoiceRule ? `${activeVoiceRule}\n${basePrompt}` : basePrompt;
+      const promptWithCouncil = pluginCouncilActive ? `${basePrompt}\n${ROUND_TABLE_4_RULE}` : basePrompt;
+      const activePrompt = activeVoiceRule ? `${activeVoiceRule}\n${promptWithCouncil}` : promptWithCouncil;
       const signatureClosing = buildSignatureClosing({
         arena: matchedPack.id,
         verdict: evaluation.scoring.suggestedVerdict,
@@ -310,6 +342,7 @@ export function runUniversalKernel(rawText, options = {}) {
         pressureSignals,
         mixedCurrency: parsedRaw?.mixedCurrency || null,
         luckActive: contract.luckActive,
+        councilActive: pluginCouncilActive,
         distillation,
         clarity,
         evaluation,
@@ -321,25 +354,6 @@ export function runUniversalKernel(rawText, options = {}) {
       };
     }
   }
-
-const ROUND_TABLE_4_RULE =
-  'ROUND_TABLE_4 (3+1): Dynamically select 4 question-specific seats (zero canned celebrity lists): (1) 1 domain practitioner/master, (2) 1 benchmark company playbook, (3) 1 specialist team/lab, (4) 1 unexpected non-industry wildcard exposing the insiders blind spot. USER_REALITY_LOCK: Calibrate strictly to the user actual budget, skill level & stage; zero sponsored-gear bias, pro-tier flexing, or invented quotes. Max 2 crisp lines (<=35w) per seat + 1 synthesis line (<=180w total).';
-
-const COUNCIL_EXPLICIT_RE =
-  /\b(round\s*table|council\s+of|what\s+would\s+[a-z0-9 .'-]{2,32}\s+(?:do|think|say)|how\s+would\s+[a-z0-9 .'-]{2,32}\s+(?:think|handle|organize|approach)|perspectives?\s+from\s+experts?)\b/i;
-
-const COUNCIL_STRATEGY_RE =
-  /\b(should\s+(?:i|we)|how\s+should\s+(?:i|we)|which\s+(?:one|database|stack|racquet|racket|framework|approach|path|strategy)|architect(?:ure)?|organi[sz]e|pricing\s+strategy|roadmap|hire|bootstrap|raise\s+funding|trade[- ]?offs?|career\s+move|what\s+.{2,35}\s+to\s+buy)\b/i;
-
-function resolveCouncilMode(text, { council, isCasualQuick, voiceMode } = {}) {
-  if (council === true) return true;
-  if (council === false) return false;
-  if (voiceMode || isCasualQuick) return false;
-  const s = String(text || '');
-  if (COUNCIL_EXPLICIT_RE.test(s)) return true;
-  if (s.length >= 24 && COUNCIL_STRATEGY_RE.test(s)) return true;
-  return false;
-}
 
   // 5. Universal First-Principles Kernel (ANY question outside the 24 plugins — zero dead ends!)
   const clarity = analyzeClarity(workingText, {

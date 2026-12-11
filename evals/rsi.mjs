@@ -631,6 +631,9 @@ export function evaluateAdversarialCase(tc, api) {
     if (expect.luckActive !== undefined && Boolean(res.luckActive) !== expect.luckActive) {
       failures.push(`luckActive expected ${expect.luckActive}, got ${Boolean(res.luckActive)}`);
     }
+    if (expect.councilActive !== undefined && Boolean(res.councilActive) !== expect.councilActive) {
+      failures.push(`councilActive expected ${expect.councilActive}, got ${Boolean(res.councilActive)}`);
+    }
     if (expect.noClosingTriad) {
       if (res.signatureClosing !== null && res.route === 'creative_passthrough') {
         failures.push('creative_passthrough must have signatureClosing === null');
@@ -803,6 +806,27 @@ export function evaluateAdversarialCase(tc, api) {
     }
     if (expect.emptyVerdict && emptyEv?.scoring?.suggestedVerdict !== expect.emptyVerdict) {
       failures.push(`empty pack verdict expected "${expect.emptyVerdict}", got "${emptyEv?.scoring?.suggestedVerdict}"`);
+    }
+  } else if (kind === 'marketing') {
+    const res = api.auditMarketingCopy(tc.prompt, tc.options || {});
+    const issueIds = (res.issues || []).map((i) => i.id);
+    observed = {
+      score: res.score,
+      verdict: res.verdict,
+      issueIds,
+    };
+    if (expect.verdict && res.verdict !== expect.verdict) {
+      failures.push(`marketing verdict expected "${expect.verdict}", got "${res.verdict}"`);
+    }
+    if (expect.notVerdict && res.verdict === expect.notVerdict) {
+      failures.push(`marketing verdict must not be "${expect.notVerdict}"`);
+    }
+    if (expect.mustFlagIssues) {
+      for (const req of expect.mustFlagIssues) {
+        if (!issueIds.includes(req)) {
+          failures.push(`marketing missing expected issue "${req}" (got [${issueIds.join(', ')}])`);
+        }
+      }
     }
   } else if (kind === 'clarify_and_grade') {
     const cl = api.analyzeClarity(tc.clarifyPrompt || 'What should I do?');

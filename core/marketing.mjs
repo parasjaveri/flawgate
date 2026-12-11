@@ -16,11 +16,15 @@ export const BANNED_MARKETING_JARGON = [
   'neuro-symbolic',
   'pre-LLM',
   '<2ms',
+  'under 2ms',
+  'sub-2ms',
+  'zero-latency',
   'micro-calculators',
   'first principles',
   'honest software',
   'reproducible model benchmarks',
   'revolutionary',
+  'game-changer',
   'next-gen',
   'AI-powered',
   'seamless',
@@ -36,12 +40,12 @@ const PREAMBLE_PATTERNS = [
 ];
 
 const CONTRAST_SLOP_RE =
-  /\b(?:it['’]s|it\s+is|this\s+isn['’]t|this\s+is\s+not|that['’]s|that\s+is)\s+not\s+(?:just\s+)?[^.!?\n]{1,65}[,;:\u2014-]\s*(?:it['’]s|it\s+is|this\s+is|that['’]s|that\s+is)\b/gi;
+  /(?:\b(?:it['’]s|it\s+is|this\s+isn['’]t|this\s+is\s+not|that['’]s|that\s+is)\s+not|\bnot\s+(?:a|an|just)\b)\s+[^.!?\n]{1,65}[,;:\u2014-]\s*(?:it['’]s|it\s+is|this\s+is|that['’]s|that\s+is)\b/gi;
 
 const TRIAD_NO_SLOP_RE =
-  /\bno\s+[^,.!?\n]{1,35},\s*no\s+[^,.!?\n]{1,35}(?:,\s*(?:and\s+)?no\s+|\s+and\s+no\s+)[^.!?\n]{1,35}/gi;
+  /\bno\s+[^,.!?\n]{1,35}[,.]\s*no\s+[^,.!?\n]{1,35}(?:[,.]\s*(?:and\s+)?no\s+|\s+and\s+no\s+)[^.!?\n]{1,35}/gi;
 
-const EXTERNAL_URL_RE = /\bhttps?:\/\/[^\s<>)"']+/gi;
+const EXTERNAL_URL_RE = /\b(?:https?:\/\/[^\s<>)"']+|(?:[a-z0-9-]+\.)+(?:com|io|dev|org|ai|app|co|net)(?:\/[^\s<>)"']*)?)/gi;
 
 const TARGET_AVG_SENTENCE_WORDS = 18;
 const X_POST_MAX_WORDS = 45;

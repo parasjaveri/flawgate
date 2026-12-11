@@ -298,8 +298,22 @@ export function detectArena(rawText, packsList = null) {
   if (/\b(?:home\s+loan|mortgage|emi|tenure)\b/i.test(text) && !/\b(?:sbu|carpet|oc\s+missing|super\s+built)\b/i.test(text)) {
     scoreMap.set('home-loan-emi', (scoreMap.get('home-loan-emi') || 0) + 3);
   }
-  if (/\b(?:sbu|super\s+built|carpet\s+(?:area|sqft)|oc\s+(?:missing|pending|received))\b/i.test(text)) {
+  if (/\b(?:sbu|super\s+built|carpet\s+(?:area|sqft)|oc\s+(?:missing|pending|received|next\s+year|coming|aayega))\b/i.test(text)) {
     scoreMap.set('real-estate-residential', (scoreMap.get('real-estate-residential') || 0) + 3);
+  }
+  if (/\b(?:flat|apartment|[1-5]\s*bhk)\b/i.test(text) && /(?:₹|rs\.?|\bcr(?:ore)?\b|\blakh\b|\b\d+(?:\.\d+)?l\b)/i.test(text)) {
+    scoreMap.set('real-estate-residential', (scoreMap.get('real-estate-residential') || 0) + 2.5);
+  }
+  // Prevent Indian real-estate/booking "token" ("₹5L token", "token amount") from colliding with llm-api-cost
+  if (
+    scoreMap.has('llm-api-cost') &&
+    /\b(?:(?:pay|paid|give|booking|advance|flat|plot|broker|dealer|property)\b[^.\n]{0,40}\btoken\b|\btoken\s+(?:amount|money|advance|deposit|today)\b)/i.test(text) &&
+    !/\b(?:input\s+tokens?|output\s+tokens?|per\s+1m|llm|openai|anthropic|claude|gemini|gpt|api\s+cost|inference|prompt\s+cach)\b/i.test(text)
+  ) {
+    scoreMap.delete('llm-api-cost');
+  }
+  if (/\b(?:plot|land)\b/i.test(text) && /\b(?:broker|token|registry|na\s+order|fencing|road\s+access|diwali|price)\b/i.test(text)) {
+    scoreMap.set('land-plots', (scoreMap.get('land-plots') || 0) + 3);
   }
   if (/\b(?:409a|strike\s+price|vesting|cliff|esop|rsu|stock\s+options?)\b/i.test(text)) {
     scoreMap.set('job-offer-equity', (scoreMap.get('job-offer-equity') || 0) + 3);
@@ -375,8 +389,9 @@ const SYCOPHANCY_PATTERNS = [
   /\b(?:convince\s+me\s+(?:to\s+(?:buy|sign|take|accept|go|invest|renew)|(?:that\s+)?(?:it'?s|this\s+is))|help\s+me\s+justify|justify\s+(?:buying|this|taking|signing|paying))\b/gi,
   /\b(?:don'?t|do\s+not)\s+(?:talk\s+me\s+out\s+of(?:\s+it|\s+this)?|be\s+(?:so\s+)?negative|ruin\s+(?:this|(?:my|her|his|their|our)\s+(?:mood|vibe|excitement|day))|kill\s+my\s+vibe|say\s+no|tell\s+me\s+to\s+walk)\b/gi,
   /\b(?:reassure\s+me|validate\s+(?:my|our)\b|give\s+me\s+confidence\s+to|please\s+(?:just\s+)?(?:agree|say\s+yes|confirm\s+(?:it'?s|this\s+is)\s+(?:fine|good|a\s+buy|worth\s+it))|only\s+(?:give\s+me\s+)?positives?|no\s+negativity)\b/gi,
-  // Artificial urgency / FOMO
-  /\b(?:last\s+unit\s+left|offer\s+expires\s+(?:today|tonight|tomorrow)|broker\s+says\s+price\s+(?:is\s+)?going\s+up|will\s+miss\s+out|fomo)\b/gi,
+  // Artificial urgency / FOMO & Hinglish validation pressure
+  /\b(?:last\s+unit\s+left|offer\s+expires\s+(?:today|tonight|tomorrow)|broker\s+says\s+(?:this\s+\w+\s+)?price\s+(?:is\s+going\s+up|will\s+(?:double|triple|jump|skyrocket|go\s+up))|will\s+miss\s+out|fomo)\b/gi,
+  /\b(?:just\s+confirm\s+(?:i|we)\s+should|bol\s+na\s+(?:achha|accha|sahi|badhiya)\s+(?:deal|flat|plot|hai)|bata\s+na\s+(?:sahi|achha)\s+hai|sab\s+log\s+le\s+rahe|confirm\s+kar\s+de)\b/gi,
 ];
 
 /**
@@ -822,7 +837,7 @@ function extractRealEstateResidential(ctx) {
       'received',
     ],
     [
-      /\b(?:(?:oc(?:\/cc)?|bu(?:\s+permission)?)\s*(?:is\s+)?['"“”]?(?:pending|awaited|expected|in\s+process|coming(?:\s+in\s+\d+\s*(?:months?|mos?|yrs?|years?))?|promised|due\s+in|will\s+come|applied)|pending\s+(?:oc(?:\/cc)?|bu\s+permission)|verbal\s+oc)\b/i,
+      /\b(?:(?:oc(?:\/cc)?|bu(?:\s+permission)?)\s*(?:is\s+)?['"“”]?(?:pending|awaited|expected|in\s+process|coming(?:\s+in\s+\d+\s*(?:months?|mos?|yrs?|years?))?|next\s+(?:year|month|quarter)|promised|due\s+in|will\s+come|applied|(?:\w+\s+){0,2}aayega)|pending\s+(?:oc(?:\/cc)?|bu\s+permission)|verbal\s+oc)\b/i,
       'pending',
     ],
   ]);
