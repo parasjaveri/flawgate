@@ -6,8 +6,8 @@
  */
 
 export const DEFAULT_RATES = {
-  version: '2.3.0',
-  updatedAt: '2026-12-10',
+  version: '3.3.4',
+  updatedAt: '2026-12-11',
   source: 'FlawGate verified baseline manifest (official provider & central-bank benchmarks)',
   macro: {
     india_fd_hurdle_pct: 7.0,
@@ -39,6 +39,7 @@ export const DEFAULT_RATES = {
     'gpt-5': { input: 2.50, output: 10.00, provider: 'openai' },
     'claude-sonnet-4': { input: 3.00, output: 15.00, provider: 'anthropic' },
     'claude-opus-4': { input: 15.00, output: 75.00, provider: 'anthropic' },
+    'amazon-ergo': { input: 1.00, cachedInput: 0.03, output: 3.00, provider: 'aws-bedrock' },
     'deepseek-chat': { input: 0.27, output: 1.10, provider: 'deepseek' },
     'deepseek-reasoner': { input: 0.55, output: 2.19, provider: 'deepseek' },
     'qwen-2.5-72b-instruct': { input: 0.35, output: 0.40, provider: 'alibaba' },

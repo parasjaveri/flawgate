@@ -5,9 +5,9 @@
 </p>
 
 > **ESLint before `git push`. FlawGate before AI speaks.**
-> **Checked before token one.** Keep whichever AI you already love (Claude, ChatGPT, Gemini, Cursor, Ollama). Stop sending raw prompts to it. FlawGate runs locally in `<2ms` so AI asks what is missing, checks exact math, disagrees when you are wrong, and cuts 14-page bloat down to 3 crisp pages. **MIT open source · Zero dependencies · 135/135 tests passing.**
+> **Checked before token one.** Keep whichever AI you already love (Claude, ChatGPT, Gemini, Cursor, Ollama). Stop sending raw prompts to it. FlawGate runs locally in `<2ms` so AI asks what is missing, verifies multi-currency math, pushes back when you are wrong, cuts 14-page bloat to 3 crisp pages, and stays invisible on creative or quick coding prompts. **MIT open source · Zero dependencies · 160/160 checks passing.**
 
-Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstart](https://parasjaveri.github.io/flawgate/)** · **[Live `<1ms` Browser Checker](https://parasjaveri.com/flawgate/)** · **[Technical Report](https://parasjaveri.com/journal/deterministic-pre-llm-execution-flawgate-v2/)** · **[npm](https://www.npmjs.com/package/flawgate)**
+Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstart](https://parasjaveri.github.io/flawgate/)** · **[Blind 5v5 Stress Test](https://parasjaveri.github.io/flawgate/stress-test.html)** · **[Live `<1ms` Browser Checker](https://parasjaveri.com/flawgate/)** · **[npm](https://www.npmjs.com/package/flawgate)**
 
 ---
 
@@ -21,9 +21,11 @@ You would never push code without a linter. Yet every day we send high-stakes sp
 
 **Checked before token one.** FlawGate is the `<2ms` pre-flight check in front of whichever AI you already use. Every other prompt tool tries to make AI say *more*. FlawGate makes AI **ask first, write less, and tell you the truth when you are wrong**:
 
-- **Ask First, Not Guess (`universal_gate` / `clarify_brief`):** Pulls what is already known from your local profile, prompt, and chat memory first. Only when `>=2` decision-flipping variables are missing, it pauses for 1 fast multiple-choice turn so you get the right answer on turn one.
-- **Truth Over Flattery (Universal Kernel + 24 Precision Math Packs):** Works on **any topic on earth** with zero dead ends. Blocks yes-man validation pressure universally, and silently snaps in exact zero-dependency calculators whenever hard numbers appear.
-- **Dense Signal, Zero Bloat (`gate` / `trim` / `--no-cap`):** Locks reader, decision goal, and hard page budgets (`14p -> 3.5p`), or runs **Density-Only (`--no-cap`)** mode when deep length is genuinely required.
+- **Invisible on Creative, Image & Quick Coding Prompts (`creative_passthrough`):** Never stalls image briefs, comedy, poetry, or trivial syntax fixes behind corporate quizzes or memo formatting.
+- **Ask First, Not Guess (`preflight` / `ASK_FIRST`):** Pulls what is already known from your local profile, prompt, and chat memory first. Only when `>=2` decision-flipping variables are missing, it pauses for 1 fast multiple-choice turn so you get the right answer on turn one.
+- **Truth Over Flattery (Universal Kernel + 24 Precision Math Packs + Multi-Currency FX):** Works on **any topic on earth** with zero dead ends. Normalizes mixed currencies (`₹ + $ + €`), blocks subtle yes-man validation pressure universally, and silently snaps in exact zero-dependency calculators whenever hard numbers appear.
+- **Dense Signal, Zero Bloat (`gate` / `grade_draft` / `--no-cap`):** Locks reader, decision goal, and hard page budgets (`14p -> 3.5p`), or runs **Density-Only (`--no-cap`)** mode when deep length is genuinely required.
+- **Gated Self-Improvement Loop (`evals/rsi-loop.mjs` + `~/.flawgate/shadow-log.jsonl`):** Logs local structural anomalies (zero raw prompts, zero cloud), synthesizes permanent adversarial regressions, and blocks any update with `regressions > 0`. Read the **[Blind 5v5 Stress Test Post-Mortem](https://parasjaveri.github.io/flawgate/stress-test.html)** & **[RSI Architecture](./docs/RSI-ARCHITECTURE.md)**.
 
 <p align="center">
   <img src="./docs/pipeline.svg" alt="FlawGate v3.0 Architecture: Memory-Diff Clarity Gate + Exact Math & Hard Gates + Density Output Gate (<2ms) before any free, local, or frontier AI" width="100%" />
@@ -39,7 +41,7 @@ You would never push code without a linter. Yet every day we send high-stakes sp
   Dumps a 900-word generic list comparing Postgres, MongoDB, and DynamoDB without knowing
   your throughput, compliance requirements, ops headcount, or budget cap.
 
-[With FlawGate v3.2 · 0.4ms Memory-Diff Gate]
+[With FlawGate v3.3.4 · 0.4ms Memory-Diff Gate]
   Pulls known stack/context from local profile & chat memory first.
   Asks ONLY 3 crisp tap choices before answering:
     1. Exact outcome?      [Go vs Walk-Away / Compare top 3 / Step-by-step migration plan]
@@ -122,7 +124,7 @@ Tested across 31 real money & engineering cases (`evals/cases.json` + `evals/adv
 
 ---
 
-## Core Engine Capabilities (`v3.2.1`)
+## Core Engine Capabilities (`v3.3.4`)
 
 ### High-Stakes Engineering & Business Packs (`<2ms` Exact Code Math)
 Where an AI hallucination or polite nod actually costs real capital, compliance sign-off, or uptime:
@@ -176,11 +178,11 @@ npx -y flawgate@latest learn add --doc urs "Always cite USP <1207> and 21 CFR Pa
 npx -y flawgate@latest profile set --home-city "Ahmedabad" --skin-undertone "warm wheatish"
 ```
 
-### Remote MCP (9 Tools on Cloudflare Edge, `<15ms` startup, zero logging)
+### Remote MCP (2 Atomic Tools on Cloudflare Edge, `<15ms` startup, zero logging)
 - **Streamable HTTP MCP:** `https://flawgate-mcp.parasjaveri.workers.dev/mcp`
-  - Tools: `universal_gate`, `clarify_brief`, `gate_output_brief`, `grade_output_draft`, `distill_raw_text`, `audit_raw_text`, `run_audit_rubric`, `calculate_deal_math`, `list_arenas`
-- **REST & OpenAPI 3.1.0:** `/api/run`, `/api/clarify`, `/api/gate`, `/api/grade`, `/api/distill`, `/api/audit`, `/api/rates`, `/api/bot-reply`, `/openapi.json`, `/health`
-- **Local stdio MCP config:**
+  - **2 Atomic Tools (1-Call Rule):** `preflight` (does distillation, creative pass-through, clarity gate, 24-pack multi-currency math, anti-sycophancy, and output budgeting in one call) + `grade_draft` (post-draft bloat grader & trimmer). All 9 legacy v2 tool names (`universal_gate`, `clarify_brief`, `gate_output_brief`, `grade_output_draft`, `distill_raw_text`, `audit_raw_text`, `run_audit_rubric`, `calculate_deal_math`, `list_arenas`) remain 100% supported as backward-compatible aliases.
+- **REST & OpenAPI 3.1.0:** `/api/preflight`, `/api/run`, `/api/clarify`, `/api/gate`, `/api/grade`, `/api/distill`, `/api/audit`, `/api/rates`, `/api/bot-reply`, `/openapi.json`, `/health`
+- **Local stdio MCP config** *(auto-logs structural anomalies locally to `~/.flawgate/shadow-log.jsonl`; disable with `FLAWGATE_NO_SHADOW=1`)*:
 ```json
 {
   "mcpServers": {
@@ -192,12 +194,14 @@ npx -y flawgate@latest profile set --home-city "Ahmedabad" --skin-undertone "war
 }
 ```
 
-### Verification Suite
+### Verification & Self-Improvement Suite (`160/160` Checks)
 ```bash
-npm run check           # Syntax check across all 28 ESM modules
-npm test                # 69 unit, adversarial, proxy & Worker tests
-npm run test:fuzz       # 54 parser & lossless distiller fuzz tests
-npm run eval:gate:offline
+npm run check               # Syntax check across all 34 ESM modules
+npm test                    # 72 unit, adversarial, proxy & Worker tests
+npm run test:fuzz           # 54 parser & lossless distiller fuzz tests
+npm run eval:gate:offline   # 10 output-gate deliverable benchmarks
+npm run test:elon           # 24 blind-stress-test adversarial regressions + 5-gate RSI loop
+node evals/rsi-loop.mjs --ingest-shadow --dry-run
 ```
 
 ---
@@ -206,13 +210,13 @@ npm run eval:gate:offline
 
 | Path | Purpose |
 | :--- | :--- |
-| [`core/`](./core/) | Zero-`node:fs` ESM engine: Universal Kernel, Memory-Diff Clarity Gate, Output Gate, Distiller, Scoped Learn, Rates, zero-`eval()` DSL, 16 Precision Plugins |
-| [`cli/`](./cli/) | `npx flawgate` (`run`, `clarify`, `init`, `gate`, `grade`, `trim`, `distill`, `learn`, `proxy`, `raw`, `profile`, `mcp`) |
-| [`mcp/`](./mcp/) | JSON-RPC 2.0 9-tool MCP Server (stdio + HTTP + Cloudflare Worker) |
+| [`core/`](./core/) | Zero-`node:fs` ESM engine: Universal Kernel, Stage-0 Creative Pass-Through, Memory-Diff Clarity Gate, Multi-Currency FX & Rates, Output Gate, Distiller, Scoped Learn, Tiered Gated RSI Engine (`rsi.mjs`), zero-`eval()` DSL, 24 Precision Packs |
+| [`cli/`](./cli/) | `npx flawgate` (`run`, `clarify`, `init`, `gate`, `grade`, `trim`, `distill`, `learn`, `ledger`, `proxy`, `raw`, `profile`, `mcp`) + local `shadow-log.mjs` telemetry |
+| [`mcp/`](./mcp/) | JSON-RPC 2.0 Atomic 2-Tool MCP Server (`preflight` + `grade_draft` + 9 legacy aliases; stdio + HTTP + Cloudflare Worker) |
 | [`extension/`](./extension/) | Privacy-first MV3 Chrome Side Panel Extension + On-Device Gemini Nano |
-| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` Agent Skill for Antigravity, Claude Code, Cursor & Codex |
-| [`evals/`](./evals/) | 133 offline/fuzz checks + live multi-model & 10-doc Output-Gate benchmark harnesses |
-| [`docs/`](./docs/) | GitHub Pages site (`parasjaveri.github.io/flawgate/`) and vector visuals |
+| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` v3.3.4 Agent Skill for Antigravity, Claude Code, Cursor & Codex |
+| [`evals/`](./evals/) | 160 offline/fuzz/adversarial checks (`adversarial-elon.json`, `rsi-loop.mjs`) + live multi-model & 10-doc Output-Gate benchmark harnesses |
+| [`docs/`](./docs/) | GitHub Pages site (`parasjaveri.github.io/flawgate/`), blind 5v5 [Stress Test Post-Mortem](./docs/stress-test.html), [RSI Architecture](./docs/RSI-ARCHITECTURE.md), and vector visuals |
 
 ---
 

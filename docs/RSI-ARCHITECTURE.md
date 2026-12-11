@@ -34,9 +34,10 @@ flowchart TD
 
 ## 2. Stage-by-Stage Engineering Contract
 
-### Stage 1 — Shadow Telemetry & Finite Failure Taxonomy (`core/rsi.mjs`)
-- Pure zero-dependency ESM (zero `node:fs` imports, runs identically in Node, Cloudflare Workers, and browsers).
-- Ingests either blind-judge audit reports (`judge_report.json`) or raw production shadow traces via `ingestAuditTrace()`.
+### Stage 1 — Live Local Shadow Telemetry & Finite Failure Taxonomy (`cli/shadow-log.mjs` + `core/rsi.mjs`)
+- **Zero-cloud on-device capture (`cli/shadow-log.mjs`):** Wired directly into `mcp/stdio.mjs`, every local `preflight` or `grade_draft` call appends structural metadata and anomaly hints (`false_ask_first_short_prompt`, `high_draft_bloat`, `mixed_currency_detected`, `possible_crisis_hijack`, `routing_partial_inputs`) to `~/.flawgate/shadow-log.jsonl`.
+  - **Privacy by default:** Raw user prompts are never written unless `FLAWGATE_SHADOW_RAW=1` is explicitly set; opt out completely with `FLAWGATE_NO_SHADOW=1`.
+- **Pure zero-dependency classifier (`core/rsi.mjs`):** Zero `node:fs` imports (runs identically in Node, Cloudflare Workers, and browsers). Ingests either blind-judge audit reports (`judge_report.json`) or local shadow logs (`--ingest-shadow`) via `ingestAuditTrace()`.
 - Maps every escaped bug deterministically into 7 finite signatures:
   1. `routing_miss` — Prompt missed its true precision domain pack or hit an unrelated pack.
   2. `false_ask_first` — Creative, comedy, poetry, image-brief, or trivial coding prompt stalled behind a corporate quiz.
@@ -60,6 +61,9 @@ Every cycle executes all 5 deterministic offline verification suites before comp
 ```bash
 # Run full 5-gate RSI verification dry-run
 npm run test:elon
+
+# Ingest live local shadow telemetry (~/.flawgate/shadow-log.jsonl) & run all 5 gates
+node evals/rsi-loop.mjs --ingest-shadow --dry-run
 
 # Ingest a blind-judge report, synthesize mutants, extract <=140-tok lesson candidates, and run all gates
 node evals/rsi-loop.mjs --ingest path/to/judge_report.json --dry-run
