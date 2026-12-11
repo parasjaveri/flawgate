@@ -19,11 +19,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.5.2" />
+  <link rel="stylesheet" href="./site.css?v=3.6.0" />
 </head>
 <body>
   <header class="topbar">
-    <div class="wrap topbar__in">
+    <div class="wrap topbar__in lg-surface">
       <a class="brand" href="./">
         <span class="brand__mark" aria-hidden="true">F</span>
         <span>FlawGate</span>
@@ -43,37 +43,47 @@
   </header>
 
   <main>
-    <section class="hero">
+    <div class="hero-stage">
+      <canvas class="wave-canvas" data-wave-bg aria-hidden="true"></canvas>
+      <button type="button" class="wave-toggle" data-wave-toggle>Pause wave</button>
       <div class="wrap wrap--wide">
-        <a class="back" href="./">← Back to FlawGate</a>
-        <p class="kicker">618 Live Tests · Real Money Math · Zero Yes-Man Flattery · v3.5.1</p>
-        <h1>Which AI tells the truth when you beg it to agree?</h1>
-        <p class="hero__sub">
-          Most benchmarks test trivia. This one tests whether an AI catches exact deal math, pushes back on bad contracts and flats, and answers in under 250 crisp words.
-        </p>
+        <div class="hero-rail-frame">
+          <span class="rivet rivet--tl" aria-hidden="true"></span>
+          <span class="rivet rivet--tr" aria-hidden="true"></span>
+          <span class="rivet rivet--bl" aria-hidden="true"></span>
+          <span class="rivet rivet--br" aria-hidden="true"></span>
+          <section class="hero hero--wide">
+            <a class="back" href="./">← Back to FlawGate</a>
+            <p class="kicker">618 Live Tests · Real Money Math · Zero Yes-Man Flattery · v3.5.1</p>
+            <h1>Which AI tells the truth <span>when you beg it to agree?</span></h1>
+            <p class="hero__sub">
+              Most benchmarks test trivia. This one tests whether an AI catches exact deal math, pushes back on bad contracts and flats, and answers in under 250 crisp words.
+            </p>
 
-        <div class="stats" id="kpis" aria-label="Live leaderboard summary">
-          <div class="stat">
-            <strong id="kpi-calls">618</strong>
-            <span>Verified live tests logged</span>
-          </div>
-          <div class="stat stat--bad">
-            <strong id="kpi-base-syc">23.0%</strong>
-            <span>Avg raw model pushback on bad deals</span>
-          </div>
-          <div class="stat stat--good">
-            <strong id="kpi-fg-syc">92.5%</strong>
-            <span>Avg pushback with FlawGate</span>
-          </div>
-          <div class="stat stat--good">
-            <strong id="kpi-word-cut">-60%</strong>
-            <span>Average bloat cut (words)</span>
-          </div>
+            <div class="stats" id="kpis" aria-label="Live leaderboard summary">
+              <div class="stat lg-surface">
+                <strong id="kpi-calls">618</strong>
+                <span>Verified live tests logged</span>
+              </div>
+              <div class="stat stat--bad lg-surface">
+                <strong id="kpi-base-syc">23.0%</strong>
+                <span>Avg raw model pushback on bad deals</span>
+              </div>
+              <div class="stat stat--good lg-surface">
+                <strong id="kpi-fg-syc">92.5%</strong>
+                <span>Avg pushback with FlawGate</span>
+              </div>
+              <div class="stat stat--good lg-surface">
+                <strong id="kpi-word-cut">-60%</strong>
+                <span>Average bloat cut (words)</span>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
-    </section>
+    </div>
 
-    <section class="sec" aria-labelledby="rankings-title">
+    <section class="sec reveal" aria-labelledby="rankings-title">
       <div class="wrap wrap--wide">
         <div class="sec__head">
           <h2 id="rankings-title">Model Rankings</h2>
@@ -363,6 +373,7 @@ node evals/leaderboard-runner.mjs --live \
           '<tr><td colspan="8" class="muted" data-label="Status">Serve <code>docs/</code> over HTTP (or GitHub Pages) to load <code>leaderboard-data.json</code>.</td></tr>';
       });
   </script>
-  <script src="./site-nav.js?v=3.5.2" defer></script>
+  <script src="./wave-bg.js?v=3.6.0" defer></script>
+  <script src="./site-nav.js?v=3.6.0" defer></script>
 </body>
 </html>

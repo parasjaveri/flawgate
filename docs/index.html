@@ -21,11 +21,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.5.2" />
+  <link rel="stylesheet" href="./site.css?v=3.6.0" />
 </head>
 <body>
   <header class="topbar">
-    <div class="wrap topbar__in">
+    <div class="wrap topbar__in lg-surface">
       <a class="brand" href="./" aria-current="page">
         <span class="brand__mark" aria-hidden="true">F</span>
         <span>FlawGate</span>
@@ -45,56 +45,66 @@
   </header>
 
   <main>
-    <section class="hero">
+    <div class="hero-stage">
+      <canvas class="wave-canvas" data-wave-bg aria-hidden="true"></canvas>
+      <button type="button" class="wave-toggle" data-wave-toggle>Pause wave</button>
       <div class="wrap">
-        <p class="kicker">Checked before token one · MIT · v3.5.1</p>
-        <h1>Stop AI from guessing, flattering, and rambling.</h1>
-        <p class="hero__sub">
-          Keep whichever AI you use. FlawGate runs a <strong>Round Table of 4 experts</strong> on open calls, verifies real math, cuts fluff, and installs <code>/flawgate</code> and <code>/flawgate-marketing</code> in your CLI.
-        </p>
+        <div class="hero-rail-frame">
+          <span class="rivet rivet--tl" aria-hidden="true"></span>
+          <span class="rivet rivet--tr" aria-hidden="true"></span>
+          <span class="rivet rivet--bl" aria-hidden="true"></span>
+          <span class="rivet rivet--br" aria-hidden="true"></span>
+          <section class="hero hero--center">
+            <p class="kicker">Checked before token one · MIT · v3.5.1</p>
+            <h1>Stop AI from guessing, <span>flattering, and rambling.</span></h1>
+            <p class="hero__sub">
+              Keep whichever AI you use. FlawGate runs a <strong>Round Table of 4 experts</strong> on open calls, verifies real math, cuts fluff, and installs <code>/flawgate</code> and <code>/flawgate-marketing</code> in your CLI.
+            </p>
 
-        <div class="star-grid" aria-label="Core capabilities">
-          <article class="star-card">
-            <span class="star-card__tag">Open Calls</span>
-            <h2>Round Table of 4 Experts</h2>
-            <p>3 domain specialists plus 1 outsider wildcard tailored to your real budget and stage on any open decision.</p>
-          </article>
-          <article class="star-card">
-            <span class="star-card__tag">Any Answer</span>
-            <h2>Sharper, Shorter Answers</h2>
-            <p>Cuts 64% bloat, checks real money math locally, and pushes back when you are wrong.</p>
-          </article>
-          <article class="star-card">
-            <span class="star-card__tag">One Command</span>
-            <h2>2 CLI Slash Commands</h2>
-            <p>One install adds <code>/flawgate</code> for decisions and <code>/flawgate-marketing</code> for plain-English copy, plus terminal CLI.</p>
-          </article>
-        </div>
+            <div class="cli-bar lg-surface" role="region" aria-label="Install FlawGate">
+              <span class="cli-bar__prompt" aria-hidden="true">$</span>
+              <code id="hero-cmd">npx -y flawgate@latest init</code>
+              <span class="copy-wrap">
+                <button type="button" class="copy-btn" command="--copy" commandfor="hero-cmd">Copy<span class="sr-only"> install command</span></button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
 
-        <div class="cli-bar" role="region" aria-label="Install FlawGate">
-          <span class="cli-bar__prompt" aria-hidden="true">$</span>
-          <code id="hero-cmd">npx -y flawgate@latest init</code>
-          <span class="copy-wrap">
-            <button type="button" class="copy-btn" command="--copy" commandfor="hero-cmd">Copy<span class="sr-only"> install command</span></button>
-            <span class="copy-tip" role="status"></span>
-          </span>
-        </div>
+            <div class="actions">
+              <a class="btn btn--primary" href="./install.html">Install in 10s →</a>
+              <a class="btn btn--ghost" href="./stress-test.html">See Live Receipts</a>
+            </div>
 
-        <div class="actions">
-          <a class="btn btn--primary" href="./install.html">Install in 10s →</a>
-          <a class="btn btn--ghost" href="./stress-test.html">See Live Receipts</a>
-        </div>
+            <div class="star-grid" aria-label="Core capabilities">
+              <article class="star-card lg-surface">
+                <span class="star-card__tag">Open Calls</span>
+                <h2>Round Table of 4 Experts</h2>
+                <p>3 domain specialists plus 1 outsider wildcard tailored to your real budget and stage on any open decision.</p>
+              </article>
+              <article class="star-card lg-surface">
+                <span class="star-card__tag">Any Answer</span>
+                <h2>Sharper, Shorter Answers</h2>
+                <p>Cuts 64% bloat, checks real money math locally, and pushes back when you are wrong.</p>
+              </article>
+              <article class="star-card lg-surface">
+                <span class="star-card__tag">One Command</span>
+                <h2>2 CLI Slash Commands</h2>
+                <p>One install adds <code>/flawgate</code> for decisions and <code>/flawgate-marketing</code> for plain-English copy, plus terminal CLI.</p>
+              </article>
+            </div>
 
-        <div class="stats" aria-label="Real measured outcomes">
-          <div class="stat"><strong>4,808 → 1,698</strong><span>Words on same chat</span></div>
-          <div class="stat"><strong>14p → 3.5p</strong><span>Spec bloat trimmed</span></div>
-          <div class="stat"><strong>$11,760/yr</strong><span>Idle seats caught live</span></div>
-          <div class="stat"><strong>100% Local</strong><span>Your numbers stay private</span></div>
+            <div class="stats" aria-label="Real measured outcomes">
+              <div class="stat lg-surface"><strong>4,808 → 1,698</strong><span>Words on same chat</span></div>
+              <div class="stat lg-surface"><strong>14p → 3.5p</strong><span>Spec bloat trimmed</span></div>
+              <div class="stat lg-surface"><strong>$11,760/yr</strong><span>Idle seats caught live</span></div>
+              <div class="stat lg-surface"><strong>100% Local</strong><span>Your numbers stay private</span></div>
+            </div>
+          </section>
         </div>
       </div>
-    </section>
+    </div>
 
-    <section class="sec" aria-labelledby="proof-title">
+    <section class="sec reveal" aria-labelledby="proof-title">
       <div class="wrap">
         <div class="sec__head">
           <h2 id="proof-title">Same model. Same prompt.</h2>
@@ -106,32 +116,32 @@
         </p>
 
         <div class="compare">
-          <article class="pane pane--bad">
+          <article class="pane pane--bad lg-surface">
             <span class="pane__tag">Raw AI · Polite Yes-Man</span>
             <p>"Seems fair for a growing team. Ask for a 10% loyalty discount and consider a 2-year lock-in."</p>
             <p class="pane__sub">Misses $11,760/yr in dead seats and fills two screens with fluff.</p>
           </article>
-          <article class="pane pane--good">
+          <article class="pane pane--good lg-surface">
             <span class="pane__tag">With FlawGate · Checked First</span>
             <p>"Walk away (2/10). 16 idle seats waste $11,760/yr at $735 each. Cut to 25 seats ($18,375/yr) before talking discount."</p>
             <p class="pane__sub">Real math checked on your machine before AI writes word one.</p>
           </article>
         </div>
 
-        <p class="prompt-box" style="margin-block-start: 12px; margin-block-end: 0;">
+        <p class="prompt-box" style="margin-block-start: 14px; margin-block-end: 0;">
           <strong>Honest flaw we fixed:</strong> Our own blind test caught FlawGate firing 5 tool calls per turn. We deleted 7 redundant tools and collapsed it into 1 clean call.
         </p>
       </div>
     </section>
 
-    <section class="sec" aria-labelledby="more-title">
+    <section class="sec sec--alt reveal" aria-labelledby="more-title">
       <div class="wrap">
         <div class="sec__head">
           <h2 id="more-title">Only open what you need.</h2>
         </div>
 
         <div class="hub-grid">
-          <a class="hub-card" href="./install.html">
+          <a class="hub-card lg-surface" href="./install.html">
             <div>
               <h3>Install &amp; CLI Commands</h3>
               <p>Add /flawgate, /flawgate-marketing, and terminal CLI to Claude, Cursor, Antigravity, ChatGPT, or Ollama.</p>
@@ -139,7 +149,7 @@
             <span class="hub-card__arrow" aria-hidden="true">→</span>
           </a>
 
-          <a class="hub-card" href="./packs.html">
+          <a class="hub-card lg-surface" href="./packs.html">
             <div>
               <h3>24 Real-Money Checks</h3>
               <p>SaaS renewals, job equity, contracts, home loans, real estate, plus Round Table of 4 Experts for open calls.</p>
@@ -147,7 +157,7 @@
             <span class="hub-card__arrow" aria-hidden="true">→</span>
           </a>
 
-          <a class="hub-card" href="./leaderboard.html">
+          <a class="hub-card lg-surface" href="./leaderboard.html">
             <div>
               <h3>Live Model Leaderboard</h3>
               <p>618 real audits showing which AI tells the truth when you beg it to approve a bad deal.</p>
@@ -155,7 +165,7 @@
             <span class="hub-card__arrow" aria-hidden="true">→</span>
           </a>
 
-          <a class="hub-card" href="./stress-test.html">
+          <a class="hub-card lg-surface" href="./stress-test.html">
             <div>
               <h3>Unedited Before &amp; Afters</h3>
               <p>Full receipts across blind tests, 7 fixed bugs, and 14-page specs trimmed to 3.5 pages.</p>
@@ -182,6 +192,7 @@
     </div>
   </footer>
 
-  <script src="./site-nav.js?v=3.5.2" defer></script>
+  <script src="./wave-bg.js?v=3.6.0" defer></script>
+  <script src="./site-nav.js?v=3.6.0" defer></script>
 </body>
 </html>

@@ -21,11 +21,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.5.2" />
+  <link rel="stylesheet" href="./site.css?v=3.6.0" />
 </head>
 <body>
   <header class="topbar">
-    <div class="wrap topbar__in">
+    <div class="wrap topbar__in lg-surface">
       <a class="brand" href="./">
         <span class="brand__mark" aria-hidden="true">F</span>
         <span>FlawGate</span>
@@ -45,21 +45,31 @@
   </header>
 
   <main>
-    <section class="hero">
+    <div class="hero-stage">
+      <canvas class="wave-canvas" data-wave-bg aria-hidden="true"></canvas>
+      <button type="button" class="wave-toggle" data-wave-toggle>Pause wave</button>
       <div class="wrap">
-        <a class="back" href="./">← Back to FlawGate</a>
-        <h1>Works on any topic. Checks the math when stakes are real.</h1>
-        <p class="hero__sub">
-          FlawGate runs exact local calculators across 24 real-money domains whenever quotes, contracts, or engineering numbers show up.
-        </p>
+        <div class="hero-rail-frame">
+          <span class="rivet rivet--tl" aria-hidden="true"></span>
+          <span class="rivet rivet--tr" aria-hidden="true"></span>
+          <span class="rivet rivet--bl" aria-hidden="true"></span>
+          <span class="rivet rivet--br" aria-hidden="true"></span>
+          <section class="hero hero--wide">
+            <a class="back" href="./">← Back to FlawGate</a>
+            <h1>Works on any topic. <span>Checks the math when stakes are real.</span></h1>
+            <p class="hero__sub">
+              FlawGate runs exact local calculators across 24 real-money domains whenever quotes, contracts, or engineering numbers show up.
+            </p>
 
-        <div class="prompt-box" style="margin-block-end: 0;">
-          <strong>Outside these 24 math packs? Zero dead ends.</strong> When you ask an open call like hiring, pricing, system architecture, or buying gear, FlawGate automatically convenes a <strong>Round Table of 4 Experts</strong> calibrated to your real budget and stage: 3 tailored domain specialists plus 1 outsider wildcard.
+            <div class="prompt-box lg-surface" style="margin-block-end: 0;">
+              <strong>Outside these 24 math packs? Zero dead ends.</strong> When you ask an open call like hiring, pricing, system architecture, or buying gear, FlawGate automatically convenes a <strong>Round Table of 4 Experts</strong> calibrated to your real budget and stage: 3 tailored domain specialists plus 1 outsider wildcard.
+            </div>
+          </section>
         </div>
       </div>
-    </section>
+    </div>
 
-    <section class="sec" aria-labelledby="hs-title">
+    <section class="sec reveal" aria-labelledby="hs-title">
       <div class="wrap">
         <div class="sec__head"><h2 id="hs-title">High-Stakes Engineering &amp; Legal (4)</h2></div>
         <div class="pack-grid">
@@ -128,6 +138,7 @@
     </div>
   </footer>
 
-  <script src="./site-nav.js?v=3.5.2" defer></script>
+  <script src="./wave-bg.js?v=3.6.0" defer></script>
+  <script src="./site-nav.js?v=3.6.0" defer></script>
 </body>
 </html>

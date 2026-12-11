@@ -98,7 +98,7 @@ Same model. Same prompt. 64.7% fewer words, zero flattery 👇
 Every category tool needs one 2-word verb people repeat without feeling like an ad. Lock this pair for 90 days across all tweets, replies, release notes, and demos:
 
 - **In replies & hooks:** **`Never prompt raw. Gate it first.`** (Reply when someone posts AI fluff or bad math: *"Did you gate it first?"*)
-- **As your signature sign-off:** **`Keep gating.`** (Bottom of X threads, GitHub releases, Discord/PR notes, and launch demos.)
+- **As your human sign-off:** **`Built with love :)`** + **`Keep gating.`** (Warmth beats cold polish in friend DMs, release notes, footers, and community replies.)
 - **Product quality stamp (hero/OG badge only):** **`Checked before token one.`**
 
 ---

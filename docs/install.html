@@ -21,11 +21,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.5.2" />
+  <link rel="stylesheet" href="./site.css?v=3.6.0" />
 </head>
 <body>
   <header class="topbar">
-    <div class="wrap topbar__in">
+    <div class="wrap topbar__in lg-surface">
       <a class="brand" href="./">
         <span class="brand__mark" aria-hidden="true">F</span>
         <span>FlawGate</span>
@@ -45,13 +45,27 @@
   </header>
 
   <main>
-    <section class="hero">
+    <div class="hero-stage">
+      <canvas class="wave-canvas" data-wave-bg aria-hidden="true"></canvas>
+      <button type="button" class="wave-toggle" data-wave-toggle>Pause wave</button>
       <div class="wrap">
-        <a class="back" href="./">← Back to FlawGate</a>
-        <h1>Keep your AI. Add FlawGate in 10s.</h1>
-        <p class="hero__sub">Pick the tool you already open every day. Zero accounts, zero lock-in, and both slash commands included.</p>
+        <div class="hero-rail-frame">
+          <span class="rivet rivet--tl" aria-hidden="true"></span>
+          <span class="rivet rivet--tr" aria-hidden="true"></span>
+          <span class="rivet rivet--bl" aria-hidden="true"></span>
+          <span class="rivet rivet--br" aria-hidden="true"></span>
+          <section class="hero hero--wide">
+            <a class="back" href="./">← Back to FlawGate</a>
+            <h1>Keep your AI. <span>Add FlawGate in 10s.</span></h1>
+            <p class="hero__sub">Pick the tool you already open every day. Zero accounts, zero lock-in, and both slash commands included.</p>
+          </section>
+        </div>
+      </div>
+    </div>
 
-        <article class="code-card">
+    <section class="sec reveal">
+      <div class="wrap">
+        <article class="code-card lg-surface">
           <div class="code-card__head">
             <h2>1. Claude Code, Cursor, Antigravity &amp; Codex (Fastest)</h2>
             <span class="copy-wrap">
@@ -141,6 +155,7 @@ npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1</code></pre>
     </div>
   </footer>
 
-  <script src="./site-nav.js?v=3.5.2" defer></script>
+  <script src="./wave-bg.js?v=3.6.0" defer></script>
+  <script src="./site-nav.js?v=3.6.0" defer></script>
 </body>
 </html>

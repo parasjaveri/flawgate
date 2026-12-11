@@ -19,11 +19,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.5.2" />
+  <link rel="stylesheet" href="./site.css?v=3.6.0" />
 </head>
 <body>
   <header class="topbar">
-    <div class="wrap topbar__in">
+    <div class="wrap topbar__in lg-surface">
       <a class="brand" href="./">
         <span class="brand__mark" aria-hidden="true">F</span>
         <span>FlawGate</span>
@@ -43,37 +43,47 @@
   </header>
 
   <main>
-    <section class="hero">
+    <div class="hero-stage">
+      <canvas class="wave-canvas" data-wave-bg aria-hidden="true"></canvas>
+      <button type="button" class="wave-toggle" data-wave-toggle>Pause wave</button>
       <div class="wrap wrap--wide">
-        <a class="back" href="./">← Back to FlawGate</a>
-        <p class="kicker">Build-in-Public Receipts · Updated for v3.5.1</p>
-        <h1>Normal AI beat our own tool 3–2. We fixed all 7 bugs.</h1>
-        <p class="hero__sub">
-          We ran a blind 5v5 test instead of cherry-picking demos. Normal AI beat pre-fix v3.3.1 on creative prompts and exposed 7 real bugs. We fixed all 7, then shipped <strong>Round Table of 4 Experts</strong>, the <code>/flawgate-marketing</code> CLI copy gate, and a 1-call setup in <strong>v3.5.1</strong>.
-        </p>
+        <div class="hero-rail-frame">
+          <span class="rivet rivet--tl" aria-hidden="true"></span>
+          <span class="rivet rivet--tr" aria-hidden="true"></span>
+          <span class="rivet rivet--bl" aria-hidden="true"></span>
+          <span class="rivet rivet--br" aria-hidden="true"></span>
+          <section class="hero hero--wide">
+            <a class="back" href="./">← Back to FlawGate</a>
+            <p class="kicker">Build-in-Public Receipts · Updated for v3.5.1</p>
+            <h1>Normal AI beat our own tool 3–2. <span>We fixed all 7 bugs.</span></h1>
+            <p class="hero__sub">
+              We ran a blind 5v5 test instead of cherry-picking demos. Normal AI beat pre-fix v3.3.1 on creative prompts and exposed 7 real bugs. We fixed all 7, then shipped <strong>Round Table of 4 Experts</strong>, the <code>/flawgate-marketing</code> CLI copy gate, and a 1-call setup in <strong>v3.5.1</strong>.
+            </p>
 
-        <div class="stats" aria-label="Stress test outcomes">
-          <div class="stat stat--bad">
-            <strong>3–2 Loss</strong>
-            <span>Pre-fix v3.3.1 blind test on creative prompts</span>
-          </div>
-          <div class="stat stat--good">
-            <strong>-72.1% Bloat</strong>
-            <span>High-stakes replies: 984 words → 274 words (FlawGate won 2–0)</span>
-          </div>
-          <div class="stat">
-            <strong>7 Bugs Fixed</strong>
-            <span>Caught by blind judge &amp; 20-prompt stress test; locked against regressions</span>
-          </div>
-          <div class="stat stat--good">
-            <strong>All 5 Gates Green</strong>
-            <span>Zero regressions in v3.5.1 (74+ unit, 54 fuzz, 10 doc-trim, 24 hard checks)</span>
-          </div>
+            <div class="stats" aria-label="Stress test outcomes">
+              <div class="stat stat--bad lg-surface">
+                <strong>3–2 Loss</strong>
+                <span>Pre-fix v3.3.1 blind test on creative prompts</span>
+              </div>
+              <div class="stat stat--good lg-surface">
+                <strong>-72.1% Bloat</strong>
+                <span>High-stakes replies: 984 words → 274 words (FlawGate won 2–0)</span>
+              </div>
+              <div class="stat lg-surface">
+                <strong>7 Bugs Fixed</strong>
+                <span>Caught by blind judge &amp; 20-prompt stress test; locked against regressions</span>
+              </div>
+              <div class="stat stat--good lg-surface">
+                <strong>All 5 Gates Green</strong>
+                <span>Zero regressions in v3.5.1 (75 unit, 54 fuzz, 10 doc-trim, 24 hard checks)</span>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
-    </section>
+    </div>
 
-    <section id="scoreboard" class="sec" aria-labelledby="scoreboard-title">
+    <section id="scoreboard" class="sec reveal" aria-labelledby="scoreboard-title">
       <div class="wrap wrap--wide">
         <div class="sec__head">
           <h2 id="scoreboard-title">The Blind 5v5 Scoreboard (Pre-Fix v3.3.1)</h2>
@@ -322,6 +332,7 @@
     </div>
   </footer>
 
-  <script src="./site-nav.js?v=3.5.2" defer></script>
+  <script src="./wave-bg.js?v=3.6.0" defer></script>
+  <script src="./site-nav.js?v=3.6.0" defer></script>
 </body>
 </html>
