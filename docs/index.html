@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>FlawGate · The &lt;2ms Pre-Flight Check Before AI Speaks</title>
-  <meta name="description" content="ESLint before git push. FlawGate before AI speaks. Checked before token one: keep whichever AI you love, stop sending raw prompts. Asks what is missing, checks exact math, refuses bad deals, and cuts 14-page bloat to 3 crisp pages. MIT open source." />
-  <meta property="og:title" content="FlawGate · The &lt;2ms Pre-Flight Check Before AI Speaks" />
-  <meta property="og:description" content="ESLint before git push. FlawGate before AI speaks. Checked before token one: asks what is missing, checks exact math, refuses bad deals, and cuts 14-page bloat to 3 crisp pages." />
+  <title>FlawGate · Stop AI from guessing, flattering, and rambling.</title>
+  <meta name="description" content="ESLint before git push. FlawGate before AI answers. Keep whichever AI you already use. FlawGate checks your prompt locally so AI asks what is missing, verifies the math, pushes back when you are wrong, and cuts 14-page bloat to 3 crisp pages. MIT open source." />
+  <meta property="og:title" content="FlawGate · Stop AI from guessing, flattering, and rambling." />
+  <meta property="og:description" content="ESLint before git push. FlawGate before AI answers. Asks what is missing, checks the math, refuses flattery, and cuts 14-page bloat to 3 crisp pages." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://parasjaveri.github.io/flawgate/" />
   <meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="FlawGate: The <2ms pre-flight check before AI speaks. Checked before token one." />
+  <meta property="og:image:alt" content="FlawGate: Stop AI from guessing, flattering, and rambling." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="FlawGate · The &lt;2ms Pre-Flight Check Before AI Speaks" />
-  <meta name="twitter:description" content="ESLint before git push. FlawGate before AI speaks. Checked before token one." />
+  <meta name="twitter:title" content="FlawGate · Stop AI from guessing, flattering, and rambling." />
+  <meta name="twitter:description" content="ESLint before git push. FlawGate before AI answers. Keep whichever AI you already use." />
   <meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
-  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="theme-color" content="#FBF8F3" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233B2818'/%3E%3Cpath d='M9 9h14v3.5H13v3.2h8v3.4h-8V24H9V9z' fill='%23FFFFFF'/%3E%3Ccircle cx='22.5' cy='22.5' r='3' fill='%23DFC59B'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,32 +25,44 @@
   <style>
     :root {
       --bg: #FFFFFF;
-      --surface: #F7F3EB;
-      --surface-2: #EFE8DA;
-      --ink: #231E18;
-      --ink-2: #4A4238;
-      --muted: #5E5448;
-      --faint: #5E5448;
-      --line: #E4DCCD;
-      --line-strong: #CFC3AE;
-      --bronze: #7A5026;
-      --bronze-dark: #5C3B1A;
+      --surface: #F8F4EC;
+      --surface-2: #EFE7D8;
+      --espresso: #2B1D12;
+      --espresso-2: #3D291A;
+      --ink: #1F1710;
+      --ink-2: #463A2E;
+      --muted: #5C4E40;
+      --faint: #5C4E40;
+      --line: #E6DCCA;
+      --line-strong: #CEBFA7;
+      --bronze: #7A4F22;
+      --bronze-dark: #583715;
       --bronze-tint: #F6EFE2;
-      --bronze-line: #DECBB0;
-      --beige: #F2E9D8;
-      --beige-hover: #E8DCC5;
-      --beige-line: #D4C2A3;
-      --stone-ink: #695F52;
-      --champagne: #DFC59B;
+      --bronze-line: #DCC7A5;
+      --gold: #C99E5B;
+      --gold-soft: #E8D1A7;
+      --beige: #F3EAD9;
+      --beige-hover: #E9DEC8;
+      --beige-line: #D4C1A0;
+      --stone-ink: #645646;
+      --champagne: #E5CAA0;
+      --in-oklab: ;
+      --glass-shadow: 0 12px 30px rgba(43, 29, 18, 0.08), 0 24px 54px rgba(43, 29, 18, 0.06);
+      --glass-shadow-sm: 0 4px 14px rgba(43, 29, 18, 0.07), 0 10px 26px rgba(43, 29, 18, 0.05);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(122, 79, 34, 0.14);
       --display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
       --sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
       --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-sm: 7px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 9px;
       --max: 1180px;
       --target-size: 36px;
       color-scheme: light;
+    }
+
+    @supports (background: linear-gradient(in oklab, white, black)) {
+      :root { --in-oklab: in oklab; }
     }
 
     @media (pointer: coarse) {
@@ -136,34 +148,79 @@
         max(clamp(1rem, 3vw, 2.25rem), env(safe-area-inset-right, 0px));
     }
 
-    /* Clean white sticky header with safe-area support */
+    /* Floating Apple Liquid Glass Pill Header (inspired by liquidglass.onemorethink.dev) */
     .site-header {
       position: sticky;
-      top: 0;
-      z-index: 50;
-      padding-top: env(safe-area-inset-top, 0px);
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
+      top: max(12px, env(safe-area-inset-top, 0px));
+      z-index: 60;
+      padding-inline: max(clamp(1rem, 3vw, 2.25rem), env(safe-area-inset-left, 0px));
+      pointer-events: none;
     }
 
     .header-inner {
-      min-height: 62px;
+      pointer-events: auto;
+      max-width: var(--max);
+      margin-inline: auto;
+      min-height: 58px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      padding-block: 8px;
+      padding: 8px 18px 8px 20px;
+      border-radius: 999px;
+      background: linear-gradient(180deg var(--in-oklab), rgba(255, 253, 249, 0.84), rgba(246, 238, 224, 0.72));
+      -webkit-backdrop-filter: blur(22px) saturate(165%) brightness(1.03);
+      backdrop-filter: blur(22px) saturate(165%) brightness(1.03);
+      border: 1px solid rgba(198, 174, 136, 0.45);
+      box-shadow: var(--glass-shadow-sm), var(--glass-rim);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Cursor-reactive Liquid Glass specular highlight band */
+    .lg-surface {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .lg-surface::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: radial-gradient(
+        260px circle at var(--lg-x, 50%) var(--lg-y, 0%),
+        rgba(255, 250, 240, 0.62),
+        rgba(229, 202, 160, 0.16) 44%,
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 220ms ease-out;
+      z-index: 0;
+    }
+
+    .lg-surface:hover::before,
+    .lg-surface:focus-within::before {
+      opacity: 1;
+    }
+
+    .lg-surface > * {
+      position: relative;
+      z-index: 1;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       text-decoration: none;
       color: var(--ink);
       min-height: 36px;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .brand-mark {
@@ -174,6 +231,8 @@
       display: inline-flex;
       align-items: baseline;
       gap: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .brand-dot {
@@ -186,13 +245,14 @@
     }
 
     .brand-ver {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--ink-2);
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      padding: 2px 9px;
+      color: var(--bronze-dark);
+      background: rgba(243, 234, 217, 0.85);
+      border: 1px solid rgba(201, 158, 91, 0.42);
+      padding: 2px 10px;
       border-radius: 999px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
     .nav-list {
@@ -209,28 +269,67 @@
       display: inline-flex;
       align-items: center;
       min-height: 36px;
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
+      padding: 6px 13px;
+      border-radius: 999px;
       font-size: 14px;
       font-weight: 500;
       color: var(--muted);
       text-decoration: none;
-      transition: color 0.15s ease, background-color 0.15s ease;
+      transition: color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
     }
 
     .nav-list a:hover {
       color: var(--ink);
-      background: var(--surface-2);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(43, 29, 18, 0.06);
     }
 
     .nav-list a.nav-ext {
-      color: var(--ink);
+      color: var(--espresso);
       font-weight: 600;
+      background: rgba(229, 202, 160, 0.34);
+      border: 1px solid rgba(198, 162, 107, 0.36);
     }
 
-    /* Hero — clean pure white, fluid dvh spacing, WCAG 1.4.4 zoom-safe clamp */
+    .nav-list a.nav-ext:hover {
+      background: rgba(229, 202, 160, 0.56);
+    }
+
+    /* Warm Swiss Refraction Stage behind Hero (gives Liquid Glass rich champagne/brown depth to refract) */
+    .hero-stage {
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(62% 56% at 86% 18%, rgba(229, 202, 160, 0.48), rgba(229, 202, 160, 0) 68%),
+        radial-gradient(50% 48% at 12% 84%, rgba(212, 180, 131, 0.28), rgba(212, 180, 131, 0) 70%),
+        linear-gradient(180deg var(--in-oklab), #FBF8F3 0%, #FFFFFF 64%, #F8F4EC 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Swiss architectural grid rails + champagne corner rivets */
+    .hero-rail-frame {
+      position: relative;
+      border-inline: 1px solid rgba(198, 174, 136, 0.34);
+    }
+
+    .rivet {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(122, 79, 34, 0.42), 0 1px 2px rgba(43, 29, 18, 0.12);
+      pointer-events: none;
+    }
+
+    .rivet.tl { top: -4px; left: -4px; }
+    .rivet.tr { top: -4px; right: -4px; }
+    .rivet.bl { bottom: -4px; left: -4px; }
+    .rivet.br { bottom: -4px; right: -4px; }
+
+    /* Hero — Swiss Precision Apple layout */
     .hero {
-      padding: clamp(3rem, 7dvh, 5.5rem) 0 clamp(2.25rem, 5dvh, 3.75rem);
+      padding: clamp(3.25rem, 7dvh, 5.75rem) clamp(1.25rem, 3vw, 2.75rem) clamp(2.5rem, 5.5dvh, 4rem);
     }
 
     .hero-meta {
@@ -238,41 +337,82 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-weight: 500;
-      color: var(--muted);
-      margin: 0 0 20px;
+      color: var(--bronze-dark);
+      margin: 0 0 24px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg var(--in-oklab), rgba(255, 253, 249, 0.86), rgba(243, 234, 217, 0.7));
+      -webkit-backdrop-filter: blur(16px) saturate(155%);
+      backdrop-filter: blur(16px) saturate(155%);
+      border: 1px solid rgba(198, 169, 124, 0.46);
+      box-shadow: 0 4px 14px rgba(43, 29, 18, 0.05), var(--glass-rim);
     }
 
     .hero-meta strong {
-      color: var(--ink);
-      font-weight: 600;
+      color: var(--espresso);
+      font-weight: 700;
     }
 
     .hero-title {
       margin: 0 0 22px;
       font-family: var(--display);
-      font-size: clamp(2.1rem, 1.35rem + 3.2vw, 4.35rem);
+      font-size: clamp(2.35rem, 1.45rem + 3.4vw, 4.7rem);
       font-weight: 800;
-      line-height: 1.05;
-      letter-spacing: -0.036em;
-      color: var(--ink);
-      max-width: 17ch;
+      line-height: 1.03;
+      letter-spacing: -0.042em;
+      color: var(--espresso);
+      max-width: 16ch;
     }
 
-    .hero-title .accent { color: var(--bronze); }
+    .hero-title .accent {
+      color: var(--bronze);
+    }
 
     .hero-lede {
-      margin: 0 0 32px;
-      font-size: clamp(1rem, 0.92rem + 0.45vw, 1.2rem);
-      line-height: 1.65;
+      margin: 0 0 30px;
+      font-size: clamp(1.02rem, 0.94rem + 0.45vw, 1.24rem);
+      line-height: 1.62;
       color: var(--ink-2);
-      max-width: 60ch;
+      max-width: 58ch;
     }
 
     .hero-lede strong {
-      color: var(--ink);
+      color: var(--espresso);
       font-weight: 600;
+    }
+
+    /* Signature Hero Liquid Glass Install Dock */
+    .install-dock {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 0 0 22px;
+      padding: 8px 10px 8px 20px;
+      border-radius: 16px;
+      background: linear-gradient(180deg var(--in-oklab), rgba(255, 253, 249, 0.86), rgba(243, 234, 217, 0.72));
+      -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.03);
+      backdrop-filter: blur(22px) saturate(170%) brightness(1.03);
+      border: 1px solid rgba(196, 166, 121, 0.5);
+      box-shadow: var(--glass-shadow), var(--glass-rim);
+      max-width: 100%;
+    }
+
+    .install-dock code {
+      font-family: var(--mono);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--espresso);
+      letter-spacing: -0.01em;
+    }
+
+    .install-dock .prompt-sym {
+      color: var(--bronze);
+      margin-right: 9px;
+      font-weight: 700;
     }
 
     .cta-row {
@@ -287,54 +427,66 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 44px;
-      padding: 10px 20px;
-      border-radius: var(--radius-md);
+      min-height: 46px;
+      padding: 10px 22px;
+      border-radius: 999px;
       font-family: var(--sans);
       font-size: 14.5px;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      border: 1px solid var(--line-strong);
-      background: #FFFFFF;
-      color: var(--ink);
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      border: 1px solid rgba(196, 169, 128, 0.52);
+      background: linear-gradient(180deg var(--in-oklab), rgba(255, 254, 251, 0.9), rgba(245, 237, 223, 0.78));
+      -webkit-backdrop-filter: blur(16px) saturate(155%);
+      backdrop-filter: blur(16px) saturate(155%);
+      color: var(--espresso);
+      box-shadow: 0 4px 12px rgba(43, 29, 18, 0.06), var(--glass-rim);
+      transition: transform 220ms ease-out, box-shadow 180ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+      transition: transform 280ms linear(0, 0.45 18%, 1.06 42%, 0.98 68%, 1), box-shadow 180ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
     }
 
     .btn:hover {
-      border-color: var(--ink);
-      background: var(--surface);
+      border-color: rgba(122, 79, 34, 0.58);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(43, 29, 18, 0.1), var(--glass-rim);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
     }
 
     .btn-primary {
-      background: var(--bronze);
-      border-color: var(--bronze);
+      background: linear-gradient(180deg var(--in-oklab), #4A321F 0%, #2B1D12 100%);
+      border-color: #2B1D12;
       color: #FFFFFF;
+      box-shadow: 0 10px 24px rgba(43, 29, 18, 0.22), inset 0 1px 0 rgba(229, 202, 160, 0.48), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
     }
 
     .btn-primary:hover {
-      background: var(--bronze-dark);
-      border-color: var(--bronze-dark);
+      background: linear-gradient(180deg var(--in-oklab), #5A3D26 0%, #352316 100%);
+      border-color: #352316;
       color: #FFFFFF;
+      box-shadow: 0 14px 30px rgba(43, 29, 18, 0.28), inset 0 1px 0 rgba(229, 202, 160, 0.62);
     }
 
     .btn-beige {
-      background: var(--beige);
-      border-color: var(--beige-line);
+      background: linear-gradient(180deg var(--in-oklab), rgba(246, 236, 217, 0.92), rgba(235, 220, 193, 0.78));
+      border-color: rgba(191, 158, 108, 0.56);
       color: var(--bronze-dark);
     }
 
     .btn-beige:hover {
-      background: var(--beige-hover);
-      border-color: var(--line-strong);
-      color: var(--ink);
+      background: linear-gradient(180deg var(--in-oklab), rgba(242, 228, 201, 0.96), rgba(228, 208, 175, 0.86));
+      border-color: var(--bronze);
+      color: var(--espresso);
     }
 
-    /* Clean Proof Strip (Tabular sans numerals) */
+    /* Clean Proof Strip (Swiss grid with champagne glass depth) */
     .metrics-strip {
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      background: var(--surface);
+      border-top: 1px solid rgba(198, 174, 136, 0.4);
+      background: linear-gradient(180deg var(--in-oklab), rgba(255, 253, 249, 0.76), rgba(248, 243, 233, 0.92));
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
     }
 
     .metrics-grid {
@@ -346,11 +498,11 @@
     }
 
     .metric-cell {
-      padding: 22px 16px;
-      border-right: 1px solid var(--line);
+      padding: 22px 18px;
+      border-right: 1px solid rgba(198, 174, 136, 0.34);
     }
 
-    .metric-cell:first-child { padding-inline-start: 0; }
+    .metric-cell:first-child { padding-inline-start: clamp(1.25rem, 3vw, 2.75rem); }
     .metric-cell:last-child { border-right: 0; }
 
     .metric-val {
@@ -423,12 +575,13 @@
       }
     }
 
-    /* Live Comparison Panel — container-query driven across every viewport */
+    /* Live Comparison Panel — container-query driven + Apple Liquid Glass controls */
     .compare-shell {
       container: compare / inline-size;
-      border: 1px solid var(--line);
+      border: 1px solid rgba(198, 174, 136, 0.5);
       border-radius: var(--radius-lg);
       background: #FFFFFF;
+      box-shadow: var(--glass-shadow);
       overflow: hidden;
     }
 
@@ -438,8 +591,8 @@
       justify-content: space-between;
       gap: 12px 16px;
       flex-wrap: wrap;
-      padding: 14px clamp(14px, 2.5vw, 22px);
-      background: var(--surface);
+      padding: 15px clamp(14px, 2.5vw, 24px);
+      background: linear-gradient(180deg var(--in-oklab), #FAF6EE, #F3EBDC);
       border-bottom: 1px solid var(--line);
     }
 
@@ -453,10 +606,13 @@
     .seg-tabs {
       display: inline-flex;
       gap: 4px;
-      background: var(--surface-2);
+      background: rgba(235, 224, 204, 0.72);
+      -webkit-backdrop-filter: blur(12px) saturate(145%);
+      backdrop-filter: blur(12px) saturate(145%);
       padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
+      border-radius: 999px;
+      border: 1px solid rgba(196, 169, 128, 0.45);
+      box-shadow: inset 0 1px 2px rgba(43, 29, 18, 0.06);
       max-inline-size: 100%;
       overflow-x: auto;
       scrollbar-width: none;
@@ -471,14 +627,16 @@
       font-family: var(--sans);
       font-size: 13px;
       font-weight: 500;
-      padding: 6px 13px;
-      border-radius: 7px;
+      padding: 6px 15px;
+      border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
       flex: none;
       min-block-size: var(--target-size);
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
     }
+
+    .seg-tabs button:active { transform: scale(0.97); }
 
     @container compare (inline-size < 680px) {
       .compare-cols { grid-template-columns: 1fr; }
@@ -487,10 +645,10 @@
     }
 
     .seg-tabs button[aria-selected="true"] {
-      background: #FFFFFF;
-      color: var(--ink);
+      background: linear-gradient(180deg var(--in-oklab), #FFFFFF, #FBF7F0);
+      color: var(--espresso);
       font-weight: 600;
-      box-shadow: 0 1px 2px rgba(35, 30, 24, 0.06);
+      box-shadow: 0 2px 8px rgba(43, 29, 18, 0.1), inset 0 1px 0 #FFFFFF;
     }
 
     .compare-body {
@@ -530,8 +688,9 @@
     }
 
     .compare-card.fg {
-      background: #FFFFFF;
-      border: 1.5px solid #3B2818;
+      background: linear-gradient(180deg var(--in-oklab), #FFFFFF 0%, #FCF8F0 100%);
+      border: 1.5px solid var(--espresso);
+      box-shadow: 0 10px 26px rgba(43, 29, 18, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     .pill {
@@ -606,14 +765,19 @@
     .cap-card {
       display: flex;
       flex-direction: column;
-      background: #FFFFFF;
-      border: 1px solid var(--line);
+      background: linear-gradient(180deg var(--in-oklab), #FFFFFF, #FCF9F4);
+      border: 1px solid rgba(206, 191, 167, 0.56);
       border-radius: var(--radius-lg);
-      padding: 24px;
-      transition: border-color 0.15s ease;
+      padding: 26px;
+      box-shadow: 0 4px 14px rgba(43, 29, 18, 0.04), inset 0 1px 0 #FFFFFF;
+      transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.2s ease;
     }
 
-    .cap-card:hover { border-color: var(--line-strong); }
+    .cap-card:hover {
+      border-color: rgba(122, 79, 34, 0.45);
+      transform: translateY(-2px);
+      box-shadow: var(--glass-shadow-sm), inset 0 1px 0 #FFFFFF;
+    }
 
     .cap-card h3 {
       margin: 0 0 8px;
@@ -1054,7 +1218,10 @@
 
     @media (forced-colors: active) {
       .qs-tab[aria-selected="true"]::after { border-block-end-color: Highlight; }
-      .btn-primary, .btn-beige { border: 1px solid ButtonBorder; }
+      .header-inner, .install-dock, .hero-meta, .seg-tabs, .btn, .btn-primary, .btn-beige {
+        border: 1px solid ButtonBorder;
+        backdrop-filter: none;
+      }
       :where(a:any-link, button, [tabindex="0"]):focus-visible { outline-color: Highlight; }
     }
 
@@ -1067,10 +1234,20 @@
     }
 
     @media (max-width: 640px) {
+      html, body { overflow-x: clip; }
       .wrap { padding-inline: 16px; }
-      .brand-mark { font-size: 17px; }
+      .brand-mark { font-size: 16.5px; }
       .brand-ver { display: none; }
-      .header-inner { flex-wrap: nowrap; gap: 10px; min-height: 54px; }
+      .site-header { top: 8px; padding-inline: 10px; max-width: 100vw; }
+      .header-inner { flex-wrap: nowrap; gap: 10px; min-height: 48px; padding: 5px 10px 5px 14px; max-width: 100%; }
+      .hero-rail-frame { border-inline: 0; }
+      .rivet { display: none; }
+      .hero { padding: 30px 0 28px; }
+      .hero-meta { border-radius: 14px; font-size: 12.5px; padding: 7px 12px; max-width: 100%; }
+      .hero-title { font-size: clamp(1.85rem, 8.2vw, 2.35rem); max-width: 100%; }
+      .hero-lede { font-size: 0.96rem; max-width: 100%; }
+      .install-dock { width: 100%; padding: 8px 10px 8px 14px; gap: 8px; }
+      .install-dock code { font-size: 12.5px; overflow-wrap: anywhere; }
       .header-inner nav {
         flex: 1 1 auto;
         min-width: 0;
@@ -1082,10 +1259,10 @@
       .header-inner nav::-webkit-scrollbar { display: none; }
       .nav-list { flex-wrap: nowrap; gap: 2px; padding-inline-end: 28px; }
       .nav-list a { padding: 6px 8px; font-size: 12.5px; white-space: nowrap; }
-      .hero { padding: 48px 0 36px; }
       .section { padding: 54px 0; scroll-margin-top: 64px; }
       .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .metric-cell { padding: 16px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .metric-cell:first-child,
       .metric-cell:nth-child(odd) { padding-inline-start: 0; }
       .metric-cell:nth-child(2n) { border-right: 0; }
       .metric-cell:nth-last-child(-n+2) { border-bottom: 0; }
@@ -1106,10 +1283,10 @@
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
   <header class="site-header">
-    <div class="wrap header-inner">
+    <div class="header-inner lg-surface">
       <a class="brand" href="#top" aria-label="FlawGate home">
         <span class="brand-mark">FlawGate<span class="brand-dot" aria-hidden="true"></span></span>
-        <span class="brand-ver">v3.2.1</span>
+        <span class="brand-ver">v3.3.1</span>
       </a>
       <nav aria-label="Primary">
         <ul class="nav-list">
@@ -1125,30 +1302,40 @@
   </header>
 
   <main id="main-content" tabindex="-1">
-    <div id="top">
+    <div id="top" class="hero-stage">
       <div class="wrap">
-        <section class="hero">
-          <p class="hero-meta"><strong>ESLint before git push</strong> · FlawGate before AI speaks · MIT open source</p>
-          <h1 class="hero-title">
-            The &lt;2ms pre-flight check <span class="accent">before AI speaks.</span>
-          </h1>
-          <p class="hero-lede">
-            <strong>Checked before token one.</strong> Keep whichever AI you already love. Stop sending raw prompts to it. FlawGate runs locally so AI asks what is missing, checks exact math, disagrees when you are wrong, and cuts <strong>14-page bloat</strong> down to 3 crisp pages.
-          </p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="#quickstart">Install in 10 seconds →</a>
-            <a class="btn btn-beige" href="#demo">See real receipts</a>
-            <a class="btn" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
-          </div>
-        </section>
+        <div class="hero-rail-frame">
+          <span class="rivet tl" aria-hidden="true"></span>
+          <span class="rivet tr" aria-hidden="true"></span>
+          <span class="rivet bl" aria-hidden="true"></span>
+          <span class="rivet br" aria-hidden="true"></span>
+          <section class="hero">
+            <p class="hero-meta lg-surface"><strong>ESLint before git push</strong> · FlawGate before AI answers · Open Source MIT</p>
+            <h1 class="hero-title">
+              Stop AI from guessing, <span class="accent">flattering, and rambling.</span>
+            </h1>
+            <p class="hero-lede">
+              Keep whichever AI you already use. Stop sending raw prompts to it. FlawGate checks your prompt locally so AI asks what is missing, verifies the math, pushes back when you are wrong, and cuts <strong>14-page bloat</strong> down to 3 crisp pages.
+            </p>
+            <div class="install-dock lg-surface" role="region" aria-label="Quick install command">
+              <code><span class="prompt-sym" aria-hidden="true">$</span>npx -y flawgate@latest init</code>
+              <button type="button" class="copy-btn" data-copy="npx -y flawgate@latest init">Copy</button>
+            </div>
+            <div class="cta-row">
+              <a class="btn btn-primary lg-surface" href="#quickstart">Install in 10 seconds →</a>
+              <a class="btn btn-beige lg-surface" href="#demo">See real receipts</a>
+              <a class="btn lg-surface" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+            </div>
+          </section>
+        </div>
       </div>
 
       <div class="metrics-strip">
         <div class="wrap">
           <ul class="metrics-grid" aria-label="Verified FlawGate metrics">
             <li class="metric-cell">
-              <span class="metric-val accent">&lt;2ms</span>
-              <span class="metric-lbl">Checked before token 1</span>
+              <span class="metric-val accent">-64.7%</span>
+              <span class="metric-lbl">Fewer words (live A/B)</span>
             </li>
             <li class="metric-cell">
               <span class="metric-val">Ask first</span>
@@ -1156,7 +1343,7 @@
             </li>
             <li class="metric-cell">
               <span class="metric-val accent">14p → 3.5p</span>
-              <span class="metric-lbl">-37% words, 0 fluff</span>
+              <span class="metric-lbl">Zero lost tolerances</span>
             </li>
             <li class="metric-cell">
               <span class="metric-val accent">8 / 8</span>
@@ -1167,7 +1354,7 @@
               <span class="metric-lbl">API spend cut</span>
             </li>
             <li class="metric-cell">
-              <span class="metric-val">0 deps</span>
+              <span class="metric-val">1 check</span>
               <span class="metric-lbl">CLI · MCP · Local</span>
             </li>
           </ul>
@@ -1689,6 +1876,20 @@ npx -y flawgate@latest learn add --doc urs "Always cite USP &lt;1207&gt; and 21 
           }
         });
       });
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('.lg-surface').forEach((el) => {
+          el.addEventListener(
+            'pointermove',
+            (e) => {
+              const r = el.getBoundingClientRect();
+              el.style.setProperty('--lg-x', `${e.clientX - r.left}px`);
+              el.style.setProperty('--lg-y', `${e.clientY - r.top}px`);
+            },
+            { passive: true }
+          );
+        });
+      }
 
       const reveals = Array.from(document.querySelectorAll('.reveal'));
       if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
