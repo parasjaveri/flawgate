@@ -8,6 +8,16 @@
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import { handleMcpMessage } from './protocol.mjs';
+import { appendShadowTelemetry } from '../cli/shadow-log.mjs';
+
+const SHADOW_TOOLS = new Set([
+  'preflight',
+  'grade_draft',
+  'audit_raw_text',
+  'run_audit_rubric',
+  'gate_output_brief',
+  'grade_output_draft',
+]);
 
 export function startStdioServer() {
   const rl = createInterface({
@@ -34,6 +44,9 @@ export function startStdioServer() {
     const resp = handleMcpMessage(msg);
     if (resp) {
       process.stdout.write(`${JSON.stringify(resp)}\n`);
+      if (msg?.method === 'tools/call' && SHADOW_TOOLS.has(msg?.params?.name)) {
+        appendShadowTelemetry(msg.params.name, msg.params.arguments || {}, resp);
+      }
     }
   });
 }

@@ -40,6 +40,7 @@ import {
   analyzeClarity,
   gradeOutputDraft,
 } from '../core/index.mjs';
+import { loadShadowLogAsTrace } from '../cli/shadow-log.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, '..');
@@ -48,6 +49,8 @@ const ELON_SUITE_PATH = path.join(DIR, 'adversarial-elon.json');
 function parseArgs(argv) {
   const args = {
     ingest: null,
+    ingestShadow: false,
+    shadowPath: null,
     dryRun: false,
     applyLessons: false,
     lessonsOut: null,
@@ -60,6 +63,10 @@ function parseArgs(argv) {
     const tok = argv[i];
     if (tok === '--ingest' && argv[i + 1]) {
       args.ingest = argv[++i];
+    } else if (tok === '--ingest-shadow') {
+      args.ingestShadow = true;
+    } else if (tok === '--shadow-path' && argv[i + 1]) {
+      args.shadowPath = argv[++i];
     } else if (tok === '--dry-run') {
       args.dryRun = true;
     } else if (tok === '--apply-lessons') {
@@ -143,9 +150,15 @@ async function main() {
   let synthesizedMutations = [];
   let lessonProposal = { candidates: [], maxTokensPerScope: 140, scopeTokenBudgets: {} };
 
-  if (args.ingest) {
-    const ingestPath = path.resolve(args.ingest);
-    const rawJson = JSON.parse(await readFile(ingestPath, 'utf8'));
+  if (args.ingest || args.ingestShadow) {
+    let rawJson = null;
+    if (args.ingest) {
+      const ingestPath = path.resolve(args.ingest);
+      rawJson = JSON.parse(await readFile(ingestPath, 'utf8'));
+    } else {
+      const shadowLoaded = await loadShadowLogAsTrace(args.shadowPath);
+      rawJson = shadowLoaded.trace;
+    }
     ingestion = ingestAuditTrace(rawJson);
     synthesizedMutations = synthesizeAdversarialMutations(ingestion.classifiedFailures, { maxPerSignature: 2 });
 
