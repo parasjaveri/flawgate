@@ -115,6 +115,14 @@ export const saasVendorPack = {
       defaultNote: 'Default USD',
     },
   ],
+  // A disputed user count prevents a recommendation, but a quoted base can still be checked.
+  partialCalculation({ seats, active_seats: active, monthly_price_per_seat: rate, currency }) {
+    if (!Number.isSafeInteger(seats) || seats <= 0 || !Number.isFinite(rate) || rate < 0 ||
+        !Number.isSafeInteger(active) || active <= seats) return {};
+    const monthly = seats * rate;
+    if (!Number.isFinite(monthly * 12)) return {};
+    return { metrics: { currency, quoted_monthly_base: round(monthly, 2), quoted_annual_base: round(monthly * 12, 2) } };
+  },
   calculate(inputs) {
     const {
       seats,

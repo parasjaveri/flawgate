@@ -1,3 +1,4 @@
+import { evaluatePromotionGate } from './rsi.mjs';
 import { handleMcpMessage, TOOLS } from '../mcp/protocol.mjs';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
@@ -231,4 +232,35 @@ test('all 24 directory links open the matching current Worker instructions', asy
     assert.equal(r.status, 200);
     assert.ok((await r.text()).split('\n')[0].includes(ENGINE_VERSION));
   }
+});
+
+test('an overall gain cannot mask an existing adversarial check breaking', () => {
+  const baseline = { adversarialPassed: 30, adversarialTotal: 33 };
+  const green = { checkPassed: true, corePassed: true, fuzzPassed: true, outputGatePassed: true };
+  const result = evaluatePromotionGate(baseline,
+    { ...green, adversarialPassed: 32, adversarialTotal: 33, adversarialRegressions: 1 });
+  assert.equal(result.decision, 'REJECT_REGRESSION');
+  assert.equal(result.regressions, 1);
+  assert.equal(result.eligibleToPromote, false);
+  assert.equal(evaluatePromotionGate(baseline, { ...green, ...baseline }).eligibleToPromote, false);
+});
+
+test('base cost only when usage exceeds capacity, no implied savings or score', () => {
+  const res = kernel('SaaS renewal: 50 paid licenses at $70/seat/mo, 55 users are active.');
+  assert.deepEqual(res.evaluation.metrics, { currency: 'USD', quoted_monthly_base: 3500, quoted_annual_base: 42000 });
+  assert.equal(res.evaluation.scoring.deterministicScore, null);
+  assert.equal(res.gateAction, 'ASK_FIRST');
+  assert.match(res.prompt, /quoted_annual_base=42000/);
+});
+
+test('grouped counts and contradictory ratio variants keep their sign and precision', () => {
+  for (const [active, paid] of [[-2,40], [1.5,40], [40,0], [48,40], [32,40.5]]) {
+    const r = kernel('SaaS renewal: ' + active + '/' + paid + ' seats active at $50/seat/month.');
+    assert.equal(r.evaluation.inputs.active_seats, active);
+    assert.equal(r.evaluation.inputs.seats, paid);
+    assert.equal(r.evaluation.scoring.deterministicScore, null);
+    assert.equal(r.evaluation.metrics.annual_unused_seat_waste, undefined);
+  }
+  const q = kernel('SaaS renewal: 1,050 out of 1,200 paid licenses are active at $20/seat/mo.');
+  assert.equal(q.evaluation.metrics.annual_unused_seat_waste, 36000);
 });

@@ -19,7 +19,7 @@ import {
   selectScopedLessons,
 } from '../core/learn.mjs';
 
-export const RSI_ENGINE_VERSION = '1.0.0';
+export const RSI_ENGINE_VERSION = '1.1.0';
 
 /**
  * Finite 7-signature failure taxonomy for FlawGate telemetry and blind-judge audits.
@@ -532,7 +532,7 @@ export function evaluatePromotionGate(baselineStats = {}, candidateStats = {}) {
   const candAdvFailed = Math.max(0, candAdvTotal - candAdvPassed);
 
   const coreRegressions = Math.max(0, candCoreFail - baseCoreFail) + Math.max(0, candFuzzFail - baseFuzzFail) + Math.max(0, candOgFail - baseOgFail);
-  const advRegressions = Math.max(0, baseAdvPassed - candAdvPassed);
+  const advRegressions = Math.max(0, baseAdvPassed - candAdvPassed, candidateStats.adversarialRegressions ?? 0);
   const regressions = coreRegressions + advRegressions + (checkPassed ? 0 : 1);
   const adversarial_pass_delta = candAdvPassed - baseAdvPassed;
 
@@ -553,7 +553,7 @@ export function evaluatePromotionGate(baselineStats = {}, candidateStats = {}) {
     reason = `Positive lift (+${adversarial_pass_delta}) with 0 regressions, but ${candAdvFailed} adversarial case(s) still open.`;
   } else if (regressions === 0 && candAdvTotal > 0 && candAdvFailed === 0) {
     decision = 'HOLD_VERIFIED_GREEN';
-    reason = `All gates 100% green (${candAdvPassed}/${candAdvTotal}), delta=0 vs baseline (already promoted).`;
+    reason = `All gates 100% green (${candAdvPassed}/${candAdvTotal}), no improvement demonstrated.`;
   }
 
   return {
@@ -757,7 +757,7 @@ export function evaluateAdversarialCase(tc, api) {
     if (expect.metricRange) {
       for (const [mKey, [lo, hi]] of Object.entries(expect.metricRange)) {
         const val = res.evaluation?.metrics?.[mKey];
-        if (typeof val !== 'number' || val < lo || val > hi) {
+        if (!Number.isFinite(val) || val < lo || val > hi) {
           failures.push(`metric "${mKey}" expected in [${lo}, ${hi}], got ${val}`);
         }
       }

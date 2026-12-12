@@ -15,6 +15,7 @@
  *      - `--dry-run`: zero writes to disk or git (default safe mode)
  *      - `--apply-lessons`: writes ONLY bounded scoped lessons to `--lessons-out <path>` or `~/.flawgate/lessons.json` when gate passes
  *      - `--propose-branch`: prints sandboxed git branch workflow without touching `main` or committing
+ *      - `--baseline-root <dir>`: replay the same probes against a trusted previous checkout
  *      - `--json`: prints pure JSON report
  */
 
@@ -22,7 +23,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   ENGINE_VERSION,
   normalizeLessonsStore,
@@ -59,7 +60,7 @@ function parseArgs(argv) {
     lessonsOut: null,
     proposeBranch: false,
     json: false,
-    baselinePassed: null,
+    baselineRoot: null,
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -80,8 +81,11 @@ function parseArgs(argv) {
       args.proposeBranch = true;
     } else if (tok === '--json') {
       args.json = true;
-    } else if (tok === '--baseline-passed' && argv[i + 1]) {
-      args.baselinePassed = Number(argv[++i]);
+    } else if (tok === '--baseline-passed') {
+      throw new Error('A pass count cannot verify lift. Use --baseline-root <trusted checkout>.');
+    } else if (tok === '--baseline-root') {
+      if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error('Missing --baseline-root directory');
+      args.baselineRoot = argv[++i];
     }
   }
   return args;
@@ -103,7 +107,10 @@ function runNpmScript(scriptName) {
       .reverse()
       .find((l) => /Summary:|passed/i.test(l));
     const countMatch = summaryLine ? summaryLine.match(/(\d+)\s+passed,\s+(\d+)\s+failed|(\d+)\/(\d+)/i) : null;
-    const passed = countMatch ? Number(countMatch[1] || countMatch[3]) : null;
+    // npm test runs our scenario suite followed by Node's test runner (TAP or spec).
+    const nodeCount = scriptName === 'test'
+      ? Number(stdout.match(/^(?:#|ℹ)\s+pass\s+(\d+)\s*$/m)?.[1] || 0) : 0;
+    const passed = countMatch ? nodeCount + Number(countMatch[1] || countMatch[3]) : null;
     const failed = countMatch ? Number(countMatch[2] || (Number(countMatch[4]) - Number(countMatch[3]))) : 0;
     return {
       ok: true,
@@ -111,7 +118,7 @@ function runNpmScript(scriptName) {
       durationMs: Date.now() - started,
       passed,
       failed,
-      summary: summaryLine ? summaryLine.trim() : 'OK',
+      summary: nodeCount ? passed + ' passed including ' + nodeCount + ' Node tests' : summaryLine?.trim() || 'OK',
     };
   } catch (err) {
     const combined = `${err.stdout || ''}\n${err.stderr || ''}`.trim();
@@ -193,14 +200,22 @@ async function main() {
   const totalAdvPassed = elonPassed + mutantPassed;
   const totalAdvFailed = elonFailed + mutantFailed;
 
-  // Baseline comparison: when ingesting a failure report, baseline adversarial passes equal
-  // total minus unique ingested failure prompts (bounded to [0, totalAdv - 1]) unless explicitly supplied.
-  const inferredBaselinePassed =
-    typeof args.baselinePassed === 'number' && Number.isFinite(args.baselinePassed)
-      ? args.baselinePassed
-      : ingestion && ingestion.failureCount > 0
-        ? Math.max(0, totalAdv - Math.min(totalAdv, ingestion.failureCount))
-        : totalAdvPassed;
+  // Failure reports select probes. Only a paired run can measure improvement.
+  const candidateResults = [...elonResults, ...mutantResults];
+  let comparison = null;
+  if (args.baselineRoot) {
+    const source = path.resolve(args.baselineRoot, 'core/index.mjs');
+    const previous = await import(pathToFileURL(source).href);
+    const prior = [...elonCases, ...synthesizedMutations].map(tc => evaluateAdversarialCase(tc, previous));
+    comparison = {
+      engineVersion: previous.ENGINE_VERSION,
+      total: prior.length,
+      passed: prior.filter(r => r.passed).length,
+      fixed: prior.filter((r, i) => !r.passed && candidateResults[i].passed).map(r => r.id),
+      regressed: prior.filter((r, i) => r.passed && !candidateResults[i].passed).map(r => r.id),
+      stillFailing: prior.filter((r, i) => !r.passed && !candidateResults[i].passed).map(r => r.id),
+    };
+  }
 
   // Stage 4: Strict Promotion Gate Calculation
   const promotionGate = evaluatePromotionGate(
@@ -208,7 +223,7 @@ async function main() {
       coreFailed: 0,
       fuzzFailed: 0,
       outputGateFailed: 0,
-      adversarialPassed: inferredBaselinePassed,
+      adversarialPassed: comparison?.passed ?? totalAdvPassed,
       adversarialTotal: totalAdv,
     },
     {
@@ -219,6 +234,7 @@ async function main() {
       fuzzFailed: gateFuzz.failed,
       outputGatePassed: gateOutput.ok,
       outputGateFailed: gateOutput.failed,
+      adversarialRegressions: comparison?.regressed.length ?? 0,
       adversarialPassed: totalAdvPassed,
       adversarialTotal: totalAdv,
     }
@@ -233,10 +249,10 @@ async function main() {
         reason: '--dry-run active: skipped writing lessons to disk.',
         candidateCount: lessonProposal.candidates.length,
       };
-    } else if (promotionGate.regressions > 0 || !promotionGate.allCoreGreen || totalAdvFailed > 0) {
+    } else if (!comparison || !promotionGate.eligibleToPromote) {
       lessonsApplyResult = {
         applied: false,
-        reason: `Blocked by Promotion Gate (${promotionGate.decision}): refusing to persist lessons while regressions or failures exist.`,
+        reason: `Blocked by Promotion Gate (${promotionGate.decision}): lessons require a measured improvement against --baseline-root and zero failures.`,
       };
     } else if (lessonProposal.candidates.length === 0) {
       lessonsApplyResult = {
@@ -328,6 +344,7 @@ async function main() {
           scopeTokenBudgets: lessonProposal.scopeTokenBudgets,
         }
       : null,
+    comparison,
     promotionGate,
     lessonsApplyResult,
     branchProposal,
@@ -338,6 +355,7 @@ async function main() {
   } else {
     console.log(`\n=== FlawGate v${ENGINE_VERSION} Tiered Gated RSI Verification Report (RSI v${RSI_ENGINE_VERSION}) ===\n`);
     console.log(`Mode: ${report.mode} | Decision: ${promotionGate.decision} | Regressions: ${promotionGate.regressions} | Adv Delta: ${promotionGate.adversarial_pass_delta >= 0 ? '+' : ''}${promotionGate.adversarial_pass_delta}`);
+    if (comparison) console.log(`Baseline v${comparison.engineVersion}: ${comparison.passed}/${comparison.total}. Fixed ${comparison.fixed.length}, regressed ${comparison.regressed.length}.`);
     console.log(`Reason: ${promotionGate.reason}\n`);
     console.log(`| Gate | Status | Result | Duration |`);
     console.log(`| --- | --- | --- | --- |`);

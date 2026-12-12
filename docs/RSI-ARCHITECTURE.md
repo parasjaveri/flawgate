@@ -49,7 +49,7 @@ flowchart TD
 
 ### Stage 2 — Adversarial Mutator (`synthesizeAdversarialMutations`)
 - Every escaped failure spawns deterministic mutation probes (currency swaps `GBP/INR/USD`, Bengaluru/Surat city variants, sonnet/comedy/coding mutants, bullet-list grader checks) so fixes cannot overfit to a single prompt phrasing.
-- Permanent adversarial regressions live in `evals/adversarial-elon.json` (24 hard cases covering the 5v5 benchmark + 20-prompt adversarial sweep).
+- Permanent adversarial regressions live in `evals/adversarial-elon.json` (46 cases including 14 subscription scenarios).
 
 ### Stage 3 — Sandboxed Dual-Track Proposal
 - **Tier 1 (Fast, Reversible, Bounded Lessons):** `extractBoundedLessonCandidates()` produces strictly scope-isolated lessons (`arena:<id>` or `doc:<type>`), verified against `core/learn.mjs` so each scope stays `<=140` tokens with zero cross-arena contamination. Persisted only when explicitly requested via `--apply-lessons`.
@@ -69,14 +69,24 @@ node evals/rsi-loop.mjs --ingest-shadow --dry-run
 node evals/rsi-loop.mjs --ingest path/to/judge_report.json --dry-run
 
 # Persist verified bounded lessons ONLY after 0 regressions + positive lift
-node evals/rsi-loop.mjs --ingest path/to/judge_report.json --apply-lessons
+node evals/rsi-loop.mjs --ingest path/to/judge_report.json --baseline-root ../trusted-previous-release --apply-lessons
 
 # Prepare sandboxed branch workflow (never mutates main)
 node evals/rsi-loop.mjs --ingest path/to/judge_report.json --dry-run --propose-branch
 ```
 
+### Replay the previous release
+
+Run both engines against the same fixed and generated cases. Use a trusted local checkout because the runner imports its JavaScript. The comparison records the IDs of fixes, regressions and cases that still fail.
+
+~~~sh
+node evals/rsi-loop.mjs --baseline-root ../trusted-previous-release --dry-run --json
+~~~
+
+Without a baseline, the runner can verify the current build, but cannot claim a gain or write lessons. Ingested failures select new probes. A failure count cannot establish how the earlier engine performed. A single lost case blocks promotion even when the overall pass count increases. The command runs offline and does not call an independent model judge. Review any proposed lessons separately before enabling them.
+
 **Hard Promotion Invariant:**
-- `regressions === 0` across all 5 offline verification suites: `npm run check` (all ESM modules), `npm test` (full unit, CLI, marketing, proxy & Worker suite), `npm run test:fuzz` (54 parser & distiller checks), `npm run eval:gate:offline` (10 deliverable benchmarks), and `evals/adversarial-elon.json` (24 hard adversarial regressions).
+- `regressions === 0` across all 5 offline verification suites: `npm run check` (all ESM modules), `npm test` (full unit, CLI, marketing, proxy & Worker suite), `npm run test:fuzz` (54 parser & distiller checks), `npm run eval:gate:offline` (10 deliverable benchmarks), and `evals/adversarial-elon.json` (46 fixed adversarial probes).
 - `adversarial_pass_delta > 0` required for `PROMOTE`.
 - Any failure triggers `REJECT_REGRESSION` with non-zero exit code.
 

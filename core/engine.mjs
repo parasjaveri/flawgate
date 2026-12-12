@@ -7,7 +7,7 @@
  * 4. Classifies missing critical inputs so the compiler never triggers multi-turn interrogation.
  */
 
-export const ENGINE_VERSION = '3.6.0';
+export const ENGINE_VERSION = '3.7.0';
 export const BASE_SCORE = 10;
 
 /**
@@ -125,7 +125,7 @@ export function round(val, decimals = 2) {
 export function evaluatePack(pack, rawInputs = {}) {
   const { normalized, provided, assumptionsUsed, missingCritical } = normalizeInputs(pack, rawInputs);
   const inputIssues = pack.validate?.(normalized) || [];
-  const calc = inputIssues.length ? {} : pack.calculate(normalized) || {};
+  const calc = inputIssues.length ? (pack.partialCalculation?.(normalized) || {}) : pack.calculate(normalized) || {};
   const metrics = calc.metrics || {};
   const derivedNotes = [
     ...(Array.isArray(calc.notes) ? calc.notes : []),

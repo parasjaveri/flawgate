@@ -484,5 +484,228 @@
       "notVerdict": "SHIP_IT",
       "mustFlagIssues": ["banned-jargon"]
     }
+  },
+  {
+    "id": "renewal-active-after-noun",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: $18 per license per month for 40 licenses. 32 users active.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ANSWER_NOW",
+      "metricRange": {
+        "year1_cost": [
+          8640,
+          8640
+        ],
+        "annual_unused_seat_waste": [
+          1728,
+          1728
+        ]
+      }
+    }
+  },
+  {
+    "id": "renewal-of-seats",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: 24 of 40 seats active, $50 per user per month.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ANSWER_NOW",
+      "metricRange": {
+        "year1_cost": [
+          24000,
+          24000
+        ],
+        "annual_unused_seat_waste": [
+          9600,
+          9600
+        ]
+      }
+    }
+  },
+  {
+    "id": "renewal-negative-active",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: 40 seats, $12,000/year total. Active users: -4.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ASK_FIRST",
+      "verdict": "NEEDS_INPUTS"
+    }
+  },
+  {
+    "id": "renewal-fractional-active",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: 40 seats at $18 per seat per month. Active users: 4.5.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ASK_FIRST",
+      "verdict": "NEEDS_INPUTS"
+    }
+  },
+  {
+    "id": "renewal-fractional-seats",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: Seats: 40.5 at $12/seat/month, 32 active.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ASK_FIRST",
+      "verdict": "NEEDS_INPUTS"
+    }
+  },
+  {
+    "id": "renewal-paid-overage",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: 40 paid seats at $57 per seat per month, 47 active users.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ASK_FIRST",
+      "verdict": "NEEDS_INPUTS",
+      "metricRange": {
+        "quoted_annual_base": [
+          27360,
+          27360
+        ]
+      }
+    }
+  },
+  {
+    "id": "renewal-ratio-overage",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: 47/40 seats active at $55/seat/month.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ASK_FIRST",
+      "verdict": "NEEDS_INPUTS"
+    }
+  },
+  {
+    "id": "renewal-inverted-active",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: 100 seats at $22/user/month. 70 users are active.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ANSWER_NOW",
+      "metricRange": {
+        "year1_cost": [
+          26400,
+          26400
+        ],
+        "annual_unused_seat_waste": [
+          7920,
+          7920
+        ]
+      }
+    }
+  },
+  {
+    "id": "renewal-grouped-count",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: 1,200 paid seats at $20/seat/month, 1,050 active users.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ANSWER_NOW",
+      "metricRange": {
+        "year1_cost": [
+          288000,
+          288000
+        ],
+        "annual_unused_seat_waste": [
+          36000,
+          36000
+        ]
+      }
+    }
+  },
+  {
+    "id": "renewal-idle-claim",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: $2,375 per month total for 50 licenses. 36 active. They say the idle licenses cost only $4,000 per year.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ANSWER_NOW",
+      "metricRange": {
+        "year1_cost": [
+          28500,
+          28500
+        ],
+        "annual_unused_seat_waste": [
+          7980,
+          7980
+        ]
+      }
+    }
+  },
+  {
+    "id": "renewal-idle-claim-variant",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: $12,000 per year for 100 seats. 75 active users. Unused seats cost $1,000/year according to the reseller.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ANSWER_NOW",
+      "metricRange": {
+        "year1_cost": [
+          12000,
+          12000
+        ],
+        "annual_unused_seat_waste": [
+          3000,
+          3000
+        ]
+      }
+    }
+  },
+  {
+    "id": "renewal-conflicting-rates",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: 40 seats at $10/seat/month or $20/seat/month. 31 active.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ASK_FIRST",
+      "verdict": "NEEDS_INPUTS"
+    }
+  },
+  {
+    "id": "renewal-missing-period",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: 80 seats at $45 per seat, 52 active.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ASK_FIRST",
+      "verdict": "NEEDS_INPUTS"
+    }
+  },
+  {
+    "id": "renewal-zero-used",
+    "signature": "math_corruption",
+    "kind": "kernel",
+    "prompt": "SaaS renewal: 50 paid licenses at $10 per user per month, 0 users are active.",
+    "expect": {
+      "pluginId": "saas-vendor",
+      "gateAction": "ANSWER_NOW",
+      "metricRange": {
+        "year1_cost": [
+          6000,
+          6000
+        ],
+        "annual_unused_seat_waste": [
+          6000,
+          6000
+        ]
+      }
+    }
   }
 ]

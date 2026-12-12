@@ -901,7 +901,9 @@ function extractSubscriptionPrice(ctx) {
     const rest = after.slice(units.length);
     const total = /\b(?:total|invoice|bill)\b/i.test(prefix) ||
       /^\s*(?:in\s+total|total|(?:for|across|covering)\s+(?:all\s+)?\d+\s+(?:seats|licenses|users))\b/i.test(rest);
-    const atSeatRate = /\b\d+\s+(?:seats|licenses|users)\s+(?:of\s+[\w -]{1,32}\s+(?=at\b))?(?:at\s+|@\s*)?$/i.test(before);
+    const atSeatRate = /\b\d+\s+(?:paid\s+)?(?:seats|licenses|users)\s+(?:of\s+[\w -]{1,32}\s+(?=at\b))?(?:at\s+|@\s*)?$/i.test(before);
+    // A claimed cost for idle seats is a subtotal to check, not a second contract rate.
+    if (!perSeat && /\b(?:idle|unused|inactive)\s+(?:seats?|licenses?)\s+(?:cost|are costing|account for|amount to|total)(?:\s+(?:only|about|just))?\s*[:=]?\s*$/i.test(before)) continue;
     if (!annual && !monthly && !perSeat) continue;
     if (/-\s*$/.test(before)) return;
     if ((annual && monthly) || (!perSeat && !total && !atSeatRate)) return;
@@ -929,43 +931,33 @@ function extractSubscriptionPrice(ctx) {
 }
 
 function extractSaasVendor(ctx) {
-  // 1. Combined "30/50 seats active" shorthand
-  ctx.extractFirst(
-    'active_seats',
-    [/\b(\d+)\s*\/\s*(\d+)\s*(?:active\s+)?(?:seats|users|licenses)(?:\s+active)?\b/i],
-    (m) => {
-      const active = Number(m[1]);
-      const total = Number(m[2]);
-      if (active >= 0 && total > 0 && active <= total) {
-        ctx.record('seats', total, m, 'high', false);
-        return active;
-      }
-      return undefined;
-    },
-    'high',
-    true
-  );
+  // Keep invalid and grouped counts intact. Validation must see 47/40 or -2, not a partial match.
+  const count = '(-?' + NUM_RE + ')';
+  const leadingCount = '(?<![\\d.])(?<!\\d,)' + count;
+  const number = value => Number(value.replace(/,/g, ''));
+  const units = '(?:seats?|licenses?|users?)';
+  const activeRatio = [
+    new RegExp(leadingCount + '\\s*/\\s*' + count + '\\s*(?:active\\s+)?' + units + '\\b(?:\\s+active)?', 'i'),
+    new RegExp(leadingCount + '\\s+(?:out\\s+)?of\\s+' + count +
+      '\\s+(?:paid\\s+)?' + units + '\\s+(?:(?:is|are)\\s+)?active\\b', 'i'),
+  ];
+  ctx.extractFirst('active_seats', activeRatio, m => {
+    ctx.record('seats', number(m[2]), m, 'high', false);
+    return number(m[1]);
+  });
 
-  // 2. Active seats (before total seats!)
-  ctx.extractNumber(
-    'active_seats',
-    [
-      /(?<![\d.])(-?\d+(?:\.\d+)?)\s*(?:weekly\s+)?active(?:\s+(?:seats|users|engineers|people|licenses))?\b/i,
-      /\b(?:active\s+(?:seats|users)|weekly\s+active)\s*(?:is|are|:)?\s*(\d+)\b/i,
-      /\b(?:only\s+)?(\d+)\s*(?:people|users|engineers|devs|members|team\s+members)\s+(?:actually\s+)?(?:use|log\s+in|logged\s+in)\b/i,
-    ],
-    { suffixGroup: 0, min: -Infinity }
-  );
-
-  // 3. Total seats
-  ctx.extractNumber(
-    'seats',
-    [
-      /(?<![\d.])(-?\d+(?:\.\d+)?)\s*(?:total\s+|contracted\s+)?(?:seats|licenses)\b/i,
-      /\b(?:contracted\s+)?seats\s*(?:is|are|:)?\s*(\d+)\b/i,
-    ],
-    { suffixGroup: 0, min: -Infinity }
-  );
+  // Match usage before contracted capacity so "32 users active" only counts once.
+  ctx.extractNumber('active_seats', [
+    new RegExp(leadingCount + '\\s*(?:weekly\\s+)?active\\b(?:\\s+(?:seats|users|engineers|people|licenses))?', 'i'),
+    new RegExp('\\b(?:active\\s+(?:seats|users|licenses)|weekly\\s+active)\\s*(?:is|are|:|=)?\\s*' + count + '\\b', 'i'),
+    new RegExp(leadingCount + '\\s*' + units + '\\s+(?:(?:is|are)\\s+)?(?:weekly\\s+)?active\\b', 'i'),
+    new RegExp(leadingCount + '\\s*(?:people|users|engineers|devs|members|team\\s+members)\\s+(?:actually\\s+)?(?:use|log\\s+in|logged\\s+in)\\b', 'i'),
+  ], { suffixGroup: 0 });
+  ctx.extractNumber('seats', [
+    new RegExp(leadingCount + '\\s*(?:(?:paid|total|contracted)\\s+)?(?:seats|licenses)\\b', 'i'),
+    new RegExp('\\b(?:(?:contracted|paid)\\s+)?(?:seats|licenses)\\s*(?:is|are|:|=)\\s*' + count + '\\b', 'i'),
+    new RegExp('\\bseats\\s+' + count + '\\b', 'i'),
+  ], { suffixGroup: 0 });
 
   // 4. Specific fees BEFORE monthly price
   ctx.extractNumber(
