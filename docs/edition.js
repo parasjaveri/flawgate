@@ -89,29 +89,133 @@
   });
   const renewal = document.getElementById('renewal');
   if (renewal) {
-    const map = document.querySelector('.seat-map');
-    const readout = document.querySelector('#unused');
-    const message = document.querySelector('#proposal');
+    const question = document.getElementById('proposal');
+    const row = question.closest('.ask');
+    const button = row.querySelector('button');
     function paint() {
       const seats = renewal.querySelector('#paid').valueAsNumber;
       const used = renewal.querySelector('#active').valueAsNumber;
-      map.replaceChildren();
-      if (readout.parentElement.classList.contains('invalid')) {
-        message.textContent = 'Correct the fields to compare plans.';
-        return;
-      }
-      const dots = Math.min(seats, 200);
-      for (let i=0; i<dots; ++i) {
-        const dot = document.createElement('b');
-        dot.classList.toggle('empty', i >= Math.round(used * dots / seats));
-        map.append(dot);
-      }
-      message.textContent = used === seats ? 'Every seat is active. Check renewal terms and price changes next.'
-        : used === 0 ? 'Ask about cancellation terms and whether you can keep access to your data.'
-        : 'Ask for a quote for ' + used + (used === 1 ? ' seat' : ' seats') + ' and confirm the new unit price. A smaller plan may have a different rate.';
+      clearTimeout(timers.get(button));
+      delete button.dataset.state;
+      button.querySelector('[role=status]').textContent='Copy';
+      row.hidden = renewal.querySelector('output').classList.contains('invalid');
+      if (row.hidden) return;
+      question.textContent = used === seats
+        ? 'Could you confirm the renewal price and any changes to our terms?'
+        : used === 0 ? 'Could you confirm the cancellation deadline and how we can export our data?'
+        : 'Could you quote ' + used + (used === 1 ? ' seat' : ' seats') + ' and confirm the new annual price per seat?';
     }
-    renewal.addEventListener('input',paint);
-    renewal.addEventListener('reset',()=>setTimeout(paint,1));
+    renewal.addEventListener('input',()=>queueMicrotask(paint));
+    renewal.addEventListener('reset',()=>setTimeout(paint,10));
     paint();
   }
+})();
+
+// A seamless 18-second cycle. The surface, edge light and fine fibres move together.
+(() => {
+  const field = document.querySelector('.tide');
+  if (!field) return;
+  const canvas = field.querySelector('canvas');
+  const g = canvas.getContext('2d',{alpha:false});
+  if (!g) return;
+  const button = field.querySelector('.motion-toggle');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = reduced.matches, visible = true, phase = 0, previous = 0, frame = 0;
+  const tau=2*Math.PI, {sin,cos}=Math;
+  canvas.width=1080;
+  canvas.height=680;
+  const layer=document.createElement('canvas');
+  layer.width=540;
+  layer.height=340;
+  const ctx=layer.getContext('2d');
+  const paper=g.createLinearGradient(45,20,895,735);
+  ['#adbfff','#e8f0ff','#f8faff','#eaedff','#d1dbff'].forEach((color,i)=>paper.addColorStop(i/4,color));
+  function glow(x,y,w,h,col,opacity) {
+    g.save();
+    g.translate(x,y);
+    g.scale(w,h);
+    const grad=g.createRadialGradient(0,0,0,0,0,1);
+    grad.addColorStop(0,'rgba('+col+','+opacity+')');
+    grad.addColorStop(1,'rgba('+col+',0)');
+    g.fillStyle=grad;
+    g.fillRect(-1,-1,2,2);
+    g.restore();
+  }
+  function fabric(t,back) {
+    const p=t+(back?2.65:0),a=sin(p),b=cos(p),c=sin(p*2+.7);
+    const stroke=(q,u)=>{
+      q.beginPath();
+      q.moveTo(-45,305+165*a+u*170);
+      q.bezierCurveTo(176+54*b,202+148*a+u*83,192+85*b,15+72*c+u*108,412,168+116*b+u*35);
+      q.bezierCurveTo(635,310+168*b-u*42,820+65*c,660+110*a-u*256,1150,200+148*c-u*278);
+    };
+    ctx.clearRect(0,0,540,340);
+    ctx.save();
+    ctx.scale(.5,.5);
+    ctx.lineWidth=11;
+    for(let i=0;i<=86;i++){
+      const v=i/86;
+      stroke(ctx,v);
+      const light=Math.exp(-((v-.14)**2)*69);
+      const blue=Math.exp(-((v-.53)**2)*12);
+      ctx.strokeStyle='rgba('+Math.round(160+92*light-49*blue)+','+Math.round(184+70*light-30*blue)+',255,'+((.007+.049*blue+.086*light)*Math.sin(Math.PI*v)**.52)+')';
+      ctx.stroke();
+    }
+    ctx.restore();
+    g.save();
+    g.globalAlpha=back?.69:.92;
+    g.filter='blur(14px)';
+    g.drawImage(layer,-3,-3,1086,686);
+    g.restore();
+    g.save();
+    g.lineWidth=.8;
+    for(let i=0;i<49;i++){
+      const v=i/49;
+      stroke(g,v*.31);
+      g.strokeStyle='rgba(255,255,255,'+(.034+.15*Math.pow(sin(17*i+2*p),8))*sin(Math.PI*v)+')';
+      g.stroke();
+    }
+    g.restore();
+  }
+  function paint(t) {
+    g.fillStyle=paper;
+    g.fillRect(0,0,1080,680);
+    glow(1010+100*sin(t),90+105*cos(t),510,450,'97,102,247',.8);
+    glow(28+108*cos(t),380+119*sin(t),450,385,'109,195,255',.65);
+    glow(280+88*cos(t),33,390,300,'255,255,255',.67);
+    g.save();
+    g.translate(1080,680);
+    g.rotate(Math.PI);
+    fabric(t,true);
+    g.restore();
+    fabric(t,false);
+    glow(535,293,406,351,'248,250,255',.94);
+    glow(456+127*sin(t),36,364,250,'255,255,255',.54);
+  }
+  function tick(now) {
+    if(!previous || now-previous>=39) {
+      if(previous) phase=(phase+Math.min(80,now-previous)*tau/18000)%tau;
+      previous=now;
+      paint(phase);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function update() {
+    cancelAnimationFrame(frame);
+    previous=0;
+    button.hidden=false;
+    const label=paused?'Play background animation':'Pause background animation';
+    button.setAttribute('aria-label',label);
+    button.title=label;
+    button.dataset.paused=String(paused);
+    if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(tick);
+  }
+  button.addEventListener('click',()=>{paused=!paused;update()});
+  reduced.addEventListener('change',e=>{paused=e.matches;update()});
+  document.addEventListener('visibilitychange',update);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()}).observe(field);
+  }
+  paint(0);
+  update();
 })();

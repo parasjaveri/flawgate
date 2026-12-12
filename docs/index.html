@@ -3,16 +3,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlawGate · Catch mistakes before AI answers</title>
 <meta name="description" content="Check quotes, spot missing numbers and trim AI drafts with FlawGate. Try the free renewal calculator or install the open-source skills in your editor.">
-<meta name="theme-color" content="#fbf4e6">
+<meta name="theme-color" content="#e6ecff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="FlawGate · Catch mistakes before AI answers">
 <meta property="og:description" content="Check quotes, spot missing numbers and trim AI drafts with FlawGate. Try the free renewal calculator or install the open-source skills in your editor.">
 <meta property="og:url" content="https://parasjaveri.github.io/flawgate/">
-<meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-beacon.png">
+<meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-wave.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="FlawGate. In 31 paired Gemini tests, answers averaged 486 words without FlawGate and 142 with it.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-beacon.png">
+<meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-wave.png">
 <meta name="twitter:title" content="FlawGate · Catch mistakes before AI answers">
 <meta name="twitter:description" content="Check quotes, spot missing numbers and trim AI drafts with FlawGate. Try the free renewal calculator or install the open-source skills in your editor.">
 <meta name="twitter:image:alt" content="FlawGate. In 31 paired Gemini tests, answers averaged 486 words without FlawGate and 142 with it.">
@@ -38,7 +38,7 @@
       "about": {
         "@id": "https://parasjaveri.github.io/flawgate/#software"
       },
-      "image": "https://parasjaveri.github.io/flawgate/og-flawgate-beacon.png",
+      "image": "https://parasjaveri.github.io/flawgate/og-flawgate-wave.png",
       "mainEntity": {
         "@id": "https://parasjaveri.github.io/flawgate/#software"
       }
@@ -68,12 +68,12 @@
 }
 </script>
 <link rel="canonical" href="https://parasjaveri.github.io/flawgate/">
-<link rel="icon" href="./assets/mark.svg">
-<link rel="stylesheet" href="./edition.css">
+<link rel="icon" href="./assets/mark.svg?v=2">
+<link rel="stylesheet" href="./edition.css?v=2">
 </head><body id="top"><a class="folio-skip" href="#main">Skip to content</a>
 <header class="mast">
   <div class="pagewidth mast-row">
-    <a class="byline" href="./"><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="m2 13 11-9h25l-9 9zm0 3h25l-8 9H2zm0 12h13L2 39z"/><circle cx="30.5" cy="29.5" r="6.8" fill="#e44822"/></svg>FlawGate</a>
+    <a class="byline" href="./"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 43V18C5 10.268 11.268 4 19 4H44L37 13H19a5 5 0 0 0-5 5v3h16l-7 9h-9v8l-9 5Z" fill="#111529"/><path d="M33 22l9-6v22l-9 5V22Z" fill="#455CF5"/></svg>FlawGate</a>
     <nav class="mast-nav" id="folio-links" aria-label="Primary"><a href="./" aria-current="page">Overview</a><a href="./install.html">Install</a><a href="./packs.html">Checks</a><a href="./leaderboard.html">Benchmarks</a><a href="./stress-test.html">Test notes</a></nav>
     <a class="source" href="https://github.com/parasjaveri/flawgate"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
@@ -85,31 +85,25 @@
   <path d="m6 6 12 12" />
 </svg></button>
   </div>
-</header><main id="main"><section class="vista is-tool" id="intro" aria-labelledby="flawgate-title">
-  <div class="landscape"><img src="./assets/beacon.webp" width="1536" height="1024" alt="" fetchpriority="high"></div>
-  <div class="pagewidth">
-    <div class="lead">
-      <div class="eyeline"><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="m2 13 11-9h25l-9 9zm0 3h25l-8 9H2zm0 12h13L2 39z"/><circle cx="30.5" cy="29.5" r="6.8" fill="#e44822"/></svg> FlawGate <b></b> Open source</div>
-      <h1 id="flawgate-title">Catch mistakes<br><em>before AI answers</em><i>.</i></h1>
-      <p>FlawGate checks the numbers, points out what’s missing and helps your AI write a shorter reply.</p>
-      <div class="actions-row">
-        <a class="cta" href="#renewal">Check a quote <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
-  <path d="m12 5 7 7-7 7" />
-</svg></a>
-        <a class="quiet" href="#invoke"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
-  <path d="m4 17 6-6-6-6" />
-</svg> Install FlawGate</a>
-      </div>
-      <a class="receipt" href="./leaderboard.html">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21v-6" />
-  <path d="M12 21V3" />
-  <path d="M19 21V9" />
-</svg><span><strong>486 → 142</strong> words per answer <span class="trial">31 Gemini Flash-Lite pairs</span></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
-  <path d="M7 17 17 7" />
-</svg>
-      </a>
-    </div>
-  </div>
+</header><main id="main"><section class="tide" id="intro" aria-labelledby="flawgate-title">
+ <canvas aria-hidden="true"></canvas>
+ <div class="tide-inner">
+  <div class="productmark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 43V18C5 10.268 11.268 4 19 4H44L37 13H19a5 5 0 0 0-5 5v3h16l-7 9h-9v8l-9 5Z" fill="#111529"/><path d="M33 22l9-6v22l-9 5V22Z" fill="#455CF5"/></svg></div>
+  <h1 id="flawgate-title">Catch mistakes before AI answers.</h1>
+  <p class="pitch">FlawGate checks the math, flags missing facts and trims your draft.</p>
+  <div class="entry"><a href="https://parasjaveri.com/flawgate/#fg-live-checker">Check a quote</a><a href="#invoke">Install FlawGate <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div>
+  <form id="renewal" aria-label="Annual software renewal" autocomplete="off">
+  <div class="desk-heading"><strong>Try a renewal quote</strong><button type="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 1 3 7M3 4v8h8"/></svg>Reset</button></div>
+  <div class="fields"><label>Annual bill ($)<input id="annual" type="number" inputmode="decimal" min="0" max="999999999999" step="0.01" value="29400" required /></label>
+                <label>Paid seats<input id="paid" type="number" inputmode="numeric" min="1" max="99999999" value="40" required /></label>
+                <label>Active users<input id="active" type="number" inputmode="numeric" min="0" max="99999999" value="24" required /></label></div>
+  <output for="annual paid active" aria-live="polite" aria-atomic="true"><strong id="unused">$11,760</strong><span id="breakdown">16 unused seats at $735 each per year</span></output>
+  <div class="ask" data-clip><code id="proposal">Could you quote 24 seats and confirm the new annual price per seat?</code><button class="clip" type="button" aria-label="Copy vendor question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v9a2 2 0 0 0 2 2h1"/></svg><span role="status">Copy</span></button></div>
+  <noscript>Enable JavaScript for live calculations.</noscript>
+ </form>
+  <p class="local-note">Flat annual rate in USD. Your numbers stay in this browser.</p>
+ </div>
+ <button class="motion-toggle" type="button" aria-label="Pause background animation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/><path class="play" d="M7 3v18l14-9z"/></svg></button>
 </section><section class="guide" id="invoke" aria-labelledby="start-heading"><div class="pagewidth">
   <div class="guide-intro">
     <span class="caption"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
@@ -231,35 +225,7 @@
 </svg><span role="status">Copy</span></button></div></details>
   </section>
   </div>
- </div></section><section class="desk"><div class="pagewidth"><div>
- <span class="caption"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" />
-  <line x1="8" x2="16" y1="6" y2="6" />
-  <line x1="16" x2="16" y1="14" y2="18" />
-  <path d="M16 10h.01" />
-  <path d="M12 10h.01" />
-  <path d="M8 10h.01" />
-  <path d="M12 14h.01" />
-  <path d="M8 14h.01" />
-  <path d="M12 18h.01" />
-  <path d="M8 18h.01" />
-</svg> Interactive example</span>
- <h2>What do unused seats cost<i>?</i></h2>
- <p>Change any number to check a renewal at a flat annual rate. Orange marks the share you don’t use.</p>
- <div class="seat-map" aria-hidden="true"></div>
- <p id="proposal">Ask for a smaller quote and confirm the new unit price.</p>
- <a class="text-link" href="https://parasjaveri.com/flawgate/#fg-live-checker">Check a different quote <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
-  <path d="m12 5 7 7-7 7" />
-</svg></a></div>
- <form id="renewal" aria-label="Annual software renewal" autocomplete="off">
-  <div class="desk-heading"><strong>Annual renewal</strong><button type="reset">Reset example</button></div>
-  <div class="fields"><label>Annual bill ($)<input id="annual" type="number" inputmode="decimal" min="0" max="999999999999" step="0.01" value="29400" required /></label>
-                <label>Paid seats<input id="paid" type="number" inputmode="numeric" min="1" max="99999999" value="40" required /></label>
-                <label>Active users<input id="active" type="number" inputmode="numeric" min="0" max="99999999" value="24" required /></label></div>
-  <output for="annual paid active" aria-live="polite" aria-atomic="true"><strong id="unused">$11,760</strong><span id="breakdown">16 unused seats at $735 each per year</span></output>
-  <p class="helper">Annual cost of unused seats in USD. Your numbers stay in this browser.</p>
-  <noscript>Enable JavaScript for live calculations.</noscript>
- </form>
-</div></section><section class="results" id="fg-receipts"><div class="pagewidth">
+ </div></section><section class="results" id="fg-receipts"><div class="pagewidth">
  <div><span class="caption"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" />
   <path d="M6.453 15h11.094" />
   <path d="M8.5 2h7" />
@@ -312,7 +278,7 @@
   <path d="M7 17 17 7" />
 </svg></a>
  </div></div></section><script src="./renewal.js" defer></script></main><footer class="colophon"><div class="pagewidth">
-<div><a class="byline" href="./"><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="m2 13 11-9h25l-9 9zm0 3h25l-8 9H2zm0 12h13L2 39z"/><circle cx="30.5" cy="29.5" r="6.8" fill="#e44822"/></svg>FlawGate</a><a href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7" />
+<div><a class="byline" href="./"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 43V18C5 10.268 11.268 4 19 4H44L37 13H19a5 5 0 0 0-5 5v3h16l-7 9h-9v8l-9 5Z" fill="#111529"/><path d="M33 22l9-6v22l-9 5V22Z" fill="#455CF5"/></svg>FlawGate</a><a href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7" />
   <path d="M12 19V5" />
 </svg></a></div>
 <nav aria-label="More pages"><a href="./install.html">Install</a><a href="./packs.html">Checks</a><a href="./leaderboard.html">Benchmarks</a><a href="./stress-test.html">Test notes</a><a href="https://www.npmjs.com/package/flawgate">npm</a><a href="https://github.com/parasjaveri/flawgate/blob/main/LICENSE">License</a></nav>
@@ -323,4 +289,4 @@
 </svg></a><a href="https://x.com/parasjaveri">X <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
 </svg></a></nav></div>
-</div></footer><script src="./edition.js" defer></script></body></html>
+</div></footer><script src="./edition.js?v=2" defer></script></body></html>

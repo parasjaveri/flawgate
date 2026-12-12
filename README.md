@@ -1,8 +1,8 @@
 [![FlawGate. Catch mistakes before AI answers. In 31 paired Gemini tests, average length fell from 486 to 142 words.](./docs/assets/flawgate-cover.png)](https://parasjaveri.github.io/flawgate/)
 
-**FlawGate checks quotes and drafts before your AI replies.** Find unused seats, missing costs and extra words in your next email.
+**FlawGate checks the math, flags missing facts and trims your draft.** [Try the renewal example](https://parasjaveri.github.io/flawgate/#renewal) and copy a question for your vendor.
 
-[**Try a quote**](https://parasjaveri.github.io/flawgate/#renewal) · [Install guide](https://parasjaveri.github.io/flawgate/install.html) · [Browser checker](https://parasjaveri.com/flawgate/#fg-live-checker) · [24 checks](https://parasjaveri.github.io/flawgate/packs.html) · [Test results](https://parasjaveri.github.io/flawgate/leaderboard.html) · [npm](https://www.npmjs.com/package/flawgate)
+[Install guide](https://parasjaveri.github.io/flawgate/install.html) · [Browser checker](https://parasjaveri.com/flawgate/#fg-live-checker) · [24 checks](https://parasjaveri.github.io/flawgate/packs.html) · [Test results](https://parasjaveri.github.io/flawgate/leaderboard.html) · [npm](https://www.npmjs.com/package/flawgate)
 
 ## Install both skills
 
@@ -58,7 +58,7 @@ At a flat rate of $735 per seat, **16 unused seats cost $11,760 a year**. A 25-s
 
 > Could you quote us for 25 seats and confirm whether the annual price per seat would change?
 
-[Change the numbers in your browser](https://parasjaveri.github.io/flawgate/#renewal) or try the terminal.
+[Change the numbers and copy the vendor question](https://parasjaveri.github.io/flawgate/#renewal) or try the terminal.
 
 ```sh
 npx -y flawgate@latest run "Annual software renewal of USD 29400 for 40 seats. Only 24 active. Should we renew?"
