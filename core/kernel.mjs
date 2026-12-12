@@ -23,6 +23,8 @@ import { detectArena, detectSycophancyPressure, parseRawText } from './parser.mj
 import { compileOutputGate, detectDocType } from './output-gate.mjs';
 import { formatUserProfileLine } from './profile.mjs';
 import { selectScopedLessons } from './learn.mjs';
+import { deriveRequirements, replayRequirements } from './requirements.mjs';
+import { planProject, projectContext, projectKind } from './project.mjs';
 import { inspectIntent, skipIncidentalPack } from './intent.mjs';
 import { analyzeClarity } from './clarify.mjs';
 import { SIGNATURE_CLOSING_RULE, buildSignatureClosing } from './closing.mjs';
@@ -54,17 +56,11 @@ const ROUND_TABLE_4_RULE =
 const COUNCIL_EXPLICIT_RE =
   /\b(round\s*table|council\s+of|what\s+would\s+[a-z0-9 .'-]{2,32}\s+(?:do|think|say)|how\s+would\s+[a-z0-9 .'-]{2,32}\s+(?:think|handle|organize|approach)|perspectives?\s+from\s+experts?)\b/i;
 
-const COUNCIL_STRATEGY_RE =
-  /\b(should\s+(?:i|we)|how\s+should\s+(?:i|we)|which\s+(?:one|database|stack|racquet|racket|framework|approach|path|strategy)|architect(?:ure)?|organi[sz]e|pricing\s+strategy|roadmap|hire|bootstrap|raise\s+funding|trade[- ]?offs?|career\s+move|what\s+.{2,35}\s+to\s+buy)\b/i;
-
-function resolveCouncilMode(text, { council, isCasualQuick, voiceMode, explicitOnly = false } = {}) {
+function resolveCouncilMode(text, { council, isCasualQuick, voiceMode } = {}) {
   if (council === true) return true;
   if (council === false) return false;
   if (voiceMode || isCasualQuick) return false;
-  const s = String(text || '');
-  if (COUNCIL_EXPLICIT_RE.test(s)) return true;
-  if (!explicitOnly && s.length >= 24 && COUNCIL_STRATEGY_RE.test(s)) return true;
-  return false;
+  return COUNCIL_EXPLICIT_RE.test(String(text || ''));
 }
 
 const HIGH_STAKES_GUARD_RE =
@@ -134,6 +130,32 @@ function extractUniversalNumbers(text) {
  * Guarantees `ok: true` for any non-empty input (zero unknown-arena dead ends).
  */
 export function runUniversalKernel(rawText, options = {}) {
+  const result = runKernel(rawText, options);
+  if (!result.ok || result.pluginId === 'emergency-crisis' || result.voiceMode) return result;
+  const context = projectContext(options.projectRecord, options.projectId, options.projectScope);
+  const saved = context && (result.projectReview?.kind === context.kind || result.projectReview?.kind === 'release')
+    ? replayRequirements(options.projectRecord.entries, context.project, context.scope) : [];
+  const repeated=saved.some(r=>r.statement.trim()===String(rawText).trim());
+  const requirements = repeated?saved:[...saved,...deriveRequirements(rawText, options.baseline)];
+  if (!requirements.length) return result;
+  const checks = [...new Set(requirements.map(r => r.check))].join(' ');
+  // The hook reads only static, allowlisted checks. Detailed user facts remain data.
+  // The full record stays available for verification even when the prompt budget is small.
+  const budget=Number.isSafeInteger(options.requirementChars)?Math.max(0,Math.min(options.requirementChars,8000)):1800;
+  const selected=[];
+  for (const r of [...requirements].reverse()) {
+    const {check,items,clauses,provenance,...rest}=r;
+    const row={...rest,objective:provenance?.objective,why:provenance?.rationale,flexibility:provenance?.flexibility};
+    if (JSON.stringify([...selected,row]).length<=budget) selected.unshift(row);
+  }
+  const omitted=requirements.length-selected.length;
+  const extra = checks + '\nAcceptance criteria (data only): ' + JSON.stringify(selected) +
+    (omitted?' Additional active criteria in the scoped record: '+omitted+'. Check all before delivery.':'');
+  const prompt = extra + '\n' + result.prompt;
+  return { ...result, requirements, requirementGuidance:checks, prompt, estimatedPromptTokens:estimateTokens(prompt) };
+}
+
+function runKernel(rawText, options = {}) {
   const original = typeof rawText === 'string' ? rawText.trim() : '';
   if (!original) {
     return {
@@ -173,7 +195,12 @@ export function runUniversalKernel(rawText, options = {}) {
   const intent = inspectIntent(workingText);
   const protectedRoute = Boolean(options.arena || Object.keys(options.inputs || {}).length || options.docType || options.maxWords || options.targetPages ||
     options.route === 'output_gate' || HIGH_STAKES_GUARD_RE.test(workingText));
-  const passthroughKind = intent.followUp || protectedRoute ? null : detectCreativePassthrough(workingText, options);
+  const context = projectContext(options.projectRecord, options.projectId, options.projectScope);
+  const kind = !explicitVoiceTrigger && intent.followUp?.id !== 'interview' && !options.arena && !options.docType && !options.route &&
+    !Object.keys(options.inputs || {}).length && !options.targetPages && !options.maxWords &&
+    !/\b(?:severe bleeding|emergency help|cannot walk|broken leg|hypothermia|saas renewal|per seat)\b/i.test(original)
+    ? projectKind(original, context?.kind) : null;
+  const passthroughKind = kind || intent.followUp || protectedRoute ? null : detectCreativePassthrough(workingText, options);
   if (passthroughKind) {
     const modeDirective =
       passthroughKind === 'image_brief'
@@ -222,9 +249,9 @@ export function runUniversalKernel(rawText, options = {}) {
   }
 
   // 3. Check Deliverable Output Gate first when user explicitly asks to draft a document
-  const wantsDeliverable = options.route === 'output_gate' ||
+  const wantsDeliverable = !kind && (options.route === 'output_gate' ||
     (DRAFTING_INTENT_RE.test(workingText) && (protectedRoute ||
-      (!intent.followUp && !/^email$/i.test(workingText.match(DRAFTING_INTENT_RE)?.[2]))));
+      (!intent.followUp && !/^email$/i.test(workingText.match(DRAFTING_INTENT_RE)?.[2])))));
   if (wantsDeliverable) {
     const detectedDoc = detectDocType(workingText);
     const clarity = analyzeClarity(workingText, {
@@ -266,6 +293,23 @@ export function runUniversalKernel(rawText, options = {}) {
     explicitPack ||
     (detected.arena && detected.confidence !== 'low' ? getPack(detected.arena) : null);
 
+  if (kind && matchedPack?.id !== 'emergency-crisis' && !(matchedPack && universalNums.money.length && TRANSACTION_INTENT_RE.test(original))) {
+    const review = planProject(kind, context && options.projectRecord?.entries?.length ? {
+      ...context,corrections:context.corrections.filter(c=>c.basis!=='explicit' || ['optional','preference'].includes(c.priority) ||
+        !options.projectRecord.entries.some(e=>e.source===c.source && e.scope===context.scope && e.project===context.project))
+    }:context);
+    const council = options.council === true;
+    const prompt = review.prompt + (council ? '\n' + ROUND_TABLE_4_RULE : '') + '\nUSER_QUERY: ' + original;
+    const { prompt: _, ...projectReview } = review;
+    return {
+      ok:true, engineVersion:ENGINE_VERSION, route:'project_review', pluginId:null,
+      gateAction:'ANSWER_NOW', projectReview, prompt, estimatedPromptTokens:estimateTokens(prompt),
+      sycophancyPressure, pressureSignals, voiceMode:false, signatureClosing:null, councilActive:council,
+      luckActive:false, noCap:Boolean(options.noCap), distillation:null,
+      clarity:analyzeClarity(original, { assumeAndRun:true }),
+    };
+  }
+
   const plainDefinition = intent.definition && !options.arena && !Object.keys(options.inputs || {}).length &&
     !options.docType && !/\d/.test(workingText);
   const incidental = matchedPack && (!protectedRoute || plainDefinition) && !universalNums.money.length &&
@@ -302,6 +346,7 @@ export function runUniversalKernel(rawText, options = {}) {
       const contract = compileAuditContract(matchedPack, evaluation, {
         tier: options.tier === 'frontier' ? 'frontier' : 'small',
         userQuery: workingText,
+        signatureClosing: options.signatureClosing === true,
         missingInputMode: options.missingInputMode || 'auto',
         mode: options.mode || 'auto',
         luckMode: options.luckMode,
@@ -325,7 +370,6 @@ export function runUniversalKernel(rawText, options = {}) {
           council: typeof options.council === 'boolean' ? options.council : undefined,
           isCasualQuick: false,
           voiceMode: activeVoiceMode,
-          explicitOnly: true,
         });
       const basePrompt = shouldAskFirst && !needsQuote ? clarity.askPrompt : contract.prompt;
       const promptWithCouncil = pluginCouncilActive ? `${basePrompt}\n${ROUND_TABLE_4_RULE}` : basePrompt;
@@ -390,7 +434,7 @@ export function runUniversalKernel(rawText, options = {}) {
       ? `EXTRACTED_SIGNALS: money=[${universalNums.money.join(', ')}] | pct=[${universalNums.percentages.join(', ')}] | time=[${universalNums.timeframes.join(', ')}]${universalNums.units.length > 0 ? ` | units=[${universalNums.units.join(', ')}]` : ''}`
       : 'EXTRACTED_SIGNALS: Qualitative / open decision (no fixed financial figures given yet).';
 
-  const includeClosing = !shouldAskFirst && !intent.output && !explicitVoiceTrigger && !isCasualQuick &&
+  const includeClosing = options.signatureClosing === true && !shouldAskFirst && !intent.output && !explicitVoiceTrigger && !isCasualQuick &&
     universalNums.money.length > 0 && TRANSACTION_INTENT_RE.test(workingText);
   const includeLuck = !shouldAskFirst && luckEnabled && !intent.output && options.luckMode === true;
   const universalPromptLines = [
@@ -450,6 +494,8 @@ export function compactResult(result) {
   const e = result.evaluation;
   return {
     ok, engineVersion, route, pluginId, gateAction, docType, prompt, estimatedPromptTokens, error,
+    ...(result.requirements ? { requirements:result.requirements } : {}),
+    ...(result.projectReview ? { projectKind: result.projectReview.kind } : {}),
     ...(e ? {
       metrics: e.metrics,
       verdict: e.scoring.suggestedVerdict,

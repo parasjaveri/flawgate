@@ -84,7 +84,7 @@ function verifyDistSecurityAndAssets() {
   if (manifest.manifest_version !== 3) {
     throw new Error(`Expected manifest_version 3, got ${manifest.manifest_version}`);
   }
-  if (rootPkg.version && manifest.version !== rootPkg.version) {
+  if (rootPkg.version && (manifest.version_name || manifest.version) !== rootPkg.version || manifest.version !== rootPkg.version.split('-')[0]) {
     throw new Error(
       `Version drift detected: extension/manifest.json is v${manifest.version} but core package.json is v${rootPkg.version}. Keep them synced.`
     );

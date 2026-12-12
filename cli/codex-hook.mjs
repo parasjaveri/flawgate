@@ -7,8 +7,9 @@ import { preSubmit } from './codex-submit.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const statusMessage = 'FlawGate · Checking this prompt locally';
-const owns = h => h?.type === 'command' && h.statusMessage === statusMessage &&
-  /[\\/]flawgate[\\/][a-f0-9]{16}[\\/]cli[\\/]codex-submit\.mjs["']$/.test(h.command);
+const stopMessage = 'FlawGate · Checking armed local requirements';
+const owns = h => h?.type === 'command' && [statusMessage,stopMessage].includes(h.statusMessage) &&
+  /[\\/]flawgate[\\/][a-f0-9]{16}[\\/]cli[\\/]codex-(?:submit|entry)\.mjs["']$/.test(h.command);
 
 async function safePath(p) {
   const stat = await lstat(p).catch(e => { if (e.code !== 'ENOENT') throw e; });
@@ -18,7 +19,7 @@ async function safePath(p) {
 
 async function snapshot(dir, dryRun) {
   // npx caches are disposable. Keep a content-addressed local copy of just the runtime.
-  const files = ['cli/codex-submit.mjs'];
+  const files = ['cli/codex-entry.mjs','cli/codex-submit.mjs','cli/codex-stop.mjs','cli/inspect.mjs','cli/inspect.py'];
   async function walk(folder) {
     for (const entry of await readdir(join(root, folder), { withFileTypes: true })) {
       const file = folder + '/' + entry.name;
@@ -35,7 +36,7 @@ async function snapshot(dir, dryRun) {
     sources.push([name, bytes]);
   }
   const dest = join(dir, 'flawgate', hash.digest('hex').slice(0, 16));
-  const script = join(dest, 'cli', 'codex-submit.mjs');
+  const script = join(dest, 'cli', 'codex-entry.mjs');
   if (/[\r\n]/.test(script) || (process.platform === 'win32' && /["%!\x60$]/.test(script))) {
     throw new Error('Use a project path without shell expansion characters.');
   }
@@ -71,24 +72,32 @@ export async function configureCodex(action, { cwd = process.cwd(), dryRun = fal
       ('hooks' in config && (!config.hooks || typeof config.hooks !== 'object' || Array.isArray(config.hooks)))) {
     throw new Error('Invalid Codex hooks file. No changes made.');
   }
-  const groups = config.hooks && 'UserPromptSubmit' in config.hooks ? config.hooks.UserPromptSubmit : [];
-  if (!Array.isArray(groups) || groups.some(g => !Array.isArray(g?.hooks))) throw new Error('Invalid UserPromptSubmit groups.');
-  const matches = groups.flatMap(g => g.hooks.filter(owns));
-  const result = { path, action, dryRun, registered: matches.length > 0, changed: false };
-  if (action === 'status' || (action === 'remove' && !matches.length)) return result;
-  const remaining = groups.flatMap(g => {
-    if (!g.hooks.some(owns)) return [g];
-    const hooks = g.hooks.filter(h => !owns(h));
-    return hooks.length ? [{ ...g, hooks }] : [];
-  });
-  if (action === 'install') {
-    const command = await snapshot(dir, dryRun);
-    remaining.push({ hooks: [{ type: 'command', command, timeout: 3, statusMessage }] });
-    result.command = command;
-  }
+  const events=['UserPromptSubmit','Stop'];
+  const registered={};
   config.hooks ??= {};
-  if (remaining.length) config.hooks.UserPromptSubmit = remaining;
-  else delete config.hooks.UserPromptSubmit;
+  for (const event of events) {
+    const groups=event in config.hooks ? config.hooks[event] : [];
+    if (!Array.isArray(groups) || groups.some(g => !Array.isArray(g?.hooks))) throw new Error('Invalid '+event+' groups.');
+    registered[event]=groups.some(g=>g.hooks.some(owns));
+  }
+  const result={path,action,dryRun,registered:registered.UserPromptSubmit,stopRegistered:registered.Stop,changed:false};
+  if (action==='status' || (action==='remove' && !Object.values(registered).some(Boolean))) return result;
+  if (action==='install') result.command=await snapshot(dir,dryRun);
+  for (const event of events) {
+    if (!registered[event] && action==='remove') continue;
+    const remaining=(config.hooks[event] || []).flatMap(g => {
+      if (!g.hooks.some(owns)) return [g];
+      const hooks = g.hooks.filter(h => !owns(h));
+      return hooks.length ? [{ ...g, hooks }] : [];
+    });
+    if (action==='install') {
+      const stop=event==='Stop';
+      remaining.push({hooks:[{type:'command',command:result.command,timeout:stop?55:3,statusMessage:stop?stopMessage:statusMessage}]});
+    }
+    if (remaining.length) config.hooks[event]=remaining;
+    else delete config.hooks[event];
+  }
+  result.stopRegistered=action==='install';
   const next = JSON.stringify(config, null, 2) + '\n';
   result.changed = next !== raw;
   result.registered = action === 'install';
@@ -122,5 +131,5 @@ export async function codexCLI(args, flags) {
   const r = await configureCodex(action, { dryRun: Boolean(flags.dry_run), user: Boolean(flags.user) });
   if (flags.json) return console.log(JSON.stringify(r, null, 2));
   console.log((r.dryRun ? 'Preview · ' : '') + r.path);
-  console.log(r.registered ? 'Registered. Review the command in Codex Settings > Hooks or /hooks before use.' : 'No FlawGate hook registered in this file.');
+  console.log(r.registered || r.stopRegistered ? 'Registered. Review the commands in Codex Settings > Hooks or /hooks before use.' : 'No FlawGate hook registered in this file.');
 }

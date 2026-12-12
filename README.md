@@ -1,6 +1,27 @@
-[![FlawGate. Catch mistakes before AI answers. In 31 paired Gemini tests, average length fell from 486 to 142 words.](./docs/assets/flawgate-cover.png)](https://parasjaveri.github.io/flawgate/)
+# FlawGate 4 release candidate
 
-**FlawGate checks the math, flags missing facts and trims your draft.** [Try the renewal example](https://parasjaveri.github.io/flawgate/#renewal) and copy a question for your vendor.
+**Check whether AI kept your instructions when it changed your work.**
+
+If four photos belong directly after a headline, all four can be present and still be in the wrong place. FlawGate can check their order in a local browser and ask the agent to fix a mismatch.
+
+This is an opt-in preview. Use Node.js 18 or later. Preview changes before installing.
+
+~~~sh
+npx -y flawgate@4.0.0-rc.1 init --target codex --dry-run
+npx -y flawgate@4.0.0-rc.1 run "Keep all four photos together immediately after the hero." --json
+~~~
+
+Read [what the candidate covers and how to evaluate it](SHIP.md), the [local inspection guide](docs/REQUIREMENT-INTEGRITY.md) and the [Codex hook guide](docs/CODEX-HOOK.md). Hooks require explicit trust. Browser inspection needs an armed plan, Python Playwright and Chrome. The hosted service can run a different version.
+
+For structural file checks use the following command with two separate local exports and Python 3 installed.
+
+~~~sh
+npx -y flawgate@4.0.0-rc.1 project compare --before old.xlsx --after new.xlsx
+~~~
+
+Checks cover ordinary spreadsheet formulas, preserved Word paragraphs and declared OpenAPI 3 paths, methods and response codes. Check the reported scope before relying on a result.
+
+## Stable installation and existing features
 
 [Install guide](https://parasjaveri.github.io/flawgate/install.html) · [Browser checker](https://parasjaveri.com/flawgate/#fg-live-checker) · [24 checks](https://parasjaveri.github.io/flawgate/packs.html) · [Test results](https://parasjaveri.github.io/flawgate/leaderboard.html) · [npm](https://www.npmjs.com/package/flawgate)
 

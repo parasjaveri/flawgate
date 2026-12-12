@@ -269,3 +269,7 @@ export {
   auditMarketingCopy,
   getMarketingGuide,
 };
+
+export { projectKind, projectContext, projectGuidance, assessDelivery } from './project.mjs';
+export { runUniversalKernel as understand } from './kernel.mjs';
+export { deriveRequirements, replayRequirements, preserve, verifyRequirements, verifyRequirements as verify } from './requirements.mjs';

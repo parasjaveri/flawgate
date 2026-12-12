@@ -1,0 +1,71 @@
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import { verifyRequirements } from '../core/requirements.mjs';
+
+const script = fileURLToPath(new URL('./inspect.py',import.meta.url));
+const text = x => typeof x==='string' && x.trim() && x.length<=256;
+const valid = x => text(x) && /^[a-zA-Z0-9_-]+$/.test(x);
+
+// Freeze the plan before arming. A repository file by itself cannot trigger a browser.
+export function prepare(raw, requirements, base) {
+  if (!valid(raw?.artifact) || !text(raw.revision)) throw Error('Specify artifact and revision.');
+  const url = new URL(raw.url);
+  if (url.protocol!=='http:' || url.hostname!=='127.0.0.1' || !url.port || url.username || url.password || url.search || url.hash)
+    throw Error('Use an HTTP preview on 127.0.0.1 with an explicit port, without credentials, query or fragment.');
+  const widths=raw.widths ?? {mobile:390,desktop:1440};
+  const sizes=Object.entries(widths);
+  if (Array.isArray(widths) || !sizes.length || sizes.length>6 || sizes.some(([key,n])=>!valid(key) ||
+    !Number.isInteger(n) || n<240 || n>3840 || (key==='mobile' && n>600) || (key==='desktop' && n<960)))
+    throw Error('Use one to six named viewport widths. Mobile must be <=600 and desktop >=960.');
+  const gallery=requirements.filter(x=>x.id==='gallery');
+  const anchors=new Set(gallery.map(x=>x.anchor).filter(Boolean));
+  if (!gallery.length || anchors.size>1 || anchors.has('gallery')) throw Error('Inspect one gallery with a single anchor at a time.');
+  const selectors={};
+  for(const key of ['root','gallery','anchor','images','group','controls','output']) {
+    const v=raw.selectors?.[key];
+    if (!v && ['controls','output'].includes(key) && !raw.selectors?.controls && !gallery.some(r=>r.controls!=null)) continue;
+    if (!text(v) || v.includes('>>')) throw Error('Provide simple CSS for '+key+'.');
+    selectors[key]=v;
+  }
+  let zip;
+  if (raw.package) {
+    const {zip:file,installed,sha256}=raw.package;
+    if (!text(file) || !text(installed) || !/^[a-f0-9]{64}$/.test(sha256)) throw Error('Supply ZIP, installed root and expected SHA-256.');
+    zip={zip:resolve(base,file),installed:resolve(base,installed),sha256};
+  }
+  const routes=raw.routes ?? [];
+  if (!Array.isArray(routes) || routes.length>24 || routes.some(x=>!text(x) || !/^\/(?!\/)[a-z0-9_./~-]*$/i.test(x)))
+    throw Error('Routes must be exact local paths without parameters.');
+  const plan={url:url.href,selectors,widths,package:zip,routes:[...new Set(routes)]};
+  return {artifact:raw.artifact,revision:raw.revision,plan,anchor:[...anchors][0] || 'anchor',
+    requirements:requirements.map(({statement,text,source,provenance,...r})=>provenance?{...r,provenance:{id:provenance.id}}:r)};
+}
+
+export function collect(plan) {
+  return new Promise((resolve,reject)=>{
+    const child=execFile(process.platform==='win32'?'python':'python3',['-I',script],
+      {cwd:dirname(script),windowsHide:true,timeout:45000,maxBuffer:512000,encoding:'utf8'},(err,out)=>{
+        if (err) return reject(Error(err.code==='ENOENT'?'Install Python 3 for local inspection.':'Browser inspection failed or timed out.'));
+        try {
+          const rows=JSON.parse(out);
+          if (rows.error==='dependency') throw Error('Install Python Playwright and Chrome for local inspection.');
+          if (!Array.isArray(rows)) throw Error('Inspection unavailable. Check the local preview, selectors, Chrome and package paths.');
+          resolve(rows);
+        } catch(e) { reject(e); }
+      });
+    child.stdin.on('error',()=>{});
+    child.stdin.end(JSON.stringify(plan));
+  });
+}
+
+export async function inspect(job, observe=collect) {
+  const {artifact,revision,requirements,anchor,plan}=job;
+  const rows=await observe(plan);
+  const observations=rows.map(row=>({...row,artifact,revision,
+    visibleOrder:row.visibleOrder.map(x=>x==='anchor'?anchor:x==='gallery'?'gallery':'#other')}));
+  const surfaces=Object.keys(plan.widths);
+  const routes=plan.routes;
+  const result=verifyRequirements(requirements,observations,{artifact,revision,surfaces,routes});
+  return {...result,basis:'local browser and optional package comparison',surfaces,routes,observations};
+}

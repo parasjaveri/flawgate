@@ -19,6 +19,7 @@
  *      - `--json`: prints pure JSON report
  */
 
+import { compareOutcomes, fingerprint, outcomeGate } from './supervision.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
@@ -65,7 +66,10 @@ function parseArgs(argv) {
 
   for (let i = 0; i < argv.length; i += 1) {
     const tok = argv[i];
-    if (tok === '--ingest' && argv[i + 1]) {
+    if (tok==='--outcomes') {
+      if (!argv[i+1] || argv[i+1].startsWith('--')) throw Error('Missing --outcomes file.');
+      args.outcomes=argv[++i];
+    } else if (tok === '--ingest' && argv[i + 1]) {
       args.ingest = argv[++i];
     } else if (tok === '--ingest-shadow') {
       args.ingestShadow = true;
@@ -218,7 +222,7 @@ async function main() {
   }
 
   // Stage 4: Strict Promotion Gate Calculation
-  const promotionGate = evaluatePromotionGate(
+  const engineeringGate = evaluatePromotionGate(
     {
       coreFailed: 0,
       fuzzFailed: 0,
@@ -240,6 +244,14 @@ async function main() {
     }
   );
 
+  let outcomes=null;
+  if (args.outcomes) {
+    if (!args.baselineRoot) throw Error('--outcomes needs --baseline-root.');
+    const builds={before:await fingerprint(args.baselineRoot),after:await fingerprint(path.resolve(DIR,'..'))};
+    outcomes=compareOutcomes(JSON.parse(await readFile(args.outcomes,'utf8')),builds);
+  }
+  const promotionGate=outcomeGate(engineeringGate,outcomes);
+
   // Optional Action A: --apply-lessons (ONLY when explicitly flagged, NOT --dry-run, and ZERO regressions!)
   let lessonsApplyResult = { applied: false, reason: 'Flag --apply-lessons not set (read-only mode).' };
   if (args.applyLessons) {
@@ -252,7 +264,7 @@ async function main() {
     } else if (!comparison || !promotionGate.eligibleToPromote) {
       lessonsApplyResult = {
         applied: false,
-        reason: `Blocked by Promotion Gate (${promotionGate.decision}): lessons require a measured improvement against --baseline-root and zero failures.`,
+        reason: `Blocked by Promotion Gate (${promotionGate.decision}): lessons require passing checks and measured lift against --baseline-root with --outcomes.`,
       };
     } else if (lessonProposal.candidates.length === 0) {
       lessonsApplyResult = {
@@ -345,6 +357,7 @@ async function main() {
         }
       : null,
     comparison,
+    outcomes,
     promotionGate,
     lessonsApplyResult,
     branchProposal,

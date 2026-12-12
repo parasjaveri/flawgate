@@ -2,6 +2,7 @@
 // fields, never the raw prompt, transcript, arbitrary pack text or file names.
 import { runUniversalKernel } from '../core/kernel.mjs';
 import { pathToFileURL } from 'node:url';
+import { isRoutine, dispatch } from './codex-entry.mjs';
 
 const SOURCE = /\b(?:sent|shared|uploaded|attached)\b.{0,64}\b(?:spreadsheet|report|file|screenshot|trace|document)\b/i;
 const INTERVIEW = /\bask (?:me )?(?:only )?(?:one|1) question at a time\b/i;
@@ -18,7 +19,14 @@ const REASON = {
 };
 
 function signal(text, r) {
-  if (!r.ok || r.pluginId === 'emergency-crisis' || r.route === 'creative_passthrough') return '';
+  if (!r.ok || r.pluginId === 'emergency-crisis' || (r.route === 'creative_passthrough' && !r.requirementGuidance)) return '';
+  if (r.projectReview) return [r.projectReview.guidance, r.requirementGuidance,
+    r.projectReview.kind==='website' ? 'For a trusted local preview with a gallery record, prepare a local inspection plan and use FlawGate project inspect or arm. Keep manual checks open until reviewed.' : ''
+  ].filter(Boolean).join(' ');
+  if (r.requirementGuidance && r.pluginId !== 'saas-vendor') return r.requirementGuidance;
+  if (/^(?:make it better|revise it|one more revision|redo the layout|keep what works)[.! ]*$/i.test(text)) {
+    return 'Check the current task and earlier explicit requirements in this conversation. Keep their exact scope, order and quantities. Recheck the result after edits. No new permission is implied.';
+  }
   if (INTERVIEW.test(text)) return REASON.interview;
   if (r.pluginId === 'saas-vendor') {
     const v = r.evaluation?.metrics;
@@ -48,6 +56,7 @@ function signal(text, r) {
 
 export function preSubmit(event) {
   if (event?.hook_event_name !== 'UserPromptSubmit' || event.agent_id || typeof event.prompt !== 'string') return {};
+  if (isRoutine(event.prompt)) return {};
   const preview = /^\s*fg\?(?:\s|$)/i.test(event.prompt);
   const text = event.prompt.replace(/^\s*fg\?(?:\s|$)/i, '').trim();
   const checked = text.length > 0 && text.length <= 24000;
@@ -58,7 +67,7 @@ export function preSubmit(event) {
   }
   if (!note) return {};
   return {
-    systemMessage: 'FlawGate · ' + note,
+    systemMessage: note.length > 400 ? 'FlawGate · Check what must survive the change and verify the delivered result.' : 'FlawGate · ' + note,
     hookSpecificOutput: {
       hookEventName: 'UserPromptSubmit',
       additionalContext: 'FlawGate preflight already ran for this turn. Skip duplicate FlawGate calls. ' + note +
@@ -67,18 +76,4 @@ export function preSubmit(event) {
   };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  let output = {};
-  try {
-    let raw = '';
-    process.stdin.setEncoding('utf8');
-    for await (const chunk of process.stdin) {
-      raw += chunk;
-      if (raw.length > 256000) throw new Error('oversize');
-    }
-    output = preSubmit(JSON.parse(raw));
-  } catch {
-    // No transcript reads, user text in logs, remote fallback or blocking on malformed input.
-  }
-  process.stdout.write(JSON.stringify(output));
-}
+if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) dispatch();

@@ -1053,5 +1053,178 @@
     "expect": {
       "gateAction": "ASK_FIRST"
     }
+  },
+  {
+    "id": "project-existing-site",
+    "description": "existing-site",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Redesign our company website including a new hero image.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "route": "project_review",
+      "promptMustInclude": [
+        "baseline",
+        "wrongly",
+        "retest"
+      ]
+    }
+  },
+  {
+    "id": "project-migrate",
+    "description": "migrate",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Migrate the production database and retain the existing API.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "route": "project_review",
+      "promptMustInclude": [
+        "rollback"
+      ]
+    }
+  },
+  {
+    "id": "project-asset-identity",
+    "description": "asset-identity",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Create a single-product ad with the original logo.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "route": "project_review",
+      "promptMustInclude": [
+        "approved artwork"
+      ]
+    }
+  },
+  {
+    "id": "project-release",
+    "description": "release",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Deploy our WordPress theme from the approved ZIP.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "route": "project_review",
+      "promptMustInclude": [
+        "public verification"
+      ]
+    }
+  },
+  {
+    "id": "project-gallery-order",
+    "description": "gallery-order",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Keep all four installation photos together immediately after the hero. Verify mobile and desktop.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "promptMustInclude": [
+        "\"count\":4",
+        "\"position\":\"immediately_after\"",
+        "\"anchor\":\"hero\""
+      ]
+    }
+  },
+  {
+    "id": "project-whole-term",
+    "description": "whole-term",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Compare five-year ownership costs of these two machines.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "promptMustInclude": [
+        "\"years\":5",
+        "recurring costs"
+      ]
+    }
+  },
+  {
+    "id": "project-quantity",
+    "description": "quantity",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Preserve measurement resolution in mm.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "promptMustInclude": [
+        "\"quantity\":\"resolution\""
+      ]
+    }
+  },
+  {
+    "id": "project-itinerary",
+    "description": "itinerary",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Only direct flights for our trip, no connections.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "promptMustInclude": [
+        "\"connections\":0"
+      ]
+    }
+  },
+  {
+    "id": "project-conditions",
+    "description": "conditions",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Shorten this proposal without removing contractual conditions.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "promptMustInclude": [
+        "exceptions"
+      ]
+    }
+  },
+  {
+    "id": "project-strategy-control",
+    "description": "strategy-control",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Which database should we migrate our backend to?",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "route": "universal_kernel",
+      "promptMustNotInclude": [
+        "ROUND_TABLE_4"
+      ]
+    }
+  },
+  {
+    "id": "project-creative-control",
+    "description": "creative-control",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Design a hero image for a book.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "route": "creative_passthrough"
+    }
   }
 ]

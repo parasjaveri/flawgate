@@ -1,0 +1,160 @@
+"""Optional local gallery observer. Only the CLI supplies plans. Never execute project scripts."""
+import hashlib
+import json
+import sys
+import zipfile
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def package_matches(package, downloaded):
+    if not package:
+        return None
+    base = Path(package["installed"]).resolve(strict=True)
+    archive = Path(package["zip"])
+    if archive.stat().st_size > 250_000_000:
+        raise ValueError("archive too large")
+    if digest(archive.read_bytes()) != package["sha256"]:
+        return False
+    with zipfile.ZipFile(archive) as z:
+        files = [i for i in z.infolist() if not i.is_dir()]
+        if not files or len(files) > 10000 or sum(i.file_size for i in files) > 500_000_000:
+            return False
+        matched = {}
+        for info in files:
+            name = info.filename
+            if "\\" in name or ":" in name or any(p in ("", ".", "..") for p in name.split("/")):
+                return False
+            target = (base / name).resolve()
+            if not target.is_relative_to(base) or not target.is_file() or name in matched:
+                return False
+            if target.stat().st_size != info.file_size:
+                return False
+            matched[name] = digest(z.read(info))
+            if matched[name] != digest(target.read_bytes()):
+                return False
+        return bool(downloaded) and downloaded.issubset(set(matched.values()))
+
+
+# Read the rendered order, including unnamed siblings. Never return page text to a hook.
+MEASURE = r"""s => {
+ const visible=e=>{
+   const box=e.getBoundingClientRect();
+   return box.width>0 && box.height>0 && e.checkVisibility({opacityProperty:true,visibilityProperty:true});
+ };
+ const roots=document.querySelectorAll(s.root);
+ if(roots.length!==1) throw Error('root');
+ const blocks=[...roots[0].children].filter(visible).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+ const order=blocks.map(e=>e.matches(s.gallery)?'gallery':e.matches(s.anchor)?'anchor':'other');
+ const galleries=blocks.filter(e=>e.matches(s.gallery));
+ const photos=galleries.flatMap(g=>[...g.querySelectorAll(s.images)]).filter(visible);
+ const groups=photos.map(i=>i.closest(s.group));
+ return {order,groups:groups.includes(null)?0:new Set(groups).size,
+   sources:photos.map(i=>i.complete&&i.naturalWidth?i.currentSrc:null)};
+}"""
+
+
+def working(page, selectors):
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+    if not selectors.get("controls"):
+        return None
+    root = page.locator("css=" + selectors["root"])
+    gallery = root.locator("css=:scope > :is(" + selectors["gallery"] + "):visible")
+    buttons = gallery.locator("css=" + selectors["controls"])
+    output = gallery.locator("css=" + selectors["output"])
+    count = buttons.count()
+    if count > 12 or not count or output.count() != 1:
+        return 0
+    active = buttons.evaluate_all("els=>els.findIndex(b=>b.getAttribute('aria-pressed')==='true')")
+    order = sorted(range(count), key=lambda i: i == active)
+    labels = set()
+    for index in order:
+        btn = buttons.nth(index)
+        if not btn.evaluate("b=>b.tagName==='BUTTON' && b.type==='button'") or not btn.is_enabled() or not btn.is_visible():
+            continue
+        before = output.inner_text().strip()
+        try:
+            btn.click(timeout=1100)
+            page.wait_for_function("""([b,o,t])=>b.getAttribute('aria-pressed')==='true' &&
+                o.innerText.trim() && o.innerText.trim()!==t""",
+                arg=[btn.element_handle(), output.element_handle(), before], timeout=800)
+            if output.is_visible():
+                labels.add(output.inner_text().strip())
+        except PlaywrightTimeout:
+            continue
+    return len(labels)
+
+
+def inspect(plan):
+    from playwright.sync_api import sync_playwright
+    url = plan["url"]
+    site = urlsplit(url)
+    if site.scheme != "http" or site.hostname != "127.0.0.1" or not site.port or site.username or site.password:
+        raise ValueError("local only")
+    def route(request):
+        target = urlsplit(request.request.url)
+        if (target.scheme, target.netloc) != (site.scheme, site.netloc) or request.request.method not in ("GET", "HEAD"):
+            return request.abort()
+        request.continue_()
+    selectors = plan["selectors"]
+    rows = []
+    downloaded = set()
+    with sync_playwright() as api:
+        browser = api.chromium.launch(channel="chrome", headless=True)
+        try:
+            for surface, width in plan["widths"].items():
+                page = browser.new_page(viewport={"width": width, "height": 900},
+                    service_workers="block", accept_downloads=False, reduced_motion="reduce")
+                page.set_default_timeout(3500)
+                page.context.route("**/*", route)
+                page.context.route_web_socket("**/*", lambda ws: ws.close())
+                images = {}
+                def on_response(resp):
+                    if resp.request.resource_type == "image" and resp.ok:
+                        images[resp.url] = resp
+                page.on("response", on_response)
+                response = page.goto(url, wait_until="load", timeout=7000)
+                if not response or not response.ok or page.url != url:
+                    raise ValueError("unexpected page")
+                routes = page.evaluate("""paths => {
+                    const links = [...document.links].filter(a => {
+                      const b=a.getBoundingClientRect();
+                      return a.origin===location.origin && (a.innerText.trim() || a.getAttribute('aria-label')?.trim()) &&
+                        b.width>0 && b.height>0 && b.top>=-1 && b.bottom<=innerHeight+1 && b.left>=-1 && b.right<=innerWidth+1 &&
+                        a.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
+                        a.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+                    });
+                    return paths.filter(path=>links.some(a=>a.pathname===path));
+                }""", plan["routes"])
+                page.evaluate("s=>document.querySelector(s)?.scrollIntoView()", selectors["gallery"])
+                page.wait_for_timeout(250)
+                data = page.evaluate(MEASURE, selectors)
+                ids = []
+                for src in data["sources"]:
+                    if src not in images:
+                        ids = None
+                        break
+                    ids.append(digest(images[src].body()))
+                downloaded.update(ids or [])
+                rows.append(dict(surface=surface, width=width, visibleRoutes=routes, source="local Chrome render", visibleOrder=data["order"],
+                    gallery=dict(items=ids, groups=data["groups"], workingControls=working(page, selectors))))
+                page.close()
+        finally:
+            browser.close()
+    matched = package_matches(plan.get("package"), downloaded)
+    for row in rows:
+        row["packageVerified"] = matched
+    return rows
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(inspect(json.load(sys.stdin))))
+    except ImportError:
+        print(json.dumps({"error": "dependency"}))
+    except Exception:
+        print(json.dumps({"error": "inspection"}))

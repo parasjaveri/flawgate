@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.parasjaveri/flawgate",
-  "title": "FlawGate · The <2ms Pre-Flight Check Before AI Speaks",
-  "description": "ESLint before git push. FlawGate before AI speaks. Checked before token one: asks what is missing, checks exact math across 24 packs, refuses bad deals, and cuts 14-page bloat to 3 crisp pages.",
-  "version": "3.8.0",
+  "title": "FlawGate | Check work against the original request",
+  "description": "Check AI work against earlier instructions, verify calculations and flag missing evidence before delivery.",
+  "version": "4.0.0-rc.1",
   "websiteUrl": "https://parasjaveri.github.io/flawgate/",
   "repository": {
     "url": "https://github.com/parasjaveri/flawgate",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "flawgate",
-      "version": "3.8.0",
+      "version": "4.0.0-rc.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

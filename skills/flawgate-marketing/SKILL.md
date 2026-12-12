@@ -10,6 +10,16 @@ description: |
 
 Stop burning hours rewriting buzzword copy. Run this checklist **before** drafting any hero, README, social card, GitHub About blurb, or X post.
 
+## Existing sites: preserve the buyer's path
+
+Before changing a page, inspect the previous version and earlier user corrections. Identify what a buyer must recognize, trust and do. Record the evidence that already serves each need. Ask what the new first screen might wrongly imply. When the hero makes a claim, put the strongest relevant proof near it. Do not assume a logo strip proves a real installation.
+
+Carry the full requirement across revisions: **which content, how much, where, relative to what, on which screens and in which deliverable**. Preserve explicit order and grouping until the user changes them. “Immediately after” means the next visible block, with no intervening navigation, ticker or other section. Do not silently weaken it to “somewhere near the top”. A single example does not replace an existing gallery. Never count assets merely present in the source as visible evidence.
+
+For example, if an equipment supplier wants installation photos directly after its hero, keep the complete installation group there, with genuine operators and machines visible. Put other requested proof after it. This is a project example, not a universal layout.
+
+After each edit, recheck the previous constraints as well as the new one. Inspect the rendered transition between sections on phone and desktop, including crops, loaded media, reading order and the first click. Check the actual delivery artifact. Fix failures before handoff. If rendering or deployment is unavailable, name the unverified step instead of assigning a high score.
+
 ---
 
 ## 1. The Banned Inside-Out Jargon List (Delete on Sight)

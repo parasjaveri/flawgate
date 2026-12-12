@@ -68,6 +68,8 @@ const BOOLEAN_FLAGS = new Set([
   'no_luck',
   'discover',
   'no_cap',
+  'supersede',
+  'withdraw',
   'dry_run',
   'user',
   'no_repair',
@@ -76,6 +78,7 @@ const BOOLEAN_FLAGS = new Set([
   'voice',
   'council',
   'no_council',
+  'signature_closing',
   'x',
   'guide',
   'prompt',
@@ -332,11 +335,18 @@ function printHelp() {
   console.log(`FlawGate v${ENGINE_VERSION} — Universal Bloat-Cutter, Output Rater & Decision Engine (by Paras Javeri · parasjaveri.com)
 
 Usage:
-  flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--council|--no-council] [--luck|--no-luck] [--json | --compact]
+  flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--council|--no-council] [--signature-closing] [--luck|--no-luck] [--json | --compact]
                                       (auto-convenes a Round Table of 4 Experts on open calls, or exact math on 24 packs)
   flawgate marketing ["<copy>"] [--file <path>] [--x] [--prompt] [--json] [--guide]
                                       (Plain-English copy & X post gate; bare command or --guide prints quick reference)
   flawgate clarify "<short/vague brief>" [--arena <id>] [--doc <type>] [--json]
+  flawgate project remember "<correction>" --record <file> --project <id> --scope <id> --kind website --id <key> [--basis explicit|observed|inferred|unknown] [--rationale <why>] [--flexibility <limits>] [--supersede|--withdraw]
+  flawgate project verify --file <observations.json> --record <file> --project <id> --scope <id>
+  flawgate project inspect|arm --file <local-plan.json> --record <file> --project <id> --scope <id>
+  flawgate project show|export|forget --record <file> --project <id> --scope <id> [--file <new-export>] [--id <key>]
+  flawgate project disarm
+  flawgate project compare --before <original.docx|xlsx|json> --after <export>
+  flawgate project delivery --file <evidence.json>
   flawgate codex [install|status|remove] [--user] [--dry-run] [--json]
   flawgate codex preview "<message>" [--json]
   flawgate init [--target all|antigravity|claude|cursor|codex|windsurf] [--dry-run] [--json]
@@ -383,6 +393,10 @@ async function main() {
     return;
   }
 
+  if (cmd === 'project') {
+    const { projectCLI } = await import('./project.mjs');
+    return projectCLI(positionals.slice(1),flags);
+  }
   if (cmd === 'codex') {
     const { codexCLI } = await import('./codex-hook.mjs');
     return codexCLI(positionals.slice(1), flags);
@@ -768,11 +782,14 @@ async function main() {
       return;
     }
     const [userProfile, lessonsStore] = await Promise.all([loadLocalProfile(), loadLocalLessons()]);
+    const projectOptions = flags.record ? await (await import('./project.mjs')).readRecord(flags) : {};
     const res = runUniversalKernel(query, {
+      ...projectOptions,
       arena: typeof flags.arena === 'string' ? flags.arena : undefined,
       docType: typeof flags.doc === 'string' ? flags.doc : undefined,
       tier: flags.tier === 'small' ? 'small' : 'frontier',
       luckMode: resolveLuckFlag(flags),
+      signatureClosing: flags.signature_closing === true,
       council: flags.council ? true : flags.no_council ? false : undefined,
       noCap: flags.no_cap ? true : undefined,
       voiceMode: flags.voice ? true : undefined,

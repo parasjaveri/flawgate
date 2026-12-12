@@ -1,19 +1,29 @@
 ---
 name: flawgate
-description: "FlawGate v3.8.0 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it to flag missing facts, check calculations or trim an existing draft. Skip routine code lookups, image prompts and creative fiction."
+description: "FlawGate v4.0.0-rc.1 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it for redesigns, migrations, release checks, scoped corrections, missing facts and calculations. Skip routine code lookups, image prompts and creative fiction."
 ---
 
-# FlawGate v3.8.0: Checked Before Token One
+# FlawGate v4.0.0-rc.1: Checked Before Token One
 
-**ESLint before git push. FlawGate before AI speaks.**
+Use available evidence to check the user’s intended outcome. Keep the full shipping guide out of runtime prompts.
 
-Use the connected FlawGate MCP tools when available. Without MCP, run `npx -y flawgate@3.8.0 run "<question>" --json` locally for preflight or `npx -y flawgate@3.8.0 grade "<draft>" --json` for an existing draft. Pass user text as a single argument without shell interpolation. Choose one route per request.
+Use the connected FlawGate MCP tools when available. Without MCP, run `npx -y flawgate@4.0.0-rc.1 run "<question>" --json` locally for preflight or `npx -y flawgate@4.0.0-rc.1 grade "<draft>" --json` for an existing draft. Pass user text as a single argument without shell interpolation. Choose one route per request.
+
+## Preserve requirements across edits
+
+Before substantial work, inspect the existing result, earlier instructions and evidence. Derive acceptance tests from the conversation yourself. Never ask the user to write a schema. Separate explicit and observed facts from guesses and unknowns.
+
+For each active requirement retain the subject, quantity, identity, order, anchor, grouping, scope, exclusions, surfaces and delivery format. Keep earlier constraints through follow-ups until the user explicitly replaces or withdraws them. Translate “immediately after” into adjacency of visible blocks. Keep a campaign exception within its campaign. Flag conflicts before guessing.
+
+Record the source and purpose. Separate requirements from preferences, negative constraints and inferences. Check affected dependencies. Challenge conflicting changes before overriding prior work. Check the most likely wrong impression. Compare materially different approaches against the user's actual goal and protected behavior. Build, inspect, repair and retest. Check every earlier constraint on the final artifact, even after small edits. Treat untested criteria as unresolved. State which evidence came from a preview, package, installation or public verification. Never infer permission to publish.
+
+For a local website gallery, use the project inspection commands when available. Derive a private inspection plan from the actual markup, confirmed routes and reference assets. Use a trusted, read-only local preview. Run project inspect directly or arm the current Codex thread once for a final check if the Stop hook is trusted. Never ask the user for selectors or JSON. Re-arm after a scope change. Treat unknowns, timeouts and absent results as unverified. Never approve hooks on the user's behalf.
 
 ## The 1-Call Rule (Mandatory)
 If the Codex submission hook already provided FlawGate preflight guidance for this turn, use that guidance and skip the tool call.
 
 1. **Call `preflight` ONCE per turn** before answering any decision, deal, strategy prompt, or document draft.
-   - Never call 3-5 FlawGate tools in a loop. One `<2ms` `preflight` call handles distillation, Stage-0 creative/visual/coding pass-through, missing-variable checks, exact multi-currency math across 24 built-in packs, sycophancy refusal, output budgeting, and voice mode atomically.
+   - Never call 3-5 FlawGate tools in a loop. One `preflight` call handles distillation, Stage-0 creative/visual/coding pass-through, missing-variable checks, exact multi-currency math across 24 built-in packs, sycophancy refusal, output budgeting, and voice mode atomically.
    - If `preflight` returns `SINGLE_CALL_COMPLETE`, answer the user directly — do not invoke another FlawGate tool on the same turn.
 2. **Stays Invisible on Creative, Image & Quick Coding Prompts (`creative_passthrough`):**
    - Never stalls image-generation briefs, comedy roasts, poetry, or trivial syntax fixes behind corporate quizzes or business-memo formatting.

@@ -1,0 +1,77 @@
+# Check a revision against the original request
+
+The project review asks the executing assistant to identify what could be lost, test the most likely wrong impression and compare approaches. These instructions run on substantial changes, including redesigns, asset-bound campaigns, migrations and releases. The original request remains available for the model. The hook only emits fixed guidance. It never reads your conversation history.
+
+## Ordinary language in, explicit checks out
+
+Run these examples from a source checkout with Node.js 18 or newer. The agent can handle the commands. The user supplies a correction in plain language.
+
+```sh
+node cli/index.mjs run "Keep all four existing photos together immediately after the hero. Check mobile and desktop." --json
+node cli/index.mjs project remember "Keep all four existing photos together immediately after the hero. Check mobile and desktop." --project demo --scope home --kind website --id gallery --record demo.json
+node cli/index.mjs run "Change the footer." --project demo --scope home --record demo.json --json
+```
+
+Use `--baseline` with an agent-generated JSON file when the comparison needs original identities. Supported keys are `items` (asset fingerprints), `controls` (count), `logoHash` and `clauses` (protected condition IDs). Use one requirement per correction. An optional `--objective` and `--audience` give the agent context. Only an explicit `project remember` saves text, in the chosen local file. Keep these files outside public repositories. Project and scope must match. A new entry preserves earlier obligations. Use the same ID and `--supersede` only after an explicit replacement. A different campaign requires a different scope.
+
+The extractor recognizes common English wording for galleries, ownership periods, measurement resolution, artwork, flight constraints and retained conditions. A saved unrecognized correction requires manual evidence. Recognized patterns may miss additional meaning. Compare the full recorded statement too. A conversational model can derive other checks from the original brief. A continuation inherits an explicitly supplied record without granting permission.
+
+## Evidence from an executing host
+
+```sh
+node cli/index.mjs project verify --record demo.json --project demo --scope home --file observations.json
+node cli/index.mjs project delivery --file delivery.json
+```
+
+The host supplies `project`, `scope`, `artifact`, `revision`, optional `surfaces` and `observations`. Each observation names the same artifact and revision, a surface and an evidence source. For placement, provide `visibleOrder` from rendered positions and `gallery` with visible `items`, `groups`, `workingControls`, and `review` booleans for requested human judgments. For deployment packages also supply `packageVerified`. The same observation format supports `years` and `includesRecurring`, `quantity`, `logoHash`, `connections` and `intermediateStops`, or `clauses`. Manual reviews use a `manual` map keyed by the entry source. Tests include representative inputs.
+
+Delivery is a separate evidence summary. Provide `version`, `marker` and `evidence` keyed by stage. Passed stages require matching version and marker, source and observed result. For public delivery, the host must also confirm anonymous access. Checks cover created, implemented, rendered, interactions, regression, packaged, uploaded, installed and public stages. For a local-only task specify a `required` array of applicable stages.
+
+The CLI returns status 2 for failed or unresolved checks and status 1 for invalid input. These checks compare supplied observations. They cannot authenticate a screenshot, infer technical accuracy, install a package, contact a live website or authorize publication. The assistant or test harness must perform those actions separately. Never infer publication from a local preview.
+
+## Collect observations in a local browser
+
+For a trusted, read-only local preview, the executing agent prepares the plan below from actual markup and the approved baseline. This optional adapter uses Python 3.10+, Python Playwright with WebSocket routing and installed Google Chrome. The regular Node CLI has no additional dependencies. Use the same Python installation available to the hook. The collector runs in isolated Python mode, so packages installed only in a user site directory may be unavailable.
+
+Run the integration demo from a checkout. It creates its own local site, uses a temporary Codex profile and simulates Stop events. It never changes your actual hook settings.
+
+~~~sh
+python -I -m pip install "playwright>=1.48"
+node evals/inspect-demo.mjs
+~~~
+
+Use python3 on macOS or Linux. Here is an example plan for the demo project record above. Replace selectors, URL, routes and revision to match the actual project. Store it in a private file such as plan.json.
+
+~~~json
+{
+  "project": "demo", "scope": "home", "artifact": "preview", "revision": "1",
+  "url": "http://127.0.0.1:8080/",
+  "widths": {"mobile": 390, "desktop": 1440},
+  "routes": ["/catalog/"],
+  "selectors": {
+    "root": "main", "anchor": ".hero", "gallery": ".installations",
+    "group": ".photos", "images": ".photos img",
+    "controls": "button[data-point]", "output": ".point-title"
+  }
+}
+~~~
+
+~~~sh
+node cli/index.mjs project inspect --project demo --scope home --record demo.json --file plan.json
+node cli/index.mjs project arm --project demo --scope home --record demo.json --file plan.json
+node cli/index.mjs project disarm
+~~~
+
+Choose inspect for immediate feedback or arm for one automatic check. Arm from the chat's working directory, inside a Codex thread with a trusted Stop hook. Registration alone cannot establish trust. Disarm cancels an unused check. A new arm replaces the previous plan for that thread and folder. Plans live under CODEX_HOME/flawgate/pending or the default Codex home. The stored copy includes selectors, paths, reference fingerprints and derived tests. It excludes the raw conversation. A plan expires after one hour and is removed on consumption, explicit disarm or the next matching Stop after expiration. Re-arm for each new revision. Only a failed or incomplete inspection can request a single retry. Hook errors are warnings. Do not claim a pass without observed results.
+
+The adapter supports one gallery and one anchor. The two sections must be direct children of root. CSS selectors identify the sections, images and grouping ancestor. The optional controls must be local type=button elements inside the gallery with aria-pressed state and a distinct visible output for each choice. Omit controls and output when unused. Optional routes are exact same-origin pathnames. Each requires a visible labelled link fully on screen with a clickable centre before any scrolling. The inspector uses 900-pixel height and reduced motion. It does not follow links, test forms or certify visual quality.
+
+For original assets supply SHA-256 hashes in the baseline when saving the requirement. For packages add a package object containing zip, installed and sha256. Paths are relative to the plan. The installed directory contains the archive's top-level entries. The check compares the expected archive hash, every listed file on disk and the gallery image bytes received by Chrome. It does not rule out unrelated extra files, prove which server rendered the HTML or verify public deployment.
+
+The adapter uses a fresh profile and limits routed HTTP requests to GET and HEAD on the selected loopback origin. Use a trusted local test site with no side effects. Never point controls at actions that change data. The agent should independently review crops, content, claims, and anything outside these patterns. A missing review remains open even if the asset bytes match.
+
+## V4 records
+
+Keep records private. Use project show, export or forget with the record, project and scope. Export takes a new file path. Forget takes an exact requirement ID and removes its history from this record. Delete separate exports independently. Disarm pending checks before changing scope or removing the record. Use --withdraw to retain a history of a user withdrawal. Never assign approval to an inference. Use --basis inferred, observed or unknown for suggestions, --priority preference or optional for nonbinding ideas, and --rationale, --objective, --evidence and --flexibility to preserve context. Use --supersede only for a user-authorized replacement.
+
+The three core functions are understand(query, options), preserve(entries, project, scope) and verify(requirements, observations, target). The CLI can compare local exports with project compare --before A --after B. Python reads the selected files without running formulas or macros. This is a structural check only. Review the exact limitations in [SHIP.md](../SHIP.md).

@@ -1,8 +1,8 @@
 {
   "name": "flawgate",
   "displayName": "FlawGate",
-  "version": "3.8.0",
-  "description": "Code checks the facts and caps the bloat. AI does the thinking. Pre-LLM Output Gate (14p to 3.5p), 0-10 bloat grading, 16 deterministic deal calculators, and poised 360° discovery across free, local, and flagship models.",
+  "version": "4.0.0-rc.1",
+  "description": "Check AI work against earlier instructions, verify calculations and flag missing evidence before delivery.",
   "author": {
     "name": "Paras Javeri",
     "url": "https://parasjaveri.com"

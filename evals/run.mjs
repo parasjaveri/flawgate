@@ -1441,12 +1441,12 @@ async function runOfflineSuite(cases, adversarialCases) {
       },
     ],
     [
-      'v3.5.0 Round Table of 4 (3+1 auto-trigger + USER_REALITY_LOCK), non-preachy invariant & short-draft em-dash guard',
+      'v3.5.0 Round Table of 4 (3+1 requested + USER_REALITY_LOCK), non-preachy invariant & short-draft em-dash guard',
       async () => {
         const { runUniversalKernel } = await import('../core/index.mjs');
-        // 1. Auto-ON on open strategy & "what would X think" calls with USER_REALITY_LOCK
+        // 1. Opt in on strategy & "what would X think" calls with USER_REALITY_LOCK
         const strat = runUniversalKernel('How should I organize our startup engineering repo and pricing strategy?', {
-          assumeAndRun: true,
+          assumeAndRun: true, council: true,
         });
         assert.equal(strat.councilActive, true);
         assert.ok(strat.prompt.includes('ROUND_TABLE_4 (3+1):'));
@@ -1454,7 +1454,7 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.ok(strat.prompt.includes('never lecture or scold'));
 
         const gear = runUniversalKernel('What tennis racquet should I buy for weekend club play on a ₹12,000 budget?', {
-          assumeAndRun: true,
+          assumeAndRun: true, council: true,
         });
         assert.equal(gear.councilActive, true);
         assert.ok(gear.prompt.includes('zero sponsored-gear bias'));

@@ -13,13 +13,10 @@ const MARKER_END = '<!-- FLAWGATE:END -->';
 
 export const ALWAYS_ON_RULE_BODY = `${MARKER_START}
 ## FlawGate Always-On Layer (v${ENGINE_VERSION})
-Stop AI from guessing, flattering, and rambling before it answers.
-- A FlawGate preflight from a Codex submission hook counts as the check for this turn. Skip duplicate calls.
-- ONE-CALL RULE: Call \`preflight\` ONCE before answering any high-stakes decision, vendor quote, purchase, strategy prompt, or document draft. Never chain multiple FlawGate tools on the same turn.
-- Only call \`grade_draft\` when the user pastes an existing bloated draft to trim (pass \`no_cap: true\` when exhaustive depth is genuinely required).
-- Writing a homepage hero, README, OG card, or launch post -> run \`/flawgate-marketing\` to cut inside-out jargon and pass the 4-Second Plain-English Test.
-- Answer useful requests directly. Ask only for a missing source, a fact that changes the decision, or questions the user requested. Respect the requested format without extra closings.
-- Remote MCP endpoint (2 atomic tools: \`preflight\`, \`grade_draft\`): https://flawgate-mcp.parasjaveri.workers.dev/mcp
+- ONE-CALL RULE: Use one \`preflight\` on consequential decisions, quotes, strategy or draft requests. A Codex hook check counts. Skip routine tasks.
+- Use \`grade_draft\` only to trim a supplied draft. Use /flawgate-marketing for public copy.
+- Inspect evidence before asking. Ask only what changes the outcome. Respect requested depth and format.
+- Preserve confirmed requirements, their purpose, scope, order and exclusions. Treat guesses as tentative. Check dependencies, repair defects and retest the actual deliverable. Report gaps and separate local from public evidence.
 ${MARKER_END}`;
 
 export const SLASH_COMMAND_MD = `---

@@ -24,7 +24,7 @@ node /path/to/flawgate/cli/index.mjs codex status
 
 The default scope is one trusted project. To use the user profile instead, add `--user` to each command. Use only one scope. Codex can run a hook twice if both are registered. Ordinary `flawgate init` installs skills without registering a hook.
 
-Open a new Codex session. Review the command in **Settings → Hooks** on desktop or **/hooks** in the CLI. Codex skips untrusted hooks. Status reports registration in that configuration file. The Codex review screen shows whether it can run.
+Open a new Codex session. Review both commands in **Settings → Hooks** on desktop or **/hooks** in the CLI. Codex skips untrusted hooks. Status reports registration in that configuration file. The Codex review screen shows whether it can run.
 
 ## In a chat
 
@@ -32,9 +32,15 @@ Open a new Codex session. Review the command in **Settings → Hooks** on deskto
 - Write `fg? What does my lease say about pets?` to request a local preview. A trusted, working hook stops this turn and returns a reason. Remove the prefix and submit again when ready.
 - Routine prompts normally get no additional text. Type `fg?` only as the first token to request a pause.
 
+## Check a local result before finishing
+
+Installation registers both UserPromptSubmit and Stop. Stop is idle unless an agent explicitly arms a [local gallery inspection](REQUIREMENT-INTEGRITY.md) for this Codex thread and working directory. The inspection starts a new local Chrome session, visits a trusted loopback preview and can compare a ZIP with installed files. Browser checks need Python, Playwright and Chrome. The submit hook runs independently of those dependencies.
+
+A mismatch or missing review can request one continuation. The next Stop checks again without requesting another pass. A browser failure only generates a warning. The hook cannot repair files itself, approve a release or guarantee that a model responds correctly.
+
 ## Limits and privacy
 
-The hook reads the submission event from standard input. It does not read the transcript, write prompt logs, call a model or send a network request. It passes predefined advice and selected numeric values to Codex. The host can record hook output. Checks are heuristic and can miss context, attachments or unusual wording. A missing, untrusted, timed-out or failed hook may allow the original prompt through, even with `fg?`. Use the local CLI preview for material that must remain off the model.
+The submit hook reads the submission event from standard input. It does not read the transcript, write prompt logs, call a model or send a network request. It passes predefined advice and selected numeric values to Codex. The host can record hook output. Checks are heuristic and can miss context, attachments or unusual wording. A missing, untrusted, timed-out or failed hook may allow the original prompt through, even with `fg?`. Use the local CLI preview for material that must remain off the model.
 
 The installer uses `.codex/hooks.json` or `$CODEX_HOME/hooks.json` and saves a self-contained runtime under `flawgate/<hash>` beside it. Keep machine-specific files out of Git. Review registration again after updating. To unregister, run `node /path/to/flawgate/cli/index.mjs codex remove` with the same scope. Removal preserves other handlers and leaves inactive runtime copies on disk.
 

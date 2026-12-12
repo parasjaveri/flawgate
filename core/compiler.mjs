@@ -120,8 +120,8 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     .map((m) => `${m.key}${m.hint ? ` (${m.hint})` : ''}`)
     .join('; ');
 
-  const baseRolesLine = `${pack.archetypes.optimizer} + ${pack.archetypes.verifier} + ${pack.archetypes.skeptic}`;
-  const rolesLine = luckActive ? `${baseRolesLine} + ${luckConfig.luckArchitect}` : baseRolesLine;
+  const baseRolesLine = options.council === true ? `${pack.archetypes.optimizer} + ${pack.archetypes.verifier} + ${pack.archetypes.skeptic}` : '';
+  const rolesLine = luckActive ? `${baseRolesLine} ${luckConfig.luckArchitect}` : baseRolesLine;
   const activeLenses = luckActive
     ? [pack.archetypes.optimizer, pack.archetypes.verifier, pack.archetypes.skeptic, luckConfig.luckArchitect]
     : [pack.archetypes.optimizer, pack.archetypes.verifier, pack.archetypes.skeptic];
@@ -141,7 +141,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     const luckVectorsLine = luckConfig.luckVectors.slice(0, 2).join('; ');
     const [h1, h2, h3, h4] = luckConfig.headings.execute;
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} Execution Plan (${rolesLine}). <=${maxWords}w. LOCKED_MATH/FLAGS are ground truth under the hood. POISED_DELIVERY: Write with calm, understated authority like a sharp advisor speaking to a friend - <=18w avg sentences, zero em-dashes, ZERO numbered checklist sections (no 1./2./3./4. rubric), ZERO filler headings ("Math", "Traps", "Disqualifiers", "Luck Surface", "Fork Questions"), ZERO formula proofs, ZERO internal codes ("RED -2.5", "YELLOW -1.5", "Path A/B/C", "[VERIFY]"). Weave only decision-moving numbers into clean prose; never invent dates/venues, note calmly where live schedules need confirming.`,
+      `SYSTEM: FlawGate/${pack.id} Execution Plan${rolesLine ? ' ('+rolesLine.trim()+')' : ''}. aim for ${maxWords} words unless the task needs more depth. LOCKED_MATH/FLAGS are ground truth under the hood. POISED_DELIVERY: Write with calm, understated authority like a sharp advisor speaking to a friend - <=18w avg sentences, zero em-dashes, ZERO numbered checklist sections (no 1./2./3./4. rubric), ZERO filler headings ("Math", "Traps", "Disqualifiers", "Luck Surface", "Fork Questions"), ZERO formula proofs, ZERO internal codes ("RED -2.5", "YELLOW -1.5", "Path A/B/C", "[VERIFY]"). Weave only decision-moving numbers into clean prose; never invent dates/venues, note calmly where live schedules need confirming.`,
       antiSycophancyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,
@@ -151,7 +151,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       luckActive
         ? `LUCK_SURFACE_AREA: 2 subtle, concrete asymmetric moves (${luckVectorsLine}). ${LUCK_ANTI_CLICHE_RULE}`
         : null,
-      `DELIVERY (<=${maxWords}w, calm unnumbered prose/bullets - skip redundant A/B/C brainstorming & questions): Lead with ${h1} & key ${h2}, flow cleanly into ${h3} (+1 optional swap), and close with ${luckActive ? `${h4} (2 non-cliche moves weaving >=2 profile traits + date energy)` : 'a simple backup'}. Sign off quietly: - FlawGate`
+      `DELIVERY (aim for ${maxWords} words unless the task needs more depth, calm unnumbered prose/bullets - skip redundant A/B/C brainstorming & questions): Lead with ${h1} & key ${h2}, flow cleanly into ${h3} (+1 optional swap), and close with ${luckActive ? `${h4} (2 non-cliche moves weaving >=2 profile traits + date energy)` : 'a simple backup'}.`
     );
   } else if (isDiscovery360) {
     // Path B: 4-Lens 360° Architect Contract (<=320w, poised delivery & invisible engine)
@@ -180,7 +180,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     const [h1, h2, h3, h4] = luckConfig.headings.discovery;
 
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} 360° Discovery (${rolesLine}). <=${maxWords}w. LOCKED_MATH/FLAGS are ground truth under the hood. POISED_DELIVERY: Write with calm, understated authority like a sharp advisor over coffee - <=18w avg sentences, zero em-dashes, respect real-world human timing/energy with ONE concrete next action now, ZERO numbered checklist sections (no 1./2./3./4.), ZERO filler headings ("Math", "Checks", "Traps", "Disqualifiers", "Luck Surface", "Fork Questions"), ZERO formula proofs, ZERO internal codes ("RED -2.5", "YELLOW -1.5", "Path B", "[VERIFY]"). Weave only decision-moving numbers into crisp prose; never invent dates/venues, note calmly where live hours need confirming.`,
+      `SYSTEM: FlawGate/${pack.id} 360° Discovery${rolesLine ? ' ('+rolesLine.trim()+')' : ''}. aim for ${maxWords} words unless the task needs more depth. LOCKED_MATH/FLAGS are ground truth under the hood. POISED_DELIVERY: Write with calm, understated authority like a sharp advisor over coffee - <=18w avg sentences, zero em-dashes, respect real-world human timing/energy with ONE concrete next action now, ZERO numbered checklist sections (no 1./2./3./4.), ZERO filler headings ("Math", "Checks", "Traps", "Disqualifiers", "Luck Surface", "Fork Questions"), ZERO formula proofs, ZERO internal codes ("RED -2.5", "YELLOW -1.5", "Path B", "[VERIFY]"). Weave only decision-moving numbers into crisp prose; never invent dates/venues, note calmly where live hours need confirming.`,
       antiSycophancyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,
@@ -191,14 +191,14 @@ export function compileAuditContract(pack, evaluation, options = {}) {
         ? `LUCK_SURFACE_AREA: 1-2 subtle, concrete asymmetric moves${hasProfile ? ' tailored to USER_EDGE_PROFILE' : ''} (${luckVectorsLine}). ${LUCK_ANTI_CLICHE_RULE}`
         : null,
       `FORK_QUESTIONS (Turn-2 lock - ask ONLY these naturally at the end): ${forkQuestions.join(' | ')}`,
-      `DELIVERY (<=${maxWords}w, calm unnumbered prose/bold lead-ins): Open with a crisp 2-sentence read (${h1}), lay out ${h2} cleanly (Iconic / Hidden-Gem / Wildcard without shouting labels), weave in ${luckActive ? `${h3} (1-2 specific moves), and close gently with ${h4}` : `${h4}`}. Sign off quietly: - FlawGate`
+      `DELIVERY (aim for ${maxWords} words unless the task needs more depth, calm unnumbered prose/bold lead-ins): Open with a crisp 2-sentence read (${h1}), lay out ${h2} cleanly (Iconic / Hidden-Gem / Wildcard without shouting labels), weave in ${luckActive ? `${h3} (1-2 specific moves), and close gently with ${h4}` : `${h4}`}.`
     );
   } else if (shouldEmitFillInBlock) {
     const fillLines = evaluation.missingCritical
       .slice(0, 3)
       .map((m) => `- ${m.label}: [enter value${m.hint ? `, ${m.hint}` : ''}]`);
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} (${baseRolesLine}). Zero fluff. Do NOT interrogate across turns or invent sample numbers.`,
+      `SYSTEM: FlawGate/${pack.id}${baseRolesLine ? ' ('+baseRolesLine+')' : ''}. Zero fluff. Do NOT interrogate across turns or invent sample numbers.`,
       antiSycophancyLine,
       `ACTION: Output ONLY this blank 1-shot fill-in block (<=50 words):`,
       `Reply once with:\n${fillLines.join('\n')}`,
@@ -216,12 +216,12 @@ export function compileAuditContract(pack, evaluation, options = {}) {
     );
   } else if (tier === 'small') {
     // Ultra-tight fill-in-the-blank scaffold calibrated for small/cheap models (8B / Flash-Lite / mini / Haiku)
-    const smallRolesLine = luckActive ? `${baseRolesLine} + Luck Architect` : baseRolesLine;
+    const smallRolesLine = luckActive ? `${baseRolesLine} Luck Architect` : baseRolesLine;
     const luckTemplateStep = luckActive
       ? ` | 8.LUCK_SURFACE: 1 [VERIFY] (${luckConfig.compactAuditCue})`
       : '';
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} (${smallRolesLine}). <=${maxWords}w, no fluff. LOCKED_MATH exact. Tag [VERIFY]. Compute->Attack->Verdict.`,
+      `SYSTEM: FlawGate/${pack.id}${smallRolesLine ? ' ('+smallRolesLine.trim()+')' : ''}. aim for ${maxWords} words unless the task needs more depth, no fluff. LOCKED_MATH exact. Tag [VERIFY]. Compute->Attack->Verdict.`,
       antiSycophancyLine,
       mixedCurrencyLine,
       profileLine || null,
@@ -230,7 +230,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       missingCompact ? `MISSING (#2, no stall): ${missingCompact}` : null,
       `BLIND_SPOTS: ${pack.blindSpots.join(' | ')}`,
-      `TEMPLATE (<=${maxWords}w): 1.MATH: LOCKED_MATH | 2.GAPS: <=3 | 3.TRAPS: LOCKED_FLAGS+1 blindspot | 4.SCORE: ${score == null ? 'withheld' : '0..' + limit} | 5.VERDICT: BUY|NEGOTIATE|WALK | 6.PLAN: 1 move | 7.FLAW: 1-line${luckTemplateStep} | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
+      `TEMPLATE (aim for ${maxWords} words unless the task needs more depth): 1.MATH: LOCKED_MATH | 2.GAPS: <=3 | 3.TRAPS: LOCKED_FLAGS+1 blindspot | 4.SCORE: ${score == null ? 'withheld' : '0..' + limit} | 5.VERDICT: BUY|NEGOTIATE|WALK | 6.PLAN: 1 move | 7.FLAW: 1-line${luckTemplateStep}`
     );
   } else {
     // Frontier reasoning tier: poised editorial delivery with invisible engine & zero checklist bloat
@@ -239,7 +239,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       ? ` Close with one subtle overlooked angle (${a4}: ${luckConfig.compactAuditCue}).`
       : '';
     sections.push(
-      `SYSTEM: FlawGate/${pack.id} (Paras Javeri · parasjaveri.com). Lenses: ${rolesLine}. <=${maxWords}w. LOCKED_MATH/FLAGS are ground truth under the hood. POISED_DELIVERY: Write with calm, decisive authority like a sharp personal advisor - ZERO numbered rubric headers (no 1.Math / 2.Gaps / 3.Traps / 4.Score), ZERO formula proofs, ZERO internal codes ("RED -2.5", "YELLOW -1.5", "[VERIFY]"). Lead straight with the call, weave only decision-moving numbers cleanly into prose, and note calmly where live terms need checking.`,
+      `SYSTEM: FlawGate/${pack.id}${rolesLine ? ' ('+rolesLine.trim()+')' : ''}. aim for ${maxWords} words unless the task needs more depth. LOCKED_MATH/FLAGS are ground truth under the hood. POISED_DELIVERY: Write with calm, decisive authority like a sharp personal advisor - ZERO numbered rubric headers (no 1.Math / 2.Gaps / 3.Traps / 4.Score), ZERO formula proofs, ZERO internal codes ("RED -2.5", "YELLOW -1.5", "[VERIFY]"). Lead straight with the call, weave only decision-moving numbers cleanly into prose, and note calmly where live terms need checking.`,
       antiSycophancyLine,
       mixedCurrencyLine,
       profileLine || null,
@@ -248,8 +248,8 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       missingCompact ? `MISSING: ${missingCompact}` : null,
       `BLIND_SPOTS: ${pack.blindSpots.map((b) => b.replace(/\s*\[VERIFY\]/gi, '').trim()).join(' | ')}`,
-      `DELIVERY (<=${maxWords}w, poised unnumbered paragraphs/bold lead-ins): Lead directly with the clear call (${a3}, ${score == null ? 'score withheld' : 'score <=' + limit}), weave in the exact numbers that matter (${a1}) and the 2-3 real watch-outs (${a2}), then end with one concrete next move.${luckOutputStep} Sign off quietly: - FlawGate`,
-      pack.id !== 'emergency-crisis' ? SIGNATURE_CLOSING_RULE : null
+      `DELIVERY (aim for ${maxWords} words unless the task needs more depth, poised unnumbered paragraphs/bold lead-ins): Lead directly with the clear call (${a3}, ${score == null ? 'score withheld' : 'score <=' + limit}), weave in the exact numbers that matter (${a1}) and the 2-3 real watch-outs (${a2}), then end with one concrete next move.${luckOutputStep}`,
+      options.signatureClosing === true && pack.id !== 'emergency-crisis' ? SIGNATURE_CLOSING_RULE : null
     );
   }
 
