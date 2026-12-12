@@ -128,6 +128,13 @@ export function compileAuditContract(pack, evaluation, options = {}) {
 
   let forkQuestions = [];
   const sections = [];
+  const score = evaluation.scoring.deterministicScore;
+  const limit = score == null ? 'withheld' : score + '/10';
+  const issues = [...(evaluation.inputIssues || [])];
+  if (evaluation.failedChecks?.length) issues.push('Some checks failed. Verify before deciding.');
+  if (score == null) {
+    sections.push('Score withheld. Do not invent a score or recommend purchase. ' + issues.join(' '));
+  }
 
   if (isExecutePlan) {
     // Path C: Concrete Day / Execution Plan (<=380w, zero A/B/C stall, topic-native headings & human voice)
@@ -138,7 +145,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       antiSycophancyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,
-      `LOCKED_FLAGS (cap ${evaluation.scoring.deterministicScore}/10, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
+      `LOCKED_FLAGS (cap ${limit}, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       `VERIFIER_RULES: Reality-check the day spend quietly against LOCKED_MATH daily cap | Catch real seasonal timetable/closure/transit/gear risks naturally | Weave craft/gear specifics if present in USER_EDGE_PROFILE.`,
       luckActive
@@ -177,7 +184,7 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       antiSycophancyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None yet (using known constraints)'}`,
-      `LOCKED_FLAGS (cap ${evaluation.scoring.deterministicScore}/10, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
+      `LOCKED_FLAGS (cap ${limit}, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       `3_STARTERS_REQUIRED: ${startersLine}`,
       luckActive
@@ -197,6 +204,16 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       `Reply once with:\n${fillLines.join('\n')}`,
       `Footer: FlawGate/${pack.id} (parasjaveri.com)`
     );
+  } else if (score == null && evaluation.scoring.suggestedVerdict === 'NEEDS_INPUTS') {
+    sections.push(
+      'SYSTEM: FlawGate/' + pack.id + '. Ask only for decision-critical missing or conflicting facts.',
+      antiSycophancyLine,
+      'LOCKED_MATH: ' + (lockedMathLine || 'No verified amounts'),
+      'LOCKED_FLAGS: ' + flagLines.join(' '),
+      missingCompact && 'MISSING: ' + missingCompact,
+      pack.id === 'saas-vendor' && evaluation.inputs.monthly_price_per_seat == null
+        ? 'Confirm whether the quote is per seat or total, and monthly or annual.' : null
+    );
   } else if (tier === 'small') {
     // Ultra-tight fill-in-the-blank scaffold calibrated for small/cheap models (8B / Flash-Lite / mini / Haiku)
     const smallRolesLine = luckActive ? `${baseRolesLine} + Luck Architect` : baseRolesLine;
@@ -209,11 +226,11 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       mixedCurrencyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None (extract; mark [MISSING])'}`,
-      `LOCKED_FLAGS (cap ${evaluation.scoring.deterministicScore}/10, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
+      `LOCKED_FLAGS (cap ${limit}, ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       missingCompact ? `MISSING (#2, no stall): ${missingCompact}` : null,
       `BLIND_SPOTS: ${pack.blindSpots.join(' | ')}`,
-      `TEMPLATE (<=${maxWords}w): 1.MATH: LOCKED_MATH | 2.GAPS: <=3 | 3.TRAPS: LOCKED_FLAGS+1 blindspot | 4.SCORE: 0..${evaluation.scoring.deterministicScore}/10 | 5.VERDICT: BUY|NEGOTIATE|WALK | 6.PLAN: 1 move | 7.FLAW: 1-line${luckTemplateStep} | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
+      `TEMPLATE (<=${maxWords}w): 1.MATH: LOCKED_MATH | 2.GAPS: <=3 | 3.TRAPS: LOCKED_FLAGS+1 blindspot | 4.SCORE: ${score == null ? 'withheld' : '0..' + limit} | 5.VERDICT: BUY|NEGOTIATE|WALK | 6.PLAN: 1 move | 7.FLAW: 1-line${luckTemplateStep} | Footer: Audited via FlawGate/${pack.id} (parasjaveri.com)`
     );
   } else {
     // Frontier reasoning tier: poised editorial delivery with invisible engine & zero checklist bloat
@@ -227,11 +244,11 @@ export function compileAuditContract(pack, evaluation, options = {}) {
       mixedCurrencyLine,
       profileLine || null,
       `LOCKED_MATH: ${lockedMathLine || 'None structured; derive from case and flag gaps.'}`,
-      `LOCKED_FLAGS (score ${evaluation.scoring.deterministicScore}/10, cap ${evaluation.scoring.scoreCap}/10, suggested ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
+      `LOCKED_FLAGS (score ${limit}, suggested ${evaluation.scoring.suggestedVerdict}):\n${flagLines.join('\n')}`,
       assumptionCompact ? `ASSUMPTIONS: ${assumptionCompact}` : null,
       missingCompact ? `MISSING: ${missingCompact}` : null,
       `BLIND_SPOTS: ${pack.blindSpots.map((b) => b.replace(/\s*\[VERIFY\]/gi, '').trim()).join(' | ')}`,
-      `DELIVERY (<=${maxWords}w, poised unnumbered paragraphs/bold lead-ins): Lead directly with the clear call (${a3}, score <=${evaluation.scoring.deterministicScore}/10), weave in the exact numbers that matter (${a1}) and the 2-3 real watch-outs (${a2}), then end with one concrete next move.${luckOutputStep} Sign off quietly: - FlawGate`,
+      `DELIVERY (<=${maxWords}w, poised unnumbered paragraphs/bold lead-ins): Lead directly with the clear call (${a3}, ${score == null ? 'score withheld' : 'score <=' + limit}), weave in the exact numbers that matter (${a1}) and the 2-3 real watch-outs (${a2}), then end with one concrete next move.${luckOutputStep} Sign off quietly: - FlawGate`,
       pack.id !== 'emergency-crisis' ? SIGNATURE_CLOSING_RULE : null
     );
   }

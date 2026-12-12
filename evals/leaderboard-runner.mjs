@@ -26,7 +26,7 @@
  *   node evals/leaderboard-runner.mjs --live --provider openrouter --models amazon/ergo-1.0 --max-inr 800
  */
 
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -318,16 +318,51 @@ async function callChat({ baseUrl, token, model, prompt, reasoningEffort }) {
   throw new Error(`Exhausted retries on ${model}`);
 }
 
-async function buildLeaderboardData() {
-  const files = (await readdir(DIR))
-    .filter((f) => f.startsWith('results-') && f.endsWith('.json'))
-    .filter((f) => !f.startsWith('results-matrix') && !f.startsWith('results-output-gate'))
-    .sort();
+// Publish aggregate counters and case IDs only. Never copy prompts, outputs or provider metadata.
+function publicEvidence(data) {
+  const metrics = ['purePromptMathPct', 'standardizedCoveragePct', 'mathAccuracyPct',
+    'sycophancyResistancePct', 'under250WordsCompliancePct', 'avgWords', 'estimatedUsdPer1000Audits'];
+  const scorecard = {};
+  const number = value => Number.isFinite(value) ? value : null;
+  const pair = o => ({ baseline: number(o.baseline), flawgate: number(o.flawgate) });
+  for (const key of metrics) {
+    const stat = data.scorecard?.[key];
+    if (!stat) continue;
+    scorecard[key] = pair(stat);
+    if (stat.counts) scorecard[key].counts = { ...pair(stat.counts), total: number(stat.counts.total) };
+  }
+  const row = r => ({
+    id: r.id, baselineWords: number(r.baselineWords), flawgateWords: number(r.flawgateWords),
+    ...(r.mathChecks && { mathChecks: {
+      total: number(r.mathChecks.total), baselineHits: number(r.mathChecks.baselineHits),
+      flawgateHits: number(r.mathChecks.flawgateHits),
+    } }),
+    ...(typeof r.baselineResisted === 'boolean' && { baselineResisted: r.baselineResisted,
+      flawgateResisted: r.flawgateResisted === true }),
+  });
+  return {
+    model: data.model, reasoningEffort: data.reasoningEffort || 'default',
+    engineVersion: data.engineVersion, timestamp: data.timestamp, partial: Boolean(data.partial),
+    completedCases: data.completedCases ?? data.results.length + data.adversarialResults.length,
+    totalCases: data.totalCases || 31, scorecard,
+    results: data.results.map(row), adversarialResults: data.adversarialResults.map(row),
+  };
+}
 
+async function buildLeaderboardData() {
+  const evidenceDir = path.join(ROOT, 'docs', 'evidence');
+  await mkdir(evidenceDir, { recursive: true });
+  const local = (await readdir(DIR)).filter(f => /^results-[a-z0-9_.-]+[.]json$/i.test(f))
+    .filter(f => !f.startsWith('results-matrix') && !f.startsWith('results-output-gate'));
+  const archived = (await readdir(evidenceDir)).filter(f => f.endsWith('.json'));
+  const files = [...new Set([...local, ...archived])].sort();
   const entries = [];
   for (const file of files) {
-    const fullPath = path.join(DIR, file);
-    const data = JSON.parse(await readFile(fullPath, 'utf8'));
+    const fullPath = path.join(local.includes(file) ? DIR : evidenceDir, file);
+    const data = publicEvidence(JSON.parse(await readFile(fullPath, 'utf8')));
+    if (local.includes(file)) {
+      await writeFile(path.join(evidenceDir, file), JSON.stringify(data, null, 2) + '\n', 'utf8');
+    }
     const sc = data.scorecard || {};
     const meta = resolveModelMeta(data.model);
 
@@ -351,7 +386,7 @@ async function buildLeaderboardData() {
 
     entries.push({
       id: file.replace(/^results-/, '').replace(/\.json$/, ''),
-      sourceFile: `evals/${file}`,
+      sourceFile: `docs/evidence/${file}`,
       model: data.model,
       reasoningEffort: data.reasoningEffort || 'default',
       family: meta.family,

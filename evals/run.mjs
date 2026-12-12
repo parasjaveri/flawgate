@@ -1030,7 +1030,7 @@ async function runOfflineSuite(cases, adversarialCases) {
       },
     ],
     [
-      'v2.3.0 Worker & Closed-Loop Proxy: /api/distill, /api/rates, /api/bot-reply & silent bloat auto-repair',
+      'v2.3.0 Worker & Closed-Loop Proxy: /api/distill, /api/rates, /api/bot-reply & reject ungrounded draft changes',
       async () => {
         const httpMod = await import('node:http');
         const { createProxyServer } = await import('../cli/proxy.mjs');
@@ -1101,10 +1101,11 @@ async function runOfflineSuite(cases, adversarialCases) {
           });
           assert.equal(resp.status, 200);
           assert.equal(resp.headers.get('x-flawgate-action'), 'gate');
-          assert.equal(resp.headers.get('x-flawgate-repaired'), 'true');
+          assert.equal(resp.headers.get('x-flawgate-repaired'), 'false');
           assert.equal(callCount, 2, 'Expected proxy to execute exactly 1 silent repair pass');
           const out = await resp.json();
-          assert.ok(out.choices[0].message.content.includes('SOC2 Type II'));
+          assert.ok(out.choices[0].message.content.includes('comprehensive email'));
+          assert.ok(!out.choices[0].message.content.includes('SOC2 Type II'), 'Do not invent commitments');
         } finally {
           proxyServer.close();
           mockUpstream.close();

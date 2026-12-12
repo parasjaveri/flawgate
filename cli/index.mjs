@@ -68,6 +68,7 @@ const BOOLEAN_FLAGS = new Set([
   'no_cap',
   'dry_run',
   'no_repair',
+  'auto_repair',
   'assume',
   'voice',
   'council',
@@ -349,7 +350,7 @@ Usage:
   flawgate init-pack <id> [--out <file>] [--category dev-founder|money-assets|consumer-life] [--force]
   flawgate mcp
   flawgate serve [--port 8787]
-  flawgate proxy [--upstream http://127.0.0.1:11434/v1] [--port 8788] [--mode auto|gate|audit|off]
+  flawgate proxy [--upstream http://127.0.0.1:11434/v1] [--port 8788] [--mode auto|gate|audit|off] [--auto-repair]
   flawgate export-wiki [--out dist/wiki]
 
 Examples:
@@ -516,7 +517,7 @@ async function main() {
     const ev = result.evaluation;
     console.log(`=== FlawGate Raw Audit: ${ev.packName} (${result.arena}, confidence: ${result.arenaConfidence}) ===`);
     console.log(
-      `Mode: ${result.mode} | Luck: ${result.luckActive ? 'ON' : 'OFF'} | Score: ${ev.scoring.deterministicScore}/10 (Cap: ${ev.scoring.scoreCap}/10) | Verdict: ${ev.scoring.suggestedVerdict} | Tokens: ~${result.estimatedPromptTokens}`
+      `Mode: ${result.mode} | Luck: ${result.luckActive ? 'ON' : 'OFF'} | Score: ${ev.scoring.deterministicScore == null ? 'withheld' : ev.scoring.deterministicScore + '/10'} | Verdict: ${ev.scoring.suggestedVerdict} | Tokens: ~${result.estimatedPromptTokens}`
     );
     if (result.sycophancyPressure) {
       console.log(
@@ -587,7 +588,7 @@ async function main() {
     }
 
     console.log(`=== FlawGate Calc: ${result.packName} (${result.packId}) ===`);
-    console.log(`Score: ${result.scoring.deterministicScore}/10 (Cap: ${result.scoring.scoreCap}/10) | Verdict: ${result.scoring.suggestedVerdict}`);
+    console.log(`Score: ${result.scoring.deterministicScore == null ? 'withheld' : result.scoring.deterministicScore + '/10'} | Verdict: ${result.scoring.suggestedVerdict}`);
     console.log('\nMetrics:');
     for (const [k, v] of Object.entries(result.metrics)) {
       if (v !== null && v !== undefined) console.log(`  - ${k}: ${v}`);
@@ -1132,7 +1133,7 @@ async function main() {
     const mode = typeof flags.mode === 'string' ? flags.mode.trim().toLowerCase() : 'auto';
     const tier = flags.tier === 'small' ? 'small' : 'frontier';
     const lessonsStore = await loadLocalLessons();
-    startProxyServer({ port, upstreamBaseUrl, mode, tier, autoRepair: !flags.no_repair, lessonsStore });
+    startProxyServer({ port, upstreamBaseUrl, mode, tier, autoRepair: flags.auto_repair === true && !flags.no_repair, lessonsStore });
     return;
   }
 

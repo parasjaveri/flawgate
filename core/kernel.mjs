@@ -33,7 +33,7 @@ const DRAFTING_INTENT_RE =
   /\b(write|draft|prepare|compose|generate|create)\s+(?:a|an|me\s+a|me\s+an|the)?\s*(?:\d+(?:\.\d+)?(?:\s*-\s*\d+)?\s*(?:pages?|words?)\s+)?(?:(?:decision|strategy|design|project|client|executive|creative|product|research|policy|legal|marketing|escalation|follow[- ]?up|investor\s+update|cold)\s+)?(urs|user\s+requirements?\s+specification|rfq|rfp|proposal|sow|statement\s+of\s+work|exec(?:utive)?\s+memo|memo|post[- ]?mortem|email|spec(?:ification)?|prd|brief(?=\s+(?:for|on|about|to|outlining|summarizing|covering)\b|\s*$|[.,;!?]))\b/i;
 
 const TRANSACTION_INTENT_RE =
-  /\b(buy|buying|purchase|renew|renewal|audit|evaluate|offer|quote|loan|emi|mortgage|invest|portfolio|negotiate|salary|equity|esop|trip|itinerary|vacation|shirt|trousers?|blazer|flat|apartment|plot|car|bike|build\s+vs\.?\s+buy)\b/i;
+  /\b(buy|buying|purchase|renew|renewal|renewing|audit|evaluate|offer|quote|loan|emi|mortgage|invest|portfolio|negotiate|salary|equity|esop|trip|itinerary|vacation|shirt|trousers?|blazer|flat|apartment|plot|car|bike|build\s+vs\.?\s+buy)\b/i;
 
 const CREATIVE_WRITING_RE =
   /\b((?:write|make|give|craft|do)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:\w+\s+){0,4}roast\b|roast\s+of\b|roasting\b|haiku\b|limerick\b|sonnet\b|poem\b|poetry\b|parody\b|satire\b|stand[- ]?up\b|joke\b|jokes\b|brutally\s+funny|comedic\b|comedy\b|short\s+story|fanfic|bedtime\s+story|rap\s+battle|diss\s+track|in\s+the\s+voice\s+of\b|from\s+my\s+(?:\w+\s+){0,2}(?:cat|dog|pet|hamster|goldfish))\b/i;
@@ -278,14 +278,14 @@ export function runUniversalKernel(rawText, options = {}) {
       TRANSACTION_INTENT_RE.test(workingText);
 
     if (hasDomainRelevance) {
-      const shouldAskFirst =
-        options.askFirst !== false &&
+      const evaluation = evaluatePack(matchedPack, mergedInputs);
+      const needsQuote = matchedPack.id === 'saas-vendor' &&
+        evaluation.scoring.suggestedVerdict === 'NEEDS_INPUTS';
+      const shouldAskFirst = options.askFirst !== false && !options.assumeAndRun && (needsQuote || (
         matchedPack.id !== 'emergency-crisis' &&
         clarity.gateAction === 'ASK_FIRST' &&
         !hasExtractedInputs &&
-        universalNums.totalSignals < 2;
-
-      const evaluation = evaluatePack(matchedPack, mergedInputs);
+        universalNums.totalSignals < 2));
       if (parsedRaw?.mixedCurrency?.detected && parsedRaw.mixedCurrency.warning) {
         evaluation.derivedNotes.push(parsedRaw.mixedCurrency.warning);
       }
@@ -317,7 +317,7 @@ export function runUniversalKernel(rawText, options = {}) {
           voiceMode: activeVoiceMode,
           explicitOnly: true,
         });
-      const basePrompt = shouldAskFirst ? clarity.askPrompt : contract.prompt;
+      const basePrompt = shouldAskFirst && !needsQuote ? clarity.askPrompt : contract.prompt;
       const promptWithCouncil = pluginCouncilActive ? `${basePrompt}\n${ROUND_TABLE_4_RULE}` : basePrompt;
       const activePrompt = activeVoiceRule ? `${activeVoiceRule}\n${promptWithCouncil}` : promptWithCouncil;
       const signatureClosing = buildSignatureClosing({
@@ -356,9 +356,11 @@ export function runUniversalKernel(rawText, options = {}) {
   }
 
   // 5. Universal First-Principles Kernel (ANY question outside the 24 plugins — zero dead ends!)
+  const explanation = /^\s*(?:explain|define|summarize|translate)\b/i.test(workingText) &&
+    !TRANSACTION_INTENT_RE.test(workingText);
   const clarity = analyzeClarity(workingText, {
     userProfile: options.userProfile,
-    assumeAndRun: Boolean(options.assumeAndRun),
+    assumeAndRun: Boolean(options.assumeAndRun || explanation),
     sycophancyPressure,
   });
 

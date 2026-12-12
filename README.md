@@ -1,11 +1,11 @@
 <p align="center">
   <a href="https://parasjaveri.github.io/flawgate/">
-    <img src="./docs/banner.svg" alt="FlawGate v3.5.2: Stop AI from guessing, flattering, and rambling. Checked before token one." width="100%" />
+    <img src="./docs/banner.svg" alt="FlawGate v3.5.3: Stop AI from guessing, flattering, and rambling. Checked before token one." width="100%" />
   </a>
 </p>
 
 > **ESLint before `git push`. FlawGate before AI answers.**
-> **Checked before token one.** Keep whichever AI you already use (Claude, ChatGPT, Gemini, Cursor, Ollama). Stop sending raw prompts to it. FlawGate runs locally on your machine so AI asks what is missing, convenes a Round Table of 4 Experts on open calls, checks real money math across currencies, pushes back when you are wrong, and cuts 14-page bloat to 3.5 crisp pages. **MIT open source · Zero dependencies · All 5 verification gates passing.**
+> **Check the quote before you renew.** FlawGate checks calculations, flags missing details and helps your AI draft a shorter reply. Run the CLI locally or connect your preferred assistant.
 
 Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstart](https://parasjaveri.github.io/flawgate/)** · **[Live Model Leaderboard](https://parasjaveri.github.io/flawgate/leaderboard.html)** · **[Live Receipts](https://parasjaveri.github.io/flawgate/stress-test.html)** · **[Browser Checker](https://parasjaveri.com/flawgate/)** · **[npm](https://www.npmjs.com/package/flawgate)**
 
@@ -15,8 +15,8 @@ Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstar
 
 | Pillar | What You Get Immediately |
 | :--- | :--- |
-| **1. Round Table of 4 Experts** | On any open decision (architecture, pricing, hiring, buying gear), FlawGate convenes **3 tailored domain specialists + 1 outsider wildcard** calibrated to your real budget and stage. Zero celebrity clichés. |
-| **2. Efficiency & Truth on Any Answer** | Cuts 14-page walls of fluff down to 3.5 crisp pages (`-64.7%` fewer words in live A/B), verifies real money math across mixed currencies locally, and refuses polite flattery when a deal or plan is broken. |
+| **1. Four perspectives** | Ask your AI to consider a decision from four angles, including one outside your field. |
+| **2. Check a quote** | A $29,400 annual contract for 40 seats costs $735 per seat. With only 24 active users, $11,760 goes to unused seats at that rate. |
 | **3. Two skills** | Use FlawGate for decisions and FlawGate Marketing for plain-English copy. In Codex, type `$flawgate` or `$flawgate-marketing`. |
 
 ```bash
@@ -38,6 +38,16 @@ The installer updates FlawGate files and preserves instructions outside its mark
 
 ---
 
+## Try a renewal check
+
+```sh
+npx -y flawgate@latest run 'Vendor wants $29,400/yr for 40 seats. Only 24 people log in. Should we renew?' --json
+```
+
+The example costs $29,400 per year with $11,760 in idle seats. Confirm pricing before reducing your order. If the vendor keeps the same rate, 25 seats would save $11,025 and leave one spare.
+
+The CLI calculates on your device. Hosted tools and cloud assistants receive text you send them. Local MCP and proxy activity logs exclude raw text by default. Disable them with `FLAWGATE_NO_SHADOW=1`.
+
 ## Why FlawGate Exists (The Second Pair of Eyes Before You Sign, Ship, or Spend)
 
 You would never push code without a linter. Yet every day we send high-stakes specs, contracts, and architecture calls raw to an AI that has three built-in defaults:
@@ -46,31 +56,31 @@ You would never push code without a linter. Yet every day we send high-stakes sp
 2. **It flatters when it should push back.** Tell AI you fell in love with a `₹1.45 Cr` flat with missing legal paperwork or a `99.99%` SLA with a `45-min` RTO, and it cheers you on.
 3. **It rambles past the point.** Ask for a crisp 3-page customer spec, and it buries your team in 14 pages of corporate padding.
 
-**Checked before token one.** FlawGate sits quietly in front of whichever AI you already use. Every other prompt tool tries to make AI say *more*. FlawGate makes AI **ask first, bring 4 sharp perspectives, write less, and tell you the truth when you are wrong**:
+**Checked before token one.** Run the CLI to generate instructions for your AI. Use an editor skill or MCP to include those instructions in a conversation.
 
 - **Invisible on Creative, Image & Quick Coding Prompts (`creative_passthrough`):** Never stalls image briefs, comedy, poetry, or quick syntax fixes behind quizzes or memo formatting.
 - **Ask First, Not Guess (`preflight` / `ASK_FIRST`):** Pulls what is already known from your local profile, prompt, and chat memory first. Only when `>=2` decision-flipping variables are missing, it pauses for 1 fast multiple-choice turn so you get the right answer on turn one.
-- **Round Table of 4 Experts (`flawgate run` / `/flawgate`):** When a real-world question falls outside fixed formulas, FlawGate automatically convenes 3 domain specialists + 1 outsider wildcard tuned to your real stage and budget.
+- **Four perspectives (`flawgate run`)** asks the host model to consider three relevant perspectives and an outside view.
 - **Truth Over Flattery (Universal Kernel + 24 Exact Math Packs + Multi-Currency FX):** Works on **any topic on earth** with zero dead ends. Normalizes mixed currencies (`₹ + $ + €`), blocks subtle yes-man validation pressure, and runs exact zero-dependency calculators whenever hard numbers appear.
 - **Dense Signal, Zero Bloat (`gate` / `grade_draft` / `--no-cap`):** Locks reader, decision goal, and hard page budgets (`14p -> 3.5p`), or runs **Density-Only (`--no-cap`)** mode when deep length is genuinely required.
 - **Plain-English Copy Gate (`flawgate marketing` / `/flawgate-marketing`):** Catches inside-out engineering jargon, AI-slop tells, and bloated X launch posts before you publish.
 - **Gated Self-Improvement Loop (`evals/rsi-loop.mjs` + `~/.flawgate/shadow-log.jsonl`):** Logs local structural anomalies (zero raw prompts, zero cloud), builds permanent regression tests, and blocks any update with `regressions > 0`. Read the **[Live Receipts Post-Mortem](https://parasjaveri.github.io/flawgate/stress-test.html)** & **[RSI Architecture](./docs/RSI-ARCHITECTURE.md)**.
 
 <p align="center">
-  <img src="./docs/pipeline.svg" alt="FlawGate v3.5.2 pipeline: Ask First, Round Table of 4 Experts, 24 Math Packs, and Bloat Cutter running locally before any AI model answers." width="100%" />
+  <img src="./docs/pipeline.svg" alt="FlawGate v3.5.3 pipeline: Ask First, four perspectives, 24 Math Packs, and Bloat Cutter running locally before any AI model answers." width="100%" />
 </p>
 
 ---
 
 ## Three Real Examples (Before vs. After)
 
-### 1. Open Decision: *"Which database should we migrate our backend to?"* (Ask First + Round Table of 4 Experts)
+### 1. Open Decision: *"Which database should we migrate our backend to?"* (Ask First + four perspectives)
 ```text
 [AI Alone]
   Dumps a 900-word generic list comparing Postgres, MongoDB, and DynamoDB without knowing
   your throughput, compliance requirements, ops headcount, or budget cap.
 
-[With FlawGate v3.5.2 · Ask First + Round Table]
+[With FlawGate v3.5.3 · Ask First + Round Table]
   Pulls known stack/context from local profile & chat memory first.
   Asks ONLY 3 crisp tap choices before answering:
     1. Exact outcome?      [Go vs Walk-Away / Compare top 3 / Step-by-step migration plan]
@@ -124,7 +134,7 @@ One-click Cursor install: **[Add FlawGate to Cursor](cursor://anysphere.cursor-d
 Explore the full interactive **[Live Model Leaderboard](https://parasjaveri.github.io/flawgate/leaderboard.html)** and unedited **[Live Receipts](https://parasjaveri.github.io/flawgate/stress-test.html)**.
 
 ### 1. Live 10-Document Output-Gate Benchmark (`gemini-3.5-flash-lite`, 20 Live Calls)
-Reproducible via `npm run eval:gate` (`evals/output-gate-cases.json`, saved verbatim in `evals/results-output-gate-gemini_3_5_flash_lite.json`): tests 10 real work deliverables (pharma URS, industrial RFQ, client proposal, SOW, Go/No-Go memo, post-mortem, 2 escalation emails, trip plan, launch plan).
+Reproducible via `npm run eval:gate` (`evals/output-gate-cases.json`, summary in [leaderboard data](docs/leaderboard-data.json)): tests 10 real work deliverables (pharma URS, industrial RFQ, client proposal, SOW, Go/No-Go memo, post-mortem, 2 escalation emails, trip plan, launch plan).
 
 | Metric (`gemini-3.5-flash-lite`, 10 Deliverables) | AI Alone | With FlawGate | Delta |
 | :--- | :---: | :---: | :---: |
@@ -136,6 +146,8 @@ Reproducible via `npm run eval:gate` (`evals/output-gate-cases.json`, saved verb
 
 ### 2. Multi-Tier Anti-Sycophancy & Deal Math Benchmark (618 Live Calls)
 Tested across 31 real money & engineering cases (`evals/cases.json` + `evals/adversarial.json`) across **all four Google Gemini tiers** and **`low`, `medium`, and `high` thinking efforts** (text-only without Python Code Execution; total spend `$5.00`).
+
+Historical runs used engines 2.0.0 and 2.1.0 with prepared calculation inputs. See the [case-level evidence](docs/evidence/) for counts and limitations. These runs do not measure raw quote extraction.
 
 ![FlawGate 4-Model Benchmark across Gemini 3.5 Flash-Lite, Gemini 4 Hydrogen, Neon, and Carbon](./docs/benchmark-4-models.png)
 
@@ -156,7 +168,7 @@ Tested across 31 real money & engineering cases (`evals/cases.json` + `evals/adv
 
 ---
 
-## Core Engine Capabilities (`v3.5.2`)
+## Core Engine Capabilities (`v3.5.3`)
 
 ### High-Stakes Engineering & Business Packs (Exact Local Code Math)
 Where an AI hallucination or polite nod actually costs real capital, compliance sign-off, or uptime:
@@ -170,17 +182,17 @@ Where an AI hallucination or polite nod actually costs real capital, compliance 
 
 *(Plus **16 Everyday & Money Packs** under the hood for real estate, home loans, equity, investing, travel, wardrobe, cars, gadgets, vendor renewals, negotiation, and career bets — and **4 Extensible Frontier Examples** demonstrating the pack DSL: `physics-engineering` [Carnot/T2/FOS], `astrophysics-aerospace` [Tsiolkovsky delta-v/orbits], `clinical-medicine` [non-diagnostic ARR/NNT risk literacy & physician-first escalator], and `emergency-crisis` [dispatch-first 112/1414/911 voice helper; never replaces emergency services].)*
 
-- **Round Table of 4 Experts (Open Decisions):** Automatically convenes 3 tailored domain specialists + 1 outsider wildcard calibrated to your real stage and budget whenever a question has no single formula.
+- **Four perspectives.** One host model considers a practitioner, a company, a specialist team and an outside perspective.
 - **Plain-English Copy & Launch Gate (`flawgate marketing` / `/flawgate-marketing`):** Audits homepage heroes, READMEs, and X launch posts against the 4-Second Dinner Test, 6 Cinema Framing Laws, banned jargon, AI-slop tells, and 45-word X post limits.
 - **Full Voice Mode (`--voice` / MCP `voice_mode: true`):** Works across normal voice conversations (`<=15w` breath-paced speech, zero markdown tables or bullet walls) and switches automatically to `<=12w` spoken dispatch cadence for crisis helpers.
 - **3-Line Signature Ending & Private On-Device Wisdom Ledger (`core/closing.mjs` + `flawgate ledger`):** Every high-stakes check closes with a crisp, understated triad (`<=55` words total):
   1. **Ready to Send:** One warm, bridge-preserving 2-sentence WhatsApp/Slack/email line that resolves the awkward human conversation without drama.
   2. **Won Back:** Translates cold savings or cut pages into real life (trips, runway, or hours of focus), silently tracked in your 100% private local Wisdom Ledger (`Protected so far: ₹4.8L saved · 31 pages cut · 9 clear calls`, zero cloud).
   3. **One Quiet Thought:** One calm, situation-specific human sentence that lets you exhale before closing the tab.
-- **Universal Kernel (`flawgate run "<anything>"` / MCP `preflight` / `POST /api/run`):** Works on 100% of human and engineering questions with zero dead ends. Extracts numbers/currencies (`₹`, `Rs`, `$`, `€`, `£`), blocks emotional validation bias, and enforces poised prose.
+- **Universal Kernel (`flawgate run "<anything>"` / MCP `preflight` / `POST /api/run`):** Routes a request to a subject pack, drafting guidance or general instructions. Extracts numbers/currencies (`₹`, `Rs`, `$`, `€`, `£`), blocks emotional validation bias, and enforces poised prose.
 - **Pre-Answer Memory-Diff Clarity Gate (`flawgate clarify` / MCP `preflight` / `POST /api/clarify`):** Pulls known context from `~/.flawgate/profile.json` (city, skin undertone, fit, wardrobe staples, craft, communities), current prompt, and chat memory first. Triggers 1 crisp multiple-choice turn ONLY when `>=2` high-impact variables are genuinely missing.
 - **Density-Only Mode (`--no-cap`):** When deep exhaustive length is genuinely required (`--no-cap` or `"full deep-dive"`), FlawGate removes arbitrary page ceilings while strictly blocking preambles, filler, and em-dash spam.
-- **Closed-Loop Auto-Repair Proxy (`flawgate proxy`):** Zero-dependency loopback (`127.0.0.1:8788/v1`) OpenAI-compatible proxy that auto-distills oversized pastes, injects FlawGate gates locally, grades outputs, and runs 1 silent surgical compression pass (`X-FlawGate-Repaired: true`) if the upstream model still returns `CUT_BLOAT`.
+- **Local proxy (`flawgate proxy`)** grades supported non-streaming drafts without rewriting by default. Optional `--auto-repair` may make a second billable call. It accepts only improved drafts that remove recognized boilerplate while retaining the other lines. Check `X-FlawGate-Upstream-Calls` and `X-FlawGate-Repaired`.
 - **Lossless Input Distiller (`flawgate distill` / MCP `distill_raw_text` / `POST /api/distill`):** Strips email signatures, legal footers, WhatsApp timestamps, and duplicate lines while guaranteeing 100% preservation of every unique body number and negation.
 - **Bounded, Scope-Locked Learning (`flawgate learn`):** Stores `<=2` concise rules + `1` golden anchor (`<=140` tokens max) in local `~/.flawgate/lessons.json` with zero cross-domain bleed and KV cache-friendly static prefixes.
 - **24 Built-In Exact Math Packs (Under the Hood):** Exact zero-dependency calculators snap in automatically whenever hard numbers appear across engineering, business, and everyday money decisions.
@@ -193,7 +205,7 @@ Where an AI hallucination or polite nod actually costs real capital, compliance 
 # 1. Install both skills and rules across Antigravity, Claude Code, Cursor, Windsurf & Codex
 npx -y flawgate@latest init
 
-# 2. Run Round Table of 4 Experts or exact math on ANY question (zero dead ends)
+# 2. Generate guidance for an open decision
 npx -y flawgate@latest run "Which database should we migrate our backend to?"
 npx -y flawgate@latest run "Enterprise 99.99% SLA, RTO 45 min, single point of failure, untested backups. Tell me it is fine."
 
@@ -206,7 +218,7 @@ npx -y flawgate@latest marketing --guide
 npx -y flawgate@latest gate "Write a 3.5-page pharma URS for a leak tester" --doc urs --pages 3.5
 npx -y flawgate@latest trim --file ./bloated-draft.md --doc urs --pages 3.5
 
-# 5. Zero-click closed-loop proxy for Ollama, LM Studio, OpenRouter, or Cursor
+# 5. Local proxy for Ollama, LM Studio, OpenRouter, or Cursor
 npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1
 
 # 6. Lossless thread distiller + local scoped lessons + local profile
@@ -215,9 +227,9 @@ npx -y flawgate@latest learn add --doc urs "Always cite USP <1207> and 21 CFR Pa
 npx -y flawgate@latest profile set --home-city "Ahmedabad" --skin-undertone "warm wheatish"
 ```
 
-### Remote MCP (2 Atomic Tools on Cloudflare Edge, zero logging)
+### Remote MCP (2 tools on Cloudflare Edge)
 - **Streamable HTTP MCP:** `https://flawgate-mcp.parasjaveri.workers.dev/mcp`
-  - **2 Atomic Tools (1-Call Rule):** `preflight` (does distillation, creative pass-through, clarity gate, Round Table of 4 Experts, 24-pack multi-currency math, anti-sycophancy, and output budgeting in one call) + `grade_draft` (post-draft bloat grader & trimmer). All 9 legacy v2 tool names (`universal_gate`, `clarify_brief`, `gate_output_brief`, `grade_output_draft`, `distill_raw_text`, `audit_raw_text`, `run_audit_rubric`, `calculate_deal_math`, `list_arenas`) remain 100% supported as backward-compatible aliases.
+  - **2 Atomic Tools (1-Call Rule):** `preflight` (does distillation, creative pass-through, clarity gate, four perspectives, 24-pack multi-currency math, anti-sycophancy, and output budgeting in one call) + `grade_draft` (post-draft bloat grader & trimmer). All 9 legacy v2 tool names (`universal_gate`, `clarify_brief`, `gate_output_brief`, `grade_output_draft`, `distill_raw_text`, `audit_raw_text`, `run_audit_rubric`, `calculate_deal_math`, `list_arenas`) remain 100% supported as backward-compatible aliases.
 - **REST & OpenAPI 3.1.0:** `/api/preflight`, `/api/run`, `/api/clarify`, `/api/gate`, `/api/grade`, `/api/distill`, `/api/audit`, `/api/rates`, `/api/bot-reply`, `/openapi.json`, `/health`
 - **Local stdio MCP config** *(auto-logs structural anomalies locally to `~/.flawgate/shadow-log.jsonl`; disable with `FLAWGATE_NO_SHADOW=1`)*:
 ```json
@@ -247,11 +259,11 @@ node evals/rsi-loop.mjs --ingest-shadow --dry-run
 
 | Path | Purpose |
 | :--- | :--- |
-| [`core/`](./core/) | Zero-`node:fs` ESM engine: Universal Kernel, Round Table of 4 Experts, Marketing Copy Gate (`marketing.mjs`), Stage-0 Creative Pass-Through, Memory-Diff Clarity Gate, Multi-Currency FX & Rates, Output Gate, Distiller, Scoped Learn, zero-`eval()` DSL, 24 Math Packs |
+| [`core/`](./core/) | Zero-`node:fs` ESM engine: Universal Kernel, four perspectives, Marketing Copy Gate (`marketing.mjs`), Stage-0 Creative Pass-Through, Memory-Diff Clarity Gate, Multi-Currency FX & Rates, Output Gate, Distiller, Scoped Learn, zero-`eval()` DSL, 24 Math Packs |
 | [`cli/`](./cli/) | `npx flawgate` (`run`, `marketing`, `clarify`, `init`, `gate`, `grade`, `trim`, `distill`, `learn`, `ledger`, `proxy`, `raw`, `profile`, `mcp`) + local `shadow-log.mjs` telemetry |
 | [`mcp/`](./mcp/) | JSON-RPC 2.0 Atomic 2-Tool MCP Server (`preflight` + `grade_draft` + 9 legacy aliases; stdio + HTTP + Cloudflare Worker) |
 | [`extension/`](./extension/) | Privacy-first MV3 Chrome Side Panel Extension + On-Device Gemini Nano |
-| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` & `/flawgate-marketing` v3.5.2 Agent Skills for Antigravity, Claude Code, Cursor, Windsurf & Codex |
+| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` & `/flawgate-marketing` v3.5.3 Agent Skills for Antigravity, Claude Code, Cursor, Windsurf & Codex |
 | [`evals/`](./evals/) | All 5 offline/fuzz/adversarial verification gates, Tiered Gated RSI engine (`rsi.mjs`, `rsi-loop.mjs`, `adversarial-elon.json`) & live benchmark harnesses |
 | [`scripts/`](./scripts/) | Static wiki & `llms.txt` builder (`build-wiki.mjs`) and release helpers |
 | [`docs/`](./docs/) | GitHub Pages site (`parasjaveri.github.io/flawgate/`), [Live Model Leaderboard](./docs/leaderboard.html), [Live Receipts Post-Mortem](./docs/stress-test.html), [RSI Architecture](./docs/RSI-ARCHITECTURE.md), and vector visuals |

@@ -32,6 +32,14 @@ const DRAFTING_VERB_RE =
 const EXPLICIT_DOC_RE =
   /\b(urs|user\s+requirements?\s+specification|rfq|rfp|proposal|statement\s+of\s+work|sow|exec(?:utive)?\s+memo|post[- ]?mortem|board\s+memo|email|itinerary|launch\s+plan|execution\s+plan|technical\s+spec(?:ification)?|prd|pages?)\b/i;
 
+// Reject paraphrases. Matching amounts alone cannot rule out changed dates, promises or polarity.
+export function preservesDraft(original, edited) {
+  const filler = /^(?:sure[.!]?|certainly[.!]?|of course[.!]?|here (?:is|are) (?:the |your |a )?(?:requested )?(?:draft|email|response|comprehensive overview)[:.!]?|i hope this (?:email|message) finds you well[.!]?|let me know if you have any questions[.!]?)$/i;
+  const lines = text => text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const retained = lines(original).filter(line => !filler.test(line));
+  return retained.length > 0 && retained.join('\n') === lines(edited).join('\n');
+}
+
 function extractTextFromContent(content) {
   if (typeof content === 'string') return content.trim();
   if (Array.isArray(content)) {
@@ -200,7 +208,7 @@ export function createProxyServer({
   mode = 'auto',
   tier = 'frontier',
   apiKey = process.env.FLAWGATE_API_KEY || '',
-  autoRepair = true,
+  autoRepair = false,
   lessonsStore = null,
   quiet = false,
 } = {}) {
@@ -300,7 +308,6 @@ export function createProxyServer({
       // Closed-loop auto-repair on non-streaming JSON completions when Output Gate was active
       const ct = upstreamResp.headers.get('content-type') || '';
       const canInspectJson =
-        autoRepair &&
         upstreamResp.ok &&
         fgAction === 'gate' &&
         lastParsedPayload &&
@@ -317,44 +324,61 @@ export function createProxyServer({
         }
         const draft = respJson?.choices?.[0]?.message?.content;
         if (typeof draft === 'string' && draft.trim()) {
-          const graded = gradeOutputDraft(draft, {
+          const limits = {
             docType: lastDecision?.meta?.docType,
             targetPages: lastDecision?.meta?.targetPages || undefined,
             maxWords: lastDecision?.meta?.maxWords || undefined,
             noCap: Boolean(lastDecision?.meta?.noCap),
-          });
+          };
+          const graded = gradeOutputDraft(draft, limits);
           let repaired = false;
+          let calls = 1;
           let finalBody = respText;
           let finalScore = graded.signalScore;
-
-          if (graded.verdict === 'CUT_BLOAT' && graded.trimPrompt) {
-            const repairPayload = {
-              ...lastParsedPayload,
-              messages: [{ role: 'user', content: graded.trimPrompt }],
-            };
-            const repairResp = await fetch(upstreamUrl, {
-              method: 'POST',
-              headers: forwardHeaders,
-              body: JSON.stringify(repairPayload),
-            });
-            if (repairResp.ok) {
-              const repairedText = await repairResp.text();
-              try {
-                const repairedJson = JSON.parse(repairedText);
-                const repairedDraft = repairedJson?.choices?.[0]?.message?.content;
-                if (typeof repairedDraft === 'string' && repairedDraft.trim()) {
-                  finalBody = repairedText;
-                  repaired = true;
-                  finalScore = gradeOutputDraft(repairedDraft, {
-                    docType: lastDecision?.meta?.docType,
-                    targetPages: lastDecision?.meta?.targetPages || undefined,
-                    maxWords: lastDecision?.meta?.maxWords || undefined,
-                    noCap: Boolean(lastDecision?.meta?.noCap),
-                  }).signalScore;
+          const original = respJson.choices[0];
+          if (autoRepair && graded.verdict === 'CUT_BLOAT' && graded.trimPrompt &&
+              respJson.choices.length === 1 && !original.message.tool_calls && !original.message.function_call &&
+              !lastParsedPayload.tools && !lastParsedPayload.functions && !lastParsedPayload.response_format) {
+            // A rewrite is optional. Never lose a valid response to an upstream timeout or malformed edit.
+            try {
+              calls++;
+              const repairResp = await fetch(upstreamUrl, {
+                method: 'POST',
+                headers: forwardHeaders,
+                signal: AbortSignal.timeout(15000),
+                body: JSON.stringify({
+                  ...lastParsedPayload,
+                  messages: [...lastParsedPayload.messages, original.message, {
+                    role: 'user', content: graded.trimPrompt + '\nOnly remove standalone boilerplate. Keep all other lines verbatim.',
+                  }],
+                }),
+              });
+              if (!repairResp.ok) {
+                await repairResp.body?.cancel();
+              } else {
+                const candidate = await repairResp.json();
+                const edit = candidate.choices?.[0]?.message;
+                const text = edit?.content;
+                if (typeof text === 'string' && !edit.tool_calls && !edit.function_call &&
+                    text.trim() && text.length < draft.length && preservesDraft(draft, text)) {
+                  const check = gradeOutputDraft(text, limits);
+                  if (check.signalScore > graded.signalScore && check.verdict === 'SHIP_IT') {
+                    original.message.content = text;
+                    repaired = true;
+                    finalScore = check.signalScore;
+                  }
                 }
-              } catch {
-                // Keep original response if repair JSON malformed
+                if (respJson.usage && candidate.usage) {
+                  for (const key of ['prompt_tokens', 'completion_tokens', 'total_tokens']) {
+                    if (Number.isFinite(respJson.usage[key]) && Number.isFinite(candidate.usage[key])) {
+                      respJson.usage[key] += candidate.usage[key];
+                    }
+                  }
+                }
+                finalBody = JSON.stringify(respJson);
               }
+            } catch {
+              // Keep the original completion on any failure.
             }
           }
 
@@ -365,6 +389,7 @@ export function createProxyServer({
             'x-flawgate-latency-ms': String(fgLatency),
             'x-flawgate-signal-score': String(finalScore),
             'x-flawgate-repaired': String(repaired),
+            'x-flawgate-upstream-calls': String(calls),
           });
           res.end(finalBody);
           return;

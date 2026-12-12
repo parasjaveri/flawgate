@@ -24,6 +24,7 @@ import {
   renderCompactWikiProtocol,
   renderWikiIndex,
   SERVER_INFO,
+  TOOLS,
   SINGLE_CALL_PREFLIGHT_DIRECTIVE,
 } from './protocol.mjs';
 
@@ -50,10 +51,35 @@ function buildOpenApiSpec(origin) {
       title: 'FlawGate Pre-LLM Output Gate & Reality Check API',
       version: ENGINE_VERSION,
       description:
-        'Code checks the facts and caps the bloat. AI does the thinking. Stateless <2ms pre-LLM Universal Output Gate (14p to 3.5p page budgets, 0-10 bloat/tolerance grading), 16 deterministic deal calculators, 360-degree Discovery Mode, and 4th Lens Luck Architect. Zero storage, zero tracking.',
+        'Check a quote, identify missing details or set a draft length. Requests are processed by this hosted service.',
     },
     servers: [{ url: origin, description: 'FlawGate Cloudflare Edge' }],
     paths: {
+      '/api/preflight': {
+        post: {
+          operationId: 'preflightWithFlawGate',
+          'x-openai-isConsequential': false,
+          summary: 'Check a question or quote and prepare instructions for the assistant',
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: TOOLS.find(t => t.name === 'preflight').inputSchema } },
+          },
+          responses: {
+            '200': {
+              description: 'Routing, clarification and any applicable calculations.',
+              content: { 'application/json': { schema: {
+                type: 'object',
+                properties: {
+                  prompt: { type: 'string' }, gateAction: { type: 'string' },
+                  route: { type: 'string' }, evaluation: { type: 'object', additionalProperties: true },
+                },
+                additionalProperties: true,
+              } } },
+            },
+            '400': { description: 'Missing query or invalid JSON.' },
+          },
+        },
+      },
       '/api/audit': {
         post: {
           operationId: 'auditWithFlawGate',
@@ -575,6 +601,7 @@ export default {
         noCap: typeof body.no_cap === 'boolean' ? body.no_cap : undefined,
         voiceMode: typeof body.voice_mode === 'boolean' ? body.voice_mode : undefined,
         luckMode: typeof body.luck_mode === 'boolean' ? body.luck_mode : undefined,
+        council: typeof body.council === 'boolean' ? body.council : undefined,
         mode: typeof body.mode === 'string' ? body.mode : undefined,
         userProfile: body.user_profile && typeof body.user_profile === 'object' ? body.user_profile : undefined,
       });
@@ -646,7 +673,7 @@ export default {
           reply: 'Paste concrete numbers (price, area, seats, rate, tenure) and I will run exact <2ms math + red-flag checks: https://parasjaveri.com/flawgate/',
         });
       }
-      const score = res.evaluation.scoring?.deterministicScore ?? 'N/A';
+      const score = res.evaluation.scoring?.deterministicScore;
       const verdict = res.evaluation.scoring?.suggestedVerdict || 'CHECK';
       const topFlag = res.evaluation.triggeredFlags?.[0]?.label || 'No major red flags triggered';
       const topMetrics = Object.entries(res.evaluation.metrics || {})
@@ -655,7 +682,7 @@ export default {
         .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`)
         .join(' | ');
       const parts = [
-        `FlawGate (${res.packId}): ${verdict} (${score}/10).`,
+        `FlawGate (${res.packId}): ${verdict} (${score == null ? 'score withheld' : score + '/10'}).`,
         topMetrics ? `${topMetrics}.` : '',
         `Top flag: ${topFlag}.`,
         'Verify free: https://parasjaveri.com/flawgate/',

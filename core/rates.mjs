@@ -6,7 +6,7 @@
  */
 
 export const DEFAULT_RATES = {
-  version: '3.5.2',
+  version: '3.5.3',
   updatedAt: '2026-12-11',
   source: 'FlawGate verified baseline manifest (official provider & central-bank benchmarks)',
   macro: {

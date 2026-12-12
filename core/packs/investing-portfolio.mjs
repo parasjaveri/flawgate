@@ -107,7 +107,7 @@ export const investingPortfolioPack = {
 
     if (expected_gross_cagr_pct !== undefined) {
       const postFee = expected_gross_cagr_pct - (annual_fee_pct || 0);
-      const netCagr = postFee > 0 ? postFee * (1 - (tax_rate_pct || 0) / 100) : postFee;
+      const netCagr = postFee > 0 ? postFee * (100 - (tax_rate_pct || 0)) / 100 : postFee;
       const alphaSpread = netCagr - (benchmark_net_cagr_pct || 10);
 
       metrics.post_fee_cagr_pct = round(postFee, 2);

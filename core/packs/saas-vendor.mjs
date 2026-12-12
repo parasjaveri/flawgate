@@ -33,6 +33,16 @@ export const saasVendorPack = {
     verifier: 'Staff Systems Architect',
     skeptic: 'CFO Cost Auditor',
   },
+  validate(inputs) {
+    const { seats, active_seats: active, monthly_price_per_seat: rate } = inputs;
+    const issues = [];
+    if (seats != null && (!Number.isSafeInteger(seats) || seats <= 0)) issues.push('Confirm the positive whole number of contracted seats.');
+    if (active != null && (!Number.isSafeInteger(active) || active < 0 || active > seats)) {
+      issues.push('Confirm active users and contracted seats. Check for shared licenses or overages.');
+    }
+    if (rate != null && rate < 0) issues.push('Confirm a nonnegative monthly seat rate.');
+    return issues;
+  },
   inputs: [
     {
       key: 'seats',
@@ -133,13 +143,12 @@ export const saasVendorPack = {
       metrics.year1_cost = round(year1, 2);
       metrics.tco_3yr = round(tco3yr, 2);
 
-      if (active_seats !== undefined && active_seats > 0) {
+      if (active_seats !== undefined && active_seats >= 0 && active_seats <= seats) {
         const unusedPct = Math.max(0, ((seats - active_seats) / seats) * 100);
-        const effectivePerActive = monthlyBurn / active_seats;
         const annualWaste = Math.max(0, seats - active_seats) * monthly_price_per_seat * 12;
 
         metrics.unused_seat_pct = round(unusedPct, 1);
-        metrics.effective_monthly_per_active_seat = round(effectivePerActive, 2);
+        if (active_seats > 0) metrics.effective_monthly_per_active_seat = round(monthlyBurn / active_seats, 2);
         metrics.annual_unused_seat_waste = round(annualWaste, 2);
       }
 

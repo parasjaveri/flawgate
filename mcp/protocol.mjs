@@ -88,11 +88,11 @@ export function renderWikiIndex(baseUrl = 'https://parasjaveri.com/flawgate') {
   return lines.join('\n');
 }
 
-const TOOLS = [
+export const TOOLS = [
   {
     name: 'preflight',
     description:
-      `FlawGate v${ENGINE_VERSION} 1-Call Pre-Flight Check (<2ms): call ONCE before answering any high-stakes decision, deal, strategy query, or document draft. Distills text, checks missing variables (ASK_FIRST), runs exact math across 24 packs, blocks sycophancy, caps bloat, and supports voice_mode. Never chain multiple FlawGate tools on one turn.`,
+      `FlawGate v${ENGINE_VERSION} Single-call check: call ONCE before answering any high-stakes decision, deal, strategy query, or document draft. Distills text, checks missing variables (ASK_FIRST), runs exact math across 24 packs, blocks sycophancy, caps bloat, and supports voice_mode. Never chain multiple FlawGate tools on one turn.`,
     inputSchema: {
       type: 'object',
       required: ['query'],

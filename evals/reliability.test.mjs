@@ -1,0 +1,158 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { runUniversalKernel as kernel, evaluatePack, getPack } from '../core/index.mjs';
+import { createProxyServer, preservesDraft } from '../cli/proxy.mjs';
+
+process.env.FLAWGATE_NO_SHADOW = '1';
+for (const prompt of [
+  'Vendor wants $29,400/yr for 40 seats. Only 24 people log in. Should we renew?',
+  'SaaS renewal: $29,400/yr for 40 seats, only 24 active.',
+  'SaaS renewal: 40 seats at $735/seat/year, 24 active.',
+  'SaaS renewal: 40 seats at $735 per user per year, 24 active.',
+  'SaaS renewal: 40 seats at $61.25/month, 24 active.',
+  'SaaS renewal: $2,450/month total for 40 seats, 24 active.',
+  'SaaS renewal: $61.25/seat/mo for 40 seats, 24 active.',
+  'SaaS renewal: total annual price $29,400 for 40 seats, 24 active.',
+]) {
+  test(prompt, () => {
+    const { evaluation: e, gateAction } = kernel(prompt);
+    assert.equal(e.inputs.monthly_price_per_seat, 61.25);
+    assert.equal(e.metrics.year1_cost, 29400);
+    assert.equal(e.metrics.annual_unused_seat_waste, 11760);
+    assert.equal(e.scoring.suggestedVerdict, 'NEGOTIATE');
+    assert.equal(gateAction, 'ANSWER_NOW');
+  });
+}
+
+test('zero usage is measurable without dividing by zero', () => {
+  const e = kernel('SaaS renewal: 40 seats at $61.25/month, 0 active.').evaluation;
+  assert.equal(e.metrics.unused_seat_pct, 100);
+  assert.equal(e.metrics.annual_unused_seat_waste, 29400);
+  assert.equal(e.metrics.effective_monthly_per_active_seat, undefined);
+  assert.notEqual(e.scoring.suggestedVerdict, 'BUY');
+});
+
+test('contradictory counts, missing periods and conflicting quotes withhold scores', () => {
+  for (const raw of ['40 seats at $61.25/month, 48 active', '40 seats, $62/seat',
+    '40 seats at $3/seat/week', '40 seats at $61.25/month, -2 active',
+    '40 seats at $10/seat/mo or $40/seat/mo', '40 seats, $100/month']) {
+    const result = kernel('SaaS renewal: ' + raw);
+    assert.equal(result.gateAction, 'ASK_FIRST', raw);
+    assert.equal(result.evaluation.scoring.suggestedVerdict, 'NEEDS_INPUTS', raw);
+    assert.equal(result.evaluation.scoring.deterministicScore, null, raw);
+    assert.doesNotMatch(result.prompt, /(?:10|null)\/10/);
+  }
+});
+
+test('failing rules cannot silently produce a positive score', () => {
+  const pack = getPack('saas-vendor');
+  const e = evaluatePack({ ...pack, thresholds: [{ id: 'broken', test() { throw Error('test'); } }] },
+    { seats: 40, active_seats: 39, monthly_price_per_seat: 10 });
+  assert.deepEqual(e.failedChecks, ['broken']);
+  assert.equal(e.scoring.deterministicScore, null);
+  assert.equal(e.scoring.suggestedVerdict, 'NEEDS_INPUTS');
+});
+
+test('LLM price examples work from words alone', async () => {
+  const fixtures = JSON.parse(await readFile(new URL('./cases.json', import.meta.url), 'utf8'));
+  for (const tc of fixtures.filter(c => c.arena === 'llm-api-cost')) {
+    const e = kernel(tc.baselinePrompt).evaluation;
+    for (const [key,value] of Object.entries(tc.expected.metrics)) assert.equal(e.metrics[key], value, key);
+    assert.equal(e.scoring.suggestedVerdict, tc.expected.verdict);
+  }
+});
+
+test('simple explanations skip the purchasing questionnaire', () => {
+  assert.equal(kernel('Explain photosynthesis in one sentence.').gateAction, 'ANSWER_NOW');
+});
+
+test('only removal of complete boilerplate lines is eligible', () => {
+  const original = 'Sure!\nWe decline the 14% increase.\nPlease respond by Friday.';
+  assert.ok(preservesDraft(original, 'We decline the 14% increase.\nPlease respond by Friday.'));
+  for (const edit of ['We accept the 14% increase.', 'We decline the 14% increase.',
+    'We decline the 4% increase.\nPlease respond by Friday.']) assert.ok(!preservesDraft(original, edit));
+});
+
+async function listen(server) {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  return 'http://127.0.0.1:' + server.address().port + '/v1';
+}
+
+for (const mode of ['default', 'reversal', 'longer', 'unavailable', 'clean']) {
+  test('proxy rewrite ' + mode, async t => {
+    const sentence = 'We decline the 14% hike. Please send a revised 2% cap and SOC2 Type II report within 48 hours to confirm renewal.';
+    const original = 'Here is a comprehensive overview.\n'.repeat(100) + sentence;
+    let calls = 0;
+    const upstream = createServer(async (req,res) => {
+      for await (const _ of req) { /* drain */ }
+      calls++;
+      if (calls > 1 && mode === 'unavailable') { res.writeHead(503); res.end(); return; }
+      const edit = mode === 'clean' ? sentence : mode === 'longer' ? original.repeat(2) : sentence.replace('decline', 'accept');
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: calls === 1 ? original : edit } }],
+        usage: { prompt_tokens: 20, completion_tokens: 10, total_tokens: 30 } }));
+    });
+    t.after(() => upstream.close());
+    const options = { upstreamBaseUrl: await listen(upstream), quiet: true, apiKey: '' };
+    if (mode !== 'default') options.autoRepair = true;
+    const proxy = createProxyServer(options);
+    t.after(() => proxy.close());
+    const res = await fetch((await listen(proxy)) + '/chat/completions', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ model: 'mock', messages: [{ role: 'user', content: 'Write a 140-word escalation email refusing a 14% SaaS renewal hike' }] }),
+    });
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(calls, mode === 'default' ? 1 : 2);
+    assert.equal(res.headers.get('x-flawgate-repaired'), String(mode === 'clean'));
+    assert.equal(body.choices[0].message.content, mode === 'clean' ? sentence : original);
+    assert.equal(body.usage.total_tokens, mode === 'unavailable' || mode === 'default' ? 30 : 60);
+  });
+}
+
+test('public schema and hosted preflight share the council option', async () => {
+  const { default: worker } = await import('../mcp/worker.mjs');
+  const base = 'https://example.test';
+  const spec = await (await worker.fetch(new Request(base + '/openapi.json'))).json();
+  const schema = spec.paths['/api/preflight'].post.requestBody.content['application/json'].schema;
+  assert.deepEqual(schema.required, ['query']);
+  assert.equal(schema.properties.council.type, 'boolean');
+  for (const council of [false, true]) {
+    const result = await worker.fetch(new Request(base + '/api/preflight', {
+      method: 'POST', body: JSON.stringify({ query: 'Which database should we migrate our backend to?', council }),
+    }));
+    assert.equal((await result.json()).councilActive, council);
+  }
+});
+
+test('every public benchmark link has case counts and excludes model replies', async () => {
+  const board = JSON.parse(await readFile(new URL('../docs/leaderboard-data.json', import.meta.url), 'utf8'));
+  assert.ok(board.entries.length);
+  for (const run of board.entries) {
+    assert.match(run.sourceFile, /^docs\/evidence\/results-[a-z0-9._-]+\.json$/i);
+    const raw = await readFile(new URL('../' + run.sourceFile, import.meta.url), 'utf8');
+    assert.doesNotMatch(raw, /baselineOutput|flawgateOutput|baselinePrompt|rawText/);
+    const receipt = JSON.parse(raw);
+    assert.equal(receipt.engineVersion, run.engineVersion);
+    assert.equal(receipt.results.length + receipt.adversarialResults.length, run.completedCases);
+  }
+});
+
+test('replay all public cases without supplying hidden fields', async () => {
+  const fixtures = JSON.parse(await readFile(new URL('./cases.json', import.meta.url), 'utf8'));
+  for (const tc of fixtures) {
+    const r = kernel(tc.baselinePrompt, { tier: 'frontier' });
+    assert.equal(r.pluginId, tc.arena, tc.id);
+    assert.equal(r.evaluation.scoring.suggestedVerdict, tc.expected.verdict, tc.id);
+    for (const [key,value] of Object.entries(tc.expected.metrics || {})) {
+      if (tc.id === 'career-01-cold-ad-burn-bet' && key === 'total_12m_capital_plus_time_risk') {
+        // The prompt omits the $60 hourly rate supplied to the structured fixture.
+        assert.equal(r.evaluation.metrics[key], 90000);
+        assert.ok(r.evaluation.assumptionsUsed.some(a => a.key === 'hourly_opportunity_cost' && a.value === 50));
+        assert.equal(kernel(tc.baselinePrompt + ' My time costs $60/hour.').evaluation.metrics[key], value);
+      } else assert.equal(r.evaluation.metrics[key], value, tc.id + ' ' + key);
+    }
+  }
+});

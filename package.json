@@ -1,7 +1,7 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "3.5.2",
+  "version": "3.5.3",
   "description": "Stop AI from guessing, flattering, and rambling before it answers. Works with Codex, Claude, ChatGPT, Cursor, Windsurf, Antigravity, and Ollama (1-call MCP & CLI).",
   "type": "module",
   "license": "MIT",
@@ -51,7 +51,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node evals/run.mjs --offline && node --test evals/init.test.mjs",
+    "test": "node evals/run.mjs --offline && node --test evals/init.test.mjs evals/reliability.test.mjs",
     "test:fuzz": "node evals/fuzz-parser.mjs",
     "test:elon": "node evals/rsi-loop.mjs --dry-run",
     "rsi": "node evals/rsi-loop.mjs",

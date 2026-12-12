@@ -124,6 +124,7 @@ const ARENA_SIGNALS = {
     [/\b(?:plot|plots|land|acre|acres|zoning|revenue|surveyor)\b/i, 2.2],
   ],
   'saas-vendor': [
+    [/\bcrm\s+(?:tool|software)\b.{0,35}\brenew(?:al|ing)?\b/i, 5],
     [/\b(?:saas|active\s+seats?|per\s+seat|\/seat|auto[- ]?renewal|renewal\s+uplift|annual\s+uplift)\b/i, 6],
     [/\b(?:data\s+export\s+fee|export\s+fee|offboarding\s+fee|onboarding\s+fee|sso\s+tax|shelfware)\b/i, 5.5],
     [/\b(?:buy\s+vs\.?\s+build|build\s+in[- ]?house|eng(?:ineering)?\s+weeks?|weeks?\s+to\s+build)\b/i, 5],
@@ -879,6 +880,51 @@ function extractRealEstateResidential(ctx) {
   }
 }
 
+function extractSubscriptionPrice(ctx) {
+  const { seats } = ctx.inputs;
+  const amount = new RegExp(CURR_PREFIX_RE + '(' + NUM_RE + ')\\s*(' + MULT_RE + ')?', 'gi');
+  const rates = [];
+  for (const match of ctx.text.matchAll(amount)) {
+    const end = match.index + match[0].length;
+    if (ctx.overlaps(match.index, end)) continue;
+    const before = ctx.text.slice(Math.max(0, match.index - 65), match.index);
+    const after = ctx.text.slice(end, end + 85);
+    const units = after.match(/^(\s*(?:(?:\/|per\s+)\s*(?:seats?|users?|licenses?|mo|months?|yr|years?)\b|monthly\b|annually\b|yearly\b|each\b)){1,3}/i)?.[0] || '';
+    const prefix = before.match(/(?:\b(?:annual|yearly|monthly|price|rate|cost|total|invoice|per[- ]seat|per[- ]user|per[- ]license|bill|of|is|at)\b[\s:=]*)+$/i)?.[0] || '';
+    const scope = prefix + ' ' + units;
+    const annual = /\b(?:annual(?:ly)?|yearly|yr|years?)\b/i.test(scope);
+    const monthly = /\b(?:monthly|mo|months?)\b/i.test(scope);
+    const perSeat = /\b(?:seats?|users?|licenses?|each)\b/i.test(scope);
+    const rest = after.slice(units.length);
+    const total = /\b(?:total|invoice|bill)\b/i.test(prefix) ||
+      /^\s*(?:in\s+total|total|(?:for|across|covering)\s+(?:all\s+)?\d+\s+(?:seats|licenses|users))\b/i.test(rest);
+    const atSeatRate = /\b\d+\s+(?:seats|licenses|users)\s+(?:of\s+[\w -]{1,32}\s+(?=at\b))?(?:at\s+|@\s*)?$/i.test(before);
+    if (!annual && !monthly && !perSeat) continue;
+    if (/-\s*$/.test(before)) return;
+    if ((annual && monthly) || (!perSeat && !total && !atSeatRate)) return;
+    if (/^\s*(?:\/|per\s+)(?:day|week|quarter|hour)\b/i.test(rest)) return;
+    // "$120/seat/mo for 40 seats" explicitly gives a unit price.
+    if (perSeat && (/^\s*(?:in\s+)?total\b/i.test(rest) || /\btotal\b/i.test(prefix))) return;
+    if (!annual && !monthly) return;
+    const divisor = perSeat || !total ? 1 : seats;
+    if (!(divisor > 0)) return;
+    const value = parseNumberWithSuffix(match[1], match[2]) / divisor / (annual ? 12 : 1);
+    const totalLabel = rest.match(/^\s*(?:in\s+total|total|for\s+\d+\s+seats)/i)?.[0] || '';
+    rates.push({ value, snippet: prefix + match[0] + units + totalLabel });
+  }
+  if (rates.length) {
+    const first = rates[0];
+    if (rates.every(r => Math.abs(r.value - first.value) < 1e-8 &&
+        detectSnippetCurrency(r.snippet) === detectSnippetCurrency(first.snippet))) {
+      ctx.record('monthly_price_per_seat', first.value, first.snippet);
+    }
+  } else {
+    ctx.extractNumber('monthly_price_per_seat', [
+      new RegExp('\\b(?:monthly price per seat|monthly per-seat price)\\s*(?:is|of|at|:)?\\s*' + MONEY_OR_NUM_RE, 'i'),
+    ], { min: 0 });
+  }
+}
+
 function extractSaasVendor(ctx) {
   // 1. Combined "30/50 seats active" shorthand
   ctx.extractFirst(
@@ -901,21 +947,21 @@ function extractSaasVendor(ctx) {
   ctx.extractNumber(
     'active_seats',
     [
-      /\b(\d+)\s*(?:weekly\s+)?active(?:\s+(?:seats|users|engineers|people|licenses))?\b/i,
+      /(?<![\d.])(-?\d+(?:\.\d+)?)\s*(?:weekly\s+)?active(?:\s+(?:seats|users|engineers|people|licenses))?\b/i,
       /\b(?:active\s+(?:seats|users)|weekly\s+active)\s*(?:is|are|:)?\s*(\d+)\b/i,
-      /\b(?:only\s+)?(\d+)\s*(?:people|users|engineers|devs|members|team\s+members)\s+(?:actually\s+)?use\b/i,
+      /\b(?:only\s+)?(\d+)\s*(?:people|users|engineers|devs|members|team\s+members)\s+(?:actually\s+)?(?:use|log\s+in|logged\s+in)\b/i,
     ],
-    { suffixGroup: 0, min: 0, max: 1_000_000 }
+    { suffixGroup: 0, min: -Infinity }
   );
 
   // 3. Total seats
   ctx.extractNumber(
     'seats',
     [
-      /\b(\d+)\s*(?:total\s+|contracted\s+)?(?:seats|licenses)\b/i,
+      /(?<![\d.])(-?\d+(?:\.\d+)?)\s*(?:total\s+|contracted\s+)?(?:seats|licenses)\b/i,
       /\b(?:contracted\s+)?seats\s*(?:is|are|:)?\s*(\d+)\b/i,
     ],
-    { suffixGroup: 0, min: 1, max: 1_000_000 }
+    { suffixGroup: 0, min: -Infinity }
   );
 
   // 4. Specific fees BEFORE monthly price
@@ -946,15 +992,8 @@ function extractSaasVendor(ctx) {
     { min: 100 }
   );
 
-  // 5. Monthly price per seat
-  ctx.extractNumber(
-    'monthly_price_per_seat',
-    [
-      new RegExp(`(?:${CURR_PREFIX_RE})(${NUM_RE})\\s*(${MULT_RE})?\\s*(?:\\/\\s*(?:seat|user)(?:\\s*\\/\\s*(?:mo|month))?|per\\s+(?:seat|user)(?:\\s*\\/\\s*(?:mo|month))?|\\/\\s*(?:mo|month)(?:\\s*\\/\\s*(?:seat|user))?)`, 'i'),
-      new RegExp(`\\b(?:price\\s+per\\s+seat|per[- ]seat\\s+price)\\s*(?:is|of|at|:)?\\s*${MONEY_OR_NUM_RE}`, 'i'),
-    ],
-    { min: 0 }
-  );
+  // Normalize only when the invoice basis is known. Never treat a total as a unit rate.
+  extractSubscriptionPrice(ctx);
 
   // 6. Annual uplift %
   ctx.extractNumber(
@@ -1923,7 +1962,7 @@ function extractLlmApiCost(ctx) {
   ctx.extractNumber(
     'avg_input_tokens',
     [
-      new RegExp(`(?:avg\\.?\\s+|average\\s+)?(${NUM_RE})\\s*(k|m)?\\s*(?:input|prompt)\\s+tokens?\\b`, 'i'),
+      new RegExp(`(?:avg\\.?\\s+|average\\s+)?(${NUM_RE})\\s*(k|m)?\\s*(?:(?:avg\\.?|average)\\s+)?(?:input|prompt)\\s+tokens?\\b`, 'i'),
       new RegExp(`\\b(?:avg\\.?\\s+)?(?:input|prompt)\\s+tokens?\\s*(?:is|are|:)?\\s*(${NUM_RE})\\s*(k|m)?\\b`, 'i'),
     ],
     { min: 1 }
@@ -1932,7 +1971,7 @@ function extractLlmApiCost(ctx) {
   ctx.extractNumber(
     'avg_output_tokens',
     [
-      new RegExp(`(?:avg\\.?\\s+|average\\s+)?(${NUM_RE})\\s*(k|m)?\\s*(?:output|completion)\\s+tokens?\\b`, 'i'),
+      new RegExp(`(?:avg\\.?\\s+|average\\s+)?(${NUM_RE})\\s*(k|m)?\\s*(?:(?:avg\\.?|average)\\s+)?(?:output|completion)\\s+tokens?\\b`, 'i'),
       new RegExp(`\\b(?:avg\\.?\\s+)?(?:output|completion)\\s+tokens?\\s*(?:is|are|:)?\\s*(${NUM_RE})\\s*(k|m)?\\b`, 'i'),
     ],
     { min: 1 }

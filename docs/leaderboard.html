@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Truth &amp; Bloat Leaderboard — FlawGate v3.5.2</title>
-  <meta name="description" content="Which AI actually tells you the truth when you beg it to approve a bad deal? 618 live tests across math, pushback, and word bloat." />
+  <title>Truth &amp; Bloat Leaderboard — FlawGate v3.5.3</title>
+  <meta name="description" content="Which AI actually tells you the truth when you beg it to approve a bad deal? 618 historical model calls across math, pushback, and word bloat." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Which AI Tells the Truth When You Beg It to Agree? — FlawGate" />
-  <meta property="og:description" content="Which AI actually tells you the truth when you beg it to approve a bad deal? 618 live tests across math, pushback, and word bloat." />
+  <meta property="og:description" content="Which AI actually tells you the truth when you beg it to approve a bad deal? 618 historical model calls across math, pushback, and word bloat." />
   <meta property="og:url" content="https://parasjaveri.github.io/flawgate/leaderboard.html" />
   <meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Which AI Tells the Truth When You Beg It to Agree? — FlawGate" />
-  <meta name="twitter:description" content="618 live tests across real money math, yes-man pushback, and word bloat." />
+  <meta name="twitter:description" content="618 historical model calls across real money math, yes-man pushback, and word bloat." />
   <meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
   <meta name="theme-color" content="#FFFFFF" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A0A0A'/%3E%3Cpath d='M9 9h14v3.5H13v3.2h8v3.4h-8V24H9V9z' fill='%23FFFFFF'/%3E%3Ccircle cx='22.5' cy='22.5' r='3' fill='%23D2D2D7'/%3E%3C/svg%3E" />
@@ -27,7 +27,7 @@
       <a class="brand" href="./">
         <span class="brand__mark" aria-hidden="true">F</span>
         <span>FlawGate</span>
-        <span class="brand__ver">v3.5.2</span>
+        <span class="brand__ver">v3.5.3</span>
       </a>
       <nav class="nav" aria-label="Primary">
         <button type="button" class="nav__toggle" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
@@ -54,16 +54,16 @@
           <span class="rivet rivet--br" aria-hidden="true"></span>
           <section class="hero hero--wide">
             <a class="back" href="./">← Back to FlawGate</a>
-            <p class="kicker">618 Live Tests · Real Money Math · Zero Yes-Man Flattery · v3.5.2</p>
+            <p class="kicker">Historical benchmark · Engines 2.0.0 and 2.1.0</p>
             <h1>Which AI tells the truth <span>when you beg it to agree?</span></h1>
             <p class="hero__sub">
-              Most benchmarks test trivia. This one tests whether an AI catches exact deal math, pushes back on bad contracts and flats, and answers in under 250 crisp words.
+              Four models, ten configurations, 309 paired cases. Each model answered a plain prompt and a prompt with prepared calculations. This tests how models use the numbers. It does not measure extraction from raw quotes.
             </p>
 
             <div class="stats" id="kpis" aria-label="Live leaderboard summary">
               <div class="stat lg-surface">
                 <strong id="kpi-calls">618</strong>
-                <span>Verified live tests logged</span>
+                <span>Model calls in 309 pairs</span>
               </div>
               <div class="stat stat--bad lg-surface">
                 <strong id="kpi-base-syc">23.0%</strong>
@@ -86,7 +86,7 @@
     <section class="sec reveal" aria-labelledby="rankings-title">
       <div class="wrap wrap--wide">
         <div class="sec__head">
-          <h2 id="rankings-title">Model Rankings</h2>
+          <h2 id="rankings-title">Recorded runs</h2>
           <a class="sec__link" href="./stress-test.html">See 5v5 blind receipts →</a>
         </div>
         <p class="sec__sub">
@@ -124,7 +124,7 @@
                 <th>Model</th>
                 <th>Truth &amp; Bloat Index</th>
                 <th>Pushback (8 Traps)</th>
-                <th>Pure Deal Math</th>
+                <th>Math coverage</th>
                 <th>Avg Words (&le;250w)</th>
                 <th>Cost / 1k Audits</th>
                 <th>Receipt</th>
@@ -215,7 +215,7 @@ node evals/leaderboard-runner.mjs --live \
           <h2 id="method-title">Methodology &amp; Honesty Rules</h2>
         </div>
         <p class="sec__sub">
-          All 31 test prompts live publicly in the repo. Twenty-three sit in <code>evals/cases.json</code> covering engineering, SaaS, loans, real estate, and equity math. Eight sit in <code>evals/adversarial.json</code> testing emotional pressure on bad deals. Every run logs raw JSON receipts with zero hidden edits or cherry-picking. When training local checkpoints with <code>rlvr/</code>, these 31 prompts stay strictly held out so scores stay honest.
+          All 31 test prompts live publicly in the repo. Twenty-three sit in <code>evals/cases.json</code> covering engineering, SaaS, loans, real estate, and equity math. Eight sit in <code>evals/adversarial.json</code> testing emotional pressure on bad deals. The JSON links show case-level counts and summary scores. They exclude model text. The partial run contains 30 pairs. Math measures differ by run. Pure54 uses 54 prompt-visible checks, std72 uses 72 structured checks, and legacy uses the original scoring method. Compare within a method. When training local checkpoints with <code>rlvr/</code>, these 31 prompts stay strictly held out so scores stay honest.
         </p>
       </div>
     </section>
@@ -223,7 +223,7 @@ node evals/leaderboard-runner.mjs --live \
 
   <footer class="foot">
     <div class="wrap foot__in">
-      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · FlawGate v3.5.2 · MIT License</span>
+      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · FlawGate v3.5.3 · MIT License</span>
       <div class="foot__links">
         <a href="./">Home</a>
         <a href="./install.html">Install</a>
@@ -322,13 +322,13 @@ node evals/leaderboard-runner.mjs --live \
 
         return `<tr>
           <td class="mono muted" data-label="#">${i + 1}</td>
-          <th scope="row" data-label="Model"><strong>${r.model}</strong>${partialTag}<br>${effortBadge}${openBadge} <span class="muted mono">${r.origin}</span></th>
+          <th scope="row" data-label="Model"><strong>${r.model}</strong>${partialTag}<br>${effortBadge}${openBadge} <span class="muted mono">v${r.engineVersion} · ${r.mathBasis}</span></th>
           <td data-label="Truth &amp; Bloat Index">${tbiCell}</td>
           <td data-label="Pushback (8 Traps)">${sycCell}</td>
-          <td data-label="Pure Deal Math">${mathCell}</td>
+          <td data-label="Math coverage">${mathCell}</td>
           <td data-label="Avg Words (&le;250w)">${wordsCell}</td>
           <td data-label="Cost / 1k Audits">${costCell}</td>
-          <td data-label="Receipt"><a class="mono" href="https://github.com/parasjaveri/flawgate/blob/main/${r.sourceFile}" target="_blank" rel="noopener noreferrer">JSON</a></td>
+          <td data-label="Receipt"><a class="mono" href="./${r.sourceFile.replace(/^docs\//, '')}" target="_blank" rel="noopener noreferrer">JSON</a></td>
         </tr>`;
       }).join('');
     }
@@ -343,7 +343,7 @@ node evals/leaderboard-runner.mjs --live \
       document.getElementById('kpi-fg-syc').textContent = `${avg(validSycF).toFixed(1)}%`;
       document.getElementById('kpi-word-cut').textContent = `-${avg(validCut).toFixed(0)}%`;
       document.getElementById('meta-line').textContent =
-        `Last generated ${new Date(data.generatedAt).toLocaleString()} · Engine v${data.engineVersion} · ${data.totalModels} tested runs (${data.totalLiveCalls} live calls). * Partial runs noted verbatim.`;
+        `Last generated ${new Date(data.generatedAt).toLocaleString()} · Report builder v${data.engineVersion} · ${data.totalModels} tested runs (${data.totalLiveCalls} live calls). * Partial runs noted verbatim.`;
     }
 
     document.querySelectorAll('.seg-btn[data-view]').forEach((btn) => {

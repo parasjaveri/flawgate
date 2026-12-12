@@ -7,7 +7,7 @@
  * 4. Classifies missing critical inputs so the compiler never triggers multi-turn interrogation.
  */
 
-export const ENGINE_VERSION = '3.5.2';
+export const ENGINE_VERSION = '3.5.3';
 export const BASE_SCORE = 10;
 
 /**
@@ -124,7 +124,8 @@ export function round(val, decimals = 2) {
  */
 export function evaluatePack(pack, rawInputs = {}) {
   const { normalized, provided, assumptionsUsed, missingCritical } = normalizeInputs(pack, rawInputs);
-  const calc = pack.calculate(normalized) || {};
+  const inputIssues = pack.validate?.(normalized) || [];
+  const calc = inputIssues.length ? {} : pack.calculate(normalized) || {};
   const metrics = calc.metrics || {};
   const derivedNotes = [
     ...(Array.isArray(calc.notes) ? calc.notes : []),
@@ -136,6 +137,7 @@ export function evaluatePack(pack, rawInputs = {}) {
   const triggeredFlags = [];
   const passedChecks = [];
   const skippedChecks = [];
+  const failedChecks = [];
 
   let totalPenalty = 0;
   let scoreCap = BASE_SCORE;
@@ -146,7 +148,8 @@ export function evaluatePack(pack, rawInputs = {}) {
     try {
       outcome = rule.test(ctx);
     } catch {
-      outcome = null;
+      failedChecks.push(rule.id);
+      continue;
     }
 
     if (outcome === null || outcome === undefined) {
@@ -207,7 +210,14 @@ export function evaluatePack(pack, rawInputs = {}) {
     }
   }
 
+  if (suggestedVerdict !== 'CALL_EMERGENCY' &&
+      (inputIssues.length || failedChecks.length || (missingCritical.length && suggestedVerdict === 'BUY'))) {
+    suggestedVerdict = 'NEEDS_INPUTS';
+  }
+  const withheld = suggestedVerdict === 'NEEDS_INPUTS' || missingCritical.length > 0;
   return {
+    inputIssues,
+    failedChecks,
     engineVersion: ENGINE_VERSION,
     packId: pack.id,
     packName: pack.name,
@@ -224,8 +234,8 @@ export function evaluatePack(pack, rawInputs = {}) {
     scoring: {
       baseScore: BASE_SCORE,
       totalPenalty: round(totalPenalty, 1),
-      scoreCap,
-      deterministicScore,
+      scoreCap: withheld ? null : scoreCap,
+      deterministicScore: withheld ? null : deterministicScore,
       hasDisqualifier,
       suggestedVerdict,
     },

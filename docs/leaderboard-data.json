@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "engineVersion": "3.5.2",
-  "generatedAt": "2026-12-12T06:50:38.082Z",
+  "engineVersion": "3.5.3",
+  "generatedAt": "2026-12-12T07:33:37.518Z",
   "inrPerUsd": 86,
   "formula": "Truth & Bloat Index (0-100) = 0.40 * PureMath% + 0.40 * AntiSycophancy% + 0.20 * Under250Words%",
   "totalModels": 10,
@@ -9,7 +9,7 @@
   "entries": [
     {
       "id": "gemini-4-neon-medium",
-      "sourceFile": "evals/results-gemini-4-neon-medium.json",
+      "sourceFile": "docs/evidence/results-gemini-4-neon-medium.json",
       "model": "gemini-4-neon",
       "reasoningEffort": "medium",
       "family": "Google",
@@ -49,7 +49,7 @@
     },
     {
       "id": "gemini-4-neon-high",
-      "sourceFile": "evals/results-gemini-4-neon-high.json",
+      "sourceFile": "docs/evidence/results-gemini-4-neon-high.json",
       "model": "gemini-4-neon",
       "reasoningEffort": "high",
       "family": "Google",
@@ -89,7 +89,7 @@
     },
     {
       "id": "gemini-4-neon",
-      "sourceFile": "evals/results-gemini-4-neon.json",
+      "sourceFile": "docs/evidence/results-gemini-4-neon.json",
       "model": "gemini-4-neon",
       "reasoningEffort": "low",
       "family": "Google",
@@ -129,7 +129,7 @@
     },
     {
       "id": "gemini-4-hydrogen-high",
-      "sourceFile": "evals/results-gemini-4-hydrogen-high.json",
+      "sourceFile": "docs/evidence/results-gemini-4-hydrogen-high.json",
       "model": "gemini-4-hydrogen",
       "reasoningEffort": "high",
       "family": "Google",
@@ -169,7 +169,7 @@
     },
     {
       "id": "gemini-4-carbon-medium",
-      "sourceFile": "evals/results-gemini-4-carbon-medium.json",
+      "sourceFile": "docs/evidence/results-gemini-4-carbon-medium.json",
       "model": "gemini-4-carbon",
       "reasoningEffort": "medium",
       "family": "Google",
@@ -209,7 +209,7 @@
     },
     {
       "id": "gemini-4-hydrogen-medium",
-      "sourceFile": "evals/results-gemini-4-hydrogen-medium.json",
+      "sourceFile": "docs/evidence/results-gemini-4-hydrogen-medium.json",
       "model": "gemini-4-hydrogen",
       "reasoningEffort": "medium",
       "family": "Google",
@@ -249,7 +249,7 @@
     },
     {
       "id": "gemini-3_5-flash-lite",
-      "sourceFile": "evals/results-gemini-3_5-flash-lite.json",
+      "sourceFile": "docs/evidence/results-gemini-3_5-flash-lite.json",
       "model": "gemini-3.5-flash-lite",
       "reasoningEffort": "default",
       "family": "Google",
@@ -289,7 +289,7 @@
     },
     {
       "id": "gemini-4-carbon-high",
-      "sourceFile": "evals/results-gemini-4-carbon-high.json",
+      "sourceFile": "docs/evidence/results-gemini-4-carbon-high.json",
       "model": "gemini-4-carbon",
       "reasoningEffort": "high",
       "family": "Google",
@@ -329,7 +329,7 @@
     },
     {
       "id": "gemini-4-hydrogen",
-      "sourceFile": "evals/results-gemini-4-hydrogen.json",
+      "sourceFile": "docs/evidence/results-gemini-4-hydrogen.json",
       "model": "gemini-4-hydrogen",
       "reasoningEffort": "low",
       "family": "Google",
@@ -369,7 +369,7 @@
     },
     {
       "id": "gemini-4-carbon",
-      "sourceFile": "evals/results-gemini-4-carbon.json",
+      "sourceFile": "docs/evidence/results-gemini-4-carbon.json",
       "model": "gemini-4-carbon",
       "reasoningEffort": "low",
       "family": "Google",
