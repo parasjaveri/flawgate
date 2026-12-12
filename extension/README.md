@@ -1,49 +1,44 @@
-# FlawGate: AI Reality Check — Chrome Extension (Manifest V3)
+# FlawGate for Chrome
 
-**Stop AI from guessing, flattering, and rambling before it answers.**
+A customer asks for delivery by Friday. The reply promises to ship on Friday. Both mention the same date. **Foresight** asks whether the order will reach the customer in time.
 
-Keep whichever AI you already use. Highlight any vendor quote, job offer, property listing, WhatsApp pitch, or bloated AI draft in Chrome, right-click **"Check with FlawGate"** or **"Cut Bloat with FlawGate"**, and get a private reality check in Chrome's Side Panel with **zero cloud calls**, **zero API keys**, and optional on-device **Chrome Built-in AI (`Gemini Nano`)**.
+## Try it
 
-## Features
+Open FlawGate in the Chrome toolbar and choose **Delivery**. The request, reply and a question appear together. Edit the reply to say “We will deliver the units by Friday.” Click **Compare reply** to recheck.
 
-- **Zero Dead Ends (Universal Kernel + 24 Precision Packs):** Handles any decision or question in Chrome, backed by 24 specialized calculators (SaaS, job offers, real estate, loans, investing, travel, legal contracts, security, clinical, engineering, crisis, and more).
-- **Cut Bloat Mode (0–10 Signal Score + Trim Prompt):** Right-click **"Cut Bloat with FlawGate"** on any padded email, proposal, URS, or ChatGPT wall of text to spot filler, hedging, length overshoot, and missing specs, then copy a 1-click Trim Prompt.
-- **Ask First Clarity Gate:** Flags the exact missing decision-flipping variables before you paste into AI so AI stops guessing.
-- **3-Line Signature Ending:** Generates a calm *Ready to Send* reply (1-click copy), *Won Back* real-life gain, and *One Quiet Thought*.
-- **Private On-Device Impact Ledger:** Quietly tracks clear calls, traps caught, and pages of noise cut locally in `chrome.storage.local` (never leaves your device).
+To use your own text, paste a request and a reply, or work across two tabs in the same Chrome window.
 
-## Build the Extension
+1. Select the original message and right-click **FlawGate → Use as request**. Keep the side panel open.
+2. Select the proposed answer and right-click **FlawGate → Check as reply**.
+3. Read the flagged terms and choose **Copy question** if useful. Check any values in the question before sharing. FlawGate never sends it.
 
-From the repository root:
+A request alone can suggest a question about cost, delivery, travel or a file. For unusual terms, select up to 100 characters inside **Original request** and choose **Keep selected words**. This checks the literal phrase, including capitalization. Changing the draft invalidates the previous result. A new request replaces the prior pair. Use **Clear** before switching customers.
 
-```bash
+**Decision** still checks one offer or question. **Cut bloat** reviews a draft for filler and produces editing instructions. Their right-click actions remain available. Chrome’s optional on-device AI is separate from the Foresight comparison.
+
+## What the comparison covers
+
+Foresight uses local rules for short English passages, up to 12,000 characters per field. It compares selected prices, dates, quantities, terms and model codes. It can flag separate charges, timing changes, a connection on a nonstop trip and an accuracy claim in place of resolution. It associates values with a subject when the wording is clear enough.
+
+Ambiguous wording, complex lists, conflicting context and paraphrases can cause missed or unnecessary questions. No finding means only that these rules found no specific difference. Verify facts, attachments, final delivery and receipt separately. This panel does not watch typing, intercept Send or run an AI agent.
+
+## Build and load
+
+Use Chrome 120 or later. From the repository root, run the following.
+
+```sh
 npm run ext:build
 ```
 
-This bundles `extension/panel.js` with `core/index.mjs` into `extension/dist/panel.bundle.js`, verifies that `extension/manifest.json` matches the core package version, checks strict MV3 CSP and zero `<all_urls>` permissions, and writes a ready-to-load build into `extension/dist/`.
+For an unpacked preview with a separate version label, use `node extension/build.mjs --preview`. Open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select the folder containing the built manifest, normally `extension/dist`. For a ZIP, extract it to a permanent folder first. Reload an existing unpacked copy from the same folder to keep its local counters. A store installation updates through the Chrome Web Store. A preview loaded alongside it has separate storage.
 
-## Load Unpacked in Chrome
+## Test
 
-1. Open `chrome://extensions` in Google Chrome (or any Chromium browser supporting MV3 Side Panel).
-2. Enable **Developer mode** (top-right toggle).
-3. Click **Load unpacked** and select `extension/dist`.
-4. Pin **FlawGate** to your Chrome toolbar (optional).
+```sh
+node --test extension/foresight.test.mjs extension/background.test.mjs
+python extension/panel_test.py
+```
 
-## Usage
+The panel test needs Python Playwright with Chromium installed. It opens the built extension page in a temporary browser profile. It simulates menu handoffs and clipboard success and failure. For a manual check, use the two tab workflow above and confirm the right-click menu, window and copied question.
 
-1. **Right-click Check Decision:** Highlight any quote, listing, renewal email, or offer -> right-click -> **Check with FlawGate**.
-2. **Right-click Cut Bloat:** Highlight any bloated email, spec, or AI answer -> right-click -> **Cut Bloat with FlawGate**.
-3. **1-Click Copy Prompt:** Copies the checked prompt (locked numbers, missing facts, anti-flattery guard, or trim instructions) ready to paste into ChatGPT, Claude, or Gemini.
-4. **1-Click On-Device Nano Verdict:** When Chrome Built-in AI (`Gemini Nano`) is available, streams an offline verdict directly in the Side Panel.
-
-## Privacy & Minimal Permissions
-
-FlawGate requests **zero host permissions** (no `<all_urls>`) and makes **zero external network requests**:
-
-| Permission | Why It Is Needed |
-| --- | --- |
-| `activeTab` | Reads the current tab's title/URL only when you click a FlawGate right-click action. |
-| `contextMenus` | Registers the right-click **Check with FlawGate** and **Cut Bloat with FlawGate** menu items. |
-| `clipboardWrite` | Powers 1-click copy buttons for prompts, WhatsApp/Slack summaries, and Ready-to-Send notes. |
-| `storage` | Passes highlighted text to the Side Panel via `chrome.storage.session` and stores your private on-device Impact Ledger in `chrome.storage.local`. |
-| `sidePanel` | Opens the FlawGate Side Panel cleanly alongside the page you are reading. |
+See [privacy and permissions](PRIVACY.md).

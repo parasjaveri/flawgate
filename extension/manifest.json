@@ -1,19 +1,18 @@
 {
   "manifest_version": 3,
-  "name": "FlawGate: AI Reality Check",
+  "name": "FlawGate",
   "short_name": "FlawGate",
   "version": "4.0.3",
   "version_name": "4.0.3",
-  "description": "Stop AI from guessing, flattering, and rambling. Right-click any quote, offer, or bloated draft in Chrome for a private reality check.",
+  "description": "Compare a request with a reply before sending. Check prices, dates and terms, review decisions and trim drafts locally.",
   "permissions": [
-    "activeTab",
     "contextMenus",
     "clipboardWrite",
     "storage",
     "sidePanel"
   ],
   "action": {
-    "default_title": "Open FlawGate: Check Decisions & Cut Bloat",
+    "default_title": "Open FlawGate",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",
@@ -34,5 +33,6 @@
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
-  }
+  },
+  "minimum_chrome_version": "120"
 }

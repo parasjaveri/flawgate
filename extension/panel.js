@@ -1,5 +1,5 @@
 /**
- * FlawGate Side Panel Controller (`extension/panel.js`, v3.4.0)
+ * FlawGate Side Panel Controller (`extension/panel.js`)
  * Bundled by `extension/build.mjs` against `../core/index.mjs` into `extension/dist/panel.bundle.js`.
  *
  * Security invariants:
@@ -20,7 +20,7 @@ import {
   formatLedgerBadge,
 } from '../core/index.mjs';
 
-const STORAGE_KEY = 'flawgatePendingSelection';
+import {mountForesight} from './foresight-ui.mjs';
 const LEDGER_STORAGE_KEY = 'flawgateWisdomLedger';
 
 const SAMPLE_CASES = {
@@ -257,7 +257,9 @@ const els = {
   ledgerResetBtn: document.getElementById('ledger-reset-btn'),
 };
 
-let activeMode = 'audit';
+const acceptComparison = mountForesight(copyTextToClipboard);
+let activeMode = 'foresight';
+let classicReady = false;
 let currentResult = null;
 let activeSampleKey = null;
 let nanoState = { supported: false, api: null, availability: 'unavailable' };
@@ -272,28 +274,36 @@ function resolveExtensionVersion() {
   } catch {
     // Running outside extension runtime
   }
-  return ENGINE_VERSION || '3.4.0';
+  return ENGINE_VERSION;
 }
 
 function setMode(nextMode) {
-  activeMode = nextMode === 'grade' ? 'grade' : 'audit';
+  if (activeMode !== nextMode) invalidateClassic();
+  activeMode = nextMode;
+  const compare = activeMode === 'foresight';
+  document.getElementById('foresight').hidden = !compare;
+  document.getElementById('classic').hidden = compare;
   const buttons = els.modeSwitch.querySelectorAll('[data-mode]');
   for (const btn of buttons) {
     btn.setAttribute('aria-pressed', btn.getAttribute('data-mode') === activeMode ? 'true' : 'false');
   }
 
+  if (compare) return;
+  if (!classicReady) {
+    classicReady=true;
+    loadLedger();
+    detectNanoCapability().then(state=>{ nanoState=state; updateNanoUiState(); });
+  }
   const isGrade = activeMode === 'grade';
   els.arenaField.hidden = isGrade;
   els.docTypeField.hidden = !isGrade;
   els.noCapRow.hidden = !isGrade;
 
-  els.rawInputLabel.textContent = isGrade
-    ? 'Paste or highlight a bloated draft, email, or AI wall of text'
-    : 'Paste or highlight any quote, offer, or question';
+  els.rawInputLabel.textContent = isGrade ? 'Draft to edit' : 'Quote, offer or question';
   els.rawInput.placeholder = isGrade
     ? 'Paste a padded email, proposal, URS, or long AI reply. FlawGate scores bloat 0-10 and builds a 1-click trim prompt.'
     : 'Paste a SaaS renewal, job offer, mortgage quote, property listing, or any hard decision. Or right-click selected text on any page.';
-  els.auditBtn.textContent = isGrade ? 'Score & Cut Bloat' : 'Run Reality Check';
+  els.auditBtn.textContent = isGrade ? 'Review draft' : 'Check decision';
 }
 
 function setActiveSampleButton(sampleKey) {
@@ -1219,12 +1229,14 @@ async function runNanoTeardown() {
         }
       } else {
         const result = await session.prompt(promptText);
+        if (controller.signal.aborted) return;
         const text = String(result ?? '');
         els.nanoOutput.textContent = text;
         els.nanoWordCount.textContent = `${countWords(text)}w`;
       }
     }
 
+    if (controller.signal.aborted) return;
     const secs = ((performance.now() - start) / 1000).toFixed(1);
     if (controller.signal.aborted) {
       els.nanoStreamStatus.textContent = `Stopped after ${secs}s.`;
@@ -1235,7 +1247,7 @@ async function runNanoTeardown() {
     }
   } catch (err) {
     if (controller.signal.aborted || err?.name === 'AbortError') {
-      els.nanoStreamStatus.textContent = 'Cancelled.';
+      if (activeNanoAbort === controller) els.nanoStreamStatus.textContent = 'Cancelled.';
     } else {
       els.nanoStreamStatus.textContent = `On-device AI error: ${err?.message || String(err)}`;
       showStatus('On-device AI could not run. Use the Copy Prompt button instead.', 'error', 5000);
@@ -1248,9 +1260,9 @@ async function runNanoTeardown() {
     }
     if (activeNanoAbort === controller) {
       activeNanoAbort = null;
+      els.nanoStopBtn.hidden = true;
+      els.nanoRunBtn.disabled = !nanoState.supported;
     }
-    els.nanoStopBtn.hidden = true;
-    els.nanoRunBtn.disabled = !nanoState.supported;
   }
 }
 
@@ -1264,67 +1276,63 @@ async function copyTextToClipboard(text) {
   }
 }
 
-function renderSourceChip(payload) {
-  if (!payload || (!payload.pageTitle && !payload.pageUrl)) {
-    els.sourceChip.hidden = true;
-    els.sourceOrigin.textContent = '';
+function applySelectionPayload({mode,selectedText}) {
+  if (!selectedText) return;
+  if (mode === 'request' || mode === 'reply') {
+    setMode('foresight');
+    acceptComparison(mode,selectedText);
     return;
   }
-  let host = '';
-  if (payload.pageUrl) {
-    try {
-      host = new URL(payload.pageUrl).hostname;
-    } catch {
-      host = '';
-    }
-  }
-  els.sourceLabel.textContent =
-    payload.mode === 'grade' ? 'Draft highlighted from page' : 'Highlighted from page';
-  els.sourceOrigin.textContent = [host, payload.pageTitle].filter(Boolean).join(' · ');
-  els.sourceChip.hidden = false;
-}
-
-function applySelectionPayload(payload) {
-  if (!payload?.selectedText) return;
+  if (mode !== 'audit' && mode !== 'grade') return;
   setActiveSampleButton(null);
-  setMode(payload.mode === 'grade' ? 'grade' : 'audit');
-  els.rawInput.value = payload.selectedText;
+  setMode(mode);
+  els.rawInput.value = selectedText;
   els.rawInput.removeAttribute('aria-invalid');
   els.arenaSelect.value = 'auto';
   els.docTypeSelect.value = 'auto';
-  renderSourceChip(payload);
+  els.sourceLabel.textContent = 'Selected text';
+  els.sourceOrigin.textContent = 'Only this passage was imported.';
+  els.sourceChip.hidden = false;
   triggerCheck(null);
-
-  if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
-    chrome.runtime.sendMessage({ type: 'FLAWGATE_CLEAR_BADGE' }).catch(() => {});
-  }
 }
 
 async function loadPendingSelection() {
-  if (typeof chrome === 'undefined' || !chrome.storage) return;
-
-  try {
-    if (chrome.storage.session) {
-      const data = await chrome.storage.session.get(STORAGE_KEY);
-      if (data?.[STORAGE_KEY]?.selectedText) {
-        applySelectionPayload(data[STORAGE_KEY]);
-        return;
+  if (!globalThis.chrome?.storage?.session || !chrome.windows) return;
+  // Also migrate on first panel open. An unpacked upgrade can miss the worker's install event.
+  await Promise.all([chrome.storage.local.remove('flawgatePendingSelection'),
+    chrome.storage.session.remove('flawgatePendingSelection')]);
+  const {id} = await chrome.windows.getCurrent();
+  const prefix = 'flawgate:selection:' + id + ':';
+  // Register first, then drain pending events in order. A unique key prevents a
+  // late cleanup from erasing the next selection or a different window's text.
+  let pending = Promise.resolve();
+  function drain() {
+    pending = pending.then(async () => {
+      const data = await chrome.storage.session.get(null);
+      const keys = Object.keys(data).filter(k=>k.startsWith(prefix))
+        .sort((a,b)=>data[a].timestamp - data[b].timestamp);
+      if (!keys.length) return;
+      await chrome.storage.session.remove(keys);
+      for (const key of keys) {
+        if (Date.now()-data[key].timestamp < 60000) applySelectionPayload(data[key]);
       }
-    }
-  } catch {
-    // Fallback to local
+    }).catch(()=>console.warn('Selection unavailable. Paste the text in FlawGate.'));
   }
+  chrome.storage.onChanged.addListener((changes,area)=>{
+    if (area === 'session' && Object.keys(changes).some(k=>k.startsWith(prefix) && changes[k].newValue)) drain();
+  });
+  drain();
+  return pending;
+}
 
-  try {
-    if (chrome.storage.local) {
-      const data = await chrome.storage.local.get(STORAGE_KEY);
-      if (data?.[STORAGE_KEY]?.selectedText) {
-        applySelectionPayload(data[STORAGE_KEY]);
-      }
-    }
-  } catch {
-    // Non-fatal
-  }
+function invalidateClassic() {
+  stopActiveNanoRun();
+  currentResult = null;
+  els.auditCard.hidden = true;
+  els.nanoSection.hidden = true;
+  els.nanoOutput.textContent = '';
+  els.welcomeCard.hidden = false;
+  showStatus('');
 }
 
 function matchSampleKeyForText(rawText) {
@@ -1338,6 +1346,7 @@ function matchSampleKeyForText(rawText) {
 }
 
 function triggerCheck(explicitSampleKey) {
+  invalidateClassic();
   const rawText = els.rawInput.value.trim();
   if (!rawText) {
     els.rawInput.setAttribute('aria-invalid', 'true');
@@ -1392,10 +1401,6 @@ function clearWorkspace() {
   els.nanoOutput.textContent = '';
   showStatus('');
 
-  if (typeof chrome !== 'undefined' && chrome.storage) {
-    chrome.storage.session?.remove(STORAGE_KEY).catch(() => {});
-    chrome.storage.local?.remove(STORAGE_KEY).catch(() => {});
-  }
   els.rawInput.focus();
 }
 
@@ -1406,7 +1411,7 @@ function wireEvents() {
     const next = btn.getAttribute('data-mode');
     if (next === activeMode) return;
     setMode(next);
-    if (els.rawInput.value.trim()) {
+    if (activeMode !== 'foresight' && els.rawInput.value.trim()) {
       triggerCheck();
     }
   });
@@ -1416,7 +1421,12 @@ function wireEvents() {
     triggerCheck();
   });
 
+  for (const el of [els.arenaSelect,els.docTypeSelect,els.noCapCheckbox]) {
+    el.addEventListener('change',invalidateClassic);
+  }
   els.rawInput.addEventListener('input', () => {
+    invalidateClassic();
+    els.sourceChip.hidden = true;
     if (els.rawInput.getAttribute('aria-invalid') === 'true' && els.rawInput.value.trim()) {
       els.rawInput.removeAttribute('aria-invalid');
     }
@@ -1512,25 +1522,15 @@ function wireEvents() {
     showStatus(ok ? 'Copied AI verdict.' : 'Copy was blocked.', ok ? 'success' : 'error', 2500);
   });
 
-  if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
-    chrome.storage.onChanged.addListener((changes, areaName) => {
-      if (areaName !== 'session' && areaName !== 'local') return;
-      const next = changes[STORAGE_KEY]?.newValue;
-      if (next?.selectedText) {
-        applySelectionPayload(next);
-      }
-    });
-  }
+
 }
 
 async function init() {
   populateSelects();
-  setMode('audit');
+  setMode('foresight');
   wireEvents();
 
-  const [detected] = await Promise.all([detectNanoCapability(), loadLedger(), loadPendingSelection()]);
-  nanoState = detected;
-  updateNanoUiState();
+  await loadPendingSelection();
 }
 
 init();

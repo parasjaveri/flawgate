@@ -1,31 +1,24 @@
-# FlawGate: AI Reality Check — Privacy Policy
+# FlawGate for Chrome privacy notice
 
-**Effective Date:** December 11, 2026  
-**Version:** 3.4.0  
-**Publisher:** Paras Javeri (`https://parasjaveri.com`)  
-**Repository:** `https://github.com/parasjaveri/flawgate`
+Updated 12 December 2026 for the Foresight build. Published by Paras Javeri.
 
-## Summary
+## Text you choose
 
-**FlawGate does not collect, transmit, store remotely, sell, or share any personal or browsing data.**
+The extension processes text pasted into its panel or sent through its selection menus on your device. It does not read the rest of the page, collect page addresses or titles, monitor what you type elsewhere or send your text to FlawGate. The extension has no host permissions, analytics or advertising. Foresight uses local rules without downloading an AI model.
 
-## How FlawGate Processes Text
+## What remains on the device
 
-1. **100% Local Execution:** When you highlight text and click *"Check with FlawGate"* or *"Cut Bloat with FlawGate"* (or paste text into the Side Panel), the text parser, Universal Kernel, all 24 built-in calculators, and the Draft Bloat-Cutter run **entirely inside your local Chrome browser**.
-2. **Zero External Network Calls:** The extension makes **zero** network requests to external servers, analytics endpoints, ad networks, or third-party APIs.
-3. **Optional On-Device Gemini Nano:** If you click *"Get Instant AI Verdict (Free · On-Device)"*, FlawGate invokes Chrome's local built-in AI (`LanguageModel` API), which runs on-device without sending your text to FlawGate servers.
-4. **Local-Only Storage:**
-   - Selected text is held temporarily in `chrome.storage.session` (or `chrome.storage.local` fallback) solely to populate the Side Panel UI after clicking a context menu action.
-   - Aggregate counters for your private on-device Impact Ledger (clear calls, traps caught, pages of noise cut) are stored locally in `chrome.storage.local` and can be cleared anytime via the **Reset** button. None of this data ever leaves your device.
+- A right-click selection travels through Chrome’s session storage with a window identifier, action and time. The panel removes the pending record when it reads it and ignores entries older than one minute. Unconsumed entries can remain until window closure or the end of the browser session.
+- The visible request, reply and any chosen wording stay in the panel while it is open, including across tabs in that window. Clear the relevant workspace or close the panel before switching customers. An upgrade removes the earlier extension’s saved pending selection.
+- Decision and Cut bloat keep aggregate counters in local extension storage. Use **Reset** on the counter bar to clear them.
+- Copy buttons write only the indicated content to your system clipboard. A question may include prices, dates, references or the wording you selected. Your device’s clipboard settings and any service where you paste the content apply separately.
 
-## Permissions Used
+## Optional AI
 
-- **`activeTab`:** Grants temporary access only when you explicitly invoke the extension.
-- **`contextMenus`:** Adds the *"Check with FlawGate"* and *"Cut Bloat with FlawGate"* right-click menu items when text is selected.
-- **`sidePanel`:** Displays FlawGate's local check and bloat-cutter panel cleanly in Chrome's Side Panel.
-- **`storage`:** Passes highlighted text locally to the Side Panel and stores local Impact Ledger counts.
-- **`clipboardWrite`:** Powers the one-click *"Copy Prompt for ChatGPT / Claude / Gemini"*, *"Copy Summary (WhatsApp / Slack)"*, and *"Copy Note"* buttons.
+Decision and Cut bloat can offer Chrome’s on-device language model on supported computers. Chrome may download model files if you choose this option. Foresight comparison does not require it.
 
-## Contact
+## Permissions
 
-Questions or issues: open an issue at `https://github.com/parasjaveri/flawgate/issues` or visit `https://parasjaveri.com/`.
+**Context menus** adds selection actions. **Side panel** shows the workspace. **Storage** handles temporary transfers and local counters. **Clipboard write** copies content when you choose a copy button.
+
+[Contact the maintainer](https://github.com/parasjaveri/flawgate/issues). Avoid posting sensitive text in public issues.

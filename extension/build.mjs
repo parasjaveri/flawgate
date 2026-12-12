@@ -12,6 +12,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
@@ -124,7 +125,7 @@ function verifyDistSecurityAndAssets() {
     throw new Error('Inline event handler detected in extension/dist/panel.html (violates MV3 CSP)');
   }
 
-  const panelSource = readFileSync(join(EXT_DIR, 'panel.js'), 'utf8');
+  const panelSource = ['panel.js','foresight-ui.mjs','foresight.mjs'].map(f=>readFileSync(join(EXT_DIR, f), 'utf8')).join('\n');
   if (/\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|\beval\s*\(|\bnew\s+Function\b/.test(panelSource)) {
     throw new Error('Unsafe DOM/eval pattern detected in extension/panel.js');
   }
@@ -167,6 +168,17 @@ async function main() {
   await bundlePanelJs(entryFile, outFile);
 
   const report = verifyDistSecurityAndAssets();
+  // Local previews have a fourth Chrome version component. Stable builds
+  // still use the synchronized package version verbatim.
+  if (process.argv.includes('--preview')) {
+    const path = join(DIST_DIR, 'manifest.json');
+    const manifest = JSON.parse(readFileSync(path,'utf8'));
+    manifest.version += '.1';
+    manifest.version_name = manifest.version+' preview';
+    manifest.name = 'FlawGate (Preview)';
+    report.extensionVersion = manifest.version;
+    writeFileSync(path, JSON.stringify(manifest,null,2)+'\n');
+  }
   const bundleKb = (report.bundleBytes / 1024).toFixed(1);
 
   console.log(`FlawGate Chrome Extension v${report.extensionVersion} built cleanly -> extension/dist/`);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FlawGate: AI Reality Check</title>
+  <title>FlawGate · Before you send</title>
   <link rel="stylesheet" href="panel.css">
 </head>
 <body>
@@ -16,6 +16,7 @@
           <span class="brand-version" id="engine-version"></span>
         </div>
       </div>
+      <div id="fs-local"><span class="ai-dot" aria-hidden="true"></span> On device</div>
       <div class="ai-pill" id="ai-status-pill" data-state="local" title="Everything runs locally in your browser">
         <span class="ai-dot" aria-hidden="true"></span>
         <span id="ai-status-text">Private · Offline</span>
@@ -24,10 +25,66 @@
 
     <main class="main">
       <div class="mode-switch" id="mode-switch" role="group" aria-label="FlawGate mode">
-        <button type="button" class="mode-btn" data-mode="audit" aria-pressed="true">Check Decision</button>
-        <button type="button" class="mode-btn" data-mode="grade" aria-pressed="false">Cut Bloat</button>
+        <button type="button" class="mode-btn" data-mode="foresight" aria-pressed="true">Foresight</button>
+        <button type="button" class="mode-btn" data-mode="audit" aria-pressed="false">Decision</button>
+        <button type="button" class="mode-btn" data-mode="grade" aria-pressed="false">Cut bloat</button>
       </div>
 
+      <section id="foresight" aria-labelledby="fs-title">
+        <header class="fs-lead">
+          <div class="fs-kicker"><span class="fs-mark" aria-hidden="true"></span> Before you send</div>
+          <h2 id="fs-title">What did the reply miss?</h2>
+          <p>Compare a request with a draft. Spot changed prices, dates and terms before you hit send.</p>
+        </header>
+        <form id="fs-form" novalidate>
+          <div class="fs-inputs">
+            <div class="fs-entry">
+              <label for="fs-request">Original request</label>
+              <textarea id="fs-request" rows="3" placeholder="Paste what they asked for…" spellcheck="false" autocomplete="off" required aria-describedby="fs-pin-hint"></textarea>
+              <div id="fs-pin-row" hidden>
+                <span id="fs-pin-hint">Select a phrase above to keep its exact wording.</span>
+                <button id="fs-pin" class="btn-inline" type="button" hidden>Keep selected words</button>
+              </div>
+            </div>
+            <div class="fs-entry">
+              <label for="fs-reply">Proposed reply <span>Optional</span></label>
+              <textarea id="fs-reply" rows="3" placeholder="Add a reply to compare, or start with the request alone." spellcheck="false" autocomplete="off"></textarea>
+            </div>
+          </div>
+          <div class="fs-actions">
+            <button class="btn btn-primary" id="fs-check" type="submit"><span id="fs-action">Find what to ask</span>
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h12m-5-5 5 5-5 5"/></svg>
+            </button>
+            <button class="btn btn-ghost" id="fs-clear" type="button">Clear</button>
+          </div>
+          <p id="fs-error" role="alert" hidden></p>
+        </form>
+        <section id="fs-result" aria-labelledby="fs-heading" hidden>
+          <div class="fs-result-line">
+            <h3 id="fs-heading" tabindex="-1"></h3>
+            <button id="fs-edit" class="btn-inline" type="button">Edit text</button>
+          </div>
+          <div id="fs-findings"></div>
+          <button id="fs-copy" class="btn btn-primary" type="button">Copy question</button>
+          <span id="fs-feedback" role="status"></span>
+          <p id="fs-limit">Checks selected English wording. Verify the full context and any attachments yourself.</p>
+        </section>
+        <div id="fs-demo">
+          <p>Try a comparison</p>
+          <div class="fs-examples">
+            <button type="button" data-eg="quote">Quote</button>
+            <button type="button" data-eg="delivery">Delivery</button>
+            <button type="button" data-eg="travel">Flight</button>
+          </div>
+        </div>
+        <aside id="fs-help">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l15 7-6 2-2 6zM13 13l6 6"/></svg>
+          <div><strong>Working across tabs?</strong>
+          <p>Select text and right-click <b>FlawGate</b>. Choose <b>Use as request</b>, then <b>Check as reply</b> in the same window. Keep this panel open.</p></div>
+        </aside>
+      </section>
+
+      <div id="classic" hidden>
       <div class="source-chip" id="source-chip" hidden>
         <div class="source-meta">
           <span class="source-label" id="source-label">Highlighted from page</span>
@@ -44,10 +101,10 @@
         <div class="field">
           <div class="field-header">
             <label for="raw-input" class="field-label" id="raw-input-label">Paste or highlight any quote, offer, or question</label>
-            <span class="field-hint" id="raw-input-hint">100% local · stays on device</span>
+            <span class="field-hint" id="raw-input-hint">On device</span>
           </div>
           <textarea
-            id="raw-input"
+            id="raw-input" spellcheck="false" autocomplete="off"
             name="raw_input"
             class="raw-textarea"
             rows="4"
@@ -58,7 +115,7 @@
         </div>
 
         <div class="samples-section">
-          <span class="samples-label">Try 1-click example</span>
+          <span class="samples-label">Try an example</span>
           <div class="samples-bar" id="samples-bar" role="group" aria-label="1-click examples">
             <button type="button" class="sample-pill" data-sample="saas" aria-pressed="false">SaaS Renewal</button>
             <button type="button" class="sample-pill" data-sample="job-offer" aria-pressed="false">Job Offer</button>
@@ -95,22 +152,8 @@
       </form>
 
       <section id="welcome-card" class="welcome-card" aria-labelledby="welcome-heading">
-        <h2 id="welcome-heading" class="welcome-heading">Stop AI from guessing, flattering, and rambling.</h2>
-        <p class="welcome-lead">Keep whichever AI you already use. Check numbers, missing facts, and bloat locally before you paste into ChatGPT, Claude, or Gemini.</p>
-        <ol class="welcome-steps">
-          <li class="welcome-step">
-            <span class="step-num" aria-hidden="true">1</span>
-            <span><strong>Highlight and right-click</strong> any quote, offer, email, or AI wall of text on any site, or try an example above.</span>
-          </li>
-          <li class="welcome-step">
-            <span class="step-num" aria-hidden="true">2</span>
-            <span><strong>Check Decisions</strong> across 24 built-in calculators plus any open question, or switch to <strong>Cut Bloat</strong> to grade and trim padded drafts.</span>
-          </li>
-          <li class="welcome-step">
-            <span class="step-num" aria-hidden="true">3</span>
-            <span><strong>Copy the checked prompt</strong> into ChatGPT, Claude, or Gemini, or copy a crisp summary for WhatsApp or Slack.</span>
-          </li>
-        </ol>
+        <h2 id="welcome-heading" class="welcome-heading">Check a single passage</h2>
+        <p class="welcome-lead">Choose Decision for numbers and missing facts. Choose Cut bloat to spot padding in a draft. Try an example or right-click a text selection on a page.</p>
       </section>
 
       <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
@@ -296,11 +339,12 @@
         <span id="ledger-text" class="ledger-text"></span>
         <button type="button" id="ledger-reset-btn" class="btn-inline">Reset</button>
       </div>
+      </div>
     </main>
 
     <footer class="footer">
-      <span>24 Calculators + Bloat-Cutter · 100% Offline</span>
-      <span id="footer-brand">FlawGate v3.4.0</span>
+      <span>Only the text you choose</span>
+      <span id="footer-brand">FlawGate</span>
     </footer>
   </div>
 
