@@ -21,7 +21,7 @@ npm test
 
 - **Zero runtime dependencies:** Do not add runtime packages to `dependencies` in `package.json`.
 - **Edge-safe `core/`:** Keep `core/` 100% free of `node:fs`, `node:path`, or Node-only APIs so the exact same code runs in Node >=18, Cloudflare Workers, and Chrome Extensions.
-- **Provenance & zero guessing:** Raw text parser additions in `core/parser.mjs` must attach snippets and refuse to guess unlabelled numbers.
+- **Provenance & zero guessing:** Keep domain extraction in `core/extractors/` and shared routing in `core/parser.mjs`. New fields must attach snippets and refuse to guess unlabelled numbers.
 - **Reproducible tests:** Every parser fix, DSL feature, or red-flag rule must include an offline assertion in `evals/run.mjs` (`npm test` must pass with 0 failures).
 - **Conventional Commits:** Prefer `feat(...):`, `fix(...):`, `evals(...):`, `docs(...):`.
 
