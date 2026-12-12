@@ -16,7 +16,9 @@ const DEAL = /\b(?:seats?|licen[cs]es?|active users?|price|pricing|calculate|cos
 
 export function inspectIntent(text) {
   const interview = INTERVIEW.exec(text);
-  const output = OUTPUT.test(text);
+  // A reply deadline or a software rewrite can be context for a decision.
+  const output = OUTPUT.test(text.replace(/\b(?:need|want|expect|await|awaiting|waiting for) (?:a |my |our )?reply\b/gi,'')
+    .replace(/\bshould (?:we|i) rewrite (?:the |our |my )?(?:web ?site|app|backend|software|system)\b/gi,''));
   const definition = DEFINITION.test(text) && !/\b(?:my|our|i|we|this|these|quote|calculate|compare|worth|afford)\b/i.test(text);
   let followUp = null;
   if (interview && !/\b(?:don['’]?t|do not|never)\s+ask me\b/i.test(text)) {
@@ -44,7 +46,8 @@ export function skipIncidentalPack(id, text, intent) {
   if (intent.definition && !DEAL.test(text)) return true;
   if (intent.followUp) return intent.followUp.id !== 'choice';
   if (intent.output && !DEAL.test(text)) return true;
-  if (id === 'job-offer-equity') return WORK_TERMS.test(text) && !PAY.test(text);
+  if (id === 'job-offer-equity') return (WORK_TERMS.test(text) ||
+    (/\bcommut\w*\b/i.test(text) && /\b(?:take|accept|turn down|choose|decline)\b/i.test(text))) && !PAY.test(text);
   if (id === 'health-fitness') return PERSONAL_CHOICE.test(text) && HOUSING.test(text);
   return false;
 }

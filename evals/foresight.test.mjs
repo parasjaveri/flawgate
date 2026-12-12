@@ -16,13 +16,14 @@ async function temp(t) {
   return root;
 }
 
-test('Codex includes Foresight, accepts the legacy flag and adds no new rule or hook',async t=>{
+test('Codex includes Foresight without requiring a separate skill invocation or hook',async t=>{
   const root=await temp(t);
   const args={homeDir:root,cwd:root,target:'codex'};
   const regular=await runFlawGateInit(args);
   assert.equal(regular.actions.filter(a=>a.filePath.includes('flawgate-foresight')).length,3);
   const rules=await readFile(join(root,'AGENTS.md'),'utf8');
-  assert.doesNotMatch(rules,/foresight/i);
+  assert.doesNotMatch(rules,/\$flawgate-foresight|\/flawgate-foresight/i);
+  assert.match(rules,/Skip routine tasks/);
   const opt=await runFlawGateInit({...args,foresight:true});
   assert.deepEqual(opt.actions,regular.actions);
   assert.equal(await readFile(join(root,'AGENTS.md'),'utf8'),rules);

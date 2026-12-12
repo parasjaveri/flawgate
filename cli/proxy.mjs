@@ -18,12 +18,14 @@ import http from 'node:http';
 import { performance } from 'node:perf_hooks';
 import {
   ENGINE_VERSION,
+  runUniversalKernel,
   auditRawText,
   compileOutputGate,
   gradeOutputDraft,
   detectDocType,
   distillRawText,
 } from '../core/index.mjs';
+import { reviewPlan } from '../core/perspectives.mjs';
 import { appendShadowTelemetry } from './shadow-log.mjs';
 
 const DRAFTING_VERB_RE =
@@ -67,7 +69,25 @@ function getLastUserMessageText(messages) {
  * Decide whether to inject a FlawGate contract (`audit`, `gate`, or `passthrough`) in <2ms.
  * Pure function exported for unit testing and programmatic use.
  */
-export function classifyAndBuildInjection(userText, { mode = 'auto', tier = 'frontier', lessonsStore = null, noCap = false } = {}) {
+export function classifyAndBuildInjection(userText, options = {}) {
+  const started = performance.now();
+  const base = classifyBase(userText,options);
+  if ((options.mode ?? 'auto') !== 'auto' || base.action === 'gate' ||
+      base.meta?.reason === 'already-gated' || !reviewPlan(userText,options)) return base;
+  const r = runUniversalKernel(userText, {
+    tier:options.tier, council:options.council, foresight:options.foresight, voiceMode:options.voiceMode,
+  });
+  if (!r.reviewGuidance) return base;
+  // Never elevate the kernel's raw user query into a system instruction.
+  return {
+    ...base, action: base.action === 'audit' ? 'audit' : 'review',
+    systemPrompt:[base.systemPrompt,r.reviewGuidance].filter(Boolean).join('\n'),
+    meta:{ ...base.meta, councilActive:r.councilActive, foresightActive:r.foresightActive },
+    latencyMs:Number((performance.now()-started).toFixed(2)),
+  };
+}
+
+function classifyBase(userText, { mode = 'auto', tier = 'frontier', lessonsStore = null, noCap = false } = {}) {
   const started = performance.now();
   let clean = typeof userText === 'string' ? userText.trim() : '';
   if (!clean || clean.length < 18 || mode === 'off') {
@@ -75,7 +95,7 @@ export function classifyAndBuildInjection(userText, { mode = 'auto', tier = 'fro
   }
 
   // Avoid double-injecting if caller already pasted a FlawGate contract
-  if (clean.includes('BLOAT_GATE') || clean.includes('LOCKED_VERDICT') || clean.includes('ANTI_SYCOPHANCY:')) {
+  if (clean.includes('ROUND_TABLE_4') || clean.includes('FORESIGHT:') || clean.includes('BLOAT_GATE') || clean.includes('LOCKED_VERDICT') || clean.includes('ANTI_SYCOPHANCY:')) {
     return { action: 'passthrough', systemPrompt: null, distilled: null, meta: { reason: 'already-gated' }, latencyMs: Number((performance.now() - started).toFixed(2)) };
   }
 
@@ -157,8 +177,11 @@ export function injectFlawGateIntoPayload(payload, options = {}) {
     return { payload, decision: { action: 'passthrough', systemPrompt: null, meta: null, latencyMs: 0 } };
   }
   const userText = getLastUserMessageText(payload.messages);
+  if (payload.messages.some(m=>m?.role === 'system' && /^\[FlawGate v[^\]]+ Pre-LLM /.test(extractTextFromContent(m.content)))) {
+    return { payload, decision:{ action:'passthrough',systemPrompt:null,meta:{reason:'already-gated'},latencyMs:0 } };
+  }
   const decision = classifyAndBuildInjection(userText, options);
-  if (decision.action !== 'passthrough') {
+  if (decision.action === 'audit' || decision.action === 'gate') {
     appendShadowTelemetry('proxy', { query: userText }, {
       structuredContent: {
         engineVersion: ENGINE_VERSION,

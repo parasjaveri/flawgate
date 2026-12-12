@@ -1,5 +1,6 @@
 // Codex gives hook output developer priority. Emit only constants and verified numeric
 // fields, never the raw prompt, transcript, arbitrary pack text or file names.
+import { shortGuidance } from '../core/perspectives.mjs';
 import { runUniversalKernel } from '../core/kernel.mjs';
 import { pathToFileURL } from 'node:url';
 import { dispatch, SOURCE, INTERVIEW, PRESSURE, TERMS, DEPENDENCY, REVISE, everydayPlan } from './codex-entry.mjs';
@@ -65,16 +66,23 @@ export function preSubmit(event) {
   const preview = /^\s*fg\?(?:\s|$)/i.test(event.prompt);
   const text = event.prompt.replace(/^\s*fg\?(?:\s|$)/i, '').trim();
   const checked = text.length > 0 && text.length <= 24000;
-  const note = checked ? signal(text, runUniversalKernel(text, { tier: 'frontier', council: false, luckMode: false })) : '';
+  const result = checked ? runUniversalKernel(text, { tier: 'frontier', luckMode: false }) : null;
+  const base = result ? signal(text, result) : '';
+  // Never pass the full kernel prompt to Codex. It includes user text.
+  const review = result?.reviewGuidance ? (base ? shortGuidance(result) : result.reviewGuidance) : '';
+  const note = [base,review].filter(Boolean).join(' ');
   if (preview) {
     return { decision: 'block', reason: 'FlawGate preview · ' + (note || (checked ? 'No extra guidance for this prompt.' :
       'Enter a prompt of up to 24,000 characters.')) + ' Remove fg? to continue.' };
   }
   if (!note) return {};
   // Keep the longer model instructions out of the visible status line.
-  const status = note === PLAN_NOTE.trip ? 'Check missing trip details while giving a useful starting plan.'
-    : note === PLAN_NOTE.sharedBuild ? 'Check that people can share the first version in the time available.'
-    : note;
+  const status = review && !base
+    ? (result.councilActive ? 'Round Table · Weigh the trade-offs and check what could change the decision.' :
+       'Foresight · Check what could fail for the next user.')
+    : base === PLAN_NOTE.trip ? 'Check missing trip details while giving a useful starting plan.'
+    : base === PLAN_NOTE.sharedBuild ? 'Check that people can share the first version in the time available.'
+    : base;
   return {
     systemMessage: status.length > 400 ? 'FlawGate · Check what must survive the change and verify the delivered result.' : 'FlawGate · ' + status,
     hookSpecificOutput: {

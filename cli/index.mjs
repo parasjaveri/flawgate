@@ -80,6 +80,7 @@ const BOOLEAN_FLAGS = new Set([
   'voice',
   'council',
   'no_council',
+  'no_foresight',
   'signature_closing',
   'x',
   'guide',
@@ -195,6 +196,9 @@ function extractPackInputs(flags) {
     'no_luck',
     'discover',
     'foresight',
+    'no_foresight',
+    'council',
+    'no_council',
     'details',
   ]);
   for (const [k, v] of Object.entries(flags)) {
@@ -339,8 +343,8 @@ function printHelp() {
   console.log(`FlawGate v${ENGINE_VERSION} — Universal Bloat-Cutter, Output Rater & Decision Engine (by Paras Javeri · parasjaveri.com)
 
 Usage:
-  flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--council|--no-council] [--signature-closing] [--luck|--no-luck] [--json | --compact]
-                                      (auto-convenes a Round Table of 4 Experts on open calls, or exact math on 24 packs)
+  flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--council|--no-council] [--foresight|--no-foresight] [--signature-closing] [--luck|--no-luck] [--json | --compact]
+                                      (one AI uses four perspectives and a Foresight check for consequential decisions)
   flawgate marketing ["<copy>"] [--file <path>] [--x] [--prompt] [--json] [--guide]
                                       (Plain-English copy & X post gate; bare command or --guide prints quick reference)
   flawgate clarify "<short/vague brief>" [--arena <id>] [--doc <type>] [--json]
@@ -798,7 +802,8 @@ async function main() {
       tier: flags.tier === 'small' ? 'small' : 'frontier',
       luckMode: resolveLuckFlag(flags),
       signatureClosing: flags.signature_closing === true,
-      council: flags.council ? true : flags.no_council ? false : undefined,
+      council: flags.no_council ? false : flags.council ? true : undefined,
+      foresight: flags.no_foresight ? false : flags.foresight ? true : undefined,
       noCap: flags.no_cap ? true : undefined,
       voiceMode: flags.voice ? true : undefined,
       assumeAndRun: Boolean(flags.assume),

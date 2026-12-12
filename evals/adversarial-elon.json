@@ -1209,8 +1209,10 @@
     },
     "expect": {
       "route": "universal_kernel",
-      "promptMustNotInclude": [
-        "ROUND_TABLE_4"
+      "councilActive": true,
+      "promptMustInclude": [
+        "ROUND_TABLE_4",
+        "FORESIGHT"
       ]
     }
   },

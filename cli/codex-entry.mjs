@@ -2,6 +2,7 @@
 import { pathToFileURL } from 'node:url';
 
 import { changeIntent } from '../core/constraints.mjs';
+import { reviewPlan } from '../core/perspectives.mjs';
 import { inspectIntent } from '../core/intent.mjs';
 import { projectKind } from '../core/project.mjs';
 import { deriveRequirements } from '../core/requirements.mjs';
@@ -69,8 +70,9 @@ export function isRoutine(raw) {
   if (typeof raw!=='string') return true;
   const s=raw.trim();
   if (s.length>650 || /^fg\?(?:\s|$)/i.test(s)) return false;
+  const intent = inspectIntent(s);
   return ![SOURCE,INTERVIEW,PRESSURE,TERMS,DEPENDENCY,REVISE].some(re=>re.test(s))
-    && !saasSignals.some(([re])=>re.test(s)) && !inspectIntent(s).followUp && !everydayPlan(s)
+    && !saasSignals.some(([re])=>re.test(s)) && !intent.followUp && !everydayPlan(s) && !reviewPlan(s, {}, intent)
     && !projectKind(s) && !deriveRequirements(s).length && !detectSycophancyPressure(s).sycophancyPressure;
 }
 

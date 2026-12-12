@@ -57,6 +57,7 @@ export function runRequest(args, preflight = true) {
     voiceMode: typeof args.voice_mode === 'boolean' ? args.voice_mode : undefined,
     luckMode: typeof args.luck_mode === 'boolean' ? args.luck_mode : undefined,
     council: typeof args.council === 'boolean' ? args.council : undefined,
+    foresight: typeof args.foresight === 'boolean' ? args.foresight : undefined,
     mode: typeof args.mode === 'string' ? args.mode : undefined,
     userProfile: args.user_profile && typeof args.user_profile === 'object' ? args.user_profile : undefined,
   });
@@ -120,7 +121,7 @@ export const TOOLS = [
   {
     name: 'preflight',
     description:
-      `FlawGate v${ENGINE_VERSION} Single-call check: call ONCE before a redesign, migration, release, high-stakes decision, deal, strategy query or document draft. Carry exact requirements across revisions and verify the delivered artifact. Distills text, checks missing variables (ASK_FIRST), runs exact math across 24 packs, blocks sycophancy, caps bloat, and supports voice_mode. Never chain multiple FlawGate tools on one turn.`,
+      `FlawGate v${ENGINE_VERSION} Single-call check: call ONCE before a redesign, migration, release, high-stakes decision, deal, strategy query or document draft. For trade-offs, weigh four perspectives and use Foresight for one practical check. Keep routine work direct. Carry exact requirements across revisions and verify the delivered artifact. Distills text, checks missing variables (ASK_FIRST), runs exact math across 24 packs, blocks sycophancy, caps bloat, and supports voice_mode. Never chain multiple FlawGate tools on one turn.`,
     inputSchema: {
       type: 'object',
       required: ['query'],
@@ -137,7 +138,8 @@ export const TOOLS = [
         no_cap: { type: 'boolean', description: 'Density-Only Mode: deep length allowed, zero fluff.' },
         voice_mode: { type: 'boolean', description: 'Spoken audio cadence, zero tables/bullets.' },
         luck_mode: { type: 'boolean', description: 'Include 4th Lens upside moves.' },
-        council: { type: 'boolean', description: 'Optional override for Dynamic Round Table of 4 (3+1); auto-ON on open strategy/judgment calls.' },
+        council: { type: 'boolean', description: 'Use four perspectives in one response. Automatic for consequential trade-offs. False disables the paired review unless Foresight is requested separately.' },
+        foresight: { type: 'boolean', description: 'Check a material assumption or handoff with one practical test. Automatic for decisions and risky changes.' },
         assume_and_run: { type: 'boolean', description: 'Skip ASK_FIRST and answer immediately.' },
         mode: { type: 'string', enum: ['auto', 'audit', 'discovery_360', 'execute_plan'] },
         user_profile: { type: 'object', description: 'Optional user edge profile.', additionalProperties: true },
@@ -389,6 +391,8 @@ export function handleMcpMessage(msg) {
           assumeAndRun: Boolean(args.assume_and_run),
           noCap: typeof args.no_cap === 'boolean' ? args.no_cap : undefined,
           voiceMode: typeof args.voice_mode === 'boolean' ? args.voice_mode : undefined,
+          council: typeof args.council === 'boolean' ? args.council : undefined,
+          foresight: typeof args.foresight === 'boolean' ? args.foresight : undefined,
           luckMode: typeof args.luck_mode === 'boolean' ? args.luck_mode : undefined,
           userProfile: args.user_profile && typeof args.user_profile === 'object' ? args.user_profile : undefined,
         });

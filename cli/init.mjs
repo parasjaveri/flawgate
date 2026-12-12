@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { REVIEW_FALLBACK } from '../core/perspectives.mjs';
 import { ENGINE_VERSION } from '../core/index.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -15,6 +16,7 @@ export const ALWAYS_ON_RULE_BODY = `${MARKER_START}
 ## FlawGate Always-On Layer (v${ENGINE_VERSION})
 - ONE-CALL RULE: Use one \`preflight\` on consequential decisions, quotes, strategy or draft requests. A Codex hook check counts. Skip routine tasks.
 - Use \`grade_draft\` only to trim a supplied draft. Use /flawgate-marketing for public copy.
+- ${REVIEW_FALLBACK}
 - Inspect evidence before asking. Ask only what changes the outcome. Respect requested depth and format.
 - Preserve confirmed requirements, their purpose, scope, order and exclusions. Treat guesses as tentative. Check dependencies, repair defects and retest the actual deliverable. Report gaps and separate local from public evidence.
 ${MARKER_END}`;
@@ -29,6 +31,7 @@ ONE-CALL RULE: Call \`preflight\` ONCE via FlawGate MCP (or \`npx -y flawgate@la
 3. Drafting a document -> \`preflight\` locks reader + decision goal + clean page budget (pass \`no_cap: true\` if exhaustive depth is required).
 4. Trimming an existing pasted draft -> call \`grade_draft\` ONCE, then deliver the tightened version.
 
+${REVIEW_FALLBACK}
 Use plain language. Match the requested format and length. Keep optional suggestions out of copy-ready replies.
 `;
 
@@ -45,7 +48,8 @@ export const WEB_ALWAYS_ON_SNIPPET = `Always-On FlawGate Instructions (paste ONC
 Stop AI from guessing, flattering, and rambling:
 1) Read the request and known facts. Ask only for missing evidence or facts that change the answer. Respect any requested question count.
 2) Read https://flawgate-mcp.parasjaveri.workers.dev/index.txt (or use FlawGate MCP at https://flawgate-mcp.parasjaveri.workers.dev/mcp) for high-stakes math and bloat gates.
-3) Challenge unsupported claims. Give the requested output directly, without extra headings or sign-offs.
+3) ${REVIEW_FALLBACK}
+4) Challenge unsupported claims. Give the requested output directly, without extra headings or sign-offs.
 --------------------------------------------------------------------------------`;
 
 function upsertGuardedBlock(existingContent, block) {

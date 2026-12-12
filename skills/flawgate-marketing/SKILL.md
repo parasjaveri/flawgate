@@ -1,9 +1,9 @@
 ---
 name: flawgate-marketing
-description: "FlawGate Marketing v4.0.5 reviews positioning, first use and plain-English copy for homepages, READMEs, pitches, social cards and launch posts. By Paras Javeri."
+description: "FlawGate Marketing v4.0.6 reviews positioning, first use and plain-English copy for homepages, READMEs, pitches, social cards and launch posts. By Paras Javeri."
 ---
 
-# FlawGate Marketing v4.0.5
+# FlawGate Marketing v4.0.6
 
 Before drafting, identify the person, their next action and a mistake they would care about. Work backwards from their first useful result. Use available evidence. Ask a focused question if the main benefit remains unclear.
 

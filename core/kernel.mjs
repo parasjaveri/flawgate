@@ -16,6 +16,7 @@
  *        asks for missing evidence or a requested interview before generic domain checks.
  */
 
+import { reviewPlan, reviewGuidance } from './perspectives.mjs';
 import { ENGINE_VERSION, round } from './engine.mjs';
 import { estimateTokens } from './compiler.mjs';
 import { distillRawText } from './distill.mjs';
@@ -49,19 +50,6 @@ const TRIVIAL_CODING_SYNTAX_RE =
 
 const CASUAL_MESSAGE_RE =
   /\b(?:write|draft|send|compose|give)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:short\s+|quick\s+|casual\s+|warm\s+|friendly\s+)?(?:whatsapp|text|dm|sms)\s*(?:message|msg|note|reply)?\s+(?:to|for)\s+(?:my\s+)?(?:close\s+|best\s+)?(?:friend|buddy|bro|bhai|yaar|sister|brother|mom|dad|family|cousin|colleague)\b/i;
-
-const ROUND_TABLE_4_RULE =
-  'ROUND_TABLE_4 (3+1): Dynamically select 4 question-specific seats (zero canned celebrity lists): (1) 1 domain practitioner/master, (2) 1 benchmark company playbook, (3) 1 specialist team/lab, (4) 1 unexpected non-industry wildcard exposing the insiders blind spot. USER_REALITY_LOCK: Calibrate strictly to the user actual budget, skill level & stage; zero sponsored-gear bias, pro-tier flexing, or invented quotes. Max 2 crisp lines (<=35w) per seat + 1 synthesis line (<=180w total).';
-
-const COUNCIL_EXPLICIT_RE =
-  /\b(round\s*table|council\s+of|what\s+would\s+[a-z0-9 .'-]{2,32}\s+(?:do|think|say)|how\s+would\s+[a-z0-9 .'-]{2,32}\s+(?:think|handle|organize|approach)|perspectives?\s+from\s+experts?)\b/i;
-
-function resolveCouncilMode(text, { council, isCasualQuick, voiceMode } = {}) {
-  if (council === true) return true;
-  if (council === false) return false;
-  if (voiceMode || isCasualQuick) return false;
-  return COUNCIL_EXPLICIT_RE.test(String(text || ''));
-}
 
 const HIGH_STAKES_GUARD_RE =
   /\b(urs|user\s+requirements?\s+specification|rfq|rfp|sow|statement\s+of\s+work|exec(?:utive)?\s+memo|board\s+update|21\s*cfr|astm|iso\s*\d+|99\.9\d*%|sla|rto|rpo|uncapped\s+liability|liquidation\s+preference|409a|carpet\s+area|super\s+built[- ]?up|home\s+loan|mortgage|emi|saas\s+renewal|seats\s+at\s+\$|per\s+seat|emergency\s+help|severe\s+bleeding|cannot\s+walk|broken\s+leg|broke\s+my\s+leg|twisted\s+my\s+knee|hypothermia)\b/i;
@@ -130,7 +118,7 @@ function extractUniversalNumbers(text) {
  * Guarantees `ok: true` for any non-empty input (zero unknown-arena dead ends).
  */
 export function runUniversalKernel(rawText, options = {}) {
-  const result = runKernel(rawText, options);
+  const result = withDecisionReview(runKernel(rawText, options), rawText, options);
   if (!result.ok || result.pluginId === 'emergency-crisis' || result.voiceMode) return result;
   const context = projectContext(options.projectRecord, options.projectId, options.projectScope);
   const saved = context && (result.projectReview?.kind === context.kind || result.projectReview?.kind === 'release')
@@ -153,6 +141,27 @@ export function runUniversalKernel(rawText, options = {}) {
     (omitted?' Additional active criteria in the scoped record: '+omitted+'. Check all before delivery.':'');
   const prompt = extra + '\n' + result.prompt;
   return { ...result, requirements, requirementGuidance:checks, prompt, estimatedPromptTokens:estimateTokens(prompt) };
+}
+
+// Resolve after routing so clarification, creative work and output-only
+// requests cannot accidentally acquire a panel or an extra question.
+function withDecisionReview(result, text, options) {
+  if (!result.ok || result.gateAction !== 'ANSWER_NOW' || result.voiceMode ||
+      result.pluginId === 'emergency-crisis' ||
+      !['project_review','universal_kernel','precision_plugin'].includes(result.route)) return result;
+  const plan = reviewPlan(text, options);
+  if (!plan) return result;
+  const guidance = reviewGuidance(plan);
+  const instructions = [
+    plan.council && 'ROUND_TABLE_4 (3+1): USER_REALITY_LOCK: Respect the user’s budget, skills, timeline and format. Use zero sponsored-gear bias. Never invent quotes. Be concise and never lecture or scold.',
+    plan.foresight && 'FORESIGHT: Test only within the user’s authorization.',
+    guidance,
+  ].filter(Boolean).join(' ');
+  const prompt = instructions + '\n' + result.prompt;
+  return { ...result, councilActive:plan.council, foresightActive:plan.foresight,
+    reviewGuidance:guidance, reviewCheck:plan.foresight ? plan.check : undefined,
+    prompt, estimatedPromptTokens:estimateTokens(prompt),
+    ...(result.universalPrompt ? { universalPrompt:prompt } : {}) };
 }
 
 function runKernel(rawText, options = {}) {
@@ -298,13 +307,12 @@ function runKernel(rawText, options = {}) {
       ...context,corrections:context.corrections.filter(c=>c.basis!=='explicit' || ['optional','preference'].includes(c.priority) ||
         !options.projectRecord.entries.some(e=>e.source===c.source && e.scope===context.scope && e.project===context.project))
     }:context);
-    const council = options.council === true;
-    const prompt = review.prompt + (council ? '\n' + ROUND_TABLE_4_RULE : '') + '\nUSER_QUERY: ' + original;
+    const prompt = review.prompt + '\nUSER_QUERY: ' + original;
     const { prompt: _, ...projectReview } = review;
     return {
       ok:true, engineVersion:ENGINE_VERSION, route:'project_review', pluginId:null,
       gateAction:'ANSWER_NOW', projectReview, prompt, estimatedPromptTokens:estimateTokens(prompt),
-      sycophancyPressure, pressureSignals, voiceMode:false, signatureClosing:null, councilActive:council,
+      sycophancyPressure, pressureSignals, voiceMode:false, signatureClosing:null, councilActive:false,
       luckActive:false, noCap:Boolean(options.noCap), distillation:null,
       clarity:analyzeClarity(original, { assumeAndRun:true }),
     };
@@ -363,17 +371,8 @@ function runKernel(rawText, options = {}) {
         : explicitVoiceTrigger
           ? VOICE_CONVERSATION_RULE
           : null;
-      const pluginCouncilActive =
-        !isCrisis &&
-        !shouldAskFirst &&
-        resolveCouncilMode(workingText, {
-          council: typeof options.council === 'boolean' ? options.council : undefined,
-          isCasualQuick: false,
-          voiceMode: activeVoiceMode,
-        });
       const basePrompt = shouldAskFirst && !needsQuote ? clarity.askPrompt : contract.prompt;
-      const promptWithCouncil = pluginCouncilActive ? `${basePrompt}\n${ROUND_TABLE_4_RULE}` : basePrompt;
-      const activePrompt = activeVoiceRule ? `${activeVoiceRule}\n${promptWithCouncil}` : promptWithCouncil;
+      const activePrompt = activeVoiceRule ? `${activeVoiceRule}\n${basePrompt}` : basePrompt;
       const signatureClosing = buildSignatureClosing({
         arena: matchedPack.id,
         verdict: evaluation.scoring.suggestedVerdict,
@@ -396,7 +395,7 @@ function runKernel(rawText, options = {}) {
         pressureSignals,
         mixedCurrency: parsedRaw?.mixedCurrency || null,
         luckActive: contract.luckActive,
-        councilActive: pluginCouncilActive,
+        councilActive: false,
         distillation,
         clarity,
         evaluation,
@@ -423,12 +422,6 @@ function runKernel(rawText, options = {}) {
     : { block: '' };
 
   const noCap = options.noCap === true || /\b(no\s+word\s+limit|density[- ]?only|deep[- ]?dive)\b/i.test(workingText);
-  const isCasualQuick = /\b(don'?t\s+overthink|quick\s+help|lol\b|bhai\b|yaar\b)\b/i.test(workingText);
-  const councilActive = !shouldAskFirst && resolveCouncilMode(workingText, {
-    council: typeof options.council === 'boolean' ? options.council : undefined,
-    isCasualQuick: isCasualQuick || intent.output,
-    voiceMode: explicitVoiceTrigger,
-  });
   const extractedSummary =
     universalNums.totalSignals > 0
       ? `EXTRACTED_SIGNALS: money=[${universalNums.money.join(', ')}] | pct=[${universalNums.percentages.join(', ')}] | time=[${universalNums.timeframes.join(', ')}]${universalNums.units.length > 0 ? ` | units=[${universalNums.units.join(', ')}]` : ''}`
@@ -445,7 +438,6 @@ function runKernel(rawText, options = {}) {
       ? 'Return only the requested output. Preserve uncertainty. No extra framing, closing or follow-up.'
       : 'Give useful help now. For decisions, challenge the weakest assumption kindly and give one concrete next step. Prefer a small reversible test when evidence is thin. Ask only if a missing fact changes the answer.',
     sycophancyPressure ? 'ANTI_SYCOPHANCY: Test the premise against the evidence before agreeing.' : null,
-    councilActive ? ROUND_TABLE_4_RULE + ' Use these perspectives silently unless requested. Give a concise synthesis and never lecture or scold.' : null,
     includeLuck ? 'LUCK_SURFACE_AREA: Offer a practical upside grounded in the request.' : null,
     profileLine || null,
     universalNums.totalSignals && !intent.output ? extractedSummary : null,
@@ -476,7 +468,7 @@ function runKernel(rawText, options = {}) {
     sycophancyPressure,
     pressureSignals,
     luckActive: includeLuck,
-    councilActive,
+    councilActive: false,
     extractedSignals: universalNums,
     distillation,
     clarity,
@@ -494,6 +486,7 @@ export function compactResult(result) {
   const e = result.evaluation;
   return {
     ok, engineVersion, route, pluginId, gateAction, docType, prompt, estimatedPromptTokens, error,
+    ...(result.reviewGuidance ? { councilActive:result.councilActive, foresightActive:result.foresightActive } : {}),
     ...(result.requirements ? { requirements:result.requirements } : {}),
     ...(result.projectReview ? { projectKind: result.projectReview.kind } : {}),
     ...(e ? {

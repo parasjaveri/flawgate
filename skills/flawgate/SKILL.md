@@ -1,13 +1,17 @@
 ---
 name: flawgate
-description: "FlawGate v4.0.5 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it for redesigns, migrations, release checks, scoped corrections, missing facts and calculations. Skip routine code lookups, image prompts and creative fiction."
+description: "FlawGate v4.0.6 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it for redesigns, migrations, release checks, scoped corrections, missing facts and calculations. Skip routine code lookups, image prompts and creative fiction."
 ---
 
-# FlawGate v4.0.5: Checked Before Token One
+# FlawGate v4.0.6: Checked Before Token One
 
 Use available evidence to check the user’s intended outcome. Keep the full shipping guide out of runtime prompts.
 
-Use the connected FlawGate MCP tools when available. Without MCP, use the installed FlawGate CLI or `npx -y flawgate@4.0.5` with the run or grade command. Pass the user's text as a single argument without shell interpolation. Choose one route per request.
+Use the connected FlawGate MCP tools when available. Without MCP, use the installed FlawGate CLI or `npx -y flawgate@4.0.6` with the run or grade command. Pass the user's text as a single argument without shell interpolation. Choose one route per request.
+
+## Round Table and Foresight
+
+For consequential choices with real trade-offs, silently weigh the views of a practitioner, a benchmark organization, a specialist team and an outsider. Check risky handoffs and changes for one overlooked failure. Suggest the cheapest useful test. Respect constraints and report only what changes the answer. Show separate views only on request. Skip routine tasks and do not imply other people or models were consulted. Use the existing preflight result once when available. Never run a second review or a separate model call for these perspectives.
 
 ## Preserve requirements across edits
 
