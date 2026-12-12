@@ -810,9 +810,10 @@ async function main() {
       console.log(`Known from profile: ${res.knownFromProfile.map((k) => `${k.label}=${k.value}`).join(' | ')}`);
     }
     if (res.gateAction === 'ASK_FIRST') {
-      console.log('\nAsk ONLY these missing choices (1 turn):');
+      console.log('\nClarify in one turn:');
       for (const q of res.questions) {
-        console.log(`  - ${q.question}\n    Options: ${q.options.join(' | ')}`);
+        console.log('  - ' + q.question);
+        if (q.options.length) console.log('    Options: ' + q.options.join(' | '));
       }
     } else {
       console.log('\nEnough context present -> ANSWER_NOW.');

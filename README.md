@@ -83,6 +83,7 @@ In a separate [blind comparison](https://parasjaveri.github.io/flawgate/stress-t
 ## Choose a workflow
 
 - **Check a decision.** Flag missing facts and ask your assistant to consider four perspectives, including one outside your field.
+- **Check a reply before sending.** Try “I can estimate tomorrow, but I can’t promise a delivery date. Write a two-sentence reply.” FlawGate asks the assistant to preserve that boundary.
 - **Trim a draft.** Give the reader, purpose and length limit. Use `--no-cap` to check for filler without a word limit.
 - **Review marketing copy.** Give the second skill a draft headline or launch post and a target reader.
 

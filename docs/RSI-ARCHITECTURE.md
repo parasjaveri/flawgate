@@ -49,7 +49,7 @@ flowchart TD
 
 ### Stage 2 — Adversarial Mutator (`synthesizeAdversarialMutations`)
 - Every escaped failure spawns deterministic mutation probes (currency swaps `GBP/INR/USD`, Bengaluru/Surat city variants, sonnet/comedy/coding mutants, bullet-list grader checks) so fixes cannot overfit to a single prompt phrasing.
-- Permanent adversarial regressions live in `evals/adversarial-elon.json` (46 cases including 14 subscription scenarios).
+- Permanent adversarial regressions live in `evals/adversarial-elon.json` (72 cases including 14 subscription scenarios and 26 everyday requests).
 
 ### Stage 3 — Sandboxed Dual-Track Proposal
 - **Tier 1 (Fast, Reversible, Bounded Lessons):** `extractBoundedLessonCandidates()` produces strictly scope-isolated lessons (`arena:<id>` or `doc:<type>`), verified against `core/learn.mjs` so each scope stays `<=140` tokens with zero cross-arena contamination. Persisted only when explicitly requested via `--apply-lessons`.
@@ -86,7 +86,7 @@ node evals/rsi-loop.mjs --baseline-root ../trusted-previous-release --dry-run --
 Without a baseline, the runner can verify the current build, but cannot claim a gain or write lessons. Ingested failures select new probes. A failure count cannot establish how the earlier engine performed. A single lost case blocks promotion even when the overall pass count increases. The command runs offline and does not call an independent model judge. Review any proposed lessons separately before enabling them.
 
 **Hard Promotion Invariant:**
-- `regressions === 0` across all 5 offline verification suites: `npm run check` (all ESM modules), `npm test` (full unit, CLI, marketing, proxy & Worker suite), `npm run test:fuzz` (54 parser & distiller checks), `npm run eval:gate:offline` (10 deliverable benchmarks), and `evals/adversarial-elon.json` (46 fixed adversarial probes).
+- `regressions === 0` across all 5 offline verification suites: `npm run check` (all ESM modules), `npm test` (full unit, CLI, marketing, proxy & Worker suite), `npm run test:fuzz` (54 parser & distiller checks), `npm run eval:gate:offline` (10 deliverable benchmarks), and `evals/adversarial-elon.json` (72 fixed adversarial probes).
 - `adversarial_pass_delta > 0` required for `PROMOTE`.
 - Any failure triggers `REJECT_REGRESSION` with non-zero exit code.
 

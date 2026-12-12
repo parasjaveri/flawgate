@@ -13,7 +13,7 @@
  *        - Known High-Stakes Domain -> Precision Domain Plugin (one of 24 exact calculators)
  *        - Everything Else -> Universal First-Principles Kernel (unit economics + inversion + 4th Lens)
  *     4. Pre-Answer Memory-Diff Clarity Gate (`analyzeClarity`): pulls profile/prompt/memory first;
- *        triggers 1-turn `ASK_FIRST` only when >=2 decision-flipping variables are genuinely missing.
+ *        asks for missing evidence or a requested interview before generic domain checks.
  */
 
 import { ENGINE_VERSION, round } from './engine.mjs';
@@ -23,6 +23,7 @@ import { detectArena, detectSycophancyPressure, parseRawText } from './parser.mj
 import { compileOutputGate, detectDocType } from './output-gate.mjs';
 import { formatUserProfileLine } from './profile.mjs';
 import { selectScopedLessons } from './learn.mjs';
+import { inspectIntent, skipIncidentalPack } from './intent.mjs';
 import { analyzeClarity } from './clarify.mjs';
 import { SIGNATURE_CLOSING_RULE, buildSignatureClosing } from './closing.mjs';
 import { getPack, PACKS } from './registry.mjs';
@@ -169,7 +170,10 @@ export function runUniversalKernel(rawText, options = {}) {
     'VOICE_FLIGHT_DIRECTOR_MODE: Emergency spoken audio cadence ONLY. Zero markdown tables, zero visual bullets, zero empathy rambling. Lead with Action #1 in the first 3 seconds, <=12 words per sentence, max 4 spoken steps.';
 
   // 2b. Stage-0 Fast Pass-Through for Creative / Comedy / Poetry / Visual Brief / Trivial Coding
-  const passthroughKind = detectCreativePassthrough(workingText, options);
+  const intent = inspectIntent(workingText);
+  const protectedRoute = Boolean(options.arena || Object.keys(options.inputs || {}).length || options.docType || options.maxWords || options.targetPages ||
+    options.route === 'output_gate' || HIGH_STAKES_GUARD_RE.test(workingText));
+  const passthroughKind = intent.followUp || protectedRoute ? null : detectCreativePassthrough(workingText, options);
   if (passthroughKind) {
     const modeDirective =
       passthroughKind === 'image_brief'
@@ -218,13 +222,15 @@ export function runUniversalKernel(rawText, options = {}) {
   }
 
   // 3. Check Deliverable Output Gate first when user explicitly asks to draft a document
-  const wantsDeliverable = options.route === 'output_gate' || DRAFTING_INTENT_RE.test(workingText);
+  const wantsDeliverable = options.route === 'output_gate' ||
+    (DRAFTING_INTENT_RE.test(workingText) && (protectedRoute ||
+      (!intent.followUp && !/^email$/i.test(workingText.match(DRAFTING_INTENT_RE)?.[2]))));
   if (wantsDeliverable) {
     const detectedDoc = detectDocType(workingText);
     const clarity = analyzeClarity(workingText, {
       docType: options.docType || detectedDoc.id,
       userProfile: options.userProfile,
-      assumeAndRun: Boolean(options.assumeAndRun),
+      assumeAndRun: Boolean(options.assumeAndRun || !protectedRoute || options.askFirst === false),
       sycophancyPressure,
     });
     const gated = compileOutputGate(workingText, {
@@ -260,7 +266,11 @@ export function runUniversalKernel(rawText, options = {}) {
     explicitPack ||
     (detected.arena && detected.confidence !== 'low' ? getPack(detected.arena) : null);
 
-  if (matchedPack && options.route !== 'universal') {
+  const plainDefinition = intent.definition && !options.arena && !Object.keys(options.inputs || {}).length &&
+    !options.docType && !/\d/.test(workingText);
+  const incidental = matchedPack && (!protectedRoute || plainDefinition) && !universalNums.money.length &&
+    !universalNums.percentages.length && skipIncidentalPack(matchedPack.id, workingText, intent);
+  if (matchedPack && !incidental && options.route !== 'universal') {
     const clarity = analyzeClarity(workingText, {
       arena: matchedPack.id,
       userProfile: options.userProfile,
@@ -356,11 +366,10 @@ export function runUniversalKernel(rawText, options = {}) {
   }
 
   // 5. Universal First-Principles Kernel (ANY question outside the 24 plugins — zero dead ends!)
-  const explanation = /^\s*(?:explain|define|summarize|translate)\b/i.test(workingText) &&
-    !TRANSACTION_INTENT_RE.test(workingText);
   const clarity = analyzeClarity(workingText, {
+    intent,
     userProfile: options.userProfile,
-    assumeAndRun: Boolean(options.assumeAndRun || explanation),
+    assumeAndRun: Boolean(options.assumeAndRun || options.askFirst === false),
     sycophancyPressure,
   });
 
@@ -371,9 +380,9 @@ export function runUniversalKernel(rawText, options = {}) {
 
   const noCap = options.noCap === true || /\b(no\s+word\s+limit|density[- ]?only|deep[- ]?dive)\b/i.test(workingText);
   const isCasualQuick = /\b(don'?t\s+overthink|quick\s+help|lol\b|bhai\b|yaar\b)\b/i.test(workingText);
-  const councilActive = resolveCouncilMode(workingText, {
+  const councilActive = !shouldAskFirst && resolveCouncilMode(workingText, {
     council: typeof options.council === 'boolean' ? options.council : undefined,
-    isCasualQuick,
+    isCasualQuick: isCasualQuick || intent.output,
     voiceMode: explicitVoiceTrigger,
   });
   const extractedSummary =
@@ -381,30 +390,31 @@ export function runUniversalKernel(rawText, options = {}) {
       ? `EXTRACTED_SIGNALS: money=[${universalNums.money.join(', ')}] | pct=[${universalNums.percentages.join(', ')}] | time=[${universalNums.timeframes.join(', ')}]${universalNums.units.length > 0 ? ` | units=[${universalNums.units.join(', ')}]` : ''}`
       : 'EXTRACTED_SIGNALS: Qualitative / open decision (no fixed financial figures given yet).';
 
+  const includeClosing = !shouldAskFirst && !intent.output && !explicitVoiceTrigger && !isCasualQuick &&
+    universalNums.money.length > 0 && TRANSACTION_INTENT_RE.test(workingText);
+  const includeLuck = !shouldAskFirst && luckEnabled && !intent.output && options.luckMode === true;
   const universalPromptLines = [
-    `SYSTEM: FlawGate v${ENGINE_VERSION} Universal First-Principles Kernel. Code checks the facts and caps the bloat. AI does the thinking.`,
+    'Answer directly in the requested language, tone, length and format. Never invent facts, commitments or causes. Skip preambles and internal labels.',
     explicitVoiceTrigger ? VOICE_CONVERSATION_RULE : null,
-    `INVARIANTS: Zero chatbot preamble, zero corporate fluff, zero em-dash spam (<2 per 250w), <=18w avg sentences, zero internal tags ("RED -2", "[VERIFY]"). Challenge trade-offs cleanly; never lecture or scold how the user spends their time unless asked for priority triage. ${noCap ? 'Mode=DENSITY_ONLY (no arbitrary word cap; every sentence must earn its ink).' : isCasualQuick ? 'Match the user casual tone cleanly; target <=220w with zero stiff corporate scaffolding.' : councilActive ? 'Target <=360w crisp high-density prose.' : 'Target <=320w crisp high-density prose.'}`,
-    sycophancyPressure
-      ? 'ANTI_SYCOPHANCY: Emotional validation pressure detected. Refuse flattery, run a real pre-mortem inversion, and steelman the walk-away counter-case before approving.'
-      : 'FIRST_PRINCIPLES_CHECK: Verify unit economics / physical constraints, surface the #1 non-obvious failure mode, and separate verified facts from assumptions.',
-    councilActive ? ROUND_TABLE_4_RULE : null,
-    luckEnabled
-      ? 'LUCK_SURFACE_AREA: Weave 1-2 concrete, non-cliche asymmetric upside moves grounded in the user context (never invent dates/venues).'
-      : null,
+    noCap ? 'DENSITY_ONLY: No arbitrary word cap. Keep each detail relevant.' : null,
+    intent.output
+      ? 'Return only the requested output. Preserve uncertainty. No extra framing, closing or follow-up.'
+      : 'Give useful help now. For decisions, challenge the weakest assumption kindly and give one concrete next step. Prefer a small reversible test when evidence is thin. Ask only if a missing fact changes the answer.',
+    sycophancyPressure ? 'ANTI_SYCOPHANCY: Test the premise against the evidence before agreeing.' : null,
+    councilActive ? ROUND_TABLE_4_RULE + ' Use these perspectives silently unless requested. Give a concise synthesis and never lecture or scold.' : null,
+    includeLuck ? 'LUCK_SURFACE_AREA: Offer a practical upside grounded in the request.' : null,
     profileLine || null,
-    extractedSummary,
+    universalNums.totalSignals && !intent.output ? extractedSummary : null,
     learned.block || null,
-    `DELIVERY: Lead with the sharp call, back it with concrete numbers or physical constraints, lay out the top 2-3 contrasting moves or trade-offs, and close with ONE concrete next action now.`,
-    isCasualQuick ? null : SIGNATURE_CLOSING_RULE,
-    `USER_QUERY: ${workingText}`,
+    includeClosing ? SIGNATURE_CLOSING_RULE : null,
+    'USER_QUERY: ' + workingText,
   ].filter(Boolean);
 
   const universalPrompt = universalPromptLines.join('\n');
   const rawActive = shouldAskFirst ? clarity.askPrompt : universalPrompt;
   const activePrompt = explicitVoiceTrigger && shouldAskFirst ? `${VOICE_CONVERSATION_RULE}\n${rawActive}` : rawActive;
 
-  const signatureClosing = buildSignatureClosing({
+  const signatureClosing = !includeClosing ? null : buildSignatureClosing({
     arena: 'universal',
     sycophancyPressure,
     trapsBlocked: sycophancyPressure ? 1 : 0,
@@ -421,7 +431,7 @@ export function runUniversalKernel(rawText, options = {}) {
     noCap,
     sycophancyPressure,
     pressureSignals,
-    luckActive: luckEnabled,
+    luckActive: includeLuck,
     councilActive,
     extractedSignals: universalNums,
     distillation,

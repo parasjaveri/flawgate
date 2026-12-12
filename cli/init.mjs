@@ -17,7 +17,7 @@ Stop AI from guessing, flattering, and rambling before it answers.
 - ONE-CALL RULE: Call \`preflight\` ONCE before answering any high-stakes decision, vendor quote, purchase, strategy prompt, or document draft. Never chain multiple FlawGate tools on the same turn.
 - Only call \`grade_draft\` when the user pastes an existing bloated draft to trim (pass \`no_cap: true\` when exhaustive depth is genuinely required).
 - Writing a homepage hero, README, OG card, or launch post -> run \`/flawgate-marketing\` to cut inside-out jargon and pass the 4-Second Plain-English Test.
-- Deliver calm, poised prose (<=18w avg sentences, zero em-dash spam, zero internal tags) and close high-stakes answers with the 3-Line Signature Ending (Ready to Send, Won Back, One Quiet Thought).
+- Answer useful requests directly. Ask only for a missing source, a fact that changes the decision, or questions the user requested. Respect the requested format without extra closings.
 - Remote MCP endpoint (2 atomic tools: \`preflight\`, \`grade_draft\`): https://flawgate-mcp.parasjaveri.workers.dev/mcp
 ${MARKER_END}`;
 
@@ -26,12 +26,12 @@ description: Run FlawGate v${ENGINE_VERSION} 1-Call Pre-Flight Check (Ask First,
 ---
 
 ONE-CALL RULE: Call \`preflight\` ONCE via FlawGate MCP (or \`npx -y flawgate@latest run\`) BEFORE answering. Never chain multiple FlawGate tools on the same turn:
-1. Short or open question -> \`preflight\` pulls memory first and triggers 1 crisp multiple-choice turn (\`ASK_FIRST\`) only when >=2 decision-flipping variables are missing.
+1. Answer directly when possible. For ASK_FIRST, check existing context, then ask only for the specific missing information. Respect any question limit.
 2. High-stakes deal, purchase, or messy thread -> \`preflight\` distills noise, runs exact math across 24 built-in packs, and refuses emotional flattery.
 3. Drafting a document -> \`preflight\` locks reader + decision goal + clean page budget (pass \`no_cap: true\` if exhaustive depth is required).
 4. Trimming an existing pasted draft -> call \`grade_draft\` ONCE, then deliver the tightened version.
 
-Deliver calm, poised prose (zero chatbot preambles, zero em-dash spam, zero rubric tags) and close high-stakes calls with the 3-Line Signature Ending: Ready to Send, Won Back, and One Quiet Thought.
+Use plain language. Match the requested format and length. Keep optional suggestions out of copy-ready replies.
 `;
 
 export const CURSOR_RULE_MDC = `---
@@ -45,9 +45,9 @@ ${ALWAYS_ON_RULE_BODY}
 export const WEB_ALWAYS_ON_SNIPPET = `Always-On FlawGate Instructions (paste ONCE into a Gemini Gem, Claude Project, or ChatGPT Custom Instructions):
 --------------------------------------------------------------------------------
 Stop AI from guessing, flattering, and rambling:
-1) Pull what you already know first; if >=2 critical facts are missing, ask 2-4 quick choices in 1 turn before answering.
+1) Read the request and known facts. Ask only for missing evidence or facts that change the answer. Respect any requested question count.
 2) Read https://flawgate-mcp.parasjaveri.workers.dev/index.txt (or use FlawGate MCP at https://flawgate-mcp.parasjaveri.workers.dev/mcp) for high-stakes math and bloat gates.
-3) Never flatter bad numbers; cut preambles, filler, and em-dash spam. Close high-stakes calls with: Ready to Send (warm 2-sent message), Won Back (real-life time/cash), and One Quiet Thought.
+3) Challenge unsupported claims. Give the requested output directly, without extra headings or sign-offs.
 --------------------------------------------------------------------------------`;
 
 function upsertGuardedBlock(existingContent, block) {

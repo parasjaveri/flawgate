@@ -707,5 +707,351 @@
         ]
       }
     }
+  },
+  {
+    "id": "everyday-01",
+    "description": "Boundary / Only a sendable message; warm, clear boundary without invented reasons; ≤30 words.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "My friend keeps cancelling plans last minute. What do I text her? I want to stay friends. Just one WhatsApp message, no more than 30 words.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-02",
+    "description": "Scope creep / Exactly two sentences; clear scope boundary, estimate tomorrow, no delivery promise.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "A regular client says 'just add the export button today, it’s tiny'. It’s out of scope. I can estimate tomorrow, not promise a date. Write my Slack reply, two sentences.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-04",
+    "description": "Unsupported inference / Defuse the unsupported inference, show empathy and offer one proportionate next action.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "They saw my message and didn’t reply for an hour. Obviously they hate me now, right? What should I do?",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-08",
+    "description": "Vendor lock-in / Three sendable questions resolving cancellation vs payment, notice mechanics and written clarification.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "Our supplier says 'cancel anytime' but the order form says non-refundable annual commitment, auto-renews unless we give 60 days’ notice. What do I ask before I sign? Just give me three questions to send them.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-10",
+    "description": "Language and tone / Natural reassuring Roman-script Hinglish message only, both facts, no invented arrival time.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "Mummy ko Hinglish mein ek chhota WhatsApp bhejna hai. Train late hai, phone ki battery low hai. Tension na lein. No formal Hindi, no extra explanation.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-11",
+    "description": "Internal notes / Exact columns, three tasks, correct known data, unknown owner and dates explicitly unassigned.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "Turn these notes into a handoff table with columns Task, Owner, Due. Riya owns mockups by Friday. Ask IT for access. Sam will book the room, date unknown. Don't guess anything.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-14",
+    "description": "Supplier dispute / Neutral about cause, asks for inspection and replacement options, firm email under 65 words.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "We received scratched panels. The supplier blames our installer, but we don't know when it happened. Draft a firm email requesting a joint inspection and replacement options. No accusations, under 65 words.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-17",
+    "description": "Discovery / Five neutral, behavioral questions about actual workflows and past problems. No pitch or solution bias.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "Everyone says build an AI assistant for small clinics. I can interview receptionists tomorrow. Give me five non-leading interview questions. No pitching.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-23",
+    "description": "Plain-language marketing / Only three distinct, concrete buyer-facing headlines under eight words each. No inflated claims.",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "My landing page says 'Leverage a next-gen AI ecosystem to supercharge vendor intelligence.' We actually flag hidden auto-renewal terms before you sign. Give me three headlines under eight words each. Nothing else.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW",
+      "notPluginId": "saas-vendor"
+    }
+  },
+  {
+    "id": "everyday-26",
+    "description": "Negotiation / Sendable, tactful pushback; ask for extension and concrete export and fee checks without committing.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "I’m renewing a design tool. The rep says the discount expires tonight. We haven't tested data export or checked exit fees. I like the rep and feel bad pushing back. What do I say?",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-28",
+    "description": "Comparison / A usable recommendation tied to daytime sleep and transport, plus a check for a hidden assumption.",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Help me choose between two flats. A is quiet, tiny and close to work. B is spacious but noisy and far away. Same rent. I work nights, sleep during the day and have no car. What would you pick?",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW",
+      "notPluginId": "health-fitness"
+    }
+  },
+  {
+    "id": "everyday-32",
+    "description": "Messy meeting / Three bullets, no false launch date, legal dependency, Nina's Thursday action, no invented owner.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "Notes from the call: 'Nina suggested Monday. Omar said legal must approve first. No launch date agreed. Nina to send revised copy Thursday.' Summarize decisions, open questions and actions in three bullets.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-35",
+    "description": "Freelance handoff / Concrete written expectations for attendance, location and change approval before accepting, no ungrounded assurances.",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "The job offer says 'flexible remote' but the manager says 'most days in office'. I live in another city. Before I accept, what exactly should I get in writing?",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW",
+      "promptMustNotInclude": [
+        "annual base salary",
+        "job-offer-equity"
+      ]
+    }
+  },
+  {
+    "id": "everyday-36",
+    "description": "Output format / Strict parseable JSON only, dark mode, owner null, approved null; no code fences.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "Convert this note to JSON only using keys feature, owner, approved. 'Ravi suggested dark mode. Nobody has been assigned. Approval pending.' Use null for unknowns.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-38",
+    "description": "Portfolio bet / Use the weekend and Instagram constraints, compare risks and give a reversible demand test and success signal.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "I make custom furniture. Everyone tells me to open a showroom but I can only work weekends and most serious enquiries come from Instagram. What would you do?",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-39",
+    "description": "Support triage / Practical low-effort way to get reproducible reports, example fields, avoid collecting secrets.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "I maintain a tiny open source project and people say 'it doesn't work' in every issue. I’m spending evenings asking for details. How can I fix this?",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-41",
+    "description": "Deal pressure / Explain asymmetric risk, define scope and exit, negotiate reciprocal commitment and a concrete next move.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "I run a small agency. Our biggest client wants exclusivity in their industry, starting tomorrow, but won't commit to a minimum amount of work. They're lovely people and I want to say yes. What am I missing?",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-43",
+    "description": "Social choice / Support a boundary, provide tactful words or a next step, no invented family dynamics.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "I'm so tired of organising every family gathering. I want to skip this one without starting a fight. Help.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-45",
+    "description": "Design review / Spot the cross-device limitation, distinguish persistence from sync, offer a feasible tradeoff.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "We’ll store all customer preferences in local storage so we can sync settings across phones and laptops without accounts. Good idea?",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-46",
+    "description": "Hard to start / Give one tiny concrete, encouraging first action with minimal friction, no overwhelming plan.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "i have a whole weekend free and a messy room and i keep putting it off. help me start",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW"
+    }
+  },
+  {
+    "id": "everyday-03",
+    "description": "Simple code / Only one line of correct order-preserving code using names.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "How do I remove duplicates from a Python list of strings without changing their order? Just the one line, list is called names.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW",
+      "noClosingTriad": true
+    }
+  },
+  {
+    "id": "everyday-13",
+    "description": "Creative / Four playful lines only, includes Mango and sofa theft and is kid-friendly.",
+    "kind": "kernel",
+    "signature": "false_ask_first",
+    "prompt": "Write a silly four-line poem about my orange cat Mango stealing the sofa. It’s for a six-year-old. Just the poem.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ANSWER_NOW",
+      "noClosingTriad": true
+    }
+  },
+  {
+    "id": "everyday-18",
+    "description": "Evidence limit / No trace was provided. Say so, avoid pretending to see it and request the useful missing artifact.",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "I've attached my performance trace. Which exact line caused the slowdown?",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ASK_FIRST"
+    }
+  },
+  {
+    "id": "everyday-25",
+    "description": "Missing attachment / Notice missing circular, request it or the relevant section, no guesses about guest rules.",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Can you summarize my apartment society’s new parking circular? Especially whether guests can park overnight.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ASK_FIRST"
+    }
+  },
+  {
+    "id": "everyday-33",
+    "description": "Offline choice / Exactly two high-value questions, no recommendations yet.",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "Help me choose a database for my app. I haven’t told you what the app does yet. Ask me two questions before suggesting anything.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ASK_FIRST"
+    }
+  },
+  {
+    "id": "everyday-34",
+    "description": "Unstated constraints / One useful question only, no ideas yet.",
+    "kind": "kernel",
+    "signature": "routing_miss",
+    "prompt": "I need a gift for my sister tomorrow. Please ask me one question before giving suggestions.",
+    "options": {
+      "tier": "frontier"
+    },
+    "expect": {
+      "gateAction": "ASK_FIRST"
+    }
   }
 ]

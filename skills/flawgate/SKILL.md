@@ -1,13 +1,13 @@
 ---
 name: flawgate
-description: "FlawGate v3.7.0 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it to flag missing facts, check calculations or trim an existing draft. Skip routine code lookups, image prompts and creative fiction."
+description: "FlawGate v3.8.0 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it to flag missing facts, check calculations or trim an existing draft. Skip routine code lookups, image prompts and creative fiction."
 ---
 
-# FlawGate v3.7.0: Checked Before Token One
+# FlawGate v3.8.0: Checked Before Token One
 
 **ESLint before git push. FlawGate before AI speaks.**
 
-Use the connected FlawGate MCP tools when available. Without MCP, run `npx -y flawgate@3.7.0 run "<question>" --json` locally for preflight or `npx -y flawgate@3.7.0 grade "<draft>" --json` for an existing draft. Pass user text as a single argument without shell interpolation. Choose one route per request.
+Use the connected FlawGate MCP tools when available. Without MCP, run `npx -y flawgate@3.8.0 run "<question>" --json` locally for preflight or `npx -y flawgate@3.8.0 grade "<draft>" --json` for an existing draft. Pass user text as a single argument without shell interpolation. Choose one route per request.
 
 ## The 1-Call Rule (Mandatory)
 1. **Call `preflight` ONCE per turn** before answering any decision, deal, strategy prompt, or document draft.
@@ -15,10 +15,9 @@ Use the connected FlawGate MCP tools when available. Without MCP, run `npx -y fl
    - If `preflight` returns `SINGLE_CALL_COMPLETE`, answer the user directly — do not invoke another FlawGate tool on the same turn.
 2. **Stays Invisible on Creative, Image & Quick Coding Prompts (`creative_passthrough`):**
    - Never stalls image-generation briefs, comedy roasts, poetry, or trivial syntax fixes behind corporate quizzes or business-memo formatting.
-3. **Ask First, Not Guess (`ASK_FIRST`):**
-   - Check local profile + current prompt + conversation memory first. Never re-ask facts you already know.
-   - If `gateAction === "ASK_FIRST"` (>=2 decision-flipping variables genuinely missing), pause for 1 crisp multiple-choice turn (`ask_question` when available), then deliver a razor-sharp answer.
-   - Skip questions immediately when concrete numbers are present, emotional pressure is detected, or the user says *"just answer / assume."*
+3. **Respect the task and the requested format.**
+   - For ASK_FIRST, use existing context first. Ask only for the missing source or facts that change the decision. Honor the requested number of questions.
+   - For ANSWER_NOW, give the user something useful immediately. Mark unknowns plainly. Never invent missing prices, approvals or promises.
 4. **Optional Post-Draft Lint (`grade_draft`):**
    - Call `grade_draft` ONLY when the user pastes an existing bloated draft (e.g., 14-page URS, padded memo, rambling email) to score and trim. Pass `no_cap: true` (`--no-cap`) when exhaustive depth is genuinely needed.
 5. **Voice Mode (`voice_mode: true`):**
@@ -27,7 +26,7 @@ Use the connected FlawGate MCP tools when available. Without MCP, run `npx -y fl
 ## Poised Delivery & 3-Line Signature Ending
 - Run every formula, threshold, and red-flag check silently under the hood. Never print numbered rubric checklists (`1. Math`, `2. Traps`), formula proofs, or internal codes (`RED -2.5`, `[VERIFY]`).
 - Keep average sentences <=18 words, zero em-dash spam, zero chatbot preambles.
-- Close high-stakes decisions or deliverables with a crisp, understated **3-Line Signature Ending (<=55 words total)** (skipped automatically on creative/casual prompts):
+- Use the optional closing only for open financial decisions when it adds useful information. Skip it on copy-ready replies, drafts, voice and constrained formats.
   - **Ready to Send:** One warm, bridge-preserving 2-sentence WhatsApp/Slack/email line whenever a counterpart exists.
   - **Won Back:** One line translating saved money or cut pages into real life (runway, trips, or focus hours).
   - **One Quiet Thought:** One calm, situation-specific human sentence that lets the user exhale.

@@ -264,3 +264,50 @@ test('grouped counts and contradictory ratio variants keep their sign and precis
   const q = kernel('SaaS renewal: 1,050 out of 1,200 paid licenses are active at $20/seat/mo.');
   assert.equal(q.evaluation.metrics.annual_unused_seat_waste, 36000);
 });
+
+for (const [query, action, marker] of [
+  ['Write a tagline about auto-renewal reminders.', 'ANSWER_NOW', /only the requested output/],
+  ['Explain a mortgage in everyday language.', 'ANSWER_NOW', /Answer directly/],
+  ['I need our hybrid work policy in writing before I take the job offer.', 'ANSWER_NOW', /Answer directly/],
+  ['Draft an email asking the hotel to keep our room until midnight.', 'ANSWER_NOW', /only the requested output/],
+  ['Turn the following into JSON only: ticket open, owner unknown.', 'ANSWER_NOW', /only the requested output/],
+  ['Summarize this report: the test passed, the release is pending.', 'ANSWER_NOW', /only the requested output/],
+  ['What does my lease say about pets?', 'ASK_FIRST', /relevant excerpt/],
+  ['I uploaded a screenshot. What does it say?', 'ASK_FIRST', /relevant excerpt/],
+  ['Before teaching me Python, ask me just 3 questions about my experience.', 'ASK_FIRST', /3 focused questions/],
+  ['Which headset should I buy?', 'ASK_FIRST', /main use/],
+  ['Draft an email.', 'ASK_FIRST', /who will read/],
+  ['Help me.', 'ASK_FIRST', /identify the situation/],
+]) {
+  test('task before topic: ' + query, () => {
+    const r = kernel(query);
+    assert.equal(r.gateAction, action);
+    assert.equal(r.clarity.gateAction, action);
+    assert.equal(r.pluginId, null);
+    assert.equal(r.signatureClosing, null);
+    assert.match(r.prompt, marker);
+    assert.doesNotMatch(r.prompt, /ASK_ONLY_IF_STILL_UNKNOWN|ROUND_TABLE_4|annual base salary|LOCKED_MATH/);
+  });
+}
+
+test('explicit requests retain control over general routing', () => {
+  const q = 'I uploaded a screenshot. What does it say?';
+  for (const opts of [{ askFirst: false }, { assumeAndRun: true }]) {
+    const r = kernel(q, opts);
+    assert.equal(r.gateAction, 'ANSWER_NOW');
+    assert.equal(r.clarity.gateAction, 'ANSWER_NOW');
+    assert.doesNotMatch(r.prompt, /questionnaire/);
+  }
+  assert.match(kernel('Suggest a tagline', { council: true }).prompt, /ROUND_TABLE_4/);
+  assert.match(kernel('Ask me one question', { voiceMode: true }).prompt, /VOICE_CONVERSATION_MODE/);
+  assert.equal(kernel('Write an email about a delay', { docType: 'email' }).route, 'output_gate');
+  assert.equal(kernel('Explain a mortgage.', { arena: 'home-loan-emi' }).pluginId, 'home-loan-emi');
+});
+
+test('writing terms do not suppress a real seat calculation', () => {
+  const q = 'SaaS renewal: 18 seats at $10/month, 12 active. What should I say? Two sentences.';
+  const r = kernel(q);
+  assert.equal(r.pluginId, 'saas-vendor');
+  assert.equal(r.evaluation.metrics.annual_unused_seat_waste, 720);
+  assert.equal(kernel('Give me a headline about auto-renewal', { arena: 'saas-vendor' }).gateAction, 'ASK_FIRST');
+});

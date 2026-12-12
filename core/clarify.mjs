@@ -6,10 +6,10 @@
  * 1. Pull what is already known from local `userProfile` + current prompt text (and tell the AI
  *    to check its own chat/account memory before re-asking).
  * 2. Diff domain-master (or universal first-principles) decision-flipping variables against what is known.
- * 3. If >=2 high-impact variables are missing and caller did not ask to assume/force an answer,
- *    trigger `ASK_FIRST` with 2-4 crisp 1-tap multiple-choice questions (1 turn max).
+ * 3. For general requests, ask only for a specific blocker or an explicit interview.
  */
 
+import { inspectIntent } from './intent.mjs';
 import { ENGINE_VERSION } from './engine.mjs';
 import { normalizeUserProfile } from './profile.mjs';
 
@@ -221,31 +221,28 @@ export function analyzeClarity(rawText, options = {}) {
 
   const blockingMissing = missingVariables.filter((v) => v.blocker !== false);
 
-  // Trigger ASK_FIRST only when >=2 high-impact blocking variables are genuinely missing
-  // and the user isn't asking for an immediate pressure audit or forced answer.
-  const shouldAsk =
-    !assumeAndRun &&
-    !sycophancyPressure &&
-    !isSpecificEnough &&
-    blockingMissing.length >= 2;
+  // Missing generic categories (such as budget) do not block a useful first reply.
+  const general = bankKey === 'universal' && !arena && !docType;
+  const followUp = general && !assumeAndRun ? (options.intent || inspectIntent(text)).followUp : null;
+  const shouldAsk = general ? Boolean(followUp) :
+    !assumeAndRun && !sycophancyPressure && !isSpecificEnough && blockingMissing.length >= 2;
 
-  const questions = (shouldAsk ? blockingMissing : missingVariables).slice(0, 4).map((v) => ({
-    id: v.id,
-    label: v.label,
-    question: v.question,
-    options: v.options,
-    recommended: v.options[0],
-  }));
+  const questions = general ? (followUp ? [{ ...followUp, options: [] }] : []) :
+    (shouldAsk ? blockingMissing : missingVariables).slice(0, 4).map((v) => ({
+      id: v.id, label: v.label, question: v.question, options: v.options, recommended: v.options[0],
+    }));
 
   const knownSummary = [
     ...knownFromProfile.map((k) => `${k.label}=${k.value}`),
     ...knownFromPrompt.map((k) => `${k.label} (from prompt)`),
   ];
 
-  const memoryInstruction =
+  const memoryInstruction = general ? 'Check available context first. Never ask for known facts.' :
     'MEMORY_PULL_FIRST: Before asking the user, check conversation history and saved memory for any missing variables below. Ask ONLY what is still genuinely unknown in 1 fast multiple-choice turn (never interrogate across multiple turns).';
 
-  const askPrompt = shouldAsk
+  const askPrompt = followUp
+    ? [memoryInstruction, followUp.question, 'Match the user’s language. No generic questionnaire.', 'USER_BRIEF: ' + text].join('\n')
+    : shouldAsk
     ? [
         `SYSTEM: FlawGate v${ENGINE_VERSION} Pre-Answer Clarity Gate (${bankKey}). Do NOT dump a generic answer yet.`,
         memoryInstruction,
@@ -266,7 +263,7 @@ export function analyzeClarity(rawText, options = {}) {
     gateAction: shouldAsk ? 'ASK_FIRST' : 'ANSWER_NOW',
     knownFromProfile,
     knownFromPrompt,
-    missingCount: missingVariables.length,
+    missingCount: general ? questions.length : missingVariables.length,
     questions,
     memoryInstruction,
     askPrompt,
