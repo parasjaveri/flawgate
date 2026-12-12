@@ -29,12 +29,22 @@ small{color:#495978}#view{position:fixed;inset:0;background:#edf2ff;z-index:2}#v
 <label>What did you try? What happened?<textarea id="did" rows="3"></textarea></label>
 <label>Where did you need help, if anywhere?<textarea id="help" rows="2"></textarea></label>
 <button id="copy">Prepare my answers</button>
-<div id="summary" hidden><label>Your answers<textarea readonly id="share" rows="9"></textarea></label><p id="message" role="status"></p></div></section>
+<p id="message" role="status"></p>
+<div id="summary" hidden><label>Your answers<textarea readonly id="share" rows="9"></textarea></label></div></section>
 </main><script>
 const el=id=>document.getElementById(id);
-let valid=true,started=false;
-el('screen').decode().then(()=>{el('begin').textContent='Show me for 5 seconds';el('begin').disabled=false}).catch(()=>el('begin').textContent='Preview unavailable. Reload to retry.');
-el('begin').onclick=()=>{
+let valid=true,started=false,shown='',revision=0;
+const screenImage=el('screen');
+function unavailable(){
+  el('begin').disabled=true;
+  el('begin').textContent='Preview unavailable. Reload to retry.';
+}
+screenImage.decode().then(()=>{el('begin').textContent='Show me for 5 seconds';el('begin').disabled=false}).catch(unavailable);
+el('begin').onclick=async()=>{
+  el('begin').disabled=true;
+  try { await screenImage.decode(); } catch { unavailable();return; }
+  shown=screenImage.currentSrc;
+  valid=!document.hidden;
   started=true;
   el('start').hidden=true;el('view').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
@@ -42,12 +52,21 @@ el('begin').onclick=()=>{
   },5000)));
 };
 document.addEventListener('visibilitychange',()=>{if(started&&document.hidden)valid=false});
+matchMedia('(max-width:700px)').addEventListener('change',()=>{if(started)valid=false});
+screenImage.addEventListener('load',()=>{if(started&&screenImage.currentSrc!==shown)valid=false});
 el('next').onclick=()=>{el('recall').hidden=true;el('finish').hidden=false;window.scrollTo(0,0)};
+el('finish').addEventListener('input',()=>{
+  if(el('summary').hidden)return;
+  ++revision;
+  el('summary').hidden=true;el('share').value='';
+  el('message').textContent='Your answers changed. Prepare them again before sharing.';
+});
 el('copy').onclick=async()=>{
+  const attempt=++revision;
   const names=['what','when','how','did','help'];
-  const answer=['First impression • '+(el('screen').currentSrc.includes('phone')?'phone':'wide')+(valid?'':' • interrupted'),...names.map(id=>el(id).parentNode.firstChild.textContent+' '+(el(id).value.trim()||'(skipped)'))].join('\n');
+  const answer=['First impression • '+(shown.endsWith('/test-phone.png')?'phone':'wide')+(valid?'':' • interrupted'),...names.map(id=>el(id).parentNode.firstChild.textContent+' '+(el(id).value.trim()||'(skipped)'))].join('\n');
   el('summary').hidden=false;el('share').value=answer;
-  try {await navigator.clipboard.writeText(answer);el('message').textContent='Copied. Paste this back to the person who sent you the link.'}
-  catch {el('share').select();el('message').textContent='Copy the selected answers and share them with the person who sent you the link.'}
+  try {await navigator.clipboard.writeText(answer);if(attempt===revision)el('message').textContent='Copied. Paste this back to the person who sent you the link.'}
+  catch {if(attempt!==revision)return;el('share').select();el('message').textContent='Copy the selected answers and share them with the person who sent you the link.'}
 };
 </script></body></html>
