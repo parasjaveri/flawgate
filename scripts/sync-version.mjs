@@ -37,7 +37,7 @@ export async function syncVersion(dir = root, check = false) {
     }
   }
   for (const file of ['README.md','docs/REQUIREMENT-INTEGRITY.md','docs/CODEX-HOOK.md'])
-    await set(file, update(await read(file), '^# FlawGate |flawgate@|/flawgate/(?:blob|tree)/v'));
+    await set(file, update(await read(file), '^# FlawGate |npx -y flawgate@|/flawgate/(?:blob|tree)/v'));
   await set('core/engine.mjs', update(await read('core/engine.mjs'), "export const ENGINE_VERSION = '"));
   await set('core/rates.mjs', update(await read('core/rates.mjs'), "^  version: '"));
   for (const file of ['server.json','plugin/plugin.json','extension/manifest.json']) {

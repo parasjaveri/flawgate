@@ -45,7 +45,7 @@ Run the standard installer in the same project with the same target. It updates 
 
 If you already use the Codex hooks, run the hook installer again with your existing scope. Review the updated commands in Codex before trusting them. Only a trusted, matching hook can request a correction. Project protection requires explicit setup per folder. No conversations are automatically saved. See the [hook guide](https://github.com/parasjaveri/flawgate/blob/v4.0.1/docs/CODEX-HOOK.md).
 
-To roll back, remove the new hook with the same scope, then run the previous installer with the same target. The previous stable npm package is available as `flawgate@4.0.1`. Restore any customized files from your backup. Remove optional skills and project memory separately if you no longer need them.
+To roll back, remove the new hook with the same scope, then run the previous installer with the same target. For example, if you upgraded from `flawgate@3.7.0`, reinstall that version. Restore any customized files from your backup. Remove optional skills and project memory separately if you no longer need them.
 
 ## Installation and existing features
 

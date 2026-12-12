@@ -146,6 +146,9 @@ test('a future version propagates to standalone and plugin labels and stale rele
     await assert.rejects(syncVersion(root,true),/sync:version/);
     await syncVersion(root);
     assert.deepEqual(await syncVersion(root,true),[]);
+    const readme=await readFile(join(root,'README.md'),'utf8');
+    assert.ok(readme.includes('npx -y flawgate@'+version+' init'));
+    assert.ok(readme.includes('`flawgate@3.7.0`'), 'Keep the v3 rollback example pinned.');
     for(const name of Object.keys(expectedLabels)) await metadata(join(root,'skills'),name,version);
     for(const name of names) await metadata(join(root,'plugin/skills'),name,version);
     assert.equal(JSON.parse(await readFile(join(root,'extension/manifest.json'),'utf8')).version,'9.8.7');
