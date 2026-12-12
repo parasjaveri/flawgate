@@ -1,8 +1,8 @@
-# FlawGate 4.0.1
+# FlawGate 4.0.2
 
 **Check whether AI kept your instructions and whether the result works for the person using it.**
 
-Version 4 adds optional Foresight and [local project protection](https://github.com/parasjaveri/flawgate/blob/v4.0.1/docs/REQUIREMENT-INTEGRITY.md#local-project-protection). The standard install keeps the two original skills. Foresight, project memory and Codex hooks are opt-in.
+Version 4 adds optional Foresight and [local project protection](https://github.com/parasjaveri/flawgate/blob/v4.0.2/docs/REQUIREMENT-INTEGRITY.md#local-project-protection). The standard install keeps the two original skills. Foresight, project memory and Codex hooks are opt-in.
 
 [Try it on your phone](https://parasjaveri.com/flawgate/?demo=italy#fg-live-checker). Start with a five-day trip to Italy. Add the sample budget and two cities, then tap **Copy trip prompt** and paste it into your AI chat. No install needed.
 
@@ -15,10 +15,10 @@ Every link can work and a buyer can still leave without a quote. Foresight asks 
 Foresight is optional. Preview the Codex setup before changing any files.
 
 ~~~sh
-npx -y flawgate@4.0.1 init --target codex --foresight --dry-run
+npx -y flawgate@4.0.2 init --target codex --foresight --dry-run
 ~~~
 
-Review the listed changes before removing the dry-run flag. This runs the standard setup with one extra skill. For just the standalone skill, use the [Foresight folder](https://github.com/parasjaveri/flawgate/tree/v4.0.1/skills/flawgate-foresight). In a new chat, try “$flawgate-foresight Review the next step for a first-time customer.” The skill needs no hook, account, project memory or additional service of its own.
+Review the listed changes before removing the dry-run flag. This runs the standard setup with one extra skill. For just the standalone skill, use the [Foresight folder](https://github.com/parasjaveri/flawgate/tree/v4.0.2/skills/flawgate-foresight). In a new chat, try “$flawgate-foresight Review the next step for a first-time customer.” The skill needs no hook, account, project memory or additional service of its own.
 
 ## Check earlier instructions across edits
 
@@ -27,16 +27,16 @@ If four photos belong directly after a headline, all four can be present and sti
 Use Node.js 18 or later. Preview changes before installing.
 
 ~~~sh
-npx -y flawgate@4.0.1 init --target codex --dry-run
-npx -y flawgate@4.0.1 run "Keep all four photos together immediately after the hero." --json
+npx -y flawgate@4.0.2 init --target codex --dry-run
+npx -y flawgate@4.0.2 run "Keep all four photos together immediately after the hero." --json
 ~~~
 
-Read [what v4 covers and how to evaluate it](https://github.com/parasjaveri/flawgate/blob/v4.0.1/SHIP.md), the [local inspection guide](https://github.com/parasjaveri/flawgate/blob/v4.0.1/docs/REQUIREMENT-INTEGRITY.md) and the [Codex hook guide](https://github.com/parasjaveri/flawgate/blob/v4.0.1/docs/CODEX-HOOK.md). Hooks require explicit trust. Browser inspection needs an armed plan, Python Playwright and Chrome. The hosted service can run a different version.
+Read [what v4 covers and how to evaluate it](https://github.com/parasjaveri/flawgate/blob/v4.0.2/SHIP.md), the [local inspection guide](https://github.com/parasjaveri/flawgate/blob/v4.0.2/docs/REQUIREMENT-INTEGRITY.md) and the [Codex hook guide](https://github.com/parasjaveri/flawgate/blob/v4.0.2/docs/CODEX-HOOK.md). Hooks require explicit trust. Browser inspection needs an armed plan, Python Playwright and Chrome. The hosted service can run a different version.
 
 For structural file checks use the following command with two separate local exports and Python 3 installed.
 
 ~~~sh
-npx -y flawgate@4.0.1 project compare --before old.xlsx --after new.xlsx
+npx -y flawgate@4.0.2 project compare --before old.xlsx --after new.xlsx
 ~~~
 
 Checks cover ordinary spreadsheet formulas, preserved Word paragraphs and declared OpenAPI 3 paths, methods and response codes. Check the reported scope before relying on a result.
@@ -45,7 +45,7 @@ Checks cover ordinary spreadsheet formulas, preserved Word paragraphs and declar
 
 Run the standard installer in the same project with the same target. It updates FlawGate’s own files and preserves instructions outside the marked blocks. Back up edits inside managed files first. Use the optional flag above if you also want Foresight.
 
-If you already use the Codex hooks, run the hook installer again with your existing scope. Review the updated commands in Codex before trusting them. Only a trusted, matching hook can request a correction. Project protection requires explicit setup per folder. No conversations are automatically saved. See the [hook guide](https://github.com/parasjaveri/flawgate/blob/v4.0.1/docs/CODEX-HOOK.md).
+If you already use the Codex hooks, run the hook installer again with your existing scope. Review the updated commands in Codex before trusting them. Only a trusted, matching hook can request a correction. Project protection requires explicit setup per folder. No conversations are automatically saved. See the [hook guide](https://github.com/parasjaveri/flawgate/blob/v4.0.2/docs/CODEX-HOOK.md).
 
 To roll back, remove the new hook with the same scope, then run the previous installer with the same target. For example, if you upgraded from `flawgate@3.7.0`, reinstall that version. Restore any customized files from your backup. Remove optional skills and project memory separately if you no longer need them.
 
