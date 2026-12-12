@@ -10,6 +10,8 @@ description: "FlawGate v3.8.0 checks decisions, purchases, vendor quotes, strate
 Use the connected FlawGate MCP tools when available. Without MCP, run `npx -y flawgate@3.8.0 run "<question>" --json` locally for preflight or `npx -y flawgate@3.8.0 grade "<draft>" --json` for an existing draft. Pass user text as a single argument without shell interpolation. Choose one route per request.
 
 ## The 1-Call Rule (Mandatory)
+If the Codex submission hook already provided FlawGate preflight guidance for this turn, use that guidance and skip the tool call.
+
 1. **Call `preflight` ONCE per turn** before answering any decision, deal, strategy prompt, or document draft.
    - Never call 3-5 FlawGate tools in a loop. One `<2ms` `preflight` call handles distillation, Stage-0 creative/visual/coding pass-through, missing-variable checks, exact multi-currency math across 24 built-in packs, sycophancy refusal, output budgeting, and voice mode atomically.
    - If `preflight` returns `SINGLE_CALL_COMPLETE`, answer the user directly — do not invoke another FlawGate tool on the same turn.

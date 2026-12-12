@@ -1,10 +1,10 @@
-# FlawGate: AI Reality Check — Chrome Extension (v3.4.0, Manifest V3)
+# FlawGate: AI Reality Check — Chrome Extension (Manifest V3)
 
 **Stop AI from guessing, flattering, and rambling before it answers.**
 
 Keep whichever AI you already use. Highlight any vendor quote, job offer, property listing, WhatsApp pitch, or bloated AI draft in Chrome, right-click **"Check with FlawGate"** or **"Cut Bloat with FlawGate"**, and get a private reality check in Chrome's Side Panel with **zero cloud calls**, **zero API keys**, and optional on-device **Chrome Built-in AI (`Gemini Nano`)**.
 
-## What's New in v3.4.0
+## Features
 
 - **Zero Dead Ends (Universal Kernel + 24 Precision Packs):** Handles any decision or question in Chrome, backed by 24 specialized calculators (SaaS, job offers, real estate, loans, investing, travel, legal contracts, security, clinical, engineering, crisis, and more).
 - **Cut Bloat Mode (0–10 Signal Score + Trim Prompt):** Right-click **"Cut Bloat with FlawGate"** on any padded email, proposal, URS, or ChatGPT wall of text to spot filler, hedging, length overshoot, and missing specs, then copy a 1-click Trim Prompt.
@@ -20,7 +20,7 @@ From the repository root:
 npm run ext:build
 ```
 
-This bundles `extension/panel.js` with `core/index.mjs` (v3.4.0) into `extension/dist/panel.bundle.js`, verifies that `extension/manifest.json` matches the core package version, checks strict MV3 CSP and zero `<all_urls>` permissions, and writes a ready-to-load build into `extension/dist/`.
+This bundles `extension/panel.js` with `core/index.mjs` into `extension/dist/panel.bundle.js`, verifies that `extension/manifest.json` matches the core package version, checks strict MV3 CSP and zero `<all_urls>` permissions, and writes a ready-to-load build into `extension/dist/`.
 
 ## Load Unpacked in Chrome
 

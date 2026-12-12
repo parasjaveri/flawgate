@@ -69,6 +69,7 @@ const BOOLEAN_FLAGS = new Set([
   'discover',
   'no_cap',
   'dry_run',
+  'user',
   'no_repair',
   'auto_repair',
   'assume',
@@ -336,6 +337,8 @@ Usage:
   flawgate marketing ["<copy>"] [--file <path>] [--x] [--prompt] [--json] [--guide]
                                       (Plain-English copy & X post gate; bare command or --guide prints quick reference)
   flawgate clarify "<short/vague brief>" [--arena <id>] [--doc <type>] [--json]
+  flawgate codex [install|status|remove] [--user] [--dry-run] [--json]
+  flawgate codex preview "<message>" [--json]
   flawgate init [--target all|antigravity|claude|cursor|codex|windsurf] [--dry-run] [--json]
   flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--audience "..."] [--goal "..."] [--json]
   flawgate grade "<draft>" [--file <path>] [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--prompt] [--json]
@@ -378,6 +381,11 @@ async function main() {
   if (!cmd || flags.help || cmd === 'help') {
     printHelp();
     return;
+  }
+
+  if (cmd === 'codex') {
+    const { codexCLI } = await import('./codex-hook.mjs');
+    return codexCLI(positionals.slice(1), flags);
   }
 
   if (cmd === 'list') {

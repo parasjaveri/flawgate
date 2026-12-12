@@ -4,6 +4,8 @@
 
 [Install guide](https://parasjaveri.github.io/flawgate/install.html) · [Browser checker](https://parasjaveri.com/flawgate/#fg-live-checker) · [24 checks](https://parasjaveri.github.io/flawgate/packs.html) · [Test results](https://parasjaveri.github.io/flawgate/leaderboard.html) · [npm](https://www.npmjs.com/package/flawgate)
 
+**Using Codex?** [Preview a prompt locally or set up a submission hook](https://github.com/parasjaveri/flawgate/blob/main/docs/CODEX-HOOK.md) from the source checkout.
+
 ## Install both skills
 
 Run this once in your project terminal with Node.js 18 or later.

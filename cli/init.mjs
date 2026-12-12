@@ -14,6 +14,7 @@ const MARKER_END = '<!-- FLAWGATE:END -->';
 export const ALWAYS_ON_RULE_BODY = `${MARKER_START}
 ## FlawGate Always-On Layer (v${ENGINE_VERSION})
 Stop AI from guessing, flattering, and rambling before it answers.
+- A FlawGate preflight from a Codex submission hook counts as the check for this turn. Skip duplicate calls.
 - ONE-CALL RULE: Call \`preflight\` ONCE before answering any high-stakes decision, vendor quote, purchase, strategy prompt, or document draft. Never chain multiple FlawGate tools on the same turn.
 - Only call \`grade_draft\` when the user pastes an existing bloated draft to trim (pass \`no_cap: true\` when exhaustive depth is genuinely required).
 - Writing a homepage hero, README, OG card, or launch post -> run \`/flawgate-marketing\` to cut inside-out jargon and pass the 4-Second Plain-English Test.
