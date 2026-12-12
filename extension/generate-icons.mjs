@@ -1,10 +1,5 @@
-/**
- * Zero-dependency PNG + SVG icon generator for FlawGate Chrome Extension.
- * Produces pixel-exact 16x16, 48x48, and 128x128 RGBA PNG files matching
- * FlawGate's Obsidian (#0F172A) + Pure White (#FFFFFF) + Nike Chicago Red (#CE1141) mark.
- */
-
-import { writeFileSync, mkdirSync } from 'node:fs';
+/** Render the website mark for Chromium's three required PNG sizes. */
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -12,11 +7,10 @@ import { dirname, join } from 'node:path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ICONS_DIR = join(__dirname, 'icons');
 
-// Palette — Braun / Leica Obsidian + Pure White + Surgical Chicago Red dot
-const OBSIDIAN = [0x0f, 0x17, 0x2a, 0xff];       // #0F172A Obsidian Black
-const OBSIDIAN_RIM = [0x09, 0x0e, 0x1a, 0xff];   // #090E1A Subtle border depth
-const WHITE = [0xff, 0xff, 0xff, 0xff];          // #FFFFFF Pure White
-const CHICAGO_RED = [0xce, 0x11, 0x41, 0xff];    // #CE1141 Nike Chicago Red dot
+const MARK = readFileSync(join(__dirname, '../docs/assets/mark.svg'), 'utf8');
+const [TILE, NAVY, BLUE] = Array.from(MARK.matchAll(/fill="#([\da-f]{6})"/gi),
+  ([, rgb]) => [...Buffer.from(rgb, 'hex'), 255]);
+const CLEAR = [0, 0, 0, 0];
 
 // Precompute CRC32 table for PNG chunk integrity
 const CRC_TABLE = new Uint32Array(256);
@@ -92,32 +86,16 @@ function sdRoundedRect(x, y, cx, cy, hx, hy, r) {
  * Uses 4x4 supersampling per pixel for crisp anti-aliased edges at every size.
  */
 function sampleIcon(u, v) {
-  // Outer rounded square tile
-  const outerDist = sdRoundedRect(u, v, 0.5, 0.5, 0.46, 0.46, 0.17);
-  if (outerDist > 0) {
-    return [0, 0, 0, 0];
-  }
-
-  // Subtle dark obsidian rim
-  if (outerDist > -0.045) {
-    return OBSIDIAN_RIM;
-  }
-
-  // Geometric architectural "F" gate monogram in Pure White
-  const inStem = u >= 0.27 && u <= 0.41 && v >= 0.22 && v <= 0.78;
-  const inTopBar = u >= 0.27 && u <= 0.74 && v >= 0.22 && v <= 0.355;
-  const inMidBar = u >= 0.27 && u <= 0.63 && v >= 0.45 && v <= 0.575;
-  if (inStem || inTopBar || inMidBar) {
-    return WHITE;
-  }
-
-  // Signature FlawGate Chicago Red diagnostic dot (bottom-right quadrant)
-  const dotDist = Math.hypot(u - 0.695, v - 0.695);
-  if (dotDist <= 0.115) {
-    return CHICAGO_RED;
-  }
-
-  return OBSIDIAN;
+  // Coordinates follow docs/assets/mark.svg in its 48-unit viewBox.
+  const x = u * 48, y = v * 48;
+  if (sdRoundedRect(x, y, 24, 24, 24, 24, 12) > 0) return CLEAR;
+  const gate = x >= 33 && x <= 42 && y >= 22 - (x - 33) * 6 / 9 && y <= 43 - (x - 33) * 5 / 9;
+  if (gate) return BLUE;
+  const corner = x <= 19 && y <= 18 && Math.abs(Math.hypot(x - 19, y - 18) - 9.5) <= 4.5;
+  const stem = x >= 5 && x <= 14 && y >= 18 && y <= 43 - (x - 5) * 5 / 9;
+  const top = x >= 19 && y >= 4 && y <= 13 && x <= 44 - (y - 4) * 7 / 9;
+  const arm = x >= 14 && y >= 21 && y <= 30 && x <= 30 - (y - 21) * 7 / 9;
+  return corner || stem || top || arm ? NAVY : TILE;
 }
 
 function renderIconRgba(size) {
@@ -164,18 +142,14 @@ function renderIconRgba(size) {
   return rgba;
 }
 
-function generateSvg() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <rect x="5" y="5" width="118" height="118" rx="22" fill="#0F172A" stroke="#090E1A" stroke-width="5"/>
-  <path d="M35 28 H95 V45 H52 V58 H81 V74 H52 V100 H35 Z" fill="#FFFFFF"/>
-  <circle cx="89" cy="89" r="14.5" fill="#CE1141"/>
-</svg>
-`;
-}
-
 export function generateAllIcons() {
   mkdirSync(ICONS_DIR, { recursive: true });
-  writeFileSync(join(ICONS_DIR, 'icon.svg'), generateSvg(), 'utf8');
+  for (const dir of ['extension/icons', 'plugin/assets', 'skills/flawgate/assets',
+    'skills/flawgate-marketing/assets', 'plugin/skills/flawgate/assets', 'plugin/skills/flawgate-marketing/assets']) {
+    const target = join(__dirname, '..', dir);
+    mkdirSync(target, { recursive: true });
+    writeFileSync(join(target, dir === 'extension/icons' ? 'icon.svg' : 'logo.svg'), MARK, 'utf8');
+  }
 
   const generated = [];
   for (const size of [16, 48, 128]) {

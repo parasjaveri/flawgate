@@ -1,0 +1,6 @@
+interface:
+  display_name: "FlawGate"
+  short_description: "Check decisions, quotes and drafts before you commit."
+  icon_small: "./assets/logo.svg"
+  icon_large: "./assets/logo.svg"
+  brand_color: "#455CF5"

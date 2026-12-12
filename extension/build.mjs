@@ -25,7 +25,7 @@ const ICONS_SRC_DIR = join(EXT_DIR, 'icons');
 const ICONS_DIST_DIR = join(DIST_DIR, 'icons');
 
 const STATIC_FILES = ['manifest.json', 'background.js', 'panel.html', 'panel.css'];
-const ICON_FILES = ['icon-16.png', 'icon-48.png', 'icon-128.png'];
+const ICON_FILES = ['icon.svg', 'icon-16.png', 'icon-48.png', 'icon-128.png'];
 
 async function bundlePanelJs(entryFile, outFile) {
   // Prefer local esbuild package if installed; otherwise invoke npx esbuild cleanly

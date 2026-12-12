@@ -121,6 +121,3 @@ Turn **FlawGate** into a repeatable habit verb (same mechanic as `"Keep swarming
 - **Replies & viral hooks:** `Never prompt raw. Gate it first.` (*"Did you gate it first?"* / *"Code gets linted. Prompts get gated."*)
 - **Release notes, tweets & community sign-off:** `Keep gating.`
 - **Hero / OG quality stamp:** `Checked before token one.`
-
-
-

@@ -12,9 +12,10 @@ async function fixture(t) {
 }
 
 const names = ['flawgate', 'flawgate-marketing'];
+const skillFiles = root => names.flatMap(n => ['SKILL.md', 'assets/logo.svg', 'agents/openai.yaml'].map(f => root + n + '/' + f));
 const paths = {
-  codex: [...names.map(n => 'home/.agents/skills/' + n + '/SKILL.md'), 'project/AGENTS.md'],
-  antigravity: names.map(n => 'home/.gemini/config/skills/' + n + '/SKILL.md'),
+  codex: [...skillFiles('home/.agents/skills/'), 'project/AGENTS.md'],
+  antigravity: skillFiles('home/.gemini/config/skills/'),
   claude: [...names.map(n => 'home/.claude/commands/' + n + '.md'), 'home/.claude/CLAUDE.md'],
   cursor: [...names.map(n => 'project/.cursor/commands/' + n + '.md'), 'project/.cursor/rules/flawgate.mdc'],
   windsurf: [...names.map(n => 'project/.windsurf/workflows/' + n + '.md'), 'project/AGENTS.md'],
@@ -62,4 +63,13 @@ test('typos cannot report a successful setup', async t => {
   const opts = await fixture(t);
   await assert.rejects(runFlawGateInit({ ...opts, target: 'codx' }), /Unknown init target/);
   assert.deepEqual(await readdir(opts.root), []);
+});
+
+test('brand assets match the website in every distribution', async () => {
+  const load = async f => (await readFile(new URL('../' + f, import.meta.url), 'utf8')).trim();
+  const source = await load('docs/assets/mark.svg');
+  for (const path of ['extension/icons/icon.svg', 'plugin/assets/logo.svg',
+    ...names.flatMap(n => ['skills/', 'plugin/skills/'].map(d => d + n + '/assets/logo.svg'))]) {
+    assert.equal(await load(path), source, path);
+  }
 });

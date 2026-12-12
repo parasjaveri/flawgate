@@ -1,0 +1,6 @@
+interface:
+  display_name: "FlawGate Marketing"
+  short_description: "Make product copy clearer for first-time readers."
+  icon_small: "./assets/logo.svg"
+  icon_large: "./assets/logo.svg"
+  brand_color: "#455CF5"

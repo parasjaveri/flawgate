@@ -110,6 +110,12 @@ export async function runFlawGateInit({
     if (!includes(platform)) continue;
     await writeOrPlan(path.join(root, 'flawgate', 'SKILL.md'), main, platform + '-skill');
     await writeOrPlan(path.join(root, 'flawgate-marketing', 'SKILL.md'), marketing, platform + '-marketing-skill');
+    for (const name of ['flawgate', 'flawgate-marketing']) {
+      for (const resource of ['assets/logo.svg', 'agents/openai.yaml']) {
+        const content = await readFile(path.join(REPO_ROOT, 'skills', name, resource), 'utf8');
+        await writeOrPlan(path.join(root, name, resource), content, platform + '-' + name + '-branding');
+      }
+    }
   }
 
   // Keep existing command paths on upgrades so each name appears only once.
