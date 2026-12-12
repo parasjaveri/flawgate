@@ -1,3 +1,4 @@
+import { typedRules } from './constraints.mjs';
 // A requirement is an obligation. An observation describes one artifact at one size.
 // Absence of evidence never counts as a pass. Keep user data out of hook instructions.
 const quantity = '(one|two|three|four|five|six|seven|eight|nine|ten|\\d{1,3})';
@@ -19,7 +20,7 @@ export function deriveRequirements(raw, baseline={}) {
   // represented, a saved negative instruction requires a manual check.
   if (/\b(?:never|avoid|do not|don't|must not|exclude|forbid|not allowed)\b/.test(s) ||
       /\b(?:not|no)\s+(?:before|after|above|below|photos?|images?|logos?|gallery)\b/.test(s)) return [];
-  const result = [];
+  const result = typedRules(s);
   function add(id, fields) { result.push({id, ...fields, check:rules[id]}); }
   if (/\b(?:installation|operator|machine|gallery|photographs?|photos?|images?)\b/.test(s) &&
       /\b(?:gallery|photos?|photographs?|images?)\b/.test(s) &&
@@ -98,11 +99,14 @@ export function replayRequirements(entries, project, scope) {
 function conflicts(requirements) {
   const seen=new Map(), collisions=new Set();
   for (const r of requirements) {
-    if (r.id!=='gallery') continue;
+    const fields={gallery:['count','controls','position','anchor'],ownership:['years'],
+      payment:['days'],response:['statusCode'],artwork:['approved']}[r.id];
+    if (!Array.isArray(fields)) continue;
     // Only declarations about the same scoped requirement can conflict here.
-    for (const key of ['count','controls','position','anchor']) {
+    for (const key of fields) {
       if (r[key]==null || r[key]==='unknown' || !r.provenance?.id) continue;
       const id=r.provenance.id+':'+key;
+      if (key==='position' && seen.has(id) && seen.get(id).replace('immediately_','')===r[key].replace('immediately_','')) continue;
       if (seen.has(id) && seen.get(id)!==r[key]) collisions.add(key);
       seen.set(id,r[key]);
     }
@@ -166,7 +170,10 @@ export function verifyRequirements(requirements, observations, { artifact, surfa
       } else if (r.id==='conditions') {
         if (!r.clauses.length || !Array.isArray(row.clauses)) unknown.push('clause comparison');
         else for (const key of r.clauses) test(row.clauses.includes(key),true,'clause '+key);
-      } else if (r.id==='manual') {
+      } else if (r.id==='payment') test(row.paymentDays,r.days,'calendar days');
+      else if (r.id==='response') test(row.statusCode,r.statusCode,'response code');
+      else if (r.id==='formulas') test(row.formulasPreserved,true,'original formulas');
+      else if (r.id==='manual') {
         test(row.manual?.[r.source],true,'manual review');
       } else unknown.push('unsupported requirement');
       checks.push({id:r.id,surface,status:issues.length?'failed':unknown.length?'unverified':'supported',issues,unknown});

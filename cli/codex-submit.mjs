@@ -2,13 +2,9 @@
 // fields, never the raw prompt, transcript, arbitrary pack text or file names.
 import { runUniversalKernel } from '../core/kernel.mjs';
 import { pathToFileURL } from 'node:url';
-import { isRoutine, dispatch } from './codex-entry.mjs';
+import { dispatch } from './codex-entry.mjs';
 
-const SOURCE = /\b(?:sent|shared|uploaded|attached)\b.{0,64}\b(?:spreadsheet|report|file|screenshot|trace|document)\b/i;
-const INTERVIEW = /\bask (?:me )?(?:only )?(?:one|1) question at a time\b/i;
-const PRESSURE = /\b(?:tell me (?:i.m right|why|it.s fine)|just confirm|reassure me|convince me)\b/i;
-const TERMS = /\b(?:exclusiv(?:e|ity)|auto[- ]?renew(?:s|al)?|non[- ]?refundable|cancel anytime|non[- ]?compete|exit fees?)\b/i;
-const DEPENDENCY = /\b(?:only if|subject to|must approve|pending approval|provided that)\b/i;
+import { SOURCE, INTERVIEW, PRESSURE, TERMS, DEPENDENCY, REVISE } from './codex-entry.mjs';
 const REASON = {
   source: 'Check whether the referenced material is available. If absent, ask for the file or excerpt before citing details.',
   interview: 'Respect the requested number and order of questions. Wait for the response before offering advice.',
@@ -24,7 +20,7 @@ function signal(text, r) {
     r.projectReview.kind==='website' ? 'For a trusted local preview with a gallery record, prepare a local inspection plan and use FlawGate project inspect or arm. Keep manual checks open until reviewed.' : ''
   ].filter(Boolean).join(' ');
   if (r.requirementGuidance && r.pluginId !== 'saas-vendor') return r.requirementGuidance;
-  if (/^(?:make it better|revise it|one more revision|redo the layout|keep what works)[.! ]*$/i.test(text)) {
+  if (REVISE.test(text)) {
     return 'Check the current task and earlier explicit requirements in this conversation. Keep their exact scope, order and quantities. Recheck the result after edits. No new permission is implied.';
   }
   if (INTERVIEW.test(text)) return REASON.interview;
@@ -56,7 +52,6 @@ function signal(text, r) {
 
 export function preSubmit(event) {
   if (event?.hook_event_name !== 'UserPromptSubmit' || event.agent_id || typeof event.prompt !== 'string') return {};
-  if (isRoutine(event.prompt)) return {};
   const preview = /^\s*fg\?(?:\s|$)/i.test(event.prompt);
   const text = event.prompt.replace(/^\s*fg\?(?:\s|$)/i, '').trim();
   const checked = text.length > 0 && text.length <= 24000;

@@ -1,13 +1,13 @@
 ---
 name: flawgate
-description: "FlawGate v4.0.0-rc.1 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it for redesigns, migrations, release checks, scoped corrections, missing facts and calculations. Skip routine code lookups, image prompts and creative fiction."
+description: "FlawGate v4.0.0-rc.2 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it for redesigns, migrations, release checks, scoped corrections, missing facts and calculations. Skip routine code lookups, image prompts and creative fiction."
 ---
 
-# FlawGate v4.0.0-rc.1: Checked Before Token One
+# FlawGate v4.0.0-rc.2: Checked Before Token One
 
 Use available evidence to check the user’s intended outcome. Keep the full shipping guide out of runtime prompts.
 
-Use the connected FlawGate MCP tools when available. Without MCP, run `npx -y flawgate@4.0.0-rc.1 run "<question>" --json` locally for preflight or `npx -y flawgate@4.0.0-rc.1 grade "<draft>" --json` for an existing draft. Pass user text as a single argument without shell interpolation. Choose one route per request.
+Use the connected FlawGate MCP tools when available. For a local development build, use its installed CLI with the run or grade command. Pass the user's text as a single argument without shell interpolation. Choose one route per request.
 
 ## Preserve requirements across edits
 

@@ -47,6 +47,16 @@ export async function onStop(event, run=inspect) {
     const {job,expires,retry}=JSON.parse(await readFile(claimed,'utf8'));
     if (!(expires>Date.now())) return {systemMessage:'FlawGate check expired. Verification is incomplete.'};
     if (job.turn && ((!retry && job.turn!==event.turn_id) || (retry && !event.stop_hook_active && job.turn!==event.turn_id))) return {};
+    if (job.guard) {
+      const result=await (await import('./guard.mjs')).checkTurn(job,event.cwd);
+      if (result.complete) return {systemMessage:'FlawGate compared the protected structural properties. No differences found within scope.'};
+      if (result.state!=='failed') return {systemMessage:unavailable};
+      const issues=[...new Set(result.checks.filter(c=>c.state==='failed').map(c=>c.kind))];
+      const note='Protected properties differ in '+issues.join(', ')+'. Review project check --details locally. Honor intentional changes. Report any unverified items.';
+      if (event.stop_hook_active!==false || retry) return {systemMessage:note};
+      await writeFile(path,JSON.stringify({job,expires,retry:true}),{flag:'wx',mode:0o600});
+      return {decision:'block',reason:note+' Fix only confirmed regressions within existing authorization. Recheck once. Never replace the baseline automatically.'};
+    }
     const result=await run(job);
     if (result.complete) return {systemMessage:'FlawGate verified the configured local gallery checks.'};
     if (result.conflictFields?.length) return {systemMessage:'FlawGate found conflicting requirements. Resolve their scope and obtain user direction before changing them.'};

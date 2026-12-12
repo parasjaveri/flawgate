@@ -63,7 +63,7 @@ export async function follow(action,url,cwd=process.cwd(),session=process.env.CO
   return compact(job);
 }
 
-const revise=/^(?:please\s+)?(?:keep|retain|preserve|put|move|show|place|change|improve|redesign|refine|fix|update|restore|rework|adjust|polish|replace|remove|drop|hide|rebuild|make)\b/i;
+import { revise } from './codex-entry.mjs';
 const topic=/\b(?:website|homepage|site|page|gallery|hero|photos?|photographs?|footer|header|layout|navigation|ticker|design|css|stylesheet|typography)\b/i;
 const excluded=/\b(?:poster|advertisement|campaign|another (?:project|site)|different (?:project|site)|email|contract|draft|blog post|proposal|slides?|logo for|hypothetical|example)\b/i;
 const pause='FlawGate paused automatic preview checks. The revision may conflict with a recorded constraint. Resolve its scope before changing the baseline.';

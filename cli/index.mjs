@@ -67,6 +67,8 @@ const BOOLEAN_FLAGS = new Set([
   'luck',
   'no_luck',
   'discover',
+  'foresight',
+  'details',
   'no_cap',
   'supersede',
   'withdraw',
@@ -192,6 +194,8 @@ function extractPackInputs(flags) {
     'luck',
     'no_luck',
     'discover',
+    'foresight',
+    'details',
   ]);
   for (const [k, v] of Object.entries(flags)) {
     if (!reserved.has(k)) {
@@ -344,13 +348,15 @@ Usage:
   flawgate project verify --file <observations.json> --record <file> --project <id> --scope <id>
   flawgate project inspect|arm --file <local-plan.json> --record <file> --project <id> --scope <id>
   flawgate project show|export|forget --record <file> --project <id> --scope <id> [--file <new-export>] [--id <key>]
+  flawgate project protect [--days 30] [--dry-run]
+  flawgate project memory [--file <new-summary>] | check [--details] | unprotect
   flawgate project disarm
   flawgate project follow --url <trusted-loopback-preview> | following | unfollow
   flawgate project compare --before <original.docx|xlsx|json> --after <export>
   flawgate project delivery --file <evidence.json>
   flawgate codex [install|status|remove] [--user] [--dry-run] [--json]
   flawgate codex preview "<message>" [--json]
-  flawgate init [--target all|antigravity|claude|cursor|codex|windsurf] [--dry-run] [--json]
+  flawgate init [--foresight] [--target all|antigravity|claude|cursor|codex|windsurf] [--dry-run] [--json]
   flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--audience "..."] [--goal "..."] [--json]
   flawgate grade "<draft>" [--file <path>] [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--prompt] [--json]
   flawgate trim  (alias for \`flawgate grade --prompt\`: outputs the surgical compression prompt)
@@ -852,6 +858,7 @@ async function main() {
     if (flags.target === true || flags.target === '') throw new Error('--target requires a platform name');
     const target = flags.target ?? positionals[1] ?? 'all';
     const result = await runFlawGateInit({
+      foresight: Boolean(flags.foresight),
       target,
       dryRun: Boolean(flags.dry_run),
     });
@@ -864,6 +871,7 @@ async function main() {
       console.log(`  [${a.kind}] ${a.filePath} (${a.bytes} bytes)`);
     }
     if (!result.dryRun && ['codex', 'all'].includes(result.target)) {
+      if (flags.foresight) console.log('Optional review available with $flawgate-foresight.');
       console.log('Codex: open a new chat and type $flawgate or $flawgate-marketing. Restart Codex if missing.');
     }
     console.log(`\n${result.webSnippet}`);

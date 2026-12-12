@@ -16,9 +16,9 @@ const PLAN = {
 };
 export const STAGES = ['created','implemented','rendered','interactions','regression','packaged','uploaded','installed','public'];
 const common = [
-  'Derive acceptance criteria from the conversation. Retain exact quantities, identities, grouping, sequence, screens and deliverable across revisions. Recheck every active constraint after edits. Inspect available evidence before asking. Identify the real user and their goal. Map successful baseline tasks and protected assets to acceptance tests.',
-  'What could a reasonable user wrongly conclude? Compare two materially different approaches against that risk, usability, accessibility and the most costly failure. Choose the strongest within scope.',
-  'Inspect the actual result, fix defects and retest. Report evidence, assumptions and limits. Distinguish local checks, packaging, installation and public verification. Never infer authorization or claim unobserved results.',
+  'Derive acceptance tests from the user’s goal and baseline. Protect quantities, identities, order, grouping, surfaces and deliverables across edits.',
+  'What could users wrongly conclude? Compare different approaches against the costliest failure and accessibility needs.',
+  'Inspect evidence before asking. Repair and retest. Separate local checks, packaging, installation and public verification. Report gaps. Never infer authorization.',
 ];
 
 export function projectKind(raw, activeKind) {

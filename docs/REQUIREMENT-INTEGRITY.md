@@ -93,3 +93,34 @@ For example, tell the agent to keep four photos together immediately after the h
 The profile stores a local URL, selectors, visible navigation paths, image hashes, control counts, placement and fingerprints of loaded external scripts and stylesheets. Inline CSS, server logic and unvisited dependencies are outside this check. Changed resource fingerprints request a separate regression review of affected pages. They cannot establish which pages actually broke. Only confirmed mechanical mismatches can request one retry. Manual review gaps alone do not restart the turn.
 
 Matching uses the thread and exact real working directory. Follow expires after eight hours. The next matching check removes expired state. Unfollow removes the profile and its pending automatic check without deleting an explicitly armed manual job. New sessions require a new opt-in. No background watcher runs.
+
+## Local project protection
+
+Run from the exact directory containing the exports, using the local RC2 CLI and Python 3.9 or newer. Use a project you control. Preview the scope before recording a baseline.
+
+~~~sh
+flawgate project protect --dry-run
+flawgate project protect --days 30
+flawgate project memory
+flawgate project check
+flawgate project check --details
+flawgate project memory --file new-summary.json
+flawgate project unprotect
+~~~
+
+The preview reads supported exports without writing memory. Protect records the observed properties once. Check compares the current files with that baseline and returns exit code 2 on mismatches or missing evidence. Details can print local paths, operations or cell labels. Keep those private. A new file is outside the old baseline. Review the difference before accepting any replacement. For an authorized reset, remove the old baseline and protect again. No automatic update accepts a difference. The original two-file compare command remains available for stricter paragraph comparisons.
+
+With both local Codex hooks trusted, a relevant edit can trigger a comparison at Stop, including in a later session in the same folder. English phrasing such as “Keep all formulas in the workbook” or “Keep payment at 30 days” records a preservation topic or a bounded payment term. A later change to a conflicting term calls for review. The hook never decides who can authorize a change. File comparisons use the protected baseline, so check that any new term actually appears before accepting it. Unknown phrasings, indirect requests, mixed tasks and same-folder client switches can need manual review. Use different folders for unrelated clients. Explicit scoped records remain available for precise wording, multiple obligations, replacement and withdrawal.
+
+### What is measured
+
+- DOCX checks exact normalized paragraphs with recognizable English obligations in the main body, headers, footers and notes. It also checks selected header and footer attachments. This heuristic can miss clauses, flag harmless paraphrases and cannot judge legal equivalence or page visibility.
+- XLSX compares ordinary formulas and referenced inputs through bounded A1 dependencies, including ranges and quoted sheet names. Changes to input values can be intentional. Results are never recalculated. Named ranges, dynamic references, external workbooks, shared formulas and cycles may require manual review.
+- OpenAPI 3.0 and 3.1 JSON checks operations, parameters, request and response structures and local references. Descriptive text is generally ignored. This is a structural difference check. It cannot establish compatibility, full schema semantics, runtime status or server behavior. External references are never fetched.
+- Skipped hidden, dependency, build and linked paths stay outside scope. Large or ambiguous projects may require a narrower directory. Limits include 10,000 entries, 12 folder levels, 128 candidate exports, 25 MB per file, 50 MB total input and 10 seconds per scan. Unsupported tracked properties remain unverified. A project without supported observations cannot be protected.
+
+### Privacy and lifecycle
+
+Storage is under CODEX_HOME/flawgate/projects or the default .codex equivalent. It contains a folder identity digest, local key, keyed path and property digests, file classes, counts, expiry, revision, preservation categories and a recognized payment-day count for one document. It stores no raw prompt, file text or file names. This is local data minimization, not encryption. Anyone with profile access could test guesses against the digests. Protect access to the profile. The summary export excludes keys and digests. The scan launches isolated Python from the bundled script directory and does not execute document code or contact a server.
+
+Use 1 to 365 days, default 30. Expired memory is ignored and cleaned up on the next non-preview memory command in that folder. No background process runs. Unprotect deletes the active baseline. A pending check holds only the scope, turn and revision until consumed or expired and cannot verify a deleted baseline. Delete separate summary exports or explicit record files independently. Use project disarm to remove the current thread's pending check.

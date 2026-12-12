@@ -1,4 +1,18 @@
-> **Development branch.** The opt-in [local preview discovery workflow](docs/REQUIREMENT-INTEGRITY.md) is only in this checkout. The npm version below is the tested release candidate.
+> **Local RC2 development build.** The npm commands below still refer to RC1. Use this checkout for [project protection](docs/REQUIREMENT-INTEGRITY.md#local-project-protection) and Foresight.
+
+## FlawGate Foresight
+
+**What didn't you think to ask?**
+
+Every link can work and a buyer can still leave without a quote. Foresight asks what could stop that person, then gives the AI a way to test it. It looks for the question you might otherwise discover too late.
+
+Foresight is one optional skill. Preview the Codex setup from this checkout with the following command.
+
+~~~sh
+node cli/index.mjs init --target codex --foresight --dry-run
+~~~
+
+Review the listed changes before removing the dry-run flag. This runs the standard setup with one extra skill. For just the standalone skill, use the [Foresight folder](skills/flawgate-foresight). In a new chat, try “$flawgate-foresight Review the next step for a first-time customer.” The skill needs no hook, account, project memory or additional service of its own.
 
 # FlawGate 4 release candidate
 

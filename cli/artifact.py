@@ -18,7 +18,7 @@ def unique(pairs):
 
 def xml(z, name):
     data = z.read(name)
-    if b'<!DOCTYPE' in data.upper() or b'<!ENTITY' in data.upper():
+    if b'\0' in data or b'<!DOCTYPE' in data.upper() or b'<!ENTITY' in data.upper():
         raise ValueError("unsupported declaration")
     return ET.fromstring(data)
 

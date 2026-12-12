@@ -47,3 +47,5 @@ The installer uses `.codex/hooks.json` or `$CODEX_HOME/hooks.json` and saves a s
 See [Codex hook events and trust](https://learn.chatgpt.com/docs/hooks) and [the Codex submit handler](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/events/user_prompt_submit.rs).
 
 On this development branch, an explicitly enabled local preview can arm the check automatically for matching website edits. See the [preview discovery guide](REQUIREMENT-INTEGRITY.md). This is separate from the published 4.0.0-rc.1 package.
+
+Local RC2 also supports [opt-in project comparisons](REQUIREMENT-INTEGRITY.md#local-project-protection). Each matching turn gets at most one automatic correction request. Manual plans take precedence. The optional Foresight skill is separate and adds no handler. After updating a hook snapshot, review its new command in Codex before trusting it.

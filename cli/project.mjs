@@ -12,6 +12,11 @@ export async function readRecord({record,project,scope}) {
 
 export async function projectCLI([action,...parts], flags) {
   const {project,scope,id,kind,record,file}=flags;
+  if (['protect','memory','check','unprotect'].includes(action)) {
+    const result=await (await import('./guard.mjs')).projectMemory(action,flags);
+    if (action==='check') return report(result);
+    return console.log(JSON.stringify(result,null,2));
+  }
   if (['follow','following','unfollow'].includes(action))
     return console.log(JSON.stringify(await (await import('./follow.mjs')).follow(action,flags.url),null,2));
   if (action==='compare') {

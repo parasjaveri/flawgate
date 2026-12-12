@@ -1,0 +1,7 @@
+interface:
+  display_name: "FlawGate Foresight"
+  short_description: "Find the question you might discover too late"
+  default_prompt: "Use $flawgate-foresight to check what could still stop the intended user."
+  icon_small: "./assets/logo.svg"
+  icon_large: "./assets/logo.svg"
+  brand_color: "#455CF5"

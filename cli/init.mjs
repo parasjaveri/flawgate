@@ -73,6 +73,7 @@ async function readIfPresent(filePath) {
 
 export async function runFlawGateInit({
   target = 'all',
+  foresight = false,
   dryRun = false,
   cwd = process.cwd(),
   homeDir = os.homedir(),
@@ -81,6 +82,8 @@ export async function runFlawGateInit({
   const targets = ['all', 'antigravity', 'claude', 'cursor', 'codex', 'windsurf'];
   if (!targets.includes(t)) throw new Error('Unknown init target. Choose ' + targets.join(', '));
   const actions = [];
+  if (foresight && !['all','codex','antigravity'].includes(t))
+    throw new Error('The optional Foresight skill requires Codex or Antigravity.');
 
   async function writeOrPlan(filePath, content, kind) {
     actions.push({ filePath, kind, bytes: Buffer.byteLength(content, 'utf8'), dryRun });
@@ -108,7 +111,12 @@ export async function runFlawGateInit({
     if (!includes(platform)) continue;
     await writeOrPlan(path.join(root, 'flawgate', 'SKILL.md'), main, platform + '-skill');
     await writeOrPlan(path.join(root, 'flawgate-marketing', 'SKILL.md'), marketing, platform + '-marketing-skill');
-    for (const name of ['flawgate', 'flawgate-marketing']) {
+    const names=['flawgate', 'flawgate-marketing'];
+    if (foresight) {
+      names.push('flawgate-foresight');
+      await writeOrPlan(path.join(root,'flawgate-foresight','SKILL.md'),await loadSkill('flawgate-foresight'),platform+'-foresight-skill');
+    }
+    for (const name of names) {
       for (const resource of ['assets/logo.svg', 'agents/openai.yaml']) {
         const content = await readFile(path.join(REPO_ROOT, 'skills', name, resource), 'utf8');
         await writeOrPlan(path.join(root, name, resource), content, platform + '-' + name + '-branding');

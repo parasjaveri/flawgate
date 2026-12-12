@@ -1,7 +1,7 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "4.0.0-rc.1",
+  "version": "4.0.0-rc.2",
   "description": "Check AI work against earlier instructions, verify calculations and flag missing evidence before delivery.",
   "type": "module",
   "license": "MIT",
@@ -54,7 +54,7 @@
     "docs/CODEX-HOOK.md"
   ],
   "scripts": {
-    "test": "node evals/run.mjs --offline && node --test evals/supervision.test.mjs evals/inspect.test.mjs evals/project.test.mjs evals/codex.test.mjs evals/init.test.mjs evals/reliability.test.mjs",
+    "test": "node evals/run.mjs --offline && node --test evals/foresight.test.mjs evals/supervision.test.mjs evals/inspect.test.mjs evals/project.test.mjs evals/codex.test.mjs evals/init.test.mjs evals/reliability.test.mjs",
     "test:fuzz": "node evals/fuzz-parser.mjs",
     "test:elon": "node evals/rsi-loop.mjs --dry-run",
     "rsi": "node evals/rsi-loop.mjs",
@@ -72,6 +72,6 @@
     "demo:build": "npx --yes esbuild@0.28.2 scripts/renewal.mjs --bundle --minify --target=es2020 --outfile=docs/renewal.js",
     "ext:build": "node extension/build.mjs",
     "deploy:mcp": "npx wrangler deploy",
-    "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/marketing.mjs && node --check core/distill.mjs && node --check core/learn.mjs && node --check core/rates.mjs && node --check core/project.mjs && node --check core/requirements.mjs && node --check cli/follow.mjs && node --check cli/inspect.mjs && node --check cli/codex-stop.mjs && node --check cli/project.mjs && node --check core/intent.mjs && node --check core/clarify.mjs && node --check core/closing.mjs && node --check core/kernel.mjs && node --check core/packs/frontier-packs.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check cli/proxy.mjs && node --check cli/init.mjs && node --check cli/codex-hook.mjs && node --check cli/codex-entry.mjs && node --check cli/codex-submit.mjs && node --check cli/learn-store.mjs && node --check cli/ledger.mjs && node --check cli/shadow-log.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check scripts/build-wiki.mjs && node --check evals/supervision.mjs && node --check evals/rsi.mjs && node --check evals/run.mjs && node --check evals/output-gate-eval.mjs && node --check evals/fuzz-parser.mjs && node --check evals/rsi-loop.mjs && node --check extension/background.js && node --check extension/build.mjs && node --check extension/panel.js"
+    "check": "node --check cli/guard.mjs && node --check core/constraints.mjs && node --check core/cues.mjs && node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/marketing.mjs && node --check core/distill.mjs && node --check core/learn.mjs && node --check core/rates.mjs && node --check core/project.mjs && node --check core/requirements.mjs && node --check cli/follow.mjs && node --check cli/inspect.mjs && node --check cli/codex-stop.mjs && node --check cli/project.mjs && node --check core/intent.mjs && node --check core/clarify.mjs && node --check core/closing.mjs && node --check core/kernel.mjs && node --check core/packs/frontier-packs.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check cli/proxy.mjs && node --check cli/init.mjs && node --check cli/codex-hook.mjs && node --check cli/codex-entry.mjs && node --check cli/codex-submit.mjs && node --check cli/learn-store.mjs && node --check cli/ledger.mjs && node --check cli/shadow-log.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check scripts/build-wiki.mjs && node --check evals/supervision.mjs && node --check evals/rsi.mjs && node --check evals/run.mjs && node --check evals/output-gate-eval.mjs && node --check evals/fuzz-parser.mjs && node --check evals/rsi-loop.mjs && node --check extension/background.js && node --check extension/build.mjs && node --check extension/panel.js"
   }
 }

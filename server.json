@@ -3,7 +3,7 @@
   "name": "io.github.parasjaveri/flawgate",
   "title": "FlawGate | Check work against the original request",
   "description": "Check AI work against earlier instructions, verify calculations and flag missing evidence before delivery.",
-  "version": "4.0.0-rc.1",
+  "version": "4.0.0-rc.2",
   "websiteUrl": "https://parasjaveri.github.io/flawgate/",
   "repository": {
     "url": "https://github.com/parasjaveri/flawgate",
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "flawgate",
-      "version": "4.0.0-rc.1",
+      "version": "4.0.0-rc.2",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
