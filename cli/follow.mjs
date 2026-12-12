@@ -101,18 +101,19 @@ export async function capture(event,output) {
   }
   if (candidate) {
     // Only allow known vocabulary and validated quantities into the hook context.
-    job.rule={position:candidate.position||previous?.position||null,
+    job.rule={mobileSwipe:!!(candidate.mobileSwipe||previous?.mobileSwipe),
+      desktopRow:!!(candidate.desktopRow||previous?.desktopRow),position:candidate.position||previous?.position||null,
       preserve:[...new Set([...(previous?.preserve||[]),...candidate.preserve])]};
     await save(path,job);
   }
   const rule={id:'gallery',subject:'gallery',anchor:'hero',original:true,items:job.baseline.items,
-    count:job.baseline.items.length,together:true,controls:job.baseline.controls,position:job.rule?.position,
+    mobileSwipe:!!job.rule?.mobileSwipe,desktopRow:!!job.rule?.desktopRow,count:job.baseline.items.length,together:true,controls:job.baseline.controls,position:job.rule?.position,
     preserve:job.rule?.preserve||[],surfaces:['mobile','desktop']};
-  const check={auto:true,anchor:'hero',artifact:'local-preview',revision:sha(turn),turn,plan:job.plan,dependencies:job.dependencies,requirements:[rule]};
+  const check={auto:true,anchor:'hero',artifact:'local-preview',revision:sha(turn),turn,plan:{...job.plan,desktopRow:rule.desktopRow,mobileSwipe:rule.mobileSwipe},dependencies:job.dependencies,requirements:[rule]};
   const armed=await arm(check,cwd,session);
   if (!armed.armed) return context(output,'A manual inspection is already armed. Its scope takes priority.');
   const where=rule.position?' '+rule.position.replaceAll('_',' ')+' the hero':'';
   return context(output,'The opted-in local preview has '+rule.count+' reference photos, '+job.plan.routes.length+
     ' visible navigation paths and '+(rule.controls||0)+' measured controls. Recheck the gallery'+where+
-    '. Baseline observations are advisory. The final local inspection is armed. Report unknowns.');
+    '. '+(rule.desktopRow?'Check one desktop row. ':'')+(rule.mobileSwipe?'Swipe through each mobile photo and back. ':'')+'Baseline observations are advisory. The final local inspection is armed. Report unknowns.');
 }

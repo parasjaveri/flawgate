@@ -46,7 +46,9 @@ export function deriveRequirements(raw, baseline={}) {
   function add(id, fields) { result.push({id, ...fields, check:rules[id]}); }
   if (/\b(?:installation|operator|machine|gallery|photographs?|photos?|images?)\b/.test(s) &&
       /\b(?:gallery|photos?|photographs?|images?)\b/.test(s) &&
-      /\b(?:right after|after|before|below|above|keep|preserve|together|entire|all|complete|directly|immediately|retain)\b/.test(s)) {
+      /\b(?:right after|after|before|below|above|keep|preserve|together|entire|all|complete|directly|immediately|retain|swipe|swiping|side by side|next to each other|one row)\b/.test(s)) {
+    const desktopRow = /\bdesktop\b/.test(s) && /\b(?:next to (?:each|one) other|side[ -]by[ -]side|(?:a|single|one|1) (?:horizontal )?row)\b/.test(s);
+    const mobileSwipe = /\b(?:mobile|phone|phones|smartphone)\b/.test(s) && /\bswip(?:e|es|ing|eable|able)\b/.test(s);
     const count = s.match(new RegExp('\\b'+quantity+' (?:\\w+ ){0,3}(?:photos?|photographs?|images?)\\b'));
     const relation = s.match(/\b(?:(immediately|right|directly|just) )?(after|before|below|above) (?:the )?([\w-]+(?: (?:section|banner|strip))?)/);
     const anchor = relation?.[3]?.replace(/ section$/,'');
@@ -58,7 +60,8 @@ export function deriveRequirements(raw, baseline={}) {
       original, items, together:/\b(?:gallery|together|group|all|complete|entire)\b/.test(s), position, anchor:anchor || null,
       controls:controls ? number(controls[1]) : /\b(?:controls?|hotspots?|interactive points?)\b/.test(s) ? baseline?.controls ?? 'unknown' : null,
       preserve:['operator','machinery','technical'].filter((k,i)=>[/\b(?:operators?|people|faces?|humans?)\b/,/\b(?:machines?|machinery|equipment)\b/,/\btechnical\b/][i].test(s)),
-      surfaces, packageRequired:/\b(?:zip|deploy(?:ed|ment)?|package|theme)\b/.test(s) });
+      ...(desktopRow?{desktopRow:true}:{}), ...(mobileSwipe?{mobileSwipe:true}:{}),
+      surfaces:mobileSwipe && !surfaces.includes('mobile')?[...surfaces,'mobile']:surfaces, packageRequired:/\b(?:zip|deploy(?:ed|ment)?|package|theme)\b/.test(s) });
   }
   if (/\b(?:ownership|tco|total cost of owning|cost of ownership)\b/.test(s)) {
     const term=s.match(new RegExp('\\b'+quantity+'[- ]years?\\b'));
@@ -191,6 +194,20 @@ export function verifyRequirements(requirements, observations, { artifact, surfa
         if (r.original) {
           if (!r.items.length || !ids) unknown.push('original assets');
           else test(r.items.length===ids.length && r.items.every(k=>ids.includes(k)),true,'original assets');
+        }
+        if (surface==='desktop' && r.desktopRow) test(g?.singleRow,true,'desktop photo row');
+        if (surface==='mobile' && r.mobileSwipe) {
+          const path=g?.swipe;
+          const n=r.count??ids?.length;
+          if (!path || !Number.isInteger(n) || n<2 || !Array.isArray(path.forward) ||
+              !Array.isArray(path.backward) || !ids) unknown.push('mobile swipe');
+          else {
+            // A hidden slide with a valid image URL must not count as a reachable photo.
+            const f=path.forward, b=path.backward;
+            test(f.length===n && b.length===n && ids.length===n &&
+              new Set(f).size===n && f.every((id,i)=>typeof id==='string' && !!id &&
+                ids.includes(id) && b[n-1-i]===id),true,'mobile swipe');
+          }
         }
         if (r.controls!=null) test(g?.workingControls,r.controls,'working controls');
         for (const key of r.preserve) test(g?.review?.[key],true,key);

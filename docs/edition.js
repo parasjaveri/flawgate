@@ -219,3 +219,79 @@
   paint(0);
   update();
 })();
+
+;
+
+// A manual example. The published browser test is separate from the visitor's actions.
+(() => {
+  for (const button of document.querySelectorAll('[data-fg-copy]')) {
+    button.addEventListener('click', async () => {
+      const code = button.parentNode.querySelector('code');
+      const label = button.textContent;
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = 'Copied';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selected = window.getSelection();
+        selected.removeAllRanges();
+        selected.addRange(range);
+        button.textContent = 'Selected • copy manually';
+      }
+      setTimeout(() => { button.textContent = label; }, 1800);
+    });
+  }
+  const box = document.querySelector('.fg-live-demo');
+  if (!box) return;
+  const get = selector => box.querySelector(selector);
+  const small = matchMedia('(max-width:760px)');
+  const track = get('.fg-track');
+  const toggle = get('.fg-desktop');
+  const fault = get('[data-fault]');
+  const back = get('[data-back]'), next = get('[data-next]');
+  const status = get('.fg-status'), counter = get('.fg-state');
+  const position = () => Math.round(track.scrollLeft / track.clientWidth);
+  const phone = () => small.matches || box.classList.contains('phone');
+  const broken = () => box.classList.contains('broken');
+  function render() {
+    const n = position(), end = n >= (broken() ? 2 : 3);
+    const available = Array.from(track.children).every(img => img.complete && img.naturalWidth);
+    counter.textContent = !available ? 'Loading photos' : phone() ? 'Photo ' + (n+1) + ' of 4' : '4 in a row';
+    back.disabled = n <= 0;
+    next.disabled = end;
+    toggle.textContent = phone() ? 'Desktop view' : 'Phone view';
+    fault.textContent = broken() ? 'Restore photo 4' : 'Try a broken swipe';
+    status.textContent = !phone() ? 'All four are here. Can you reach the last one on a phone?' :
+      broken() && end ? 'Stuck at 3. The fourth image is in the page but out of reach.' :
+      end ? 'You reached all four. Swipe back to the first.' :
+      (small.matches ? 'Swipe left' : 'Use the arrows') + ' to find the hills in photo 4.';
+  }
+  function reset() { track.scrollLeft = 0; render(); }
+  function move(delta) { track.scrollBy({left:delta*track.clientWidth,behavior:'instant'}); }
+  back.addEventListener('click',()=>move(-1));
+  next.addEventListener('click',()=>move(1));
+  track.addEventListener('scroll',render,{passive:true});
+  track.addEventListener('keydown', event => {
+    if (phone() && ['ArrowLeft','ArrowRight'].includes(event.key)) {
+      event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  toggle.addEventListener('click',()=>{
+    box.classList.remove('broken');
+    box.classList.toggle('phone');
+    reset();
+  });
+  fault.addEventListener('click',()=>{
+    const wasBroken=broken();
+    if (!small.matches) box.classList.add('phone');
+    box.classList.toggle('broken');
+    if (wasBroken) { render(); } else reset();
+  });
+  small.addEventListener('change',()=>{ box.classList.remove('phone','broken'); reset(); });
+  for (const img of track.children) {
+    img.addEventListener('load',render);
+    img.addEventListener('error',()=>{ counter.textContent='Photo unavailable'; });
+  }
+  render();
+})();

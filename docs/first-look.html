@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Five-second first impression</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f4fc;color:#11162c;font:17px/1.55 system-ui,sans-serif;margin:0}
+main{max-width:640px;margin:7vh auto;padding:24px}section{padding:clamp(19px,4vw,36px);border-radius:22px;background:white}
+h1,h2{line-height:1.12;letter-spacing:-.04em;margin:12px 0}p{margin:15px 0}
+button,a{font:600 16px/1.3 system-ui;display:inline-block;border:0;border-radius:12px;color:white;background:#2c46c8;text-decoration:none;padding:14px 20px;cursor:pointer}
+label{display:block;margin:16px 0}textarea{font:inherit;padding:10px;border:1px solid #9eabc6;display:block;width:100%;color:inherit;border-radius:10px;margin:6px 0}
+small{color:#495978}#view{position:fixed;inset:0;background:#edf2ff;z-index:2}#view img{width:100%;height:100%;object-fit:contain;object-position:top center}
+[hidden]{display:none!important}button:disabled{background:#566487}#share{background:#edf2ff}
+</style></head>
+<body><main>
+<section id="start"><small>First impression · About one minute</small><h1>What do you remember?</h1>
+<p>Look at a page for five seconds. It will disappear. Then describe what you saw in your own words.</p>
+<p>There are no right answers. Your answers stay in this tab unless you copy and share them. Please leave out personal details.</p>
+<button id="begin" disabled>Loading preview…</button><noscript>Enable JavaScript for the timed preview.</noscript></section>
+<div id="view" hidden><picture><source media="(max-width:700px)" srcset="./assets/test-phone.png"><img id="screen" src="./assets/test-wide.png" alt="Product homepage for the timed test"></picture></div>
+<section id="recall" hidden><small>Think back to the page</small><h2>What stood out?</h2>
+<label>What do you think this product does?<textarea id="what" rows="2"></textarea></label>
+<label>When would you use it?<textarea id="when" rows="2"></textarea></label>
+<label>What would you try first?<textarea id="how" rows="2"></textarea></label>
+<button id="next">Try the page</button></section>
+<section id="finish" hidden><h2>Try it for yourself</h2>
+<p>Open the page. See if you can make something go wrong in the example and then get it working again. Come back here when you finish. You don't need to install anything.</p>
+<a id="visit" href="./" target="_blank" rel="noopener noreferrer">Open the page ↗</a>
+<label>What did you try? What happened?<textarea id="did" rows="3"></textarea></label>
+<label>Where did you need help, if anywhere?<textarea id="help" rows="2"></textarea></label>
+<button id="copy">Prepare my answers</button>
+<div id="summary" hidden><label>Your answers<textarea readonly id="share" rows="9"></textarea></label><p id="message" role="status"></p></div></section>
+</main><script>
+const el=id=>document.getElementById(id);
+let valid=true,started=false;
+el('screen').decode().then(()=>{el('begin').textContent='Show me for 5 seconds';el('begin').disabled=false}).catch(()=>el('begin').textContent='Preview unavailable. Reload to retry.');
+el('begin').onclick=()=>{
+  started=true;
+  el('start').hidden=true;el('view').hidden=false;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
+    el('view').hidden=true;el('recall').hidden=false;started=false;
+  },5000)));
+};
+document.addEventListener('visibilitychange',()=>{if(started&&document.hidden)valid=false});
+el('next').onclick=()=>{el('recall').hidden=true;el('finish').hidden=false;window.scrollTo(0,0)};
+el('copy').onclick=async()=>{
+  const names=['what','when','how','did','help'];
+  const answer=['First impression • '+(el('screen').currentSrc.includes('phone')?'phone':'wide')+(valid?'':' • interrupted'),...names.map(id=>el(id).parentNode.firstChild.textContent+' '+(el(id).value.trim()||'(skipped)'))].join('\n');
+  el('summary').hidden=false;el('share').value=answer;
+  try {await navigator.clipboard.writeText(answer);el('message').textContent='Copied. Paste this back to the person who sent you the link.'}
+  catch {el('share').select();el('message').textContent='Copy the selected answers and share them with the person who sent you the link.'}
+};
+</script></body></html>

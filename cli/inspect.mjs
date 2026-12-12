@@ -58,7 +58,8 @@ export function prepare(raw, requirements, base) {
   const routes=raw.routes ?? [];
   if (!Array.isArray(routes) || routes.length>24 || routes.some(x=>!text(x) || !/^\/(?!\/)[a-z0-9_./~-]*$/i.test(x)))
     throw Error('Routes must be exact local paths without parameters.');
-  const plan={url:url.href,selectors,journey,widths,package:zip,routes:[...new Set(routes)]};
+  const layout={mobileSwipe:gallery.some(r=>r.mobileSwipe),desktopRow:gallery.some(r=>r.desktopRow)};
+  const plan={...layout,url:url.href,selectors,journey,widths,package:zip,routes:[...new Set(routes)]};
   return {artifact:raw.artifact,revision:raw.revision,plan,anchor:[...anchors][0] || 'anchor',
     requirements:requirements.map(({statement,text,source,provenance,...r})=>provenance?{...r,provenance:{id:provenance.id}}:r)};
 }

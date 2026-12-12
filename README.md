@@ -1,24 +1,28 @@
 # FlawGate 4.0.3
 
-**Check whether AI kept your instructions and whether the result works for the person using it.**
+**Catch what your AI missed.** FlawGate helps your AI find questions you forgot to ask, keep earlier instructions through edits and check the finished work.
 
-Version 4 adds optional Foresight and [local project protection](https://github.com/parasjaveri/flawgate/blob/v4.0.3/docs/REQUIREMENT-INTEGRITY.md#local-project-protection). The standard install keeps the two original skills. Foresight, project memory and Codex hooks are opt-in.
+[Try the four-photo demo](https://parasjaveri.com/flawgate/#swipe) · [Compare two AI responses](https://github.com/parasjaveri/flawgate/blob/main/docs/foresight-example.md) · [Choose your setup](https://parasjaveri.github.io/flawgate/install.html)
 
-[Try it on your phone](https://parasjaveri.com/flawgate/?demo=italy#fg-live-checker). Start with a five-day trip to Italy. Add the sample budget and two cities, then tap **Copy trip prompt** and paste it into your AI chat. No install needed.
+All four images loaded. On a phone, only three were reachable. Choose **Try a broken swipe**, reach photo three, then restore photo four. The [local Chrome test](https://github.com/parasjaveri/flawgate/blob/main/docs/REQUIREMENT-INTEGRITY.md#test-a-responsive-gallery) checks the desktop row and swipes both ways. The npm 4.0.3 release predates this source-only test.
 
 ## FlawGate Foresight
 
-**What didn't you think to ask?**
+**What didn’t you think to ask?** Even when every product link works, a buyer may have no idea which model to choose. Foresight suggests the overlooked test. Your AI investigates and reports what it could verify.
 
-Every link can work and a buyer can still leave without a quote. Foresight asks what could stop that person, then gives the AI a way to test it. It looks for the question you might otherwise discover too late.
-
-Foresight is optional. Preview the Codex setup before changing any files.
+Run this in your project terminal with Node.js 18+ to install the two standard skills and optional Foresight. Add `--dry-run` to preview file changes.
 
 ~~~sh
-npx -y flawgate@4.0.3 init --target codex --foresight --dry-run
+npx -y flawgate@4.0.3 init --target codex --foresight
 ~~~
 
-Review the listed changes before removing the dry-run flag. This runs the standard setup with one extra skill. For just the standalone skill, use the [Foresight folder](https://github.com/parasjaveri/flawgate/tree/v4.0.3/skills/flawgate-foresight). In a new Codex desktop chat, type `@`, choose **FlawGate Foresight**, attach a sample quote and ask “What might the customer assume is included for free?” In Codex CLI or the IDE, use `$flawgate-foresight`. The skill needs no hook, account, project memory or additional service of its own.
+Open a new Codex desktop chat in the same project. Type `@` and choose **FlawGate Foresight**. In the CLI or IDE use `$flawgate-foresight`.
+
+> My gallery loads all four images. Before I ship this page, what could still go wrong for a visitor? Suggest one test.
+
+Look for a visitor action such as swiping to the last photo. Responses vary. [Foresight alone](https://github.com/parasjaveri/flawgate/tree/v4.0.3/skills/flawgate-foresight) needs no separate service. Project memory, browser inspection and hooks each need their own setup.
+
+[Try an Italy trip on your phone](https://parasjaveri.com/flawgate/?demo=italy#fg-live-checker). Add a budget and city count, then copy the prompt into your AI chat. No installation required.
 
 ## Check earlier instructions across edits
 

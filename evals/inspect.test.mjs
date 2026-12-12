@@ -148,3 +148,39 @@ test('ambiguous changes suspend rechecks and manual jobs take precedence',async 
   await act('unfollow');
   assert.equal((await onStop(stop,fail)).decision,'block');
 });
+
+test('a desktop row and one swipeable phone photo require distinct forward and reverse journeys',async()=>{
+  const rules=deriveRequirements('On desktop I’d want all four photos next to each other. On my phone I’d want one and a swipe.',{items:['1','2','3','4']});
+  const job=prepare(p,rules,'.');
+  assert.equal(job.plan.mobileSwipe,true);
+  assert.equal(job.plan.desktopRow,true);
+  const result=await inspect(job,rows);
+  assert.equal(result.complete,false);
+  assert.equal(result.decision,'escalate');
+  const observed=rows();
+  observed[1].gallery.singleRow=true;
+  const path=observed[0].gallery.swipe={forward:['1','2','3','4'],backward:['4','3','2','1']};
+  const run=()=>inspect(job,()=>observed);
+  assert.equal((await run()).complete,true);
+  path.backward[1]='2';
+  assert.equal((await run()).decision,'repair');
+  path.backward[1]='3';
+  path.forward[3]='2';
+  assert.equal((await run()).decision,'repair');
+  path.forward[3]='4';
+  observed[1].gallery.singleRow=false;
+  assert.equal((await run()).decision,'repair');
+  assert.equal(prepare(p,rule,'.').plan.mobileSwipe,false);
+});
+test('opted-in preview keeps swipe and desktop row requirements after another edit',async t=>{
+  const {stop,prompt,act}=await tracked(t);
+  await act('follow');
+  await capture({...prompt,prompt:'Keep all four photos side by side on desktop and swipe through them on mobile.'},{});
+  await capture({...prompt,prompt:'Update the homepage footer.'},{});
+  await onStop(stop,async job=>{
+    assert.equal(job.plan.mobileSwipe,true);
+    assert.equal(job.plan.desktopRow,true);
+    return {complete:true};
+  });
+  await act('unfollow');
+});

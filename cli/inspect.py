@@ -58,6 +58,105 @@ MEASURE = r"""s => {
 }"""
 
 
+# Measure the exposed part of each rendered image, including clipping ancestors.
+# Only the selected gallery receives touch events. Never click a link or set scrollLeft.
+FRAME = r"""s => {
+ const root=document.querySelector(s.root);
+ const galleries=[...root.children].filter(g=>g.matches(s.gallery)&&g.checkVisibility({opacityProperty:true,visibilityProperty:true}));
+ if(galleries.length!==1)return null;
+ const g=galleries[0];
+ const all=[...g.querySelectorAll(s.images)].filter(i=>i.checkVisibility({opacityProperty:true,visibilityProperty:true}));
+ const photos=[];
+ let partial=false;
+ for(const img of all){
+   const r=img.getBoundingClientRect();
+   if(!r.width||!r.height)continue;
+   let l=Math.max(0,r.left),t=Math.max(0,r.top),right=Math.min(innerWidth,r.right),bottom=Math.min(innerHeight,r.bottom);
+   for(let p=img.parentElement;p;p=p.parentElement){
+     const cs=getComputedStyle(p),b=p.getBoundingClientRect();
+     if(cs.overflowX!=='visible'){l=Math.max(l,b.left);right=Math.min(right,b.right)}
+     if(cs.overflowY!=='visible'){t=Math.max(t,b.top);bottom=Math.min(bottom,b.bottom)}
+   }
+   if(right-l<=2||bottom-t<=2)continue;
+   const x=r.left+r.width/2, y=r.top+r.height/2;
+   if(right-l<r.width-2||bottom-t<r.height-2||r.width<24||r.height<24 ||
+      ![.18,.5,.82].every(k=>document.elementFromPoint(r.left+k*r.width,y)===img)){
+     partial=true;continue;
+   }
+   photos.push({src:img.complete && img.naturalWidth?img.currentSrc:null,
+      left:Math.round(r.left),right:Math.round(r.right),y:Math.round(y),width:Math.round(r.width)});
+ }
+ return {photos,partial,count:all.length};
+}"""
+
+
+def observe_layout(page, selectors, images, touch):
+    from playwright.sync_api import Error as BrowserError
+    def frame():
+        previous = None
+        for _ in range(14):
+            current = page.evaluate(FRAME, selectors)
+            if current and current == previous and all(p["src"] for p in current["photos"]):
+                return current
+            previous = current
+            page.wait_for_timeout(55)
+        return None
+
+    page.evaluate("""s=>{
+        const group=document.querySelector(s.gallery)?.querySelector(s.images)?.closest(s.group);
+        group?.scrollIntoView({block:'center', inline:'nearest',behavior:'instant'});
+    }""", selectors)
+    start = frame()
+    if not start:
+        return {}
+    n = start["count"]
+    if not touch:
+        photos = sorted(start["photos"], key=lambda p: p["left"])
+        single = len(photos) == n and n > 1 and not start["partial"] and all(
+            a["right"] <= b["left"] + 1 and abs(b["y"] - photos[0]["y"]) <= 4
+            for a, b in zip(photos, photos[1:]))
+        return {"singleRow": single}
+    if not 2 <= n <= 12:
+        return {}
+    cdp = page.context.new_cdp_session(page)
+    result = {"forward": [], "backward": []}
+    state = start
+    url = page.url
+    try:
+        for direction, key in [(-1, "forward"), (1, "backward")]:
+            for index in range(n):
+                if not state or page.url != url:
+                    return {}
+                if state["partial"] or len(state["photos"]) != 1:
+                    return {"swipe": result}
+                photo = state["photos"][0]
+                response = images.get(photo["src"])
+                if not response:
+                    return {}
+                identity = digest(response.body())
+                if identity in result[key]:
+                    return {"swipe": result}
+                result[key].append(identity)
+                if index == n-1:
+                    break
+                x = photo["left"] + photo["width"] * (0.8 if direction < 0 else 0.2)
+                for step in range(13):
+                    point = {"x": x + direction * photo["width"] * 0.6 * step / 12, "y": photo["y"]}
+                    cdp.send("Input.dispatchTouchEvent", {
+                        "type": "touchMove" if step else "touchStart", "touchPoints": [point]})
+                    page.wait_for_timeout(15)
+                # Release after a short pause to avoid flinging past a snap point.
+                page.wait_for_timeout(75)
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                page.wait_for_timeout(230)
+                state = frame()
+    except BrowserError:
+        return {}
+    finally:
+        cdp.detach()
+    return {"swipe": result}
+
+
 def working(page, selectors):
     from playwright.sync_api import TimeoutError as PlaywrightTimeout
     if not selectors.get("controls"):
@@ -186,7 +285,8 @@ def inspect(plan):
         browser = api.chromium.launch(channel="chrome", headless=True)
         try:
             for surface, width in plan["widths"].items():
-                page = browser.new_page(viewport={"width": width, "height": 900},
+                touch = surface == "mobile" and plan.get("mobileSwipe", False)
+                page = browser.new_page(has_touch=touch, is_mobile=touch, viewport={"width": width, "height": 900},
                     service_workers="block", accept_downloads=False, reduced_motion="reduce")
                 page.set_default_timeout(3500)
                 page.context.route("**/*", route)
@@ -219,6 +319,11 @@ def inspect(plan):
                 if selectors:
                     page.evaluate("s=>document.querySelector(s)?.scrollIntoView()", selectors["gallery"])
                     page.wait_for_timeout(250)
+                    layout = {}
+                    if touch or (surface == "desktop" and plan.get("desktopRow")):
+                        layout = observe_layout(page, selectors, images, touch)
+                        if page.url != url:
+                            raise ValueError("unexpected navigation")
                     data = page.evaluate(MEASURE, selectors)
                     ids = []
                     for src in data["sources"]:
@@ -228,7 +333,7 @@ def inspect(plan):
                         ids.append(digest(images[src].body()))
                     downloaded.update(ids or [])
                     rows.append(dict(surface=surface, width=width, visibleRoutes=routes, source="local Chrome render", visibleOrder=data["order"],
-                        gallery=dict(items=ids, groups=data["groups"], workingControls=working(page, selectors))))
+                        gallery=dict(items=ids, groups=data["groups"], workingControls=working(page, selectors), **layout)))
                 else:
                     rows.append(dict(surface=surface, width=width, visibleRoutes=routes, source="local Chrome render"))
                 if plan.get("journey"):

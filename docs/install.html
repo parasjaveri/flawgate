@@ -2,20 +2,20 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install FlawGate for Codex, Claude Code, Cursor and more</title>
-<meta name="description" content="Set up both FlawGate skills, find the right shortcut for your app and copy a prompt. Includes ChatGPT, Codex, Claude Code, Cursor, Windsurf and Antigravity.">
+<meta name="description" content="Install FlawGate Foresight in Codex and try one question. Or choose the standard setup for your editor.">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Install FlawGate for Codex, Claude Code, Cursor and more">
-<meta property="og:description" content="Set up both FlawGate skills, find the right shortcut for your app and copy a prompt. Includes ChatGPT, Codex, Claude Code, Cursor, Windsurf and Antigravity.">
+<meta property="og:description" content="Install FlawGate Foresight in Codex and try one question. Or choose the standard setup for your editor.">
 <meta property="og:url" content="https://parasjaveri.github.io/flawgate/install.html">
-<meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-wave.png">
+<meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-swipe.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="FlawGate. In 31 paired Gemini tests, answers averaged 486 words without FlawGate and 142 with it.">
+<meta property="og:image:alt" content="FlawGate. Four photos loaded. Only three within reach. Try the swipe test.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-wave.png">
+<meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-swipe.png">
 <meta name="twitter:title" content="Install FlawGate for Codex, Claude Code, Cursor and more">
-<meta name="twitter:description" content="Set up both FlawGate skills, find the right shortcut for your app and copy a prompt. Includes ChatGPT, Codex, Claude Code, Cursor, Windsurf and Antigravity.">
-<meta name="twitter:image:alt" content="FlawGate. In 31 paired Gemini tests, answers averaged 486 words without FlawGate and 142 with it.">
+<meta name="twitter:description" content="Install FlawGate Foresight in Codex and try one question. Or choose the standard setup for your editor.">
+<meta name="twitter:image:alt" content="FlawGate. Four photos loaded. Only three within reach. Try the swipe test.">
 <meta name="author" content="Paras Javeri">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:site_name" content="FlawGate">
@@ -29,7 +29,7 @@
       "@type": "WebPage",
       "@id": "https://parasjaveri.github.io/flawgate/install.html#page",
       "name": "Install FlawGate for Codex, Claude Code, Cursor and more",
-      "description": "Set up both FlawGate skills, find the right shortcut for your app and copy a prompt. Includes ChatGPT, Codex, Claude Code, Cursor, Windsurf and Antigravity.",
+      "description": "Install FlawGate Foresight in Codex and try one question. Or choose the standard setup for your editor.",
       "url": "https://parasjaveri.github.io/flawgate/install.html",
       "inLanguage": "en",
       "isPartOf": {
@@ -38,7 +38,7 @@
       "about": {
         "@id": "https://parasjaveri.github.io/flawgate/#software"
       },
-      "image": "https://parasjaveri.github.io/flawgate/og-flawgate-wave.png",
+      "image": "https://parasjaveri.github.io/flawgate/og-flawgate-swipe.png",
       "breadcrumb": {
         "@id": "https://parasjaveri.github.io/flawgate/install.html#breadcrumb"
       }
@@ -87,7 +87,7 @@
 </script>
 <link rel="canonical" href="https://parasjaveri.github.io/flawgate/install.html">
 <link rel="icon" href="./assets/mark.svg?v=2">
-<link rel="stylesheet" href="./edition.css?v=2">
+<link rel="stylesheet" href="./edition.css?v=swipe1">
 </head><body class="fg-doc" id="top"><a class="folio-skip" href="#main">Skip to content</a>
 <header class="mast">
   <div class="pagewidth mast-row">
@@ -103,13 +103,24 @@
   <path d="m6 6 12 12" />
 </svg></button>
   </div>
-</header><main id="main"><section class="guide" id="invoke" aria-labelledby="start-heading"><div class="pagewidth">
+</header><main id="main"><section class="fg-focus" id="foresight" aria-labelledby="fg-start-title">
+<span class="fg-label">FlawGate Foresight · Optional Codex skill</span>
+<h2 id="fg-start-title">What didn’t you think to ask?</h2>
+<p>Give your AI a real task. Foresight helps it find an assumption worth testing before you rely on the answer.</p>
+<div class="fg-pair"><div><strong>1. Add Foresight to Codex</strong><p>Run this in your project terminal with Node.js 18+. It installs the two standard skills plus Foresight.</p>
+<div class="terminal"><code>npx -y flawgate@4.0.3 init --target codex --foresight</code><button data-fg-copy type="button" aria-label="Copy Foresight install command">Copy</button></div>
+<small>Append <code>--dry-run</code> to preview file changes.</small></div>
+<div><strong>2. Try this in a new chat</strong><p>In Codex desktop, type <b>@</b> and choose <b>FlawGate Foresight</b>. Paste this example.</p>
+<div class="prompt"><code>My gallery loads all four images. Before I ship this page, what could still go wrong for a visitor? Suggest one test.</code><button data-fg-copy type="button" aria-label="Copy sample question">Copy</button></div>
+<small>Look for a test a visitor could perform, such as swiping to the last image. Answers vary. In the CLI or IDE, use <code>$flawgate-foresight</code>.</small></div></div>
+<small>Free and open source. Foresight guides your AI. The separate swipe test needs a local preview, Chrome and Python Playwright. <a href="https://github.com/parasjaveri/flawgate/blob/main/docs/REQUIREMENT-INTEGRITY.md#test-a-responsive-gallery">Run the source demo</a> · <a href="#invoke">Other setup options</a></small>
+</section><section class="guide" id="invoke" aria-labelledby="start-heading"><div class="pagewidth">
   <div class="guide-intro">
     <span class="caption"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
   <path d="m4 17 6-6-6-6" />
 </svg> Quick start</span>
     <h1 id="start-heading">Use FlawGate<i>.</i></h1>
-    <p>Install both skills for all five editors from your project terminal.</p>
+    <p>Standard setup includes FlawGate and FlawGate Marketing for five editors. <a href="#foresight">Add Foresight in Codex</a>.</p>
     <div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
   <path d="m4 17 6-6-6-6" />
 </svg></span><code id="hero-cli-cmd">npx -y flawgate@latest init</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
@@ -139,7 +150,7 @@
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div>
-    <p class="second-skill">For copy, choose FlawGate Marketing. To add FlawGate Foresight, append <code>--foresight</code> to the install command. In a new chat, choose it and ask what your customer might misunderstand.</p>
+    <p class="second-skill">For copy, choose FlawGate Marketing. For FlawGate Foresight, add <code>--foresight</code> or <a href="#foresight">copy the full command</a>.</p>
     <details><summary>Want automatic checks in Codex?</summary>
     <p>Choosing a skill runs it for that request. For automatic checks in this project, run <code>npx -y flawgate@latest codex install</code> in the project terminal. Open a new session and review both FlawGate commands in <strong>Settings → Hooks</strong> or <code>/hooks</code>. Codex skips untrusted hooks.</p>
     <p>First try the renewal above. Look for 16 unused seats. A change to the bill depends on your contract. <a href="https://github.com/parasjaveri/flawgate/blob/main/docs/CODEX-HOOK.md">Check setup or remove the hooks</a>.</p></details>
@@ -305,4 +316,4 @@
 </svg></a><a href="https://x.com/parasjaveri">X <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
 </svg></a></nav></div>
-</div></footer><script src="./edition.js?v=2" defer></script></body></html>
+</div></footer><script src="./edition.js?v=swipe1" defer></script></body></html>

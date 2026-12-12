@@ -100,7 +100,7 @@ function buildRewritePrompt(raw, { score, verdict, issues, xMode }) {
   const fixBullets =
     issues.length > 0
       ? issues.map((i) => `- [${i.severity}] ${i.label}: ${i.detail}`)
-      : ['- Copy already passes all FlawGate checks. Only tighten if a single line can hit even harder.'];
+      : ['- Copy already passes all FlawGate checks. Still verify the claim, first click, setup and visible result.'];
 
   const lines = [
     `SYSTEM: FlawGate v${ENGINE_VERSION} Plain-English Marketing Rewrite Gate (${xMode ? 'X Post Mode' : 'General Copy Mode'}). Current score: ${score}/10 (${verdict}).`,
@@ -113,14 +113,14 @@ function buildRewritePrompt(raw, { score, verdict, issues, xMode }) {
     `- Simon Sinek: Name the quiet human tension calmly. Never lecture or scold.`,
     `- Category Frame: Apply at least 2 of the 6 Cinema Framing Laws below.`,
     `SIX_CINEMA_FRAMING_LAWS:`,
-    `1. The Founder: Anchor next to a daily habit ("ESLint before git push. FlawGate before AI answers.").`,
-    `2. Mad Men ("It's Toasted"): Own the clean process as your signature ("Checked before token one.").`,
+    `1. The Founder: Anchor next to a daily habit ("Check the reply before you send it.").`,
+    `2. Mad Men ("It's Toasted"): Own the clean process as your signature ("What did the edit change?").`,
     `3. Air: Never dunk on tools the reader already loves — make their favorite tool sharper.`,
     `4. Mad Men ("The Carousel"): Sell the human relief first; let numbers prove it.`,
     `5. Thank You for Smoking: Turn one honest flaw you caught and fixed into proof.`,
     `6. The Social Network: Never ship weak front-door social proof; pair with crisp visual proof.`,
     xMode
-      ? `X_POST_RULES: Strictly <=45 words total (never trigger "Show more"). Zero external URLs in Post 1 — put the isolated copy-paste command in Post 1 and drop links in the first self-reply.`
+      ? `X_POST_RULES: For this short launch format, aim for <=45 words and put the link in a reply. Keep the same example through setup. This is an editorial choice.`
       : null,
     `ISSUES_TO_FIX:\n${fixBullets.join('\n')}`,
     `DELIVERY: Output ONLY the clean rewritten copy (zero preamble, zero meta-commentary).`,
@@ -247,7 +247,7 @@ export function auditMarketingCopy(text, options = {}) {
       severity: 'RED',
       penalty: p,
       label: `X Post Exceeds ${X_POST_MAX_WORDS}-Word Limit (${wordCount}w)`,
-      detail: `Cut ${wordCount - X_POST_MAX_WORDS} words so Post 1 never triggers "Show more" on X (sweet spot: 25-45 words).`,
+      detail: `Cut ${wordCount - X_POST_MAX_WORDS} words to fit this short post template.`,
     });
   }
 
@@ -259,7 +259,7 @@ export function auditMarketingCopy(text, options = {}) {
       severity: 'RED',
       penalty: p,
       label: `External URL in X Post 1 (${externalUrls.length})`,
-      detail: `Remove ${externalUrls.slice(0, 2).join(', ')} from Post 1 to avoid outbound-link throttling. Put the copy-paste command in Post 1 and drop links in your first self-reply.`,
+      detail: `Remove ${externalUrls.slice(0, 2).join(', ')} to try the link-in-reply format. Test what works for your audience.`,
     });
   }
 
@@ -323,22 +323,25 @@ export function getMarketingGuide() {
     '   Readability:   avg sentence <=18 words | X Post 1: <=45 words & zero external URLs (put links in self-reply)',
     '',
     '3. THE 6 CINEMA FRAMING LAWS (Use >=2 Before Publishing)',
-    '   1. The Founder       — Anchor to a daily habit ("ESLint before git push. FlawGate before AI answers.")',
-    '   2. Mad Men (Toasted) — Own the clean habit as your signature ("Checked before token one.")',
+    '   1. The Founder       — Anchor to a daily habit ("Check the reply before you send it.")',
+    '   2. Mad Men (Toasted) — Own the clean habit as your signature ("What did the edit change?")',
     '   3. Air (Nike/Jordan) — Never dunk on tools users already love; make their favorite tool better',
     '   4. Mad Men (Carousel)— Lead with human relief; back it with real before/after numbers',
     '   5. Thank You/Smoking — Turn one real flaw you caught & fixed into your strongest proof',
     '   6. Social Network    — Ship crisp visual proof (custom 1200x630 OG card or dark terminal clip)',
     '',
-    '4. ONE-SHOT TEMPLATES',
-    '   Product H1 (<=10w):   Stop AI from guessing, flattering, and rambling.',
-    '   GitHub About (<=120c): Stop AI from guessing, flattering, and rambling before it answers. Works with Claude, ChatGPT, Cursor, Antigravity, and Ollama.',
-    '   X Post 1 (<=45w):     [1-line shock before/after receipt] + blank line + `$ npx -y <pkg>@latest init` (link in self-reply)',
+    '4. FIRST USE AND PROOF',
+    '   Product H1 (<=10w):   Catch what your AI missed.',
+    '   GitHub About (<=120c): Help AI find missing questions, keep instructions through edits and check the result.',
+    '   Show one consequence. Check the first click, copied command, actual picker and next useful result.',
+    '   Label simulations and source-only demos. A writing score cannot certify comprehension.',
     '',
     '5. USAGE & SLASH COMMANDS',
     '   Audit copy:  flawgate marketing "Your headline or pitch here"',
     '   Audit X post: flawgate marketing --x --file ./launch-post.txt',
     '   Get rewrite: flawgate marketing --prompt "Your draft here"',
-    '   Tip: run `npx -y flawgate@latest init` to install BOTH `/flawgate` and `/flawgate-marketing` slash commands across your AI tools.',
+    '   Standard skills: /flawgate and /flawgate-marketing in editors with slash commands.',
+    '   Codex with Foresight: npx -y flawgate@latest init --target codex --foresight',
+    '   Open a new desktop chat and choose FlawGate Foresight with @. In CLI use $flawgate-foresight.',
   ].join('\n');
 }

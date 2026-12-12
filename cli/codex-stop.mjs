@@ -33,6 +33,7 @@ export async function arm(job, cwd=process.cwd(), session=process.env.CODEX_THRE
 }
 
 const labels=new Map([
+  ['mobile swipe','mobile swipe'],['desktop photo row','desktop photo row'],
   ['visible order','section order'],['grouping','gallery grouping'],['visible count','photo count'],
   ['original assets','original photos'],['working controls','working controls'],['package','package comparison'],['visible links','first-screen links']
 ]);

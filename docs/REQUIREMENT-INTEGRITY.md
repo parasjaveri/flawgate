@@ -153,3 +153,17 @@ With both local Codex hooks trusted, a relevant edit can trigger a comparison at
 Storage is under CODEX_HOME/flawgate/projects or the default .codex equivalent. It contains a folder identity digest, local key, keyed path and property digests, file classes, counts, expiry, revision, preservation categories and a recognized payment-day count for one document. It stores no raw prompt, file text or file names. This is local data minimization, not encryption. Anyone with profile access could test guesses against the digests. Protect access to the profile. The summary export excludes keys and digests. The scan launches isolated Python from the bundled script directory and does not execute document code or contact a server.
 
 Use 1 to 365 days, default 30. Expired memory is ignored and cleaned up on the next non-preview memory command in that folder. No background process runs. Unprotect deletes the active baseline. A pending check holds only the scope, turn and revision until consumed or expired and cannot verify a deleted baseline. Delete separate summary exports or explicit record files independently. Use project disarm to remove the current thread's pending check.
+
+## Test a responsive gallery
+
+This source-only test needs Node.js 18+, Python 3 with Playwright and an installed Chrome browser. Run it from a trusted checkout of main.
+
+~~~sh
+node evals/swipe-demo.mjs
+~~~
+
+The fixture serves the four landscape images and demo locally. It checks an unreachable fourth photo, blocked gestures, a duplicate and a wrapped desktop row. The corrected gallery must show four photos together on desktop and advance one at a time on mobile. Chrome emulates touch at 320, 390 and 430 CSS pixels. Physical phones and Safari remain untested.
+
+For project inspection supply original image hashes in the baseline and a gallery group in the plan. Record the complete instruction, for example “Keep all four original photos together immediately after the hero. On desktop put them side by side. On my phone show one at a time and swipe through them.” Keep mobile and desktop widths enabled. Use a trusted local preview without side effects.
+
+The test compares loaded image bytes. Use ordinary image elements with distinct files, one group, one fully exposed image at each mobile stop, a leftward swipe to advance and a rightward swipe to return. It checks 2–12 slides. Customized crops, responsive encodings, virtualized slides, looping clones and overlays may require manual review. Standard gallery checks keep their old behavior unless requested.
