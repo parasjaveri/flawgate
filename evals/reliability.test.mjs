@@ -10,8 +10,13 @@ import { createProxyServer, preservesDraft } from '../cli/proxy.mjs';
 
 process.env.FLAWGATE_NO_SHADOW = '1';
 for (const prompt of [
+  'We pay $29,400 a year for 40 seats. Only 24 are active. What should I ask for?',
+  'We pay $29,400 a year for 40 seats. Only 24 people use them. What should I ask for?',
+  'Annual software renewal of USD 29400 for 40 seats. Only 24 active. Should we renew?',
+  'A SaaS renewal of $2,450 a month for 40 licenses. Just 24 are active.',
   'Vendor wants $29,400/yr for 40 seats. Only 24 people log in. Should we renew?',
   'SaaS renewal: $29,400/yr for 40 seats, only 24 active.',
+  'SaaS renewal: 40 seats at $61.25/month. 24 are active, 16 inactive.',
   'SaaS renewal: 40 seats at $735/seat/year, 24 active.',
   'SaaS renewal: 40 seats at $735 per user per year, 24 active.',
   'SaaS renewal: 40 seats at $61.25/month, 24 active.',
@@ -32,6 +37,18 @@ for (const prompt of [
   });
 }
 
+test('renewal wording generalizes and unrelated seats do not trigger procurement advice', () => {
+  for (const [text, amount] of [
+    ['We pay $1,200 a year for 6 seats. 4 are active.', 400],
+    ['We pay EUR 600 a month for 12 seats. Only 8 are active.', 2400],
+  ]) {
+    assert.equal(kernel(text).evaluation.metrics.annual_unused_seat_waste, amount);
+  }
+  for (const text of ['Write a short ad for a sofa that seats four.',
+    'How many seats are in a typical theatre?', 'I want to book two aisle seats on my flight to Rome.'])
+    assert.notEqual(kernel(text).pluginId, 'saas-vendor');
+});
+
 test('zero usage is measurable without dividing by zero', () => {
   const e = kernel('SaaS renewal: 40 seats at $61.25/month, 0 active.').evaluation;
   assert.equal(e.metrics.unused_seat_pct, 100);
@@ -42,7 +59,9 @@ test('zero usage is measurable without dividing by zero', () => {
 
 test('contradictory counts, missing periods and conflicting quotes withhold scores', () => {
   for (const raw of ['40 seats at $61.25/month, 48 active', '40 seats, $62/seat',
-    '40 seats at $3/seat/week', '40 seats at $61.25/month, -2 active',
+    '40 seats at $3/seat/week', '40 seats, $29,400 a year', 'USD 29,400 for 40 seats, 24 are active',
+    '40 seats, 24 are inactive, $61.25 per seat per month',
+    '40 seats, 24 active, 25 inactive, $61.25 per seat per month', '40 seats at $61.25/month, -2 active',
     '40 seats at $10/seat/mo or $40/seat/mo', '40 seats, $100/month']) {
     const result = kernel('SaaS renewal: ' + raw);
     assert.equal(result.gateAction, 'ASK_FIRST', raw);

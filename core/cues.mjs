@@ -1,5 +1,6 @@
 // Share the actual triggers with the lightweight submit path.
 export const saasSignals = [
+    [/\b(?:a|per)\s+(?:year|month)\s+for\s+(?:all\s+)?[\d,]+\s+(?:seats|licenses)\b/i, 3],
     [/\bcrm\s+(?:tool|software)\b.{0,35}\brenew(?:al|ing)?\b/i, 5],
     [/\b(?:saas|active\s+seats?|per\s+seat|\/seat|auto[- ]?renewal|renewal\s+uplift|annual\s+uplift)\b/i, 6],
     [/\b(?:data\s+export\s+fee|export\s+fee|offboarding\s+fee|onboarding\s+fee|sso\s+tax|shelfware)\b/i, 5.5],

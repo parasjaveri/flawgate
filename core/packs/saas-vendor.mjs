@@ -40,6 +40,10 @@ export const saasVendorPack = {
     if (active != null && (!Number.isSafeInteger(active) || active < 0 || active > seats)) {
       issues.push('Confirm active users and contracted seats. Check for shared licenses or overages.');
     }
+    const idle = inputs.inactive_seats;
+    if (idle != null && (!Number.isSafeInteger(idle) || idle < 0 || active == null || active + idle !== seats)) {
+      issues.push('Confirm how many seats are active and how many are unused for the same period.');
+    }
     if (rate != null && rate < 0) issues.push('Confirm a nonnegative monthly seat rate.');
     return issues;
   },
@@ -57,6 +61,13 @@ export const saasVendorPack = {
       type: 'number',
       critical: false,
       hint: 'e.g. 32',
+    },
+    {
+      key: 'inactive_seats',
+      label: 'Inactive seats',
+      type: 'number',
+      critical: false,
+      hint: 'Use the same period as active seats',
     },
     {
       key: 'monthly_price_per_seat',

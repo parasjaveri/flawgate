@@ -841,8 +841,8 @@ function extractSubscriptionPrice(ctx) {
     if (ctx.overlaps(match.index, end)) continue;
     const before = ctx.text.slice(Math.max(0, match.index - 65), match.index);
     const after = ctx.text.slice(end, end + 85);
-    const units = after.match(/^(\s*(?:(?:\/|per\s+)\s*(?:seats?|users?|licenses?|mo|months?|yr|years?)\b|monthly\b|annually\b|yearly\b|each\b)){1,3}/i)?.[0] || '';
-    const prefix = before.match(/(?:\b(?:annual|yearly|monthly|price|rate|cost|total|invoice|per[- ]seat|per[- ]user|per[- ]license|bill|of|is|at)\b[\s:=]*)+$/i)?.[0] || '';
+    const units = after.match(/^(\s*(?:(?:\/|per\s+)\s*(?:seats?|users?|licenses?|mo|months?|yr|years?)\b|a\s+(?:month|year)\b|monthly\b|annually\b|yearly\b|each\b)){1,3}/i)?.[0] || '';
+    const prefix = before.match(/(?:\b(?:annual(?:\s+(?:software\s+)?renewal)?|yearly|monthly(?:\s+(?:software\s+)?renewal)?|price|rate|cost|total|invoice|per[- ]seat|per[- ]user|per[- ]license|bill|of|is|at)\b[\s:=]*)+$/i)?.[0] || '';
     const scope = prefix + ' ' + units;
     const annual = /\b(?:annual(?:ly)?|yearly|yr|years?)\b/i.test(scope);
     const monthly = /\b(?:monthly|mo|months?)\b/i.test(scope);
@@ -897,7 +897,7 @@ function extractSaasVendor(ctx) {
 
   // Match usage before contracted capacity so "32 users active" only counts once.
   ctx.extractNumber('active_seats', [
-    new RegExp(leadingCount + '\\s*(?:weekly\\s+)?active\\b(?:\\s+(?:seats|users|engineers|people|licenses))?', 'i'),
+    new RegExp(leadingCount + '\\s*(?:(?:are|is)\\s+)?(?:weekly\\s+)?active\\b(?:\\s+(?:seats|users|engineers|people|licenses))?', 'i'),
     new RegExp('\\b(?:active\\s+(?:seats|users|licenses)|weekly\\s+active)\\s*(?:is|are|:|=)?\\s*' + count + '\\b', 'i'),
     new RegExp(leadingCount + '\\s*' + units + '\\s+(?:(?:is|are)\\s+)?(?:weekly\\s+)?active\\b', 'i'),
     new RegExp(leadingCount + '\\s*(?:people|users|engineers|devs|members|team\\s+members)\\s+(?:actually\\s+)?(?:use|log\\s+in|logged\\s+in)\\b', 'i'),
@@ -906,6 +906,11 @@ function extractSaasVendor(ctx) {
     new RegExp(leadingCount + '\\s*(?:(?:paid|total|contracted)\\s+)?(?:seats|licenses)\\b', 'i'),
     new RegExp('\\b(?:(?:contracted|paid)\\s+)?(?:seats|licenses)\\s*(?:is|are|:|=)\\s*' + count + '\\b', 'i'),
     new RegExp('\\bseats\\s+' + count + '\\b', 'i'),
+  ], { suffixGroup: 0 });
+
+  // Never turn an inactive count into a count of active users.
+  ctx.extractNumber('inactive_seats', [
+    new RegExp(leadingCount + '\\s*(?:' + units + '\\s+)?(?:(?:are|is)\\s+)?(?:inactive|unused|idle)\\b', 'i'),
   ], { suffixGroup: 0 });
 
   // 4. Specific fees BEFORE monthly price
