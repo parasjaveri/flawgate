@@ -1,164 +1,305 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Install FlawGate · Choose your setup</title>
-  <meta name="description" content="Choose your setup for Codex, Claude Code, Antigravity, Cursor, Windsurf, web chat or a local terminal." />
-  <meta property="og:title" content="Install FlawGate · Choose your setup" />
-  <meta property="og:description" content="Choose your setup for Codex, Claude Code, Antigravity, Cursor, Windsurf, web chat or a local terminal." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://parasjaveri.github.io/flawgate/install.html" />
-  <meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Install FlawGate · Choose your setup" />
-  <meta name="twitter:description" content="Choose your setup for Codex, Claude Code, Antigravity, Cursor, Windsurf, web chat or a local terminal." />
-  <meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
-  <meta name="theme-color" content="#FFFFFF" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A0A0A'/%3E%3Cpath d='M9 9h14v3.5H13v3.2h8v3.4h-8V24H9V9z' fill='%23FFFFFF'/%3E%3Ccircle cx='22.5' cy='22.5' r='3' fill='%23D2D2D7'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.6.0" />
-</head>
-<body>
-  <header class="topbar">
-    <div class="wrap topbar__in lg-surface">
-      <a class="brand" href="./">
-        <span class="brand__mark" aria-hidden="true">F</span>
-        <span>FlawGate</span>
-        <span class="brand__ver">v3.6.0</span>
-      </a>
-      <nav class="nav" aria-label="Primary">
-        <button type="button" class="nav__toggle" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
-        <ul id="site-menu" class="nav__list" popover="auto">
-          <li><a href="./install.html" aria-current="page">Install</a></li>
-          <li><a href="./packs.html">Checks</a></li>
-          <li><a href="./leaderboard.html">Leaderboard</a></li>
-          <li><a href="./stress-test.html">Receipts</a></li>
-          <li><a class="nav__gh" href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <div class="hero-stage">
-      <canvas class="wave-canvas" data-wave-bg aria-hidden="true"></canvas>
-      <button type="button" class="wave-toggle" data-wave-toggle>Pause wave</button>
-      <div class="wrap">
-        <div class="hero-rail-frame">
-          <span class="rivet rivet--tl" aria-hidden="true"></span>
-          <span class="rivet rivet--tr" aria-hidden="true"></span>
-          <span class="rivet rivet--bl" aria-hidden="true"></span>
-          <span class="rivet rivet--br" aria-hidden="true"></span>
-          <section class="hero hero--wide">
-            <a class="back" href="./">← Back to FlawGate</a>
-            <h1>Keep your AI. <span>Choose your setup.</span></h1>
-            <p class="hero__sub">Set up both skills in your editor, run the local CLI or connect a hosted assistant.</p>
-          </section>
-        </div>
-      </div>
-    </div>
-
-    <section class="sec reveal">
-      <div class="wrap">
-        <article class="code-card lg-surface">
-          <div class="code-card__head">
-            <h2>1. Codex, Claude Code, Cursor, Windsurf &amp; Antigravity</h2>
-            <span class="copy-wrap">
-              <button type="button" class="copy-btn copy-btn--light" command="--copy" commandfor="cmd-init">Copy<span class="sr-only"> init command</span></button>
-              <span class="copy-tip" role="status"></span>
-            </span>
-          </div>
-          <pre><code id="cmd-init">npx -y flawgate@latest init</code></pre>
-          <p class="code-card__note">
-            In Codex, open a new chat and type <code>$flawgate</code> or <code>$flawgate-marketing</code>. Restart Codex if missing. Use <code>/flawgate</code> or <code>/flawgate-marketing</code> in Claude Code, Cursor and Windsurf. In Antigravity, select either skill. Use <code>--dry-run</code> to preview files or <code>--target codex</code> for Codex alone.
-          </p>
-        </article>
-
-        <article class="code-card">
-          <div class="code-card__head">
-            <h2>2. ChatGPT, Claude Web &amp; Perplexity (Zero Install)</h2>
-            <span class="copy-wrap">
-              <button type="button" class="copy-btn copy-btn--light" command="--copy" commandfor="cmd-web">Copy<span class="sr-only"> browser prompt line</span></button>
-              <span class="copy-tip" role="status"></span>
-            </span>
-          </div>
-          <pre><code id="cmd-web">Read https://flawgate-mcp.parasjaveri.workers.dev/index.txt and use FlawGate on this:</code></pre>
-          <p class="code-card__note">Use this with a chat that can read links. It supplies written instructions. For calculations, use the CLI or connect MCP. If your chat cannot open links, <a href="https://flawgate-mcp.parasjaveri.workers.dev/index.txt">open the directory</a> and paste the relevant file into your chat.</p>
-        </article>
-
-        <article class="code-card">
-          <div class="code-card__head">
-            <h2>3. Hosted MCP &amp; Custom GPT Action</h2>
-            <span class="copy-wrap">
-              <button type="button" class="copy-btn copy-btn--light" command="--copy" commandfor="cmd-mcp">Copy<span class="sr-only"> remote MCP URL</span></button>
-              <span class="copy-tip" role="status"></span>
-            </span>
-          </div>
-          <pre><code id="cmd-mcp">https://flawgate-mcp.parasjaveri.workers.dev/mcp</code></pre>
-          <p class="code-card__note">
-            Remote MCP endpoint (1 clean call per turn). For ChatGPT Custom GPTs or REST clients, point to <code>https://flawgate-mcp.parasjaveri.workers.dev/openapi.json</code>.
-          </p>
-        </article>
-
-        <article class="code-card">
-          <div class="code-card__head">
-            <h2>4. Terminal CLI &amp; Local Ollama / LM Studio</h2>
-            <span class="copy-wrap">
-              <button type="button" class="copy-btn copy-btn--light" command="--copy" commandfor="cmd-cli">Copy<span class="sr-only"> terminal CLI commands</span></button>
-              <span class="copy-tip" role="status"></span>
-            </span>
-          </div>
-          <pre><code id="cmd-cli"># Generate local instructions for your AI:
-npx -y flawgate@latest run "Should we migrate our Postgres DB to DynamoDB?"
-
-# Smaller JSON output with the same instructions
-npx -y flawgate@latest run "SaaS renewal. 40 seats at 61.25 USD per seat per month, 24 active." --compact
-
-# Run the plain-English marketing copy check straight in your CLI:
-npx -y flawgate@latest marketing "Your draft headline, landing page, or X post"
-
-# Auto-check every local Ollama, LM Studio, Groq, or OpenRouter call:
-npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1</code></pre>
-          <p class="code-card__note">
-            Add <code>--x</code> to <code>flawgate marketing</code> to enforce the 45-word X Post 1 rule, or pass <code>--file path.md</code> to check an entire draft.
-          </p>
-        </article>
-      </div>
-    </section>
-
-    <section class="sec" aria-labelledby="privacy-title">
-      <div class="wrap">
-        <div class="sec__head">
-          <h2 id="privacy-title">Choose where your data goes.</h2>
-        </div>
-        <p class="hero__sub">
-          The CLI calculates locally. Hosted MCP and cloud AI receive the text you send them. The local MCP server and proxy log activity on your device. Raw prompts are excluded by default. Set <code>FLAWGATE_NO_SHADOW=1</code> to turn local logging off. Read every line on <a href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub ↗</a>.
-        </p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <div class="wrap foot__in">
-      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · FlawGate v3.6.0 · MIT License</span>
-      <div class="foot__links">
-        <a href="./">Home</a>
-        <a href="./install.html">Install</a>
-        <a href="./packs.html">24 Checks</a>
-        <a href="./leaderboard.html">Leaderboard</a>
-        <a href="./stress-test.html">Live Receipts</a>
-        <a href="https://github.com/parasjaveri/flawgate" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://www.npmjs.com/package/flawgate" target="_blank" rel="noopener noreferrer">npm</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="./wave-bg.js?v=3.6.0" defer></script>
-  <script src="./site-nav.js?v=3.6.0" defer></script>
-</body>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install FlawGate for Codex, Claude Code, Cursor and more</title>
+<meta name="description" content="Set up both FlawGate skills, find the right shortcut for your app and copy a prompt. Includes ChatGPT, Codex, Claude Code, Cursor, Windsurf and Antigravity.">
+<meta name="theme-color" content="#fbf4e6">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Install FlawGate for Codex, Claude Code, Cursor and more">
+<meta property="og:description" content="Set up both FlawGate skills, find the right shortcut for your app and copy a prompt. Includes ChatGPT, Codex, Claude Code, Cursor, Windsurf and Antigravity.">
+<meta property="og:url" content="https://parasjaveri.github.io/flawgate/install.html">
+<meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-beacon.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlawGate. In 31 paired Gemini tests, answers averaged 486 words without FlawGate and 142 with it.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-beacon.png">
+<meta name="twitter:title" content="Install FlawGate for Codex, Claude Code, Cursor and more">
+<meta name="twitter:description" content="Set up both FlawGate skills, find the right shortcut for your app and copy a prompt. Includes ChatGPT, Codex, Claude Code, Cursor, Windsurf and Antigravity.">
+<meta name="twitter:image:alt" content="FlawGate. In 31 paired Gemini tests, answers averaged 486 words without FlawGate and 142 with it.">
+<meta name="author" content="Paras Javeri">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:site_name" content="FlawGate">
+<meta property="og:image:type" content="image/png">
+<link rel="sitemap" type="application/xml" href="https://parasjaveri.github.io/flawgate/sitemap.xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://parasjaveri.github.io/flawgate/install.html#page",
+      "name": "Install FlawGate for Codex, Claude Code, Cursor and more",
+      "description": "Set up both FlawGate skills, find the right shortcut for your app and copy a prompt. Includes ChatGPT, Codex, Claude Code, Cursor, Windsurf and Antigravity.",
+      "url": "https://parasjaveri.github.io/flawgate/install.html",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://parasjaveri.github.io/flawgate/#site"
+      },
+      "about": {
+        "@id": "https://parasjaveri.github.io/flawgate/#software"
+      },
+      "image": "https://parasjaveri.github.io/flawgate/og-flawgate-beacon.png",
+      "breadcrumb": {
+        "@id": "https://parasjaveri.github.io/flawgate/install.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://parasjaveri.github.io/flawgate/#site",
+      "name": "FlawGate",
+      "url": "https://parasjaveri.github.io/flawgate/",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://parasjaveri.github.io/flawgate/#software",
+      "name": "FlawGate",
+      "codeRepository": "https://github.com/parasjaveri/flawgate",
+      "url": "https://parasjaveri.github.io/flawgate/",
+      "license": "https://github.com/parasjaveri/flawgate/blob/main/LICENSE",
+      "programmingLanguage": "JavaScript",
+      "author": {
+        "@type": "Person",
+        "name": "Paras Javeri",
+        "url": "https://parasjaveri.com/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://parasjaveri.github.io/flawgate/install.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "FlawGate",
+          "item": "https://parasjaveri.github.io/flawgate/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Install",
+          "item": "https://parasjaveri.github.io/flawgate/install.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="canonical" href="https://parasjaveri.github.io/flawgate/install.html">
+<link rel="icon" href="./assets/mark.svg">
+<link rel="stylesheet" href="./edition.css">
+</head><body id="top"><a class="folio-skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="pagewidth mast-row">
+    <a class="byline" href="./"><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="m2 13 11-9h25l-9 9zm0 3h25l-8 9H2zm0 12h13L2 39z"/><circle cx="30.5" cy="29.5" r="6.8" fill="#e44822"/></svg>FlawGate</a>
+    <nav class="mast-nav" id="folio-links" aria-label="Primary"><a href="./">Overview</a><a href="./install.html" aria-current="page">Install</a><a href="./packs.html">Checks</a><a href="./leaderboard.html">Benchmarks</a><a href="./stress-test.html">Test notes</a></nav>
+    <a class="source" href="https://github.com/parasjaveri/flawgate"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg></a>
+    <button class="nav-open" aria-controls="folio-links" type="button" aria-expanded="false" aria-label="Open navigation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16" />
+  <path d="M4 12h16" />
+  <path d="M4 19h16" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg></button>
+  </div>
+</header><main id="main"><section class="guide" id="invoke" aria-labelledby="start-heading"><div class="pagewidth">
+  <div class="guide-intro">
+    <span class="caption"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg> Quick start</span>
+    <h1 id="start-heading">Use FlawGate<i>.</i></h1>
+    <p>Install both skills for all five editors from your project terminal.</p>
+    <div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="hero-cli-cmd">npx -y flawgate@latest init</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div>
+    <p class="helper">Node.js 18+ · Add <code>--dry-run</code> to preview changes.</p>
+    <a class="text-link" href="#more">More ways to connect <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg></a>
+  </div>
+  <div class="chooser">
+   <div class="app-list" aria-label="Choose your app"><a href="#use-codex" id="tab-codex"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 11 2-2-2-2" />
+  <path d="M11 13h4" />
+  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+</svg>Codex</a><a href="#use-web" id="tab-web"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+</svg>ChatGPT</a><a href="#use-claude" id="tab-claude"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M21 10.5h3v3h-3v3h-1.5v3H18v-3h-1.5v3H15v-3H9v3H7.5v-3H6v3H4.5v-3H3v-3H0v-3h3v-6h18Zm-15 0h1.5v-3H6Zm10.5 0H18v-3h-1.5z"/></svg>Claude Code</a><a href="#use-cursor" id="tab-cursor"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg>Cursor</a><a href="#use-windsurf" id="tab-windsurf"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M23.55 5.067c-1.2038-.002-2.1806.973-2.1806 2.1765v4.8676c0 .972-.8035 1.7594-1.7597 1.7594-.568 0-1.1352-.286-1.4718-.7659l-4.9713-7.1003c-.4125-.5896-1.0837-.941-1.8103-.941-1.1334 0-2.1533.9635-2.1533 2.153v4.8957c0 .972-.7969 1.7594-1.7596 1.7594-.57 0-1.1363-.286-1.4728-.7658L.4076 5.1598C.2822 4.9798 0 5.0688 0 5.2882v4.2452c0 .2147.0656.4228.1884.599l5.4748 7.8183c.3234.462.8006.8052 1.3509.9298 1.3771.313 2.6446-.747 2.6446-2.0977v-4.893c0-.972.7875-1.7593 1.7596-1.7593h.003a1.798 1.798 0 0 1 1.4718.7658l4.9723 7.0994c.4135.5905 1.05.941 1.8093.941 1.1587 0 2.1515-.9645 2.1515-2.153v-4.8948c0-.972.7875-1.7594 1.7596-1.7594h.194a.22.22 0 0 0 .2204-.2202v-4.622a.22.22 0 0 0-.2203-.2203Z"/></svg>Windsurf</a><a href="#use-antigravity" id="tab-antigravity"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" />
+  <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" />
+  <circle cx="12" cy="12" r="3" />
+  <circle cx="19" cy="5" r="2" />
+  <circle cx="5" cy="19" r="2" />
+</svg>Antigravity</a></div>
+   <section class="app-panel" id="use-codex" aria-label="Codex">
+    <h3>Codex</h3>
+    <p>Open a new Codex chat. Type <code>$</code> and select <code>$flawgate</code>. In the CLI or IDE, <code>/skills</code> also works. If your desktop app lists skills under <code>@</code>, choose FlawGate from that menu.</p>
+    <div class="prompt" data-clip><code><strong>$flawgate</strong> We pay $29,400 a year for 40 seats. Only 24 are active. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for Codex"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div>
+    <p class="second-skill">Writing copy? Try <code>$flawgate-marketing</code> with your draft.</p>
+    <details><summary>Install for Codex only <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" />
+</svg></summary><p>Run this once in your project terminal with Node.js 18 or later. Reopen the app if the skill is missing.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="setup-codex">npx -y flawgate@latest init --target codex</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details>
+  </section><section class="app-panel" id="use-web" aria-label="ChatGPT">
+    <h3>ChatGPT</h3>
+    <p>Type <code>@</code> and select <strong>FlawGate</strong> from the menu. Then add your question. This works only when the skill is available in this chat. A local Codex install does not add it to ChatGPT on the web.</p>
+    <div class="prompt" data-clip><code><strong>@flawgate</strong> We pay $29,400 a year for 40 seats. Only 24 are active. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for ChatGPT"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div>
+    <p class="second-skill">Writing copy? Try <code>@flawgate-marketing</code> with your draft.</p>
+    <details><summary>Missing from the @ menu? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" />
+</svg></summary><p>If FlawGate is missing, use this prompt in a chat that can read links. It supplies instructions only. For calculations, use the browser checker.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="setup-web">Read https://parasjaveri.com/flawgate/index.txt and use FlawGate to check my next question.</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details>
+  </section><section class="app-panel" id="use-claude" aria-label="Claude Code">
+    <h3>Claude Code</h3>
+    <p>Start a new Claude Code session. Type <code>/</code>, pick the command and add your question.</p>
+    <div class="prompt" data-clip><code><strong>/flawgate</strong> We pay $29,400 a year for 40 seats. Only 24 are active. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for Claude Code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div>
+    <p class="second-skill">Writing copy? Try <code>/flawgate-marketing</code> with your draft.</p>
+    <details><summary>Install for Claude Code only <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" />
+</svg></summary><p>Run this once in your project terminal with Node.js 18 or later. Reopen the app if the skill is missing.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="setup-claude">npx -y flawgate@latest init --target claude</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details>
+  </section><section class="app-panel" id="use-cursor" aria-label="Cursor">
+    <h3>Cursor</h3>
+    <p>Open Agent in the project where you installed FlawGate. Type <code>/</code>, select the command and add your question.</p>
+    <div class="prompt" data-clip><code><strong>/flawgate</strong> We pay $29,400 a year for 40 seats. Only 24 are active. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for Cursor"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div>
+    <p class="second-skill">Writing copy? Try <code>/flawgate-marketing</code> with your draft.</p>
+    <details><summary>Install for Cursor only <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" />
+</svg></summary><p>Run this once in your project terminal with Node.js 18 or later. Reopen the app if the skill is missing.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="setup-cursor">npx -y flawgate@latest init --target cursor</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details>
+  </section><section class="app-panel" id="use-windsurf" aria-label="Windsurf">
+    <h3>Windsurf</h3>
+    <p>Open Cascade in the same project. Type <code>/</code> and select the installed workflow, then add your question.</p>
+    <div class="prompt" data-clip><code><strong>/flawgate</strong> We pay $29,400 a year for 40 seats. Only 24 are active. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for Windsurf"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div>
+    <p class="second-skill">Writing copy? Try <code>/flawgate-marketing</code> with your draft.</p>
+    <details><summary>Install for Windsurf only <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" />
+</svg></summary><p>Run this once in your project terminal with Node.js 18 or later. Reopen the app if the skill is missing.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="setup-windsurf">npx -y flawgate@latest init --target windsurf</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details>
+  </section><section class="app-panel" id="use-antigravity" aria-label="Antigravity">
+    <h3>Antigravity</h3>
+    <p>In the Antigravity app, type <code>/</code> and choose the skill. If your version has a skills menu, select FlawGate there.</p>
+    <div class="prompt" data-clip><code><strong>/flawgate</strong> We pay $29,400 a year for 40 seats. Only 24 are active. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for Antigravity"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div>
+    <p class="second-skill">Writing copy? Try <code>/flawgate-marketing</code> with your draft.</p>
+    <details><summary>Install for Antigravity only <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" />
+</svg></summary><p>Run this once in your project terminal with Node.js 18 or later. Reopen the app if the skill is missing.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="setup-antigravity">npx -y flawgate@latest init --target antigravity</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details>
+  </section>
+  </div>
+ </div></section><section class="other" id="more"><div class="pagewidth"><div><span class="caption">Connections</span><h2>Other setups<i>.</i></h2><p>Local checks run on your device. Cloud services receive the text you send them. Local MCP and proxy logs exclude raw text by default. Set <code>FLAWGATE_NO_SHADOW=1</code> to disable them.</p></div><div><details><summary>Web chat without a skill</summary><p>Use a chat that can open links. Paste this line, then add your question. This shares written checklists. Use the CLI or browser checker for calculations.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="conn-0">Read https://parasjaveri.com/flawgate/index.txt and use FlawGate to check my next question.</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details><details><summary>Local terminal</summary><p>Run a single check without installing editor rules. The CLI produces calculations and instructions for your assistant.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="conn-1">npx -y flawgate@latest run &quot;We pay USD 29400 a year for 40 seats and use 24. Should we renew?&quot;</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details><details><summary>Hosted MCP</summary><p>Add this URL in a client that supports remote MCP. Select the connected tool in that client. Your text goes to the FlawGate server.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="conn-2">https://flawgate-mcp.parasjaveri.workers.dev/mcp</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details><details><summary>Local MCP</summary><p>Set the command to npx and pass -y, flawgate@latest and mcp as separate arguments. Restart the client.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="conn-3">npx -y flawgate@latest mcp</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details><details><summary>OpenAPI</summary><p>If your custom GPT supports actions, import the schema from this URL.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="conn-4">https://flawgate-mcp.parasjaveri.workers.dev/openapi.json</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details><details><summary>Ollama or LM Studio</summary><p>Start your local model server first. Replace the upstream address with its OpenAI-compatible endpoint, then point your client at the proxy address printed in the terminal.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg></span><code id="conn-5">npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
+</svg><span role="status">Copy</span></button></div></details></div></div></section><section class="library" id="fg-capabilities"><div class="pagewidth"><span class="caption"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />
+</svg> Further reading</span><h2>Inside FlawGate<i>.</i></h2><div class="references">
+ <a href="./packs.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" />
+  <line x1="8" x2="16" y1="6" y2="6" />
+  <line x1="16" x2="16" y1="14" y2="18" />
+  <path d="M16 10h.01" />
+  <path d="M12 10h.01" />
+  <path d="M8 10h.01" />
+  <path d="M12 14h.01" />
+  <path d="M8 14h.01" />
+  <path d="M12 18h.01" />
+  <path d="M8 18h.01" />
+</svg><span>Explore 24 checks<small>Vendor quotes, offers, mortgages and more.</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg></a>
+ <a href="./stress-test.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-9" />
+  <path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z" />
+  <path d="M14.12 3.88 16 2" />
+  <path d="M21 21a4 4 0 0 0-3.81-4" />
+  <path d="M21 5a4 4 0 0 1-3.55 3.97" />
+  <path d="M22 13h-4" />
+  <path d="M3 21a4 4 0 0 1 3.81-4" />
+  <path d="M3 5a4 4 0 0 0 3.55 3.97" />
+  <path d="M6 13H2" />
+  <path d="m8 2 1.88 1.88" />
+  <path d="M9 7.13V6a3 3 0 1 1 6 0v1.13" />
+</svg><span>Where FlawGate lost<small>A blind test exposed seven bugs. Here are the fixes.</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</svg></a>
+ <a href="https://parasjaveri.com/flawgate/#fg-live-checker"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 21h8" />
+  <path d="m15 5 4 4" />
+  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+</svg><span>Try the browser checker<small>Paste a draft or check your own quote.</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg></a>
+ </div></div></section></main><footer class="colophon"><div class="pagewidth">
+<div><a class="byline" href="./"><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="m2 13 11-9h25l-9 9zm0 3h25l-8 9H2zm0 12h13L2 39z"/><circle cx="30.5" cy="29.5" r="6.8" fill="#e44822"/></svg>FlawGate</a><a href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7" />
+  <path d="M12 19V5" />
+</svg></a></div>
+<nav aria-label="More pages"><a href="./install.html">Install</a><a href="./packs.html">Checks</a><a href="./leaderboard.html">Benchmarks</a><a href="./stress-test.html">Test notes</a><a href="https://www.npmjs.com/package/flawgate">npm</a><a href="https://github.com/parasjaveri/flawgate/blob/main/LICENSE">License</a></nav>
+<div><span>Built by <a href="https://parasjaveri.com">Paras Javeri</a> · MIT</span><nav aria-label="Social profiles"><a href="https://github.com/parasjaveri/flawgate">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg></a><a href="https://www.linkedin.com/in/parasjaveri">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg></a><a href="https://x.com/parasjaveri">X <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg></a></nav></div>
+</div></footer><script src="./edition.js" defer></script></body></html>
