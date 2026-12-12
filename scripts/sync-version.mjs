@@ -30,7 +30,7 @@ export async function syncVersion(dir = root, check = false) {
     if (!md.includes('\nname: ' + id + '\n') || !md.split('\n---\n')[0].includes(title + ' v' + version)
         || !yaml.includes('  display_name: "' + title + ' v' + version + '"'))
       throw Error('Missing skill metadata for ' + id);
-    const copies = id === 'flawgate-foresight' ? [base] : [base, 'plugin/' + base];
+    const copies = [base, 'plugin/' + base];
     for (const folder of copies) {
       await set(folder + '/SKILL.md', md);
       await set(folder + '/agents/openai.yaml', yaml);

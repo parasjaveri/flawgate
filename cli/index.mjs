@@ -357,6 +357,7 @@ Usage:
   flawgate codex [install|status|remove] [--user] [--dry-run] [--json]
   flawgate codex preview "<message>" [--json]
   flawgate init [--foresight] [--target all|antigravity|claude|cursor|codex|windsurf] [--dry-run] [--json]
+    Codex includes Foresight. Add --foresight to include it in Antigravity.
   flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--audience "..."] [--goal "..."] [--json]
   flawgate grade "<draft>" [--file <path>] [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--prompt] [--json]
   flawgate trim  (alias for \`flawgate grade --prompt\`: outputs the surgical compression prompt)
@@ -871,9 +872,8 @@ async function main() {
       console.log(`  [${a.kind}] ${a.filePath} (${a.bytes} bytes)`);
     }
     if (!result.dryRun && ['codex', 'all'].includes(result.target)) {
-      console.log('Open a new Codex desktop chat. Type @ to choose FlawGate or FlawGate Marketing from the skills menu.');
-      if (flags.foresight) console.log('For a second look, select FlawGate Foresight and ask what might still go wrong.');
-      console.log('In Codex CLI or the IDE, use /skills or type $flawgate' + (flags.foresight ? ' or $flawgate-foresight' : '') + '. Restart Codex if missing.');
+      console.log('Open a new Codex desktop chat. Type @ to choose FlawGate, FlawGate Marketing or FlawGate Foresight.');
+      console.log('In Codex CLI or the IDE, use /skills or type $flawgate, $flawgate-marketing or $flawgate-foresight. Restart Codex if missing.');
     }
     console.log(`\n${result.webSnippet}`);
     return;

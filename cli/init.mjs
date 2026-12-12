@@ -83,7 +83,7 @@ export async function runFlawGateInit({
   if (!targets.includes(t)) throw new Error('Unknown init target. Choose ' + targets.join(', '));
   const actions = [];
   if (foresight && !['all','codex','antigravity'].includes(t))
-    throw new Error('The optional Foresight skill requires Codex or Antigravity.');
+    throw new Error('The Foresight skill requires Codex or Antigravity.');
 
   async function writeOrPlan(filePath, content, kind) {
     actions.push({ filePath, kind, bytes: Buffer.byteLength(content, 'utf8'), dryRun });
@@ -112,7 +112,8 @@ export async function runFlawGateInit({
     await writeOrPlan(path.join(root, 'flawgate', 'SKILL.md'), main, platform + '-skill');
     await writeOrPlan(path.join(root, 'flawgate-marketing', 'SKILL.md'), marketing, platform + '-marketing-skill');
     const names=['flawgate', 'flawgate-marketing'];
-    if (foresight) {
+    // Codex includes Foresight by default. Keep Antigravity's explicit opt-in.
+    if (platform === 'codex' || foresight) {
       names.push('flawgate-foresight');
       await writeOrPlan(path.join(root,'flawgate-foresight','SKILL.md'),await loadSkill('flawgate-foresight'),platform+'-foresight-skill');
     }

@@ -13,9 +13,10 @@ async function fixture(t) {
 }
 
 const names = ['flawgate', 'flawgate-marketing'];
-const skillFiles = root => names.flatMap(n => ['SKILL.md', 'assets/logo.svg', 'agents/openai.yaml'].map(f => root + n + '/' + f));
+const codexNames = [...names, 'flawgate-foresight'];
+const skillFiles = (root, skills = names) => skills.flatMap(n => ['SKILL.md', 'assets/logo.svg', 'agents/openai.yaml'].map(f => root + n + '/' + f));
 const paths = {
-  codex: [...skillFiles('home/.agents/skills/'), 'project/AGENTS.md'],
+  codex: [...skillFiles('home/.agents/skills/', codexNames), 'project/AGENTS.md'],
   antigravity: skillFiles('home/.gemini/config/skills/'),
   claude: [...names.map(n => 'home/.claude/commands/' + n + '.md'), 'home/.claude/CLAUDE.md'],
   cursor: [...names.map(n => 'project/.cursor/commands/' + n + '.md'), 'project/.cursor/rules/flawgate.mdc'],
@@ -70,7 +71,7 @@ test('brand assets match the website in every distribution', async () => {
   const load = async f => (await readFile(new URL('../' + f, import.meta.url), 'utf8')).trim();
   const source = await load('docs/assets/mark.svg');
   for (const path of ['extension/icons/icon.svg', 'plugin/assets/logo.svg',
-    ...names.flatMap(n => ['skills/', 'plugin/skills/'].map(d => d + n + '/assets/logo.svg'))]) {
+    ...codexNames.flatMap(n => ['skills/', 'plugin/skills/'].map(d => d + n + '/assets/logo.svg'))]) {
     assert.equal(await load(path), source, path);
   }
 });
@@ -127,7 +128,7 @@ test('installed labels show the package version and invocation names stay stable
   for (const path of ['.agents/skills','.gemini/config/skills']) {
     for (const name of Object.keys(expectedLabels)) await metadata(join(opts.homeDir,path),name,version);
   }
-  for (const name of names) await metadata('plugin/skills',name,version);
+  for (const name of codexNames) await metadata('plugin/skills',name,version);
   for (const dir of [join(opts.cwd,'.cursor/commands'),join(opts.cwd,'.windsurf/workflows'),join(opts.homeDir,'.claude/commands')]) {
     for (const name of names) {
       const content=await readFile(join(dir,name+'.md'),'utf8');
@@ -150,7 +151,7 @@ test('a future version propagates to standalone and plugin labels and stale rele
     assert.ok(readme.includes('npx -y flawgate@'+version+' init'));
     assert.ok(readme.includes('`flawgate@3.7.0`'), 'Keep the v3 rollback example pinned.');
     for(const name of Object.keys(expectedLabels)) await metadata(join(root,'skills'),name,version);
-    for(const name of names) await metadata(join(root,'plugin/skills'),name,version);
+    for(const name of codexNames) await metadata(join(root,'plugin/skills'),name,version);
     assert.equal(JSON.parse(await readFile(join(root,'extension/manifest.json'),'utf8')).version,'9.8.7');
     assert.equal(JSON.parse(await readFile(join(root,'plugin/plugin.json'),'utf8')).version,version);
   }
@@ -167,7 +168,8 @@ test('first-use examples in the install pages and README produce the stated rene
     const prompts = [...html.matchAll(/<strong>[$@/]flawgate<\/strong> ([^<]*)<\/code>/g)];
     const desktop=html.match(/<section class="app-panel" id="use-codex"[\s\S]*?<\/section>/)?.[0];
     assert.match(desktop,/desktop[\s\S]*<code>@<\/code>.*CLI or IDE.*\$flawgate/);
-    assert.match(desktop,/FlawGate Foresight.*--foresight/);
+    assert.match(desktop,/FlawGate Foresight is included/);
+    assert.match(html,/flawgate@latest init --target codex<\/code>/);
     assert.equal(desktop.match(/data-clip><code>([^<]*)<\/code>/)?.[1],first,file);
     assert.equal(prompts.length, 5, file);
     for (const [,sample] of prompts) assert.equal(sample, first, file);

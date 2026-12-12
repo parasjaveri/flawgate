@@ -16,18 +16,33 @@ async function temp(t) {
   return root;
 }
 
-test('Foresight is opt-in and adds no global instruction or hook',async t=>{
+test('Codex includes Foresight, accepts the legacy flag and adds no new rule or hook',async t=>{
   const root=await temp(t);
   const args={homeDir:root,cwd:root,target:'codex'};
   const regular=await runFlawGateInit(args);
-  assert(!regular.actions.some(a=>a.filePath.includes('foresight')));
+  assert.equal(regular.actions.filter(a=>a.filePath.includes('flawgate-foresight')).length,3);
   const rules=await readFile(join(root,'AGENTS.md'),'utf8');
+  assert.doesNotMatch(rules,/foresight/i);
+  const opt=await runFlawGateInit({...args,foresight:true});
+  assert.deepEqual(opt.actions,regular.actions);
+  assert.equal(await readFile(join(root,'AGENTS.md'),'utf8'),rules);
+  assert(!regular.actions.some(a=>a.filePath.includes('hooks.json')));
+  for (const file of ['SKILL.md','assets/logo.svg','agents/openai.yaml']) {
+    const source=await readFile(join('skills','flawgate-foresight',file));
+    for(const dir of [join(root,'.agents/skills'),'plugin/skills'])
+      assert.deepEqual(await readFile(join(dir,'flawgate-foresight',file)),source);
+  }
+});
+
+test('Antigravity keeps its default and can still request Foresight explicitly',async t=>{
+  const root=await temp(t);
+  const args={homeDir:root,cwd:root,target:'antigravity'};
+  const regular=await runFlawGateInit(args);
+  assert(!regular.actions.some(a=>a.filePath.includes('flawgate-foresight')));
   const opt=await runFlawGateInit({...args,foresight:true});
   assert.equal(opt.actions.length-regular.actions.length,3);
-  assert.equal(await readFile(join(root,'AGENTS.md'),'utf8'),rules);
-  assert(!opt.actions.some(a=>a.filePath.includes('hooks.json')));
-  assert.equal(await readFile(join(root,'.agents/skills/flawgate-foresight/SKILL.md'),'utf8'),
-    await readFile('skills/flawgate-foresight/SKILL.md','utf8'));
+  assert.deepEqual(await readFile(join(root,'.gemini/config/skills/flawgate-foresight/SKILL.md')),
+    await readFile('skills/flawgate-foresight/SKILL.md'));
 });
 
 test('fast path has no lost guidance on repository prompts',async()=>{

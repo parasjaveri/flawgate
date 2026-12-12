@@ -145,7 +145,8 @@ function renderIconRgba(size) {
 export function generateAllIcons() {
   mkdirSync(ICONS_DIR, { recursive: true });
   for (const dir of ['extension/icons', 'plugin/assets', 'skills/flawgate/assets',
-    'skills/flawgate-marketing/assets', 'plugin/skills/flawgate/assets', 'plugin/skills/flawgate-marketing/assets']) {
+    'skills/flawgate-marketing/assets', 'skills/flawgate-foresight/assets',
+    'plugin/skills/flawgate/assets', 'plugin/skills/flawgate-marketing/assets', 'plugin/skills/flawgate-foresight/assets']) {
     const target = join(__dirname, '..', dir);
     mkdirSync(target, { recursive: true });
     writeFileSync(join(target, dir === 'extension/icons' ? 'icon.svg' : 'logo.svg'), MARK, 'utf8');

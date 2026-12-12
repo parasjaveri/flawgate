@@ -341,7 +341,7 @@ export function getMarketingGuide() {
     '   Audit X post: flawgate marketing --x --file ./launch-post.txt',
     '   Get rewrite: flawgate marketing --prompt "Your draft here"',
     '   Standard skills: /flawgate and /flawgate-marketing in editors with slash commands.',
-    '   Codex with Foresight: npx -y flawgate@latest init --target codex --foresight',
+    '   Codex with Foresight: npx -y flawgate@latest init --target codex',
     '   Open a new desktop chat and choose FlawGate Foresight with @. In CLI use $flawgate-foresight.',
   ].join('\n');
 }
