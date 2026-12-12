@@ -4,6 +4,8 @@
 
 Version 4 adds optional Foresight and [local project protection](https://github.com/parasjaveri/flawgate/blob/v4.0.1/docs/REQUIREMENT-INTEGRITY.md#local-project-protection). The standard install keeps the two original skills. Foresight, project memory and Codex hooks are opt-in.
 
+[Try it on your phone](https://parasjaveri.com/flawgate/?demo=italy#fg-live-checker). Start with a five-day trip to Italy. Add the sample budget and two cities, then tap **Copy trip prompt** and paste it into your AI chat. No install needed.
+
 ## FlawGate Foresight
 
 **What didn't you think to ask?**
@@ -104,7 +106,7 @@ The installer preserves instructions outside its marked blocks. MCP setup is sep
 Paste this into Codex, or replace the first word with your app’s shortcut.
 
 ```text
-$flawgate We pay $29,400 a year for 40 seats. Only 24 people use them. What should I ask for?
+$flawgate Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?
 ```
 
 At a flat rate of $735 per seat, **16 unused seats cost $11,760 a year**. A 25-seat plan leaves one spare. Confirm the rate before counting any savings.
@@ -114,7 +116,7 @@ At a flat rate of $735 per seat, **16 unused seats cost $11,760 a year**. A 25-s
 [Change the numbers and copy the vendor question](https://parasjaveri.github.io/flawgate/#renewal) or try the terminal.
 
 ```sh
-npx -y flawgate@latest run "Annual software renewal of USD 29400 for 40 seats. Only 24 active. Should we renew?"
+npx -y flawgate@latest run "Our software renewal is USD 29400 per year for 40 seats. Only 24 people use them. What should I ask for?"
 ```
 
 ## Earlier calculation experiment

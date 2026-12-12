@@ -155,3 +155,24 @@ test('a future version propagates to standalone and plugin labels and stale rele
     assert.equal(JSON.parse(await readFile(join(root,'plugin/plugin.json'),'utf8')).version,version);
   }
 });
+
+test('first-use examples in the install pages and README produce the stated renewal numbers', async () => {
+  const {runUniversalKernel} = await import('../core/index.mjs');
+  const readme = await readFile('README.md', 'utf8');
+  const first = readme.match(/^\$flawgate (.*40 seats.*)$/m)?.[1];
+  const terminal = readme.match(/flawgate@latest run "([^"]*40 seats[^"]*)"/)?.[1];
+  assert.ok(first && terminal);
+  for (const file of ['docs/install.html', 'docs/index.html']) {
+    const html = await readFile(file, 'utf8');
+    const prompts = [...html.matchAll(/<strong>[$@/]flawgate<\/strong> ([^<]*)<\/code>/g)];
+    assert.equal(prompts.length, 6, file);
+    for (const [,sample] of prompts) assert.equal(sample, first, file);
+  }
+  for (const input of [first, terminal]) {
+    const answer = runUniversalKernel(input);
+    assert.equal(answer.pluginId, 'saas-vendor');
+    const {inputs,metrics} = answer.evaluation;
+    assert.equal(inputs.seats - inputs.active_seats, 16);
+    assert.equal(metrics.annual_unused_seat_waste, 11760);
+  }
+});
