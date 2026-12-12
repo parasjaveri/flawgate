@@ -57,6 +57,7 @@ export async function projectCLI([action,...parts], flags) {
     const {dirname,resolve}=await import('node:path');
     const {prepare,inspect}=await import('./inspect.mjs');
     const job=prepare(raw,replayRequirements(projectRecord.entries,project,scope),dirname(resolve(file)));
+    if (action==='arm' && job.plan.journey) throw Error('Use project inspect for a one-time form simulation.');
     if (action==='arm') return console.log(JSON.stringify(await (await import('./codex-stop.mjs')).arm(job)));
     return report({...await inspect(job),project,scope});
   }

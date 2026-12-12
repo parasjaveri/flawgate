@@ -29,6 +29,35 @@ Delivery is a separate evidence summary. Provide `version`, `marker` and `eviden
 
 The CLI returns status 2 for failed or unresolved checks and status 1 for invalid input. These checks compare supplied observations. They cannot authenticate a screenshot, infer technical accuracy, install a package, contact a live website or authorize publication. The assistant or test harness must perform those actions separately. Never infer publication from a local preview.
 
+## Check the handoff and the full release
+
+Ask the agent to preserve the buyer’s path in ordinary language. For example, “Let a buyer find a product by sample and test and request a quote on mobile and desktop.” The agent records the instruction with `project remember` and prepares a local plan. The user does not have to write JSON.
+
+For a working example run `node evals/enquiry-demo.mjs` in the source checkout with the browser prerequisites below. It simulates an enquiry using fictional data. All 24 links remain visible even when the mobile form drops the selected product.
+
+Use `project inspect` once with the usual project, scope, artifact, revision and loopback URL. Add this `journey` object to the plan. A gallery is optional. Choose the expected product independently of the search result.
+
+~~~json
+{
+  "journey": {
+    "query": "does clay absorb water", "search": "#search", "choice": "#pick", "form": "#enquiry",
+    "fields": {
+      "product": {"name":"model", "value":"W17"},
+      "sample": {"name":"material", "value":"clay"},
+      "test": {"name":"test", "value":"absorption"}
+    }
+  }
+}
+~~~
+
+Use only a trusted, disposable local page without side effects. The adapter fills one text or search input, checks a visible native radio option and compares the matching form fields exactly once each. It does not submit, follow links or check an inbox. Use synthetic inputs. A result filter with no visible match stays unverified. Provide independent human review for relevance, discoverability, crops and visual quality. Automatic arming is disabled for this plan.
+
+For other interfaces, the host can supply `journey` with booleans `fromNeed`, `matched`, `selected` and `carried` keyed by product and any requested sample or test. If the requirement explicitly asks for receipt, a simulated row is insufficient. Supply a real, authorized observation with `journey.receipt` containing an independent `source`, `received` and `matched`. Verification cannot grant permission to send.
+
+For multiple approved logos, supply distinct `logoHashes` in both baseline and observations. Supply `placementVerified` when placement is protected. For numeric measurement resolution, include `quantity`, numeric `value`, `unit` and `technicalSource`. Verification compares the reported values without unit conversion.
+
+To check a deployment across several pages or clients, add a list of unique `publicTargets` to the delivery file. Supply one observation per target in `evidence.public.targets`, each with its `target` and the same required fields as the public stage. Missing, duplicated, stale or mismatched evidence prevents a public pass. This comparison does not fetch live pages.
+
 ## Collect observations in a local browser
 
 For a trusted, read-only local preview, the executing agent prepares the plan below from actual markup and the approved baseline. This optional adapter uses Python 3.10+, Python Playwright with WebSocket routing and installed Google Chrome. The regular Node CLI has no additional dependencies. Use the same Python installation available to the hook. The collector runs in isolated Python mode, so packages installed only in a user site directory may be unavailable.
@@ -64,7 +93,7 @@ node cli/index.mjs project disarm
 
 Choose inspect for immediate feedback or arm for one automatic check. Arm from the chat's working directory, inside a Codex thread with a trusted Stop hook. Registration alone cannot establish trust. Disarm cancels an unused check. A new arm replaces the previous plan for that thread and folder. Plans live under CODEX_HOME/flawgate/pending or the default Codex home. The stored copy includes selectors, paths, reference fingerprints and derived tests. It excludes the raw conversation. A plan expires after one hour and is removed on consumption, explicit disarm or the next matching Stop after expiration. Re-arm for each new revision. Only a failed or incomplete inspection can request a single retry. Hook errors are warnings. Do not claim a pass without observed results.
 
-The adapter supports one gallery and one anchor. The two sections must be direct children of root. CSS selectors identify the sections, images and grouping ancestor. The optional controls must be local type=button elements inside the gallery with aria-pressed state and a distinct visible output for each choice. Omit controls and output when unused. Optional routes are exact same-origin pathnames. Each requires a visible labelled link fully on screen with a clickable centre before any scrolling. The inspector uses 900-pixel height and reduced motion. It does not follow links, test forms or certify visual quality.
+The gallery check supports one gallery and one anchor. The two sections must be direct children of root. CSS selectors identify the sections, images and grouping ancestor. The optional controls must be local type=button elements inside the gallery with aria-pressed state and a distinct visible output for each choice. Omit controls and output when unused. Optional routes are exact same-origin pathnames. Each requires a visible labelled link fully on screen with a clickable centre before any scrolling. The inspector uses 900-pixel height and reduced motion. The gallery check does not follow links or certify visual quality. Form simulation requires the separate journey plan above.
 
 For original assets supply SHA-256 hashes in the baseline when saving the requirement. For packages add a package object containing zip, installed and sha256. Paths are relative to the plan. The installed directory contains the archive's top-level entries. The check compares the expected archive hash, every listed file on disk and the gallery image bytes received by Chrome. It does not rule out unrelated extra files, prove which server rendered the HTML or verify public deployment.
 

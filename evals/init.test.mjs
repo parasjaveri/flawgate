@@ -165,7 +165,11 @@ test('first-use examples in the install pages and README produce the stated rene
   for (const file of ['docs/install.html', 'docs/index.html']) {
     const html = await readFile(file, 'utf8');
     const prompts = [...html.matchAll(/<strong>[$@/]flawgate<\/strong> ([^<]*)<\/code>/g)];
-    assert.equal(prompts.length, 6, file);
+    const desktop=html.match(/<section class="app-panel" id="use-codex"[\s\S]*?<\/section>/)?.[0];
+    assert.match(desktop,/desktop[\s\S]*<code>@<\/code>.*CLI or IDE.*\$flawgate/);
+    assert.match(desktop,/FlawGate Foresight.*--foresight/);
+    assert.equal(desktop.match(/data-clip><code>([^<]*)<\/code>/)?.[1],first,file);
+    assert.equal(prompts.length, 5, file);
     for (const [,sample] of prompts) assert.equal(sample, first, file);
   }
   for (const input of [first, terminal]) {

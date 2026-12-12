@@ -57,7 +57,7 @@
     "sync:version": "node scripts/sync-version.mjs",
     "version": "npm run sync:version",
     "prepack": "npm run sync:version",
-    "test": "node evals/run.mjs --offline && node --test evals/foresight.test.mjs evals/supervision.test.mjs evals/inspect.test.mjs evals/project.test.mjs evals/codex.test.mjs evals/init.test.mjs evals/reliability.test.mjs",
+    "test": "node evals/run.mjs --offline && node --test evals/outcome.test.mjs evals/foresight.test.mjs evals/supervision.test.mjs evals/inspect.test.mjs evals/project.test.mjs evals/codex.test.mjs evals/init.test.mjs evals/reliability.test.mjs",
     "test:fuzz": "node evals/fuzz-parser.mjs",
     "test:elon": "node evals/rsi-loop.mjs --dry-run",
     "rsi": "node evals/rsi-loop.mjs",

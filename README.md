@@ -18,7 +18,7 @@ Foresight is optional. Preview the Codex setup before changing any files.
 npx -y flawgate@4.0.2 init --target codex --foresight --dry-run
 ~~~
 
-Review the listed changes before removing the dry-run flag. This runs the standard setup with one extra skill. For just the standalone skill, use the [Foresight folder](https://github.com/parasjaveri/flawgate/tree/v4.0.2/skills/flawgate-foresight). In a new chat, try “$flawgate-foresight Review the next step for a first-time customer.” The skill needs no hook, account, project memory or additional service of its own.
+Review the listed changes before removing the dry-run flag. This runs the standard setup with one extra skill. For just the standalone skill, use the [Foresight folder](https://github.com/parasjaveri/flawgate/tree/v4.0.2/skills/flawgate-foresight). In a new Codex desktop chat, type `@`, choose **FlawGate Foresight**, attach a sample quote and ask “What might the customer assume is included for free?” In Codex CLI or the IDE, use `$flawgate-foresight`. The skill needs no hook, account, project memory or additional service of its own.
 
 ## Check earlier instructions across edits
 
@@ -76,13 +76,14 @@ Choose the skill in your app’s menu, then add your question. Use **FlawGate** 
 | Where you work | Check a decision | Review copy |
 | --- | --- | --- |
 | **ChatGPT**, when the skills are available | Type `@` and select **FlawGate** | Type `@` and select **FlawGate Marketing** |
-| **Codex** local skills, CLI and IDE | `$flawgate` | `$flawgate-marketing` |
+| **Codex desktop** with a skills menu | Type `@` and select **FlawGate** | Type `@` and select **FlawGate Marketing** |
+| **Codex CLI and IDE** | `$flawgate` | `$flawgate-marketing` |
 | **Claude Code** | `/flawgate` | `/flawgate-marketing` |
 | **Cursor** Agent | `/flawgate` | `/flawgate-marketing` |
 | **Windsurf** Cascade | `/flawgate` | `/flawgate-marketing` |
 | **Antigravity** app | `/flawgate` | `/flawgate-marketing` |
 
-If your desktop app lists skills under `@`, select FlawGate there. Codex CLI and IDE also support `/skills`. Restart Codex if the skill is missing.
+If you installed Foresight, open a new desktop chat and select **FlawGate Foresight** from the `@` menu. If your version uses a different picker, choose the skill by name. The CLI and IDE also support `/skills`. Restart Codex if the skill is missing.
 
 Installing locally does not add a skill to ChatGPT on the web. If the `@` menu has no FlawGate entry, use the [browser checker](https://parasjaveri.com/flawgate/) or the [web chat instructions](https://parasjaveri.github.io/flawgate/install.html#use-web).
 
@@ -103,7 +104,7 @@ The installer preserves instructions outside its marked blocks. MCP setup is sep
 
 ## Try a renewal check
 
-Paste this into Codex, or replace the first word with your app’s shortcut.
+On desktop, select **FlawGate** from the `@` menu and paste just the question. In the Codex CLI or IDE, paste the whole line.
 
 ```text
 $flawgate Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?

@@ -1,4 +1,4 @@
-"""Optional local gallery observer. Only the CLI supplies plans. Never execute project scripts."""
+"""Optional local gallery and enquiry observer. Only the CLI supplies plans. Never execute project scripts."""
 import hashlib
 import json
 import sys
@@ -125,6 +125,49 @@ DISCOVER = r"""() => {
 }"""
 
 
+def simulate_form(page, plan):
+    """Measure the successful form controls only. Do not submit or read unrelated fields."""
+    from playwright.sync_api import TimeoutError as BrowserTimeout
+    result = {"simulated": True}
+    search = page.locator("css=" + plan["search"])
+    if search.count() != 1 or not search.evaluate("e=>e instanceof HTMLInputElement && ['text','search'].includes(e.type)"):
+        return result
+    if not search.is_visible() or not search.is_editable():
+        return result
+    search.fill(plan["query"])
+    result["fromNeed"] = search.input_value() == plan["query"]
+    choice = page.locator("css=" + plan["choice"])
+    try:
+        choice.wait_for(state="visible", timeout=1800)
+    except BrowserTimeout:
+        # A timeout could be a slow render, not proof of an empty catalogue.
+        return result
+    if not choice.evaluate("e=>e instanceof HTMLInputElement && e.type==='radio'"):
+        return result
+    result["matched"] = choice.input_value() == plan["fields"]["product"]["value"]
+    if not result["matched"]:
+        return result
+    if not choice.is_enabled():
+        result["selected"] = False
+        return result
+    if choice.is_checked():
+        # A preselected option cannot demonstrate a change in the form.
+        return result
+    choice.check(timeout=1600)
+    result["selected"] = choice.is_checked()
+    form = page.locator("css=" + plan["form"])
+    if form.count() != 1 or not form.evaluate("e=>e instanceof HTMLFormElement"):
+        return result
+    result["carried"] = form.evaluate("""(form,fields)=>{
+        const data=new FormData(form);
+        return Object.fromEntries(Object.entries(fields).map(([key,{name,value}])=>{
+            const values=data.getAll(name);
+            return [key,values.length===1 && values[0]===value];
+        }));
+    }""", plan["fields"])
+    return result
+
+
 def inspect(plan):
     from playwright.sync_api import sync_playwright
     url = plan["url"]
@@ -173,18 +216,25 @@ def inspect(plan):
                     });
                     return paths.filter(path=>links.some(a=>a.pathname===path));
                 }""", info["paths"] if info else plan["routes"])
-                page.evaluate("s=>document.querySelector(s)?.scrollIntoView()", selectors["gallery"])
-                page.wait_for_timeout(250)
-                data = page.evaluate(MEASURE, selectors)
-                ids = []
-                for src in data["sources"]:
-                    if src not in images:
-                        ids = None
-                        break
-                    ids.append(digest(images[src].body()))
-                downloaded.update(ids or [])
-                rows.append(dict(surface=surface, width=width, visibleRoutes=routes, source="local Chrome render", visibleOrder=data["order"],
-                    gallery=dict(items=ids, groups=data["groups"], workingControls=working(page, selectors))))
+                if selectors:
+                    page.evaluate("s=>document.querySelector(s)?.scrollIntoView()", selectors["gallery"])
+                    page.wait_for_timeout(250)
+                    data = page.evaluate(MEASURE, selectors)
+                    ids = []
+                    for src in data["sources"]:
+                        if src not in images:
+                            ids = None
+                            break
+                        ids.append(digest(images[src].body()))
+                    downloaded.update(ids or [])
+                    rows.append(dict(surface=surface, width=width, visibleRoutes=routes, source="local Chrome render", visibleOrder=data["order"],
+                        gallery=dict(items=ids, groups=data["groups"], workingControls=working(page, selectors))))
+                else:
+                    rows.append(dict(surface=surface, width=width, visibleRoutes=routes, source="local Chrome render"))
+                if plan.get("journey"):
+                    rows[-1]["journey"] = simulate_form(page, plan["journey"])
+                    if page.url != url:
+                        raise ValueError("unexpected navigation")
                 if info:
                     rows[-1]["selectors"] = selectors
                 if plan.get("track"):

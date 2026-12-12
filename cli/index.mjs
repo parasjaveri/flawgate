@@ -871,8 +871,9 @@ async function main() {
       console.log(`  [${a.kind}] ${a.filePath} (${a.bytes} bytes)`);
     }
     if (!result.dryRun && ['codex', 'all'].includes(result.target)) {
-      if (flags.foresight) console.log('Optional review available with $flawgate-foresight.');
-      console.log('Codex: open a new chat and type $flawgate or $flawgate-marketing. Restart Codex if missing.');
+      console.log('Open a new Codex desktop chat. Type @ to choose FlawGate or FlawGate Marketing from the skills menu.');
+      if (flags.foresight) console.log('For a second look, select FlawGate Foresight and ask what might still go wrong.');
+      console.log('In Codex CLI or the IDE, use /skills or type $flawgate' + (flags.foresight ? ' or $flawgate-foresight' : '') + '. Restart Codex if missing.');
     }
     console.log(`\n${result.webSnippet}`);
     return;

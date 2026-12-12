@@ -8,11 +8,11 @@ const PRODUCT = /\b(?:app|application|software|service|backend|dashboard|workflo
 const DOCUMENT = /\b(?:contract|agreement|proposal|presentation|slides?|deck|brochure|policy|report)\b/i;
 const CONTINUE = /^(?:go|go ahead|continue|do it|proceed|keep going|make it better|try again|revise it|fix it|one more revision)[.! ]*$/i;
 const PLAN = {
-  website: 'Inspect the old first screen with motion off. Keep every distinct audience’s successful entry points recognizable and directly actionable on phone and desktop. Protect existing routes, trust assets and form handoffs. Test actual clicks, crops, contrast, keyboard use and reduced motion.',
+  website: 'Inspect the old first screen with motion off. Keep every distinct audience’s successful entry points recognizable and directly actionable on phone and desktop. Start with the visitor’s words. Test a suitable result and carry the selection into the form. Distinguish a prepared message from confirmed receipt. Test actual clicks, crops, contrast, keyboard use and reduced motion.',
   campaign: 'Respect the campaign scope. Match the exact approved artwork, product, method and evidence to each claim. Check exclusions and relationships. Inspect the exported crop for obstruction, legibility and implied endorsements.',
   software: 'Capture existing behavior and interfaces. Exercise the key workflow, compatibility, error handling, data integrity and rollback before and after the change.',
   document: 'Compare the source and final export. Protect obligations, exceptions, names, units, citations, and approval conditions. Check readability and the intended decision.',
-  release: 'Check the target, package contents, version, active dependencies, rollback and a distinctive marker. Compare the installed result with the approved build and verify the public surface independently where relevant.',
+  release: 'Check the target, package contents, version, active dependencies, rollback and a distinctive marker. Compare the installed build with the approved one. Check every affected public entry independently for stale versions.',
 };
 export const STAGES = ['created','implemented','rendered','interactions','regression','packaged','uploaded','installed','public'];
 const common = [
@@ -83,15 +83,31 @@ export function assessDelivery(input) {
   if (!Array.isArray(requested) || !requested.length || requested.some(s => !STAGES.includes(s))) throw new Error('Invalid delivery stages');
   const version = value(input?.version), marker = value(input?.marker);
   const checks = requested.includes('public') ? STAGES : STAGES.filter(s => requested.includes(s) || s === 'created');
+  const targets=input.publicTargets ?? [];
+  if (!Array.isArray(targets) || targets.length>256 || new Set(targets).size!==targets.length ||
+      targets.some(key=>!value(key) || key.trim()!==key) || (targets.length && !checks.includes('public')))
+    throw Error('Specify unique public targets and include the public stage.');
+  function assess(row,publicStage) {
+    if (['failed','blocked'].includes(row?.status)) return row.status;
+    if (!version || !marker || row?.status!=='passed' || !value(row.source,500) || !value(row.observed,500) ||
+        row.stale===true || row.timedOut===true || (publicStage && row.anonymous!==true)) return 'unverified';
+    return row.version===version && row.marker===marker ? 'supported' : 'mismatch';
+  }
   const stages = checks.map(stage => {
     const row = input?.evidence?.[stage];
-    let status = 'unverified';
-    if (['failed','blocked'].includes(row?.status)) status = row.status;
-    else if (row?.status === 'passed' && value(row.source,500) && value(row.observed,500) && version && marker) {
-      status = row.version === version && row.marker === marker ? 'supported' : 'mismatch';
-      if (stage === 'public' && row.anonymous !== true) status = 'unverified';
+    const status=assess(row,stage==='public');
+    if (stage!=='public') return {stage,status};
+    if (!targets.length) {
+      // Observed pages alone do not establish which targets were required.
+      return {stage,status:row?.targets!=null && status==='supported'?'unverified':status};
     }
-    return {stage,status};
+    const pages=targets.map(target=>{
+      const matches=Array.isArray(row?.targets)?row.targets.filter(r=>r?.target===target):[];
+      return {target,status:matches.length===1?assess(matches[0],true):'unverified'};
+    });
+    const states=[status,...pages.map(p=>p.status)];
+    const worst=['failed','blocked','mismatch','unverified'].find(s=>states.includes(s));
+    return {stage,status:worst || 'supported',targets:pages};
   });
   const gaps = stages.filter(x => x.status !== 'supported');
   const first = stages.findIndex(x => x.status !== 'supported');
