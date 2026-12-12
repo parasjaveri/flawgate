@@ -76,14 +76,14 @@ Keep records private. Use project show, export or forget with the record, projec
 
 The three core functions are understand(query, options), preserve(entries, project, scope) and verify(requirements, observations, target). The CLI can compare local exports with project compare --before A --after B. Python reads the selected files without running formulas or macros. This is a structural check only. Review the exact limitations in [SHIP.md](../SHIP.md).
 
-## Development branch only • automatic local gallery discovery
+## Automatic local gallery discovery
 
-This feature follows the 4.0.0-rc.1 tag. Run from this checkout inside the working directory of a Codex thread with both hooks installed from this branch and explicitly trusted. Start with a read-only local preview you control. Preview discovery can click gallery buttons, so use a test environment without write actions. No record file or selectors are required for this workflow.
+Run inside the working directory of a Codex thread with both RC2 hooks installed and explicitly trusted. Start with a read-only local preview you control. Preview discovery can click gallery buttons, so use a test environment without write actions. No record file or selectors are required for this workflow.
 
 ~~~sh
-node /path/to/flawgate/cli/index.mjs project follow --url http://127.0.0.1:8080/
-node /path/to/flawgate/cli/index.mjs project following
-node /path/to/flawgate/cli/index.mjs project unfollow
+npx -y flawgate@4.0.0-rc.2 project follow --url http://127.0.0.1:8080/
+npx -y flawgate@4.0.0-rc.2 project following
+npx -y flawgate@4.0.0-rc.2 project unfollow
 ~~~
 
 Follow establishes a baseline on mobile and desktop. Discovery needs one hero with an H1, one adjacent-level gallery or installation section and a stable grouping ancestor. It recognizes conventional hero and gallery names, eligible same-origin navigation links in the hero, and non-submit buttons sharing one controlled output. If discovery cannot establish a unique match, use explicit inspection instead.
@@ -96,7 +96,7 @@ Matching uses the thread and exact real working directory. Follow expires after 
 
 ## Local project protection
 
-Run from the exact directory containing the exports, using the local RC2 CLI and Python 3.9 or newer. Use a project you control. Preview the scope before recording a baseline.
+Run from the exact directory containing the exports, using the RC2 CLI and Python 3.9 or newer. If the CLI is not on your path, replace `flawgate` with `npx -y flawgate@4.0.0-rc.2` in the commands below. Use a project you control. Preview the scope before recording a baseline.
 
 ~~~sh
 flawgate project protect --dry-run

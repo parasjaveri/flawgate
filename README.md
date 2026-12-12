@@ -1,4 +1,8 @@
-> **Local RC2 development build.** The npm commands below still refer to RC1. Use this checkout for [project protection](docs/REQUIREMENT-INTEGRITY.md#local-project-protection) and Foresight.
+# FlawGate 4.0.0-rc.2
+
+**Check whether AI kept your instructions and whether the result works for the person using it.**
+
+This opt-in release candidate adds Foresight and [local project protection](https://github.com/parasjaveri/flawgate/blob/v4.0.0-rc.2/docs/REQUIREMENT-INTEGRITY.md#local-project-protection). The stable install is unchanged.
 
 ## FlawGate Foresight
 
@@ -6,33 +10,31 @@
 
 Every link can work and a buyer can still leave without a quote. Foresight asks what could stop that person, then gives the AI a way to test it. It looks for the question you might otherwise discover too late.
 
-Foresight is one optional skill. Preview the Codex setup from this checkout with the following command.
+Foresight is optional. Preview the Codex setup before changing any files.
 
 ~~~sh
-node cli/index.mjs init --target codex --foresight --dry-run
+npx -y flawgate@4.0.0-rc.2 init --target codex --foresight --dry-run
 ~~~
 
-Review the listed changes before removing the dry-run flag. This runs the standard setup with one extra skill. For just the standalone skill, use the [Foresight folder](skills/flawgate-foresight). In a new chat, try “$flawgate-foresight Review the next step for a first-time customer.” The skill needs no hook, account, project memory or additional service of its own.
+Review the listed changes before removing the dry-run flag. This runs the standard setup with one extra skill. For just the standalone skill, use the [Foresight folder](https://github.com/parasjaveri/flawgate/tree/v4.0.0-rc.2/skills/flawgate-foresight). In a new chat, try “$flawgate-foresight Review the next step for a first-time customer.” The skill needs no hook, account, project memory or additional service of its own.
 
-# FlawGate 4 release candidate
-
-**Check whether AI kept your instructions when it changed your work.**
+## Check earlier instructions across edits
 
 If four photos belong directly after a headline, all four can be present and still be in the wrong place. FlawGate can check their order in a local browser and ask the agent to fix a mismatch.
 
 This is an opt-in preview. Use Node.js 18 or later. Preview changes before installing.
 
 ~~~sh
-npx -y flawgate@4.0.0-rc.1 init --target codex --dry-run
-npx -y flawgate@4.0.0-rc.1 run "Keep all four photos together immediately after the hero." --json
+npx -y flawgate@4.0.0-rc.2 init --target codex --dry-run
+npx -y flawgate@4.0.0-rc.2 run "Keep all four photos together immediately after the hero." --json
 ~~~
 
-Read [what the candidate covers and how to evaluate it](SHIP.md), the [local inspection guide](docs/REQUIREMENT-INTEGRITY.md) and the [Codex hook guide](docs/CODEX-HOOK.md). Hooks require explicit trust. Browser inspection needs an armed plan, Python Playwright and Chrome. The hosted service can run a different version.
+Read [what the candidate covers and how to evaluate it](https://github.com/parasjaveri/flawgate/blob/v4.0.0-rc.2/SHIP.md), the [local inspection guide](https://github.com/parasjaveri/flawgate/blob/v4.0.0-rc.2/docs/REQUIREMENT-INTEGRITY.md) and the [Codex hook guide](https://github.com/parasjaveri/flawgate/blob/v4.0.0-rc.2/docs/CODEX-HOOK.md). Hooks require explicit trust. Browser inspection needs an armed plan, Python Playwright and Chrome. The hosted service can run a different version.
 
 For structural file checks use the following command with two separate local exports and Python 3 installed.
 
 ~~~sh
-npx -y flawgate@4.0.0-rc.1 project compare --before old.xlsx --after new.xlsx
+npx -y flawgate@4.0.0-rc.2 project compare --before old.xlsx --after new.xlsx
 ~~~
 
 Checks cover ordinary spreadsheet formulas, preserved Word paragraphs and declared OpenAPI 3 paths, methods and response codes. Check the reported scope before relying on a result.
@@ -43,7 +45,7 @@ Checks cover ordinary spreadsheet formulas, preserved Word paragraphs and declar
 
 **Using Codex?** [Preview a prompt locally or set up a submission hook](https://github.com/parasjaveri/flawgate/blob/main/docs/CODEX-HOOK.md) from the source checkout.
 
-## Install both skills
+### Install the two stable skills
 
 Run this once in your project terminal with Node.js 18 or later.
 
