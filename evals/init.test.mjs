@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, writeFile, rm, mkdir } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, writeFile, rm, mkdir, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
+import { syncVersion } from '../scripts/sync-version.mjs';
 import { runFlawGateInit, ALWAYS_ON_RULE_BODY } from '../cli/init.mjs';
 
 async function fixture(t) {
@@ -100,5 +101,54 @@ test('Cursor refreshes its own version without losing a local addition', async t
     await writeFile(file,original.replace(/FlawGate v\S+ Always-On/, 'FlawGate v'+old+' Always-On')+'My note\n');
     await runFlawGateInit(opts);
     assert.equal(await readFile(file,'utf8'),original+'My note\n');
+  }
+});
+
+const expectedLabels = {
+  flawgate: 'FlawGate',
+  'flawgate-foresight': 'FlawGate Foresight',
+  'flawgate-marketing': 'FlawGate Marketing',
+};
+const metadata = async (folder, name, version) => {
+  const source = await readFile(join(folder, name, 'SKILL.md'), 'utf8');
+  const yaml = await readFile(join(folder, name, 'agents/openai.yaml'), 'utf8');
+  const label = expectedLabels[name] + ' v' + version;
+  assert.equal(yaml.match(/^  display_name: "([^"]+)"\r?$/m)?.[1], label);
+  const manifest = source.split(/\r?\n---\r?\n/)[0];
+  assert.equal(manifest.match(/^name: ([\w-]+)\r?$/m)?.[1], name);
+  assert.ok(manifest.includes(label));
+  assert.ok(source.includes('# ' + label));
+};
+
+test('installed labels show the package version and invocation names stay stable', async t => {
+  const opts = await fixture(t);
+  const { version } = JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
+  await runFlawGateInit({...opts,foresight:true});
+  for (const path of ['.agents/skills','.gemini/config/skills']) {
+    for (const name of Object.keys(expectedLabels)) await metadata(join(opts.homeDir,path),name,version);
+  }
+  for (const name of names) await metadata('plugin/skills',name,version);
+  for (const dir of [join(opts.cwd,'.cursor/commands'),join(opts.cwd,'.windsurf/workflows'),join(opts.homeDir,'.claude/commands')]) {
+    for (const name of names) {
+      const content=await readFile(join(dir,name+'.md'),'utf8');
+      assert.ok(content.split('\n---\n')[0].includes(expectedLabels[name]+' v'+version));
+    }
+  }
+});
+
+test('a future version propagates to standalone and plugin labels and stale releases fail checks',async t=>{
+  const {root}=await fixture(t);
+  for (const file of ['skills','plugin/skills','README.md','core/engine.mjs','core/rates.mjs','plugin/plugin.json',
+    'docs/REQUIREMENT-INTEGRITY.md','docs/CODEX-HOOK.md','server.json','extension/manifest.json'])
+    await cp(file,join(root,file),{recursive:true});
+  for(const version of ['9.8.7-rc.12','9.8.7']){
+    await writeFile(join(root,'package.json'),JSON.stringify({version}));
+    await assert.rejects(syncVersion(root,true),/sync:version/);
+    await syncVersion(root);
+    assert.deepEqual(await syncVersion(root,true),[]);
+    for(const name of Object.keys(expectedLabels)) await metadata(join(root,'skills'),name,version);
+    for(const name of names) await metadata(join(root,'plugin/skills'),name,version);
+    assert.equal(JSON.parse(await readFile(join(root,'extension/manifest.json'),'utf8')).version,'9.8.7');
+    assert.equal(JSON.parse(await readFile(join(root,'plugin/plugin.json'),'utf8')).version,version);
   }
 });

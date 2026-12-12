@@ -7,7 +7,7 @@ The optional local hook runs when you submit a message, before the model starts.
 Use Node.js 18 or newer. This preview never contacts a model.
 
 ```sh
-npx -y flawgate@4.0.0 codex preview "The order form auto-renews, but the rep said cancel anytime. What should I ask before I sign?"
+npx -y flawgate@4.0.1 codex preview "The order form auto-renews, but the rep said cancel anytime. What should I ask before I sign?"
 ```
 
 You can pipe a message to the preview to keep it out of command history. Use synthetic examples when testing.
@@ -17,9 +17,9 @@ You can pipe a message to the preview to keep it out of command history. Use syn
 Run these commands from the project where you want the hook.
 
 ```sh
-npx -y flawgate@4.0.0 codex install --dry-run
-npx -y flawgate@4.0.0 codex install
-npx -y flawgate@4.0.0 codex status
+npx -y flawgate@4.0.1 codex install --dry-run
+npx -y flawgate@4.0.1 codex install
+npx -y flawgate@4.0.1 codex status
 ```
 
 The default scope is one trusted project. To use the user profile instead, add `--user` to each command. Use only one scope. Codex can run a hook twice if both are registered. Ordinary `flawgate init` installs skills without registering a hook.
@@ -42,7 +42,7 @@ A mechanical mismatch can request one continuation. Missing reviews produce warn
 
 The submit hook reads the submission event from standard input. It does not read the transcript, write prompt logs, call a model or send a network request. It passes predefined advice and selected numeric values to Codex. The host can record hook output. Checks are heuristic and can miss context, attachments or unusual wording. A missing, untrusted, timed-out or failed hook may allow the original prompt through, even with `fg?`. Use the local CLI preview for material that must remain off the model.
 
-The installer uses `.codex/hooks.json` or `$CODEX_HOME/hooks.json` and saves a self-contained runtime under `flawgate/<hash>` beside it. Keep machine-specific files out of Git. Review registration again after updating. To unregister, run `npx -y flawgate@4.0.0 codex remove` with the same scope. Removal preserves other handlers and leaves inactive runtime copies on disk.
+The installer uses `.codex/hooks.json` or `$CODEX_HOME/hooks.json` and saves a self-contained runtime under `flawgate/<hash>` beside it. Keep machine-specific files out of Git. Review registration again after updating. To unregister, run `npx -y flawgate@4.0.1 codex remove` with the same scope. Removal preserves other handlers and leaves inactive runtime copies on disk.
 
 See [Codex hook events and trust](https://learn.chatgpt.com/docs/hooks) and [the Codex submit handler](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/events/user_prompt_submit.rs).
 

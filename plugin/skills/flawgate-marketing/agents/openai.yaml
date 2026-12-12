@@ -1,5 +1,5 @@
 interface:
-  display_name: "FlawGate Marketing"
+  display_name: "FlawGate Marketing v4.0.1"
   short_description: "Make product copy clearer for first-time readers."
   icon_small: "./assets/logo.svg"
   icon_large: "./assets/logo.svg"

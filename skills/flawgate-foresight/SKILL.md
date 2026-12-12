@@ -1,9 +1,9 @@
 ---
 name: flawgate-foresight
-description: "Spot overlooked assumptions before a consequential plan or workflow ships. Use when passing checks might still leave the user stuck. Skip routine requests."
+description: "FlawGate Foresight v4.0.1 helps spot overlooked assumptions before a consequential plan or workflow ships. Use when passing checks might still leave the user stuck. Skip routine requests."
 ---
 
-# FlawGate Foresight
+# FlawGate Foresight v4.0.1
 
 What would the user wish someone had thought of sooner?
 

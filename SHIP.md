@@ -76,6 +76,10 @@ Release tested functionality when the exact archive passes the engineering check
 
 The automated improvement loop has a separate promotion gate for applying proposed lessons. A green suite with no measured lift leaves automatic learning on hold. Keep that safeguard independent of software distribution. Record real corrections as minimal private regression cases with consent. Include the original constraint, a later change, a failure and a valid control. Keep customer data and raw conversations out of shared test files.
 
+## Skill version labels
+
+Use the package.json version as the source for all skill labels. Run `npm version <version> --no-git-tag-version` or edit the version and run `npm run sync:version`. Commit the synchronized files together. The check command rejects stale copies. Packaging also refreshes metadata. Keep invocation IDs stable, with Foresight optional. Verify the installed labels for Codex and Antigravity and inspect Codex's skill list before release.
+
 ## Ship checklist
 
 - Audit components and establish baselines. Prove one revision workflow end to end, then test transfer to documents, software and spreadsheets. Freeze unrelated expansions while evaluating.
