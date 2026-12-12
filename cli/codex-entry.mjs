@@ -13,6 +13,55 @@ export const TERMS = /\b(?:exclusiv(?:e|ity)|auto[- ]?renew(?:s|al)?|non[- ]?ref
 export const DEPENDENCY = /\b(?:only if|subject to|must approve|pending approval|provided that)\b/i;
 export const REVISE = /^(?:make it better|revise it|one more revision|redo the layout|keep what works)[.! ]*$/i;
 
+// Keep the fast path and fg? preview on the same, deliberately narrow rules.
+// Match a request for planning help, not a topic mentioned in another task.
+const OTHER_TASK = /\b(?:translate|rewrite|summari[sz]e|explain|define|debug|fix|story|poem|logo|icon|poster|mockup|packing list|checklist|tutorial|prompt|email(?! (?:sign|login|auth))|caption|ask me|return only|code only|start coding|(?:do not|don['’]?t|never) (?:plan|design|build))\b/i;
+const SOFTWARE = /\b(?:app|application|tool|website|prototype|mvp)\b/i;
+const SHORT_BUILD = /\b(?:weekend(?! (?:trip|vacation|holiday|getaway|event))|saturday (?:and|&) sunday|(?:a|one|two|[12])[- ]days?|(?:24|48)[- ]hours?|(?:by|only|just) (?:saturday|sunday))\b/i;
+const SHARING = /\b(?:shar(?:e|ed|ing)|collaborative|multi[- ]?user|together|common|swap|roommates|(?:two|three|[23]) (?:friends|users|people)|me and my (?:partner|wife|husband|friend|roommate))\b/i;
+const BUILD_PLAN = /\b(?:plan|design|scope|outline|sketch(?: out)?)\b/i;
+const BUILD_QUESTION = /\b(?:(?:app|application|mvp) plan|(?:what|how) (?:can|should|could) (?:i|we) (?:build|make|create)|(?:where|how) (?:do|should) (?:i|we) (?:start|get started)|starting point for|help (?:me|us) plan it|(?:outline|scope) (?:a|the) first version|simplest version)\b/i;
+const TRAVEL = /\b(?:trip|vacation|holiday|getaway|(?:weekend|night) away|(?:overnight|short) break|overnight stay|away for (?:a|one) night|(?:weekend|two-day|overnight) escape)\b/i;
+const PLAN_TRAVEL = /\b(?:plan|help (?:me |us )?(?:with )?planning|organi[sz]e|suggest|recommend|arrange|(?:ideas|suggestions) for|help (?:me|us) work out)\b/i;
+const TRAVEL_QUESTION = /\b(?:plan (?:it|one|this|that)|(?:recommend|suggest) somewhere|where (?:should|can|could) (?:i|we) go)\b|\b(?:(?:can|could) you help(?: me| us)?|any ideas)[?.!]*$/i;
+const NON_JOURNEY = /\b(?:holiday (?!to\b|from\b|for\b|in\b|with\b|next\b|this\b|on\b|under\b)[a-z]+|vacation rental|trip to (?:buy groceries|(?:the )?(?:store|grocery store|supermarket|dentist)))\b/i;
+const ORIGIN = /\b(?:from|departing|leaving|starting (?:in|at)|based in)\s+\S/i;
+const LIMIT = /(?:[$£€₹]\s*\d|\d\s*(?:usd|gbp|inr|eur|dollars?|rupees?)\b|\bbudget(?: of| is|:)?\s*\d)/i;
+const NO_QUESTIONS = /\b(?:(?:no|skip|without) (?:any )?(?:questions?|follow[- ]?ups?)|do not ask|don['’]?t ask|just answer|assume (?:reasonable|and (?:run|answer))|give me the answer now)\b/i;
+
+// A request to design a part of an app or suggest music for a trip
+// has a different object. Look only at the clause before the noun.
+function directRequest(prefix, action) {
+  const clause = prefix.split(/[.!?;]/).pop();
+  const verb = action.exec(clause);
+  if (!verb) return false;
+  const object = clause.slice(verb.index + verb[0].length).trim();
+  return object.length <= 65 && !/\b(?:for|about|of|on|using|during|before|after|inside)\b/i.test(object.replace(/^for /i,''));
+}
+
+export function everydayPlan(text, shortTrip = false) {
+  // Preserve the existing short itinerary rule unless the user opted out
+  // or is asking about something other than travel.
+  const fallback = shortTrip ? 'itinerary' : '';
+  if (text.length > 650) return fallback;
+  const s = text.replace(/\s+/g, ' ');
+  const product = SOFTWARE.exec(s);
+  const journey = TRAVEL.exec(s);
+  if (!product && !journey && !shortTrip) return '';
+  if (OTHER_TASK.test(s) || /[{}]|https?:\/\/|\b(?:turn (?:it|this) into|gramma\w*|spelling|proofread|review|already have a plan|(?:my|our|existing) design for)\b/i.test(s)) return '';
+  if (product) {
+    if (/\b(?:personal|just for me|only my|last weekend|write (?:the )?code)\b/i.test(s)) return '';
+    const planning = directRequest(s.slice(0, product.index), BUILD_PLAN) || BUILD_QUESTION.test(s);
+    const deadline = SHORT_BUILD.test(s.replace(/\b(?:once|twice|\d+ times) a day\b/gi, ''));
+    return planning && deadline && SHARING.test(s) ? 'sharedBuild' : '';
+  }
+  const booking = s.replace(/\b(?:not|haven['’]?t|hasn['’]?t|nothing) booked\b/gi, '');
+  if (NO_QUESTIONS.test(s) || NON_JOURNEY.test(s) || /\b(?:booked|just activities|activities only)\b/i.test(booking)) return '';
+  if (ORIGIN.test(s) && LIMIT.test(s)) return '';
+  if (!journey) return fallback;
+  return directRequest(s.slice(0, journey.index), PLAN_TRAVEL) || TRAVEL_QUESTION.test(s.slice(journey.index)) ? 'trip' : '';
+}
+
 // No pack, calculator or compiler loads for requests with no hook signals.
 // Keep the full kernel available as an independent reference for parity tests.
 export const revise=/^(?:please\s+)?(?:keep|retain|preserve|put|move|show|place|change|improve|redesign|refine|fix|update|restore|rework|adjust|polish|replace|remove|drop|hide|rebuild|make)\b/i;
@@ -21,7 +70,7 @@ export function isRoutine(raw) {
   const s=raw.trim();
   if (s.length>650 || /^fg\?(?:\s|$)/i.test(s)) return false;
   return ![SOURCE,INTERVIEW,PRESSURE,TERMS,DEPENDENCY,REVISE].some(re=>re.test(s))
-    && !saasSignals.some(([re])=>re.test(s)) && !inspectIntent(s).followUp
+    && !saasSignals.some(([re])=>re.test(s)) && !inspectIntent(s).followUp && !everydayPlan(s)
     && !projectKind(s) && !deriveRequirements(s).length && !detectSycophancyPressure(s).sycophancyPressure;
 }
 

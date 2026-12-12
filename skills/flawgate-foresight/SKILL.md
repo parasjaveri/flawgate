@@ -1,9 +1,9 @@
 ---
 name: flawgate-foresight
-description: "FlawGate Foresight v4.0.3 helps spot overlooked assumptions before a consequential plan or workflow ships. Use when passing checks might still leave the user stuck. Skip routine requests."
+description: "FlawGate Foresight v4.0.4 helps spot overlooked assumptions before a consequential plan or workflow ships. Use when passing checks might still leave the user stuck. Skip routine requests."
 ---
 
-# FlawGate Foresight v4.0.3
+# FlawGate Foresight v4.0.4
 
 If every check passed, how could the person still fail to get what they came for?
 

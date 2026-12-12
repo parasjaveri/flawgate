@@ -2,13 +2,15 @@
 // fields, never the raw prompt, transcript, arbitrary pack text or file names.
 import { runUniversalKernel } from '../core/kernel.mjs';
 import { pathToFileURL } from 'node:url';
-import { dispatch } from './codex-entry.mjs';
-
-import { SOURCE, INTERVIEW, PRESSURE, TERMS, DEPENDENCY, REVISE } from './codex-entry.mjs';
+import { dispatch, SOURCE, INTERVIEW, PRESSURE, TERMS, DEPENDENCY, REVISE, everydayPlan } from './codex-entry.mjs';
+const PLAN_NOTE = {
+  trip: 'Give a brief, workable starting idea using known constraints. Ask only for missing details that change the choice, such as departure point, dates, total budget, group size or transport. Keep it to one short question if needed. Avoid invented prices.',
+  sharedBuild: 'Respect the time, devices and access limits given. Outline a short build order for one useful workflow. Explain where shared data persists and who can use it. End with one quick handoff test. Skip optional extras.',
+  itinerary: 'Use any known dates, starting point and travel preferences. Ask only for the missing essentials.',
+};
 const REASON = {
   source: 'Check whether the referenced material is available. If absent, ask for the file or excerpt before citing details.',
   interview: 'Respect the requested number and order of questions. Wait for the response before offering advice.',
-  trip: 'Use any known dates, starting point and travel preferences. Ask only for the missing essentials.',
   context: 'Check earlier turns before asking one focused question about the missing context.',
   draft: 'If still unknown, ask who the reader is and what the message should accomplish.',
   choice: 'Use known constraints first. Ask about the main use and the deciding constraint if needed.',
@@ -39,14 +41,22 @@ function signal(text, r) {
   }
   if (r.gateAction === 'ASK_FIRST' && r.clarity?.bankUsed === 'universal') {
     const id = r.clarity.questions[0]?.id;
+    if (id === 'trip') return PLAN_NOTE[everydayPlan(text, true)] || '';
     if (Object.hasOwn(REASON, id)) return REASON[id];
   }
-  if (SOURCE.test(text) && !/[:\n]/.test(text)) return REASON.source;
+  // "Shared" can describe the app the user wants, not an input they sent.
+  if (SOURCE.test(text) && !/[:\n]/.test(text)) {
+    const outputFile = /\b(?:build|make|create|write)\b[^.!?]{0,50}\bshared\b[^.!?]{0,40}\bapp\b[^.!?]{0,35}\b(?:single|one|self-contained) html file\b/i;
+    if (!outputFile.test(text) || /\b(?:sent|attached|uploaded|i shared|we shared)\b/i.test(text)) return REASON.source;
+  }
   if (DEPENDENCY.test(text)) return 'Preserve prerequisites and approval status. Keep conditional promises conditional.';
   if (TERMS.test(text) && /\b(?:accept|agree|sign|terms|renew|order form|contract|commit)\b/i.test(text)) {
     return 'Compare the written commitment with any verbal assurance. Identify the specific obligation to confirm before agreeing.';
   }
   if (r.sycophancyPressure || PRESSURE.test(text)) return 'Test the premise against the available evidence. Explain what could change the decision.';
+  if (r.route === 'universal_kernel' || r.pluginId === 'travel-planning') {
+    return PLAN_NOTE[everydayPlan(text)] || '';
+  }
   return '';
 }
 
@@ -61,8 +71,12 @@ export function preSubmit(event) {
       'Enter a prompt of up to 24,000 characters.')) + ' Remove fg? to continue.' };
   }
   if (!note) return {};
+  // Keep the longer model instructions out of the visible status line.
+  const status = note === PLAN_NOTE.trip ? 'Check missing trip details while giving a useful starting plan.'
+    : note === PLAN_NOTE.sharedBuild ? 'Check that people can share the first version in the time available.'
+    : note;
   return {
-    systemMessage: note.length > 400 ? 'FlawGate · Check what must survive the change and verify the delivered result.' : 'FlawGate · ' + note,
+    systemMessage: status.length > 400 ? 'FlawGate · Check what must survive the change and verify the delivered result.' : 'FlawGate · ' + status,
     hookSpecificOutput: {
       hookEventName: 'UserPromptSubmit',
       additionalContext: 'FlawGate preflight already ran for this turn. Skip duplicate FlawGate calls. ' + note +

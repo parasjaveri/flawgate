@@ -65,6 +65,25 @@ test('offline installation survives spaces, preserves other handlers and is reve
   assert.equal(handlers[1].hooks[0].command, installed.command);
   const run = input => JSON.parse(execFileSync(installed.command, { cwd, shell: true, input, encoding: 'utf8' }));
   assert.match(run(JSON.stringify(event(quote))).systemMessage, /11760/);
+  for (const [prompt, pattern] of [
+    ['My sister and I have not booked anything. Can you plan a cheap night away?', /departure point/],
+    ['Plan a short trip from Bath with a child under 5. Keep costs down.', /departure point/],
+    ['Design a shared garden log app I can build in one weekend.', /shared data/],
+    ['We have two days to make a shared app. Where should we start?', /handoff test/],
+  ]) {
+    const result = run(JSON.stringify(event(prompt)));
+    assert.deepEqual(result, preSubmit(event(prompt)));
+    assert.equal(result.decision, undefined);
+    assert.match(result.hookSpecificOutput.additionalContext, pattern);
+    assert.match(preSubmit(event('fg? ' + prompt)).reason, pattern);
+  }
+  for (const prompt of [
+    'Plan a short trip. No questions.',
+    'Could you suggest a song for the road trip?',
+    'Design a button for our shared app this weekend.',
+    'Build me a shared note app in one HTML file.',
+  ]) assert.deepEqual(run(JSON.stringify(event(prompt))), {});
+  assert.match(run(JSON.stringify(event('Build a shared note app in one HTML file. Read the attached report first.'))).systemMessage, /referenced material/);
   assert.deepEqual(run('invalid JSON'), {});
   await configureCodex('remove', { cwd });
   assert.deepEqual(JSON.parse(await readFile(plan.path, 'utf8')), original);

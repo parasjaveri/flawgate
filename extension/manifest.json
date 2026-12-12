@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "FlawGate",
   "short_name": "FlawGate",
-  "version": "4.0.3",
-  "version_name": "4.0.3",
+  "version": "4.0.4",
+  "version_name": "4.0.4",
   "description": "Compare a request with a reply before sending. Check prices, dates and terms, review decisions and trim drafts locally.",
   "permissions": [
     "contextMenus",
