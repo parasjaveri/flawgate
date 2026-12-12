@@ -18,9 +18,9 @@ A request alone can suggest a question about cost, delivery, travel or a file. F
 
 ## What the comparison covers
 
-Foresight uses local rules for short English passages, up to 12,000 characters per field. It compares selected prices, dates, quantities, terms and model codes. It can flag separate charges, timing changes, a connection on a nonstop trip and an accuracy claim in place of resolution. It associates values with a subject when the wording is clear enough.
+Foresight uses local rules for short English passages, up to 12,000 characters per field. It compares selected prices and billing periods, calendar deadlines, clock times, quantities, durations and model codes. It checks who pays for freight and can flag a reply that reports sending, publishing or submitting something after an explicit prohibition. A statement in a reply is not proof of an external action. It can flag separate charges, timing changes, a connection on a nonstop trip and an accuracy claim in place of resolution. It associates values with a subject when the wording is clear enough.
 
-Ambiguous wording, complex lists, conflicting context and paraphrases can cause missed or unnecessary questions. No finding means only that these rules found no specific difference. Verify facts, attachments, final delivery and receipt separately. This panel does not watch typing, intercept Send or run an AI agent.
+Ambiguous wording, complex lists, time zones, conflicting context and paraphrases can cause missed or unnecessary questions. Minutes, hours and seconds are compared as elapsed time. Calendar and work days remain distinct. No finding means only that these rules found no specific difference. Verify facts, attachments, final delivery and receipt separately. This panel does not watch typing, intercept Send or run an AI agent.
 
 ## Build and load
 
@@ -30,12 +30,12 @@ Use Chrome 120 or later. From the repository root, run the following.
 npm run ext:build
 ```
 
-For an unpacked preview with a separate version label, use `node extension/build.mjs --preview`. Open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select the folder containing the built manifest, normally `extension/dist`. For a ZIP, extract it to a permanent folder first. Reload an existing unpacked copy from the same folder to keep its local counters. A store installation updates through the Chrome Web Store. A preview loaded alongside it has separate storage.
+For a Chrome Web Store update, run `node extension/build.mjs --store`. This build uses a fourth version component to keep the Chrome update distinct from the earlier GitHub ZIP. For an unpacked preview with a separate version label, use `node extension/build.mjs --preview`. Open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select the folder containing the built manifest, normally `extension/dist`. For a ZIP, extract it to a permanent folder first. Reload an existing unpacked copy from the same folder to keep its local counters. A store installation updates through the Chrome Web Store. A preview loaded alongside it has separate storage.
 
 ## Test
 
 ```sh
-node --test extension/foresight.test.mjs extension/background.test.mjs
+node --test extension/foresight.test.mjs extension/commitments.test.mjs extension/background.test.mjs
 python extension/panel_test.py
 ```
 

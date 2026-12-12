@@ -21,5 +21,7 @@ jobs:
         run: npm run check
       - name: Run 51 offline deterministic, parser, DSL security, MCP & Worker assertions
         run: npm test
+      - name: Verify Chrome comparisons and menu handling
+        run: node --test extension/foresight.test.mjs extension/commitments.test.mjs extension/background.test.mjs
       - name: Build static wiki protocols
         run: npm run wiki:build

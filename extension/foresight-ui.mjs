@@ -62,13 +62,14 @@ export function mountForesight(copy) {
       field.focus();
       return;
     }
-    const {items,compared} = report;
+    const {items,compared,checked=[]} = report;
     const count = items.length;
     const heading = count ? (count === 1 ? '1 thing to check' : count+' things to check') :
       (compared ? 'No specific difference flagged' : 'No specific question found');
     el('heading').textContent = heading;
     if (!count) findings.append(element('p',compared ?
-      'This is a limited wording check. Read the reply from the recipient’s perspective before sending.' :
+      (checked.length ? 'Compared '+checked.join(', ')+'. Review the rest of the reply before sending.' :
+        'No supported terms stood out. Select important words in the request to check them exactly.') :
       'Add a reply to compare, or try Decision for a single offer or question.','fs-empty'));
     for (const item of items) {
       const card = element('article','','fs-finding');

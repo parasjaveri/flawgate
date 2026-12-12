@@ -125,7 +125,7 @@ function verifyDistSecurityAndAssets() {
     throw new Error('Inline event handler detected in extension/dist/panel.html (violates MV3 CSP)');
   }
 
-  const panelSource = ['panel.js','foresight-ui.mjs','foresight.mjs'].map(f=>readFileSync(join(EXT_DIR, f), 'utf8')).join('\n');
+  const panelSource = ['panel.js','foresight-ui.mjs','foresight.mjs','commitments.mjs'].map(f=>readFileSync(join(EXT_DIR, f), 'utf8')).join('\n');
   if (/\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|\beval\s*\(|\bnew\s+Function\b/.test(panelSource)) {
     throw new Error('Unsafe DOM/eval pattern detected in extension/panel.js');
   }
@@ -168,14 +168,17 @@ async function main() {
   await bundlePanelJs(entryFile, outFile);
 
   const report = verifyDistSecurityAndAssets();
-  // Local previews have a fourth Chrome version component. Stable builds
+  // Chrome updates use a fourth component. Tagged GitHub builds
   // still use the synchronized package version verbatim.
-  if (process.argv.includes('--preview')) {
+  if (process.argv.includes('--preview') || process.argv.includes('--store')) {
     const path = join(DIST_DIR, 'manifest.json');
     const manifest = JSON.parse(readFileSync(path,'utf8'));
-    manifest.version += '.1';
-    manifest.version_name = manifest.version+' preview';
-    manifest.name = 'FlawGate (Preview)';
+    manifest.version += '.2';
+    manifest.version_name = manifest.version;
+    if (process.argv.includes('--preview')) {
+      manifest.version_name += ' preview';
+      manifest.name = 'FlawGate (Preview)';
+    }
     report.extensionVersion = manifest.version;
     writeFileSync(path, JSON.stringify(manifest,null,2)+'\n');
   }

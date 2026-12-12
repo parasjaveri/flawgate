@@ -1,3 +1,5 @@
+import { amounts as money, clocks, comparable as normalize, compareCommitments } from './commitments.mjs';
+
 // Compare short English passages. All results are review prompts, never approval.
 export const LIMIT = 12000;
 export const examples = {
@@ -50,15 +52,8 @@ const arrive = /\b(?:deliver(?:ed|y)?|arriv(?:al|es?|ing|ed)|reach(?:es)?|receiv
 const ship = /\b(?:dispatch(?:ed)?|ship(?:ped|s|ping)?|send|sent|despatch(?:ed)?)\b/i;
 const weekdays = /\b(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\b/gi;
 const dates = /\b(?:\d{4}-\d\d-\d\d|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:,?\s+\d{4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?)\b/gi;
-const money = /(?:[$₹£€]|\b(?:usd|inr|eur|gbp|rs\.?))\s*\d+(?:,\d+)*(?:\.\d+)?(?:\s*(?:lakh[s]?|crore[s]?|million|[km])\b)?/gi;
-const quantities = /\b\d+(?:\.\d+)?(?:\s*(?:business |working |calendar )?(?:hours?|days?|weeks?|months?|years?|seats?|units?|licenses?|licences?|kg|mm|cm|µm|nm|pcs|pieces?|people|guests?)\b|\s*%)/gi;
+const quantities = /\b\d+(?:\.\d+)?(?:\s*(?:business |working |calendar )?(?:hours?|hrs?|minutes?|mins?|seconds?|secs?|days?|weeks?|months?|years?|seats?|units?|licenses?|licences?|kg|mm|cm|µm|nm|pcs|pieces?|people|guests?)\b|\s*%)/gi;
 const model = /\b[A-Za-z]{2,8}-\d{2,8}[A-Za-z]?\b/g;
-const normalize = v=>v.toLowerCase()
-  .replace(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/g,'$1')
-  .replace(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/g,'$1')
-  .replace(/(\d)(st|nd|rd|th)\b/g,'$1')
-  .replace(/[,\s]/g,'').replace(/^(?:rs\.?|inr)/,'₹')
-  .replace(/^usd/,'$').replace(/^eur/,'€').replace(/^gbp/,'£');
 const unique = (text, pattern) => [...new Set(text.match(pattern) || [])];
 const nonstop = /\b(?:non[- ]?stop|no (?:layovers?|stops?|connections?)|without (?:a )?(?:layover|connection))\b/i;
 const stop = /\b(?:layovers?|connections?|via|connecting|one stop|1 stop|stopover)\b/i;
@@ -76,7 +71,7 @@ const subjects = {
   payment:/\b(?:payment|net|payable|balance)\b/i,
   deposit:/\b(?:deposit|advance)\b/i,
 };
-const tokens = [['Amount',money],['Day',weekdays],['Date',dates],['Quantity or term',quantities],['Reference',model]];
+const tokens = [['Amount',money],['Day',weekdays],['Date',dates],['Time',clocks],['Quantity or term',quantities],['Reference',model]];
 const titleCase = s=>s[0].toUpperCase()+s.slice(1);
 function associations(text) {
   const rows = new Map();
@@ -119,6 +114,9 @@ export function review(request, reply='', phrase='') {
     return {items, compared:false};
   }
 
+  const checked = new Set();
+  compareCommitments(request,reply,clause,[weekdays,dates,clocks],add,checked);
+  if (phrase && request.includes(phrase)) checked.add('selected words');
   // Only the user can choose verbatim wording. Treat it as a literal, never a pattern.
   if (phrase && request.includes(phrase) && !reply.includes(phrase)) {
     add('Selected wording missing',phrase,'No exact match',
@@ -195,6 +193,7 @@ export function review(request, reply='', phrase='') {
   for (const [kind,pattern] of tokens) {
     const wanted = unique(request,pattern);
     const actual = unique(reply,pattern);
+    if (wanted.length) checked.add(kind.toLowerCase());
     const keys = new Set(actual.map(normalize));
     const missing = wanted.filter(v=>!keys.has(normalize(v)) && !bound.has(normalize(v)));
     if (!missing.length) continue;
@@ -208,5 +207,5 @@ export function review(request, reply='', phrase='') {
     add('Check the attachment','','',
       'Is the right file attached, and can the recipient open it?');
   }
-  return {items,compared:true};
+  return {items,compared:true,checked:[...checked]};
 }
