@@ -1,12 +1,12 @@
 ---
 name: flawgate-marketing
 description: |
-  FlawGate Marketing v4.0.2 checks positioning and copy for plain English. By Paras Javeri.
+  FlawGate Marketing v4.0.3 checks positioning and copy for plain English. By Paras Javeri.
   Use BEFORE writing or editing ANY homepage hero, GitHub README, GitHub About description, OG social card, X/LinkedIn launch post, product page, or pitch deck so you nail human, high-converting positioning on the FIRST draft instead of burning 30 back-and-forth turns on buzzword copy.
   Enforces the Plain-English 4-Second Test (Elon Musk, Mark Cuban, Tim Ferriss, Simon Sinek, Mitchell Hashimoto) + 6 Cinema Framing Laws (Mad Men, Air, The Founder, Thank You for Smoking, The Social Network).
 ---
 
-# FlawGate Marketing v4.0.2
+# FlawGate Marketing v4.0.3
 
 Stop burning hours rewriting buzzword copy. Run this checklist **before** drafting any hero, README, social card, GitHub About blurb, or X post.
 

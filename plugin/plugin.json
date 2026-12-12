@@ -1,7 +1,7 @@
 {
   "name": "flawgate",
-  "displayName": "FlawGate v4.0.2",
-  "version": "4.0.2",
+  "displayName": "FlawGate v4.0.3",
+  "version": "4.0.3",
   "description": "Check AI work against earlier instructions, verify calculations and flag missing evidence before delivery.",
   "author": {
     "name": "Paras Javeri",
