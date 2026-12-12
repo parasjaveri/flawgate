@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, readdir, writeFile, rm, mkdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, relative, sep } from 'node:path';
+import { runFlawGateInit, ALWAYS_ON_RULE_BODY } from '../cli/init.mjs';
+
+async function fixture(t) {
+  const root = await mkdtemp(join(tmpdir(), 'flawgate-init-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  return { root, cwd: join(root, 'project'), homeDir: join(root, 'home') };
+}
+
+const names = ['flawgate', 'flawgate-marketing'];
+const paths = {
+  codex: [...names.map(n => 'home/.agents/skills/' + n + '/SKILL.md'), 'project/AGENTS.md'],
+  antigravity: names.map(n => 'home/.gemini/config/skills/' + n + '/SKILL.md'),
+  claude: [...names.map(n => 'home/.claude/commands/' + n + '.md'), 'home/.claude/CLAUDE.md'],
+  cursor: [...names.map(n => 'project/.cursor/commands/' + n + '.md'), 'project/.cursor/rules/flawgate.mdc'],
+  windsurf: [...names.map(n => 'project/.windsurf/workflows/' + n + '.md'), 'project/AGENTS.md'],
+};
+paths.all = [...new Set(Object.values(paths).flat())];
+
+for (const [target, expected] of Object.entries(paths)) {
+  test('init ' + target + ' previews and installs only the expected files', async t => {
+    const opts = { ...await fixture(t), target };
+    const plan = await runFlawGateInit({ ...opts, dryRun: true });
+    assert.deepEqual(await readdir(opts.root), []);
+    const result = await runFlawGateInit(opts);
+    assert.deepEqual(plan.actions.map(a => ({ ...a, dryRun: false })), result.actions);
+    const actual = result.actions.map(a => relative(opts.root, a.filePath).split(sep).join('/'));
+    assert.deepEqual(actual.sort(), [...expected].sort());
+    for (const { filePath, bytes } of result.actions) {
+      const text = await readFile(filePath, 'utf8');
+      assert.equal(Buffer.byteLength(text), bytes);
+      assert.ok(bytes > 0);
+      if (filePath.endsWith('SKILL.md')) {
+        const name = filePath.split(sep).at(-2);
+        assert.ok(text.startsWith('---\nname: ' + name + '\ndescription:'));
+        assert.equal(text, await readFile(new URL('../skills/' + name + '/SKILL.md', import.meta.url), 'utf8'));
+      }
+    }
+  });
+}
+
+test('upgrade replaces stale rules once and preserves user text across reinstalls', async t => {
+  const opts = await fixture(t);
+  const files = [join(opts.cwd, 'AGENTS.md'), join(opts.homeDir, '.claude', 'CLAUDE.md')];
+  await mkdir(opts.cwd);
+  await mkdir(join(opts.homeDir, '.claude'), { recursive: true });
+  for (const file of files) {
+    await writeFile(file, 'before\n<!-- FLAWGATE:START -->old<!-- FLAWGATE:END -->\nafter');
+  }
+  await runFlawGateInit(opts);
+  await runFlawGateInit(opts);
+  for (const file of files) {
+    assert.equal(await readFile(file, 'utf8'), 'before\n' + ALWAYS_ON_RULE_BODY + '\nafter');
+  }
+});
+
+test('typos cannot report a successful setup', async t => {
+  const opts = await fixture(t);
+  await assert.rejects(runFlawGateInit({ ...opts, target: 'codx' }), /Unknown init target/);
+  assert.deepEqual(await readdir(opts.root), []);
+});

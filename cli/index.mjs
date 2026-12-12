@@ -333,7 +333,7 @@ Usage:
   flawgate marketing ["<copy>"] [--file <path>] [--x] [--prompt] [--json] [--guide]
                                       (Plain-English copy & X post gate; bare command or --guide prints quick reference)
   flawgate clarify "<short/vague brief>" [--arena <id>] [--doc <type>] [--json]
-  flawgate init [--target all|antigravity|claude|cursor|codex] [--dry-run] [--json]
+  flawgate init [--target all|antigravity|claude|cursor|codex|windsurf] [--dry-run] [--json]
   flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--audience "..."] [--goal "..."] [--json]
   flawgate grade "<draft>" [--file <path>] [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--prompt] [--json]
   flawgate trim  (alias for \`flawgate grade --prompt\`: outputs the surgical compression prompt)
@@ -815,7 +815,8 @@ async function main() {
 
   if (cmd === 'init') {
     const { runFlawGateInit } = await import('./init.mjs');
-    const target = typeof flags.target === 'string' ? flags.target : positionals[1] || 'all';
+    if (flags.target === true || flags.target === '') throw new Error('--target requires a platform name');
+    const target = flags.target ?? positionals[1] ?? 'all';
     const result = await runFlawGateInit({
       target,
       dryRun: Boolean(flags.dry_run),
@@ -827,6 +828,9 @@ async function main() {
     console.log(`=== FlawGate v${ENGINE_VERSION} Always-On Setup (${result.dryRun ? 'DRY RUN' : 'INSTALLED'}) ===`);
     for (const a of result.actions) {
       console.log(`  [${a.kind}] ${a.filePath} (${a.bytes} bytes)`);
+    }
+    if (!result.dryRun && ['codex', 'all'].includes(result.target)) {
+      console.log('Codex: open a new chat and type $flawgate or $flawgate-marketing. Restart Codex if missing.');
     }
     console.log(`\n${result.webSnippet}`);
     return;

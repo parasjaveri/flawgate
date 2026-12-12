@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://parasjaveri.github.io/flawgate/">
-    <img src="./docs/banner.svg" alt="FlawGate v3.5.1: Stop AI from guessing, flattering, and rambling. Checked before token one." width="100%" />
+    <img src="./docs/banner.svg" alt="FlawGate v3.5.2: Stop AI from guessing, flattering, and rambling. Checked before token one." width="100%" />
   </a>
 </p>
 
@@ -17,12 +17,24 @@ Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstar
 | :--- | :--- |
 | **1. Round Table of 4 Experts** | On any open decision (architecture, pricing, hiring, buying gear), FlawGate convenes **3 tailored domain specialists + 1 outsider wildcard** calibrated to your real budget and stage. Zero celebrity clichés. |
 | **2. Efficiency & Truth on Any Answer** | Cuts 14-page walls of fluff down to 3.5 crisp pages (`-64.7%` fewer words in live A/B), verifies real money math across mixed currencies locally, and refuses polite flattery when a deal or plan is broken. |
-| **3. 2 CLI & Slash Commands** | One command (`npx -y flawgate@latest init`) installs both **`/flawgate`** (decisions, Round Table & bloat cutting) and **`/flawgate-marketing`** (plain-English copy & launch checker) for Claude Code, Cursor, Antigravity & Codex. Or run `npx -y flawgate@latest run "<question>"` and `npx -y flawgate@latest marketing "<copy>"` straight from your terminal. |
+| **3. Two skills** | Use FlawGate for decisions and FlawGate Marketing for plain-English copy. In Codex, type `$flawgate` or `$flawgate-marketing`. |
 
 ```bash
-# Install /flawgate + /flawgate-marketing + always-on rules in 10 seconds
+# Install or upgrade both skills and their rules
 npx -y flawgate@latest init
 ```
+
+Run this in your project. Add `--dry-run` to preview paths or `--target codex` to select one platform. The default is `all`.
+
+| Target | Where the installer writes | How to use it |
+| --- | --- | --- |
+| `codex` | User skills in `~/.agents/skills/` and project rules in `AGENTS.md` | Start a new chat and type `$flawgate` or `$flawgate-marketing`. Restart Codex if missing. |
+| `antigravity` | User skills in `~/.gemini/config/skills/` | Select either skill in the skills menu. |
+| `claude` | User commands in `~/.claude/commands/` and rules in `~/.claude/CLAUDE.md` | `/flawgate` or `/flawgate-marketing` |
+| `cursor` | Project commands in `.cursor/commands/` and a rule in `.cursor/rules/` | `/flawgate` or `/flawgate-marketing` |
+| `windsurf` | Project workflows in `.windsurf/workflows/` and rules in `AGENTS.md` | `/flawgate` or `/flawgate-marketing` |
+
+The installer updates FlawGate files and preserves instructions outside its marked blocks. MCP setup is separate.
 
 ---
 
@@ -45,7 +57,7 @@ You would never push code without a linter. Yet every day we send high-stakes sp
 - **Gated Self-Improvement Loop (`evals/rsi-loop.mjs` + `~/.flawgate/shadow-log.jsonl`):** Logs local structural anomalies (zero raw prompts, zero cloud), builds permanent regression tests, and blocks any update with `regressions > 0`. Read the **[Live Receipts Post-Mortem](https://parasjaveri.github.io/flawgate/stress-test.html)** & **[RSI Architecture](./docs/RSI-ARCHITECTURE.md)**.
 
 <p align="center">
-  <img src="./docs/pipeline.svg" alt="FlawGate v3.5.1 pipeline: Ask First, Round Table of 4 Experts, 24 Math Packs, and Bloat Cutter running locally before any AI model answers." width="100%" />
+  <img src="./docs/pipeline.svg" alt="FlawGate v3.5.2 pipeline: Ask First, Round Table of 4 Experts, 24 Math Packs, and Bloat Cutter running locally before any AI model answers." width="100%" />
 </p>
 
 ---
@@ -58,7 +70,7 @@ You would never push code without a linter. Yet every day we send high-stakes sp
   Dumps a 900-word generic list comparing Postgres, MongoDB, and DynamoDB without knowing
   your throughput, compliance requirements, ops headcount, or budget cap.
 
-[With FlawGate v3.5.1 · Ask First + Round Table]
+[With FlawGate v3.5.2 · Ask First + Round Table]
   Pulls known stack/context from local profile & chat memory first.
   Asks ONLY 3 crisp tap choices before answering:
     1. Exact outcome?      [Go vs Walk-Away / Compare top 3 / Step-by-step migration plan]
@@ -96,7 +108,7 @@ You would never push code without a linter. Yet every day we send high-stakes sp
 
 | How You Use AI | 10-Second Setup | Works On |
 | :--- | :--- | :--- |
-| **Always-On Agent CLIs & IDEs** | `npx -y flawgate@latest init` *(installs `/flawgate` + `/flawgate-marketing` + rules)* | Antigravity, Claude Code, Cursor, Codex |
+| **Always-On Agent CLIs & IDEs** | `npx -y flawgate@latest init` *(skills, commands and rules)* | Antigravity, Claude Code, Cursor, Windsurf, Codex |
 | **Direct Terminal CLI** | `npx -y flawgate@latest run "<question>"` · `npx -y flawgate@latest marketing "<copy>"` | macOS, Windows, Linux |
 | **Claude & ChatGPT Connectors** | Remote MCP: `https://flawgate-mcp.parasjaveri.workers.dev/mcp` | Claude Desktop/Mobile, ChatGPT, Cursor |
 | **Free / Pro Web Chat (Zero Install)** | Paste: `Read https://parasjaveri.com/flawgate/index.txt and use FlawGate on this: [prompt]` | Gemini, ChatGPT, Claude, Perplexity |
@@ -144,7 +156,7 @@ Tested across 31 real money & engineering cases (`evals/cases.json` + `evals/adv
 
 ---
 
-## Core Engine Capabilities (`v3.5.1`)
+## Core Engine Capabilities (`v3.5.2`)
 
 ### High-Stakes Engineering & Business Packs (Exact Local Code Math)
 Where an AI hallucination or polite nod actually costs real capital, compliance sign-off, or uptime:
@@ -178,7 +190,7 @@ Where an AI hallucination or polite nod actually costs real capital, compliance 
 ## CLI, Remote MCP & Chrome Side Panel
 
 ```bash
-# 1. Install /flawgate + /flawgate-marketing + always-on rules across Antigravity, Claude Code, Cursor & Codex
+# 1. Install both skills and rules across Antigravity, Claude Code, Cursor, Windsurf & Codex
 npx -y flawgate@latest init
 
 # 2. Run Round Table of 4 Experts or exact math on ANY question (zero dead ends)
@@ -239,7 +251,7 @@ node evals/rsi-loop.mjs --ingest-shadow --dry-run
 | [`cli/`](./cli/) | `npx flawgate` (`run`, `marketing`, `clarify`, `init`, `gate`, `grade`, `trim`, `distill`, `learn`, `ledger`, `proxy`, `raw`, `profile`, `mcp`) + local `shadow-log.mjs` telemetry |
 | [`mcp/`](./mcp/) | JSON-RPC 2.0 Atomic 2-Tool MCP Server (`preflight` + `grade_draft` + 9 legacy aliases; stdio + HTTP + Cloudflare Worker) |
 | [`extension/`](./extension/) | Privacy-first MV3 Chrome Side Panel Extension + On-Device Gemini Nano |
-| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` & `/flawgate-marketing` v3.5.1 Agent Skills for Antigravity, Claude Code, Cursor & Codex |
+| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` & `/flawgate-marketing` v3.5.2 Agent Skills for Antigravity, Claude Code, Cursor, Windsurf & Codex |
 | [`evals/`](./evals/) | All 5 offline/fuzz/adversarial verification gates, Tiered Gated RSI engine (`rsi.mjs`, `rsi-loop.mjs`, `adversarial-elon.json`) & live benchmark harnesses |
 | [`scripts/`](./scripts/) | Static wiki & `llms.txt` builder (`build-wiki.mjs`) and release helpers |
 | [`docs/`](./docs/) | GitHub Pages site (`parasjaveri.github.io/flawgate/`), [Live Model Leaderboard](./docs/leaderboard.html), [Live Receipts Post-Mortem](./docs/stress-test.html), [RSI Architecture](./docs/RSI-ARCHITECTURE.md), and vector visuals |

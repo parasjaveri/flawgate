@@ -1,14 +1,4 @@
-/**
- * FlawGate One-Command Always-On & Slash-Command Installer (`cli/init.mjs`, v2.3.0)
- * Installs idempotent always-on auto-trigger rules and `/flawgate` slash commands across:
- *   - Antigravity (`~/.gemini/config/skills/flawgate/SKILL.md`)
- *   - Claude Code (`~/.claude/commands/flawgate.md` + guarded block in `~/.claude/CLAUDE.md`)
- *   - Cursor (`.cursor/rules/flawgate.mdc` with `alwaysApply: true` + `.cursor/commands/flawgate.md`)
- *   - Codex / Windsurf (`AGENTS.md` guarded block)
- *
- * Supports `--dry-run` (safe preview without writing files) and `--target all|antigravity|claude|cursor|codex`.
- */
-
+/** Install native FlawGate skills, commands and guarded instructions. */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -74,10 +64,11 @@ function upsertGuardedBlock(existingContent, block) {
   return `${existingContent}${sep}${block}\n`;
 }
 
-async function readTextSafe(filePath) {
+async function readIfPresent(filePath) {
   try {
     return await readFile(filePath, 'utf8');
-  } catch {
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
     return '';
   }
 }
@@ -88,60 +79,62 @@ export async function runFlawGateInit({
   cwd = process.cwd(),
   homeDir = os.homedir(),
 } = {}) {
-  const t = String(target || 'all').trim().toLowerCase();
+  const t = String(target).trim().toLowerCase();
+  const targets = ['all', 'antigravity', 'claude', 'cursor', 'codex', 'windsurf'];
+  if (!targets.includes(t)) throw new Error('Unknown init target. Choose ' + targets.join(', '));
   const actions = [];
 
   async function writeOrPlan(filePath, content, kind) {
     actions.push({ filePath, kind, bytes: Buffer.byteLength(content, 'utf8'), dryRun });
-    if (!dryRun) {
+    if (!dryRun && (await readIfPresent(filePath)) !== content) {
       await mkdir(path.dirname(filePath), { recursive: true });
       await writeFile(filePath, content, 'utf8');
     }
   }
 
-  const marketingSrc = await readTextSafe(path.join(REPO_ROOT, 'skills', 'flawgate-marketing', 'SKILL.md'));
+  const loadSkill = async (name) => {
+    const source = await readFile(path.join(REPO_ROOT, 'skills', name, 'SKILL.md'), 'utf8');
+    if (!source.startsWith('---') || !source.replaceAll('\r\n', '\n').includes('name: ' + name + '\n')) {
+      throw new Error('Invalid bundled skill: ' + name);
+    }
+    return source;
+  };
+  const [main, marketing] = await Promise.all(['flawgate', 'flawgate-marketing'].map(loadSkill));
+  const includes = (platform) => t === 'all' || t === platform;
 
-  // 1. Antigravity Skills (`/flawgate` + `/flawgate-marketing`)
-  if (t === 'all' || t === 'antigravity') {
-    const skillSrc = await readTextSafe(path.join(REPO_ROOT, 'skills', 'flawgate', 'SKILL.md'));
-    if (skillSrc) {
-      const dest = path.join(homeDir, '.gemini', 'config', 'skills', 'flawgate', 'SKILL.md');
-      await writeOrPlan(dest, skillSrc, 'antigravity-skill');
-    }
-    if (marketingSrc) {
-      const mDest = path.join(homeDir, '.gemini', 'config', 'skills', 'flawgate-marketing', 'SKILL.md');
-      await writeOrPlan(mDest, marketingSrc, 'antigravity-marketing-skill');
-    }
+  // User skills are shared across projects. Never add a second project copy.
+  for (const [platform, root] of [
+    ['codex', path.join(homeDir, '.agents', 'skills')],
+    ['antigravity', path.join(homeDir, '.gemini', 'config', 'skills')],
+  ]) {
+    if (!includes(platform)) continue;
+    await writeOrPlan(path.join(root, 'flawgate', 'SKILL.md'), main, platform + '-skill');
+    await writeOrPlan(path.join(root, 'flawgate-marketing', 'SKILL.md'), marketing, platform + '-marketing-skill');
   }
 
-  // 2. Claude Code (`/flawgate` + `/flawgate-marketing` slash commands + always-on `~/.claude/CLAUDE.md`)
-  if (t === 'all' || t === 'claude') {
-    const cmdPath = path.join(homeDir, '.claude', 'commands', 'flawgate.md');
-    await writeOrPlan(cmdPath, SLASH_COMMAND_MD, 'claude-slash-command');
-    if (marketingSrc) {
-      const mCmdPath = path.join(homeDir, '.claude', 'commands', 'flawgate-marketing.md');
-      await writeOrPlan(mCmdPath, marketingSrc, 'claude-marketing-slash-command');
-    }
-
-    const claudeMdPath = path.join(homeDir, '.claude', 'CLAUDE.md');
-    const existing = await readTextSafe(claudeMdPath);
-    await writeOrPlan(claudeMdPath, upsertGuardedBlock(existing, ALWAYS_ON_RULE_BODY), 'claude-always-on-rule');
+  // Keep existing command paths on upgrades so each name appears only once.
+  for (const [platform, root, kind] of [
+    ['claude', path.join(homeDir, '.claude', 'commands'), 'slash-command'],
+    ['cursor', path.join(cwd, '.cursor', 'commands'), 'slash-command'],
+    ['windsurf', path.join(cwd, '.windsurf', 'workflows'), 'workflow'],
+  ]) {
+    if (!includes(platform)) continue;
+    await writeOrPlan(path.join(root, 'flawgate.md'), SLASH_COMMAND_MD, platform + '-' + kind);
+    await writeOrPlan(path.join(root, 'flawgate-marketing.md'), marketing, platform + '-marketing-' + kind);
   }
 
-  // 3. Cursor (`.cursor/rules/flawgate.mdc` alwaysApply + `.cursor/commands/flawgate*.md`)
-  if (t === 'all' || t === 'cursor') {
+  async function installRules(file, kind) {
+    const existing = await readIfPresent(file);
+    await writeOrPlan(file, upsertGuardedBlock(existing, ALWAYS_ON_RULE_BODY), kind);
+  }
+  if (includes('claude')) {
+    await installRules(path.join(homeDir, '.claude', 'CLAUDE.md'), 'claude-always-on-rule');
+  }
+  if (includes('cursor')) {
     await writeOrPlan(path.join(cwd, '.cursor', 'rules', 'flawgate.mdc'), CURSOR_RULE_MDC, 'cursor-always-on-rule');
-    await writeOrPlan(path.join(cwd, '.cursor', 'commands', 'flawgate.md'), SLASH_COMMAND_MD, 'cursor-slash-command');
-    if (marketingSrc) {
-      await writeOrPlan(path.join(cwd, '.cursor', 'commands', 'flawgate-marketing.md'), marketingSrc, 'cursor-marketing-slash-command');
-    }
   }
-
-  // 4. Codex / Windsurf (`AGENTS.md` guarded block)
-  if (t === 'all' || t === 'codex' || t === 'windsurf') {
-    const agentsPath = path.join(cwd, 'AGENTS.md');
-    const existing = await readTextSafe(agentsPath);
-    await writeOrPlan(agentsPath, upsertGuardedBlock(existing, ALWAYS_ON_RULE_BODY), 'agents-md-always-on-rule');
+  if (includes('codex') || includes('windsurf')) {
+    await installRules(path.join(cwd, 'AGENTS.md'), 'agents-md-always-on-rule');
   }
 
   return {
