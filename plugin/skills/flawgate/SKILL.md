@@ -1,13 +1,13 @@
 ---
 name: flawgate
-description: "FlawGate v3.5.3 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it to flag missing facts, check calculations or trim an existing draft. Skip routine code lookups, image prompts and creative fiction."
+description: "FlawGate v3.6.0 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it to flag missing facts, check calculations or trim an existing draft. Skip routine code lookups, image prompts and creative fiction."
 ---
 
-# FlawGate v3.5.3: Checked Before Token One
+# FlawGate v3.6.0: Checked Before Token One
 
 **ESLint before git push. FlawGate before AI speaks.**
 
-Use the connected FlawGate MCP tools when available. Without MCP, run `npx -y flawgate@3.5.3 run "<question>" --json` locally for preflight or `npx -y flawgate@3.5.3 grade "<draft>" --json` for an existing draft. Pass user text as a single argument without shell interpolation. Choose one route per request.
+Use the connected FlawGate MCP tools when available. Without MCP, run `npx -y flawgate@3.6.0 run "<question>" --json` locally for preflight or `npx -y flawgate@3.6.0 grade "<draft>" --json` for an existing draft. Pass user text as a single argument without shell interpolation. Choose one route per request.
 
 ## The 1-Call Rule (Mandatory)
 1. **Call `preflight` ONCE per turn** before answering any decision, deal, strategy prompt, or document draft.

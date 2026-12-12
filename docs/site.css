@@ -1864,3 +1864,57 @@ body,
   .split-compare__layer { min-height: 265px; }
   .split-compare__layer { padding: 18px 16px 20px; }
 }
+
+/* Editable renewal example */
+.renewal {
+  inline-size: min(100%, 580px);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin-block-end: 24px;
+  box-shadow: var(--glass-shadow-sm);
+  text-align: start;
+}
+.renewal__top { display: flex; align-items: center; justify-content: space-between; }
+.renewal button {
+  font: 600 .83rem var(--sans);
+  color: var(--green-ink);
+  background: transparent;
+  padding: 7px 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.renewal__fields { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 10px; margin: 12px 0 16px; }
+.renewal label { font: 600 .83rem var(--sans); min-width: 0; }
+.renewal input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  font: 600 1.05rem var(--mono);
+  padding: 10px 8px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+}
+.renewal input:focus-visible { outline: 2px solid var(--green-ink); }
+.renewal output { display: flex; gap: 6px 18px; flex-wrap: wrap; align-items: center; background: #edf8f0; color: #14532d; padding: 14px 16px; border-radius: 12px; }
+.renewal output strong { font: 800 1.8rem var(--display); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.renewal output span { font-size: .91rem; font-weight: 500; }
+.renewal output.invalid { background: var(--bad-bg); color: var(--bad-ink); }
+.renewal p { color: #55555b; font-size: .8rem; margin-top: 12px; }
+.renewal-proof { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.renewal-proof article { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.renewal-proof h3 { margin-bottom: 10px; font-size: 1.1rem; }
+@media (max-width: 600px) {
+  .renewal { padding: 14px; }
+  .renewal-proof { grid-template-columns: 1fr; }
+  .renewal__fields { gap: 8px; grid-template-columns: 1fr 1fr; }
+  .renewal__fields label:first-child { grid-column: 1/-1; }
+  .renewal output { flex-direction: column; align-items: start; }
+}

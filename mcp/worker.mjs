@@ -15,7 +15,6 @@ import {
   gradeOutputDraft,
   distillRawText,
   analyzeClarity,
-  runUniversalKernel,
   DEFAULT_RATES,
   listDocTypes,
 } from '../core/index.mjs';
@@ -25,7 +24,7 @@ import {
   renderWikiIndex,
   SERVER_INFO,
   TOOLS,
-  SINGLE_CALL_PREFLIGHT_DIRECTIVE,
+  runRequest,
 } from './protocol.mjs';
 
 const CORS_HEADERS = {
@@ -589,30 +588,8 @@ export default {
       if (!query) {
         return jsonResponse({ ok: false, error: 'Missing required field "query".' }, 400);
       }
-      const res = runUniversalKernel(query, {
-        arena: typeof body.arena === 'string' ? body.arena : undefined,
-        inputs: body.inputs && typeof body.inputs === 'object' ? body.inputs : undefined,
-        docType: typeof body.doc_type === 'string' ? body.doc_type : undefined,
-        targetPages: typeof body.target_pages === 'number' ? body.target_pages : undefined,
-        maxWords: typeof body.max_words === 'number' ? body.max_words : undefined,
-        audience: typeof body.audience === 'string' ? body.audience : undefined,
-        decisionGoal: typeof body.decision_goal === 'string' ? body.decision_goal : undefined,
-        assumeAndRun: Boolean(body.assume_and_run),
-        noCap: typeof body.no_cap === 'boolean' ? body.no_cap : undefined,
-        voiceMode: typeof body.voice_mode === 'boolean' ? body.voice_mode : undefined,
-        luckMode: typeof body.luck_mode === 'boolean' ? body.luck_mode : undefined,
-        council: typeof body.council === 'boolean' ? body.council : undefined,
-        mode: typeof body.mode === 'string' ? body.mode : undefined,
-        userProfile: body.user_profile && typeof body.user_profile === 'object' ? body.user_profile : undefined,
-      });
-      const isPreflight = url.pathname === '/api/preflight';
-      return jsonResponse({
-        ...res,
-        ...(isPreflight
-          ? { singleCallComplete: true, prompt: `${SINGLE_CALL_PREFLIGHT_DIRECTIVE}\n${res.prompt}` }
-          : {}),
-        version: ENGINE_VERSION,
-      });
+      const response = runRequest({ ...body, query }, url.pathname === '/api/preflight');
+      return jsonResponse({ ...response, version: ENGINE_VERSION });
     }
 
     if (request.method === 'POST' && url.pathname === '/api/clarify') {

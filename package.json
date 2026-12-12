@@ -1,7 +1,7 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "3.5.3",
+  "version": "3.6.0",
   "description": "Stop AI from guessing, flattering, and rambling before it answers. Works with Codex, Claude, ChatGPT, Cursor, Windsurf, Antigravity, and Ollama (1-call MCP & CLI).",
   "type": "module",
   "license": "MIT",
@@ -66,6 +66,7 @@
     "mcp:http": "node mcp/http.mjs",
     "proxy": "node cli/index.mjs proxy",
     "init": "node cli/index.mjs init",
+    "demo:build": "npx --yes esbuild@0.28.2 scripts/renewal.mjs --bundle --minify --target=es2020 --outfile=docs/renewal.js",
     "ext:build": "node extension/build.mjs",
     "deploy:mcp": "npx wrangler deploy",
     "check": "node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/marketing.mjs && node --check core/distill.mjs && node --check core/learn.mjs && node --check core/rates.mjs && node --check core/clarify.mjs && node --check core/closing.mjs && node --check core/kernel.mjs && node --check core/packs/frontier-packs.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check cli/proxy.mjs && node --check cli/init.mjs && node --check cli/learn-store.mjs && node --check cli/ledger.mjs && node --check cli/shadow-log.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check scripts/build-wiki.mjs && node --check evals/rsi.mjs && node --check evals/run.mjs && node --check evals/output-gate-eval.mjs && node --check evals/fuzz-parser.mjs && node --check evals/rsi-loop.mjs && node --check extension/background.js && node --check extension/build.mjs && node --check extension/panel.js"

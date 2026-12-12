@@ -56,7 +56,7 @@ import {
   convertCurrency,
 } from './rates.mjs';
 import { analyzeClarity } from './clarify.mjs';
-import { runUniversalKernel } from './kernel.mjs';
+import { runUniversalKernel, compactResult } from './kernel.mjs';
 import {
   SIGNATURE_CLOSING_RULE,
   translateLifeCurrency,
@@ -258,6 +258,7 @@ export {
   convertCurrency,
   analyzeClarity,
   runUniversalKernel,
+  compactResult,
   SIGNATURE_CLOSING_RULE,
   translateLifeCurrency,
   buildSignatureClosing,

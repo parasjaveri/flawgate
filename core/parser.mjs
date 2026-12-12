@@ -882,7 +882,10 @@ function extractRealEstateResidential(ctx) {
 
 function extractSubscriptionPrice(ctx) {
   const { seats } = ctx.inputs;
-  const amount = new RegExp(CURR_PREFIX_RE + '(' + NUM_RE + ')\\s*(' + MULT_RE + ')?', 'gi');
+  // Accept both USD 61.25 and 61.25 USD. Require an explicit currency either way.
+  const numeric = '(' + NUM_RE + ')\\s*(' + MULT_RE + ')?';
+  const amount = new RegExp(CURR_PREFIX_RE + '\\s*' + numeric +
+    '|(?<![\\w.,])' + numeric + '\\s*(?:USD|INR|EUR|GBP)\\b', 'gi');
   const rates = [];
   for (const match of ctx.text.matchAll(amount)) {
     const end = match.index + match[0].length;
@@ -908,7 +911,7 @@ function extractSubscriptionPrice(ctx) {
     if (!annual && !monthly) return;
     const divisor = perSeat || !total ? 1 : seats;
     if (!(divisor > 0)) return;
-    const value = parseNumberWithSuffix(match[1], match[2]) / divisor / (annual ? 12 : 1);
+    const value = parseNumberWithSuffix(match[1] ?? match[3], match[2] ?? match[4]) / divisor / (annual ? 12 : 1);
     const totalLabel = rest.match(/^\s*(?:in\s+total|total|for\s+\d+\s+seats)/i)?.[0] || '';
     rates.push({ value, snippet: prefix + match[0] + units + totalLabel });
   }

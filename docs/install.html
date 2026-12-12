@@ -29,7 +29,7 @@
       <a class="brand" href="./">
         <span class="brand__mark" aria-hidden="true">F</span>
         <span>FlawGate</span>
-        <span class="brand__ver">v3.5.3</span>
+        <span class="brand__ver">v3.6.0</span>
       </a>
       <nav class="nav" aria-label="Primary">
         <button type="button" class="nav__toggle" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
@@ -87,8 +87,8 @@
               <span class="copy-tip" role="status"></span>
             </span>
           </div>
-          <pre><code id="cmd-web">Read https://parasjaveri.com/flawgate/index.txt and use FlawGate on this:</code></pre>
-          <p class="code-card__note">Use this with a chat that can read links. It supplies written instructions. For a verified calculation, use the CLI or connect MCP.</p>
+          <pre><code id="cmd-web">Read https://flawgate-mcp.parasjaveri.workers.dev/index.txt and use FlawGate on this:</code></pre>
+          <p class="code-card__note">Use this with a chat that can read links. It supplies written instructions. For calculations, use the CLI or connect MCP. If your chat cannot open links, <a href="https://flawgate-mcp.parasjaveri.workers.dev/index.txt">open the directory</a> and paste the relevant file into your chat.</p>
         </article>
 
         <article class="code-card">
@@ -116,6 +116,9 @@
           <pre><code id="cmd-cli"># Generate local instructions for your AI:
 npx -y flawgate@latest run "Should we migrate our Postgres DB to DynamoDB?"
 
+# Smaller JSON output with the same instructions
+npx -y flawgate@latest run "SaaS renewal. 40 seats at 61.25 USD per seat per month, 24 active." --compact
+
 # Run the plain-English marketing copy check straight in your CLI:
 npx -y flawgate@latest marketing "Your draft headline, landing page, or X post"
 
@@ -142,7 +145,7 @@ npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1</code></pre>
 
   <footer class="foot">
     <div class="wrap foot__in">
-      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · FlawGate v3.5.3 · MIT License</span>
+      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · FlawGate v3.6.0 · MIT License</span>
       <div class="foot__links">
         <a href="./">Home</a>
         <a href="./install.html">Install</a>

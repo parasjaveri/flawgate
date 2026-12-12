@@ -24,6 +24,7 @@ import {
   distillRawText,
   analyzeClarity,
   runUniversalKernel,
+  compactResult,
 } from '../core/index.mjs';
 
 export const MCP_PROTOCOL_VERSION = '2025-03-26';
@@ -40,6 +41,33 @@ export const SINGLE_CALL_PREFLIGHT_DIRECTIVE =
 
 export const SINGLE_CALL_GRADE_DIRECTIVE =
   'SINGLE_CALL_COMPLETE: Apply these surgical trims directly without calling another FlawGate tool.';
+
+// All network transports normalize the same options and use the same response policy.
+export function runRequest(args, preflight = true) {
+  const result = runUniversalKernel(args.query, {
+    arena: typeof args.arena === 'string' ? args.arena : undefined,
+    inputs: args.inputs && typeof args.inputs === 'object' ? args.inputs : undefined,
+    docType: typeof args.doc_type === 'string' ? args.doc_type : undefined,
+    targetPages: typeof args.target_pages === 'number' ? args.target_pages : undefined,
+    maxWords: typeof args.max_words === 'number' ? args.max_words : undefined,
+    audience: typeof args.audience === 'string' ? args.audience : undefined,
+    decisionGoal: typeof args.decision_goal === 'string' ? args.decision_goal : undefined,
+    assumeAndRun: Boolean(args.assume_and_run),
+    noCap: typeof args.no_cap === 'boolean' ? args.no_cap : undefined,
+    voiceMode: typeof args.voice_mode === 'boolean' ? args.voice_mode : undefined,
+    luckMode: typeof args.luck_mode === 'boolean' ? args.luck_mode : undefined,
+    council: typeof args.council === 'boolean' ? args.council : undefined,
+    mode: typeof args.mode === 'string' ? args.mode : undefined,
+    userProfile: args.user_profile && typeof args.user_profile === 'object' ? args.user_profile : undefined,
+  });
+  const response = args.compact === true ? compactResult(result) : result;
+  if (!preflight) return response;
+  return {
+    ...response,
+    singleCallComplete: true,
+    prompt: SINGLE_CALL_PREFLIGHT_DIRECTIVE + '\n' + result.prompt,
+  };
+}
 
 export function renderCompactWikiProtocol(pack) {
   const luck = getLuckConfig(pack.id);
@@ -98,6 +126,7 @@ export const TOOLS = [
       required: ['query'],
       properties: {
         query: { type: 'string', description: 'User question, pasted quote/offer/email, or document brief.' },
+        compact: { type: 'boolean', description: 'Return the instructions once in text, with a smaller structured summary. Defaults to false.' },
         arena: { type: 'string', description: 'Optional pack id across 24 packs (omit to auto-route).' },
         inputs: { type: 'object', description: 'Optional structured numbers/fields.', additionalProperties: true },
         doc_type: { type: 'string', enum: ['urs', 'proposal', 'memo', 'email', 'plan', 'general'] },
@@ -196,30 +225,11 @@ export function handleMcpMessage(msg) {
             content: [{ type: 'text', text: 'query must be a non-empty string.' }],
           });
         }
-        const result = runUniversalKernel(args.query, {
-          arena: typeof args.arena === 'string' ? args.arena : undefined,
-          inputs: args.inputs && typeof args.inputs === 'object' ? args.inputs : undefined,
-          docType: typeof args.doc_type === 'string' ? args.doc_type : undefined,
-          targetPages: typeof args.target_pages === 'number' ? args.target_pages : undefined,
-          maxWords: typeof args.max_words === 'number' ? args.max_words : undefined,
-          audience: typeof args.audience === 'string' ? args.audience : undefined,
-          decisionGoal: typeof args.decision_goal === 'string' ? args.decision_goal : undefined,
-          assumeAndRun: Boolean(args.assume_and_run),
-          noCap: typeof args.no_cap === 'boolean' ? args.no_cap : undefined,
-          voiceMode: typeof args.voice_mode === 'boolean' ? args.voice_mode : undefined,
-          luckMode: typeof args.luck_mode === 'boolean' ? args.luck_mode : undefined,
-          council: typeof args.council === 'boolean' ? args.council : undefined,
-          mode: typeof args.mode === 'string' ? args.mode : undefined,
-          userProfile: args.user_profile && typeof args.user_profile === 'object' ? args.user_profile : undefined,
-        });
-        const singleCallPrompt = `${SINGLE_CALL_PREFLIGHT_DIRECTIVE}\n${result.prompt}`;
+        const response = runRequest(args);
+        const { prompt, ...summary } = response;
         return jsonRpcResult(id, {
-          content: [{ type: 'text', text: singleCallPrompt }],
-          structuredContent: {
-            ...result,
-            singleCallComplete: true,
-            prompt: singleCallPrompt,
-          },
+          content: [{ type: 'text', text: prompt }],
+          structuredContent: args.compact === true ? summary : response,
         });
       }
 

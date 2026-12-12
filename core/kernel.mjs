@@ -433,3 +433,19 @@ export function runUniversalKernel(rawText, options = {}) {
     approxSavingsRatio: distillation ? round(distillation.savedPct, 1) : 0,
   };
 }
+
+// Preserve the instructions verbatim. Omit internal traces, profiles and duplicate contracts.
+export function compactResult(result) {
+  const { ok, engineVersion, route, pluginId, gateAction, docType, prompt, estimatedPromptTokens, error } = result;
+  const e = result.evaluation;
+  return {
+    ok, engineVersion, route, pluginId, gateAction, docType, prompt, estimatedPromptTokens, error,
+    ...(e ? {
+      metrics: e.metrics,
+      verdict: e.scoring.suggestedVerdict,
+      score: e.scoring.deterministicScore,
+      flags: e.triggeredFlags.map(flag => flag.id),
+    } : {}),
+    ...(result.outputGate ? { maxWords: result.outputGate.maxWords, noCap: result.noCap } : {}),
+  };
+}

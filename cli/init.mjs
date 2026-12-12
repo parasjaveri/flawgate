@@ -46,7 +46,7 @@ export const WEB_ALWAYS_ON_SNIPPET = `Always-On FlawGate Instructions (paste ONC
 --------------------------------------------------------------------------------
 Stop AI from guessing, flattering, and rambling:
 1) Pull what you already know first; if >=2 critical facts are missing, ask 2-4 quick choices in 1 turn before answering.
-2) Read https://parasjaveri.com/flawgate/index.txt (or use FlawGate MCP at https://flawgate-mcp.parasjaveri.workers.dev/mcp) for high-stakes math and bloat gates.
+2) Read https://flawgate-mcp.parasjaveri.workers.dev/index.txt (or use FlawGate MCP at https://flawgate-mcp.parasjaveri.workers.dev/mcp) for high-stakes math and bloat gates.
 3) Never flatter bad numbers; cut preambles, filler, and em-dash spam. Close high-stakes calls with: Ready to Send (warm 2-sent message), Won Back (real-life time/cash), and One Quiet Thought.
 --------------------------------------------------------------------------------`;
 

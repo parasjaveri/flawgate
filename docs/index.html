@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>FlawGate · Stop AI from guessing, flattering, and rambling.</title>
+  <title>FlawGate · Check a quote before you renew.</title>
   <meta name="description" content="Check a quote before you renew. FlawGate calculates unused seat costs, flags missing details and helps you write a shorter reply." />
-  <meta property="og:title" content="FlawGate · Stop AI from guessing, flattering, and rambling." />
+  <meta property="og:title" content="FlawGate · Check a quote before you renew." />
   <meta property="og:description" content="Check a quote before you renew. FlawGate calculates unused seat costs, flags missing details and helps you write a shorter reply." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://parasjaveri.github.io/flawgate/" />
@@ -13,7 +13,7 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="FlawGate · Stop AI from guessing, flattering, and rambling." />
+  <meta name="twitter:title" content="FlawGate · Check a quote before you renew." />
   <meta name="twitter:description" content="Check a quote before you renew. FlawGate calculates unused seat costs, flags missing details and helps you write a shorter reply." />
   <meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-v4.png" />
   <meta name="theme-color" content="#FFFFFF" />
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./site.css?v=3.5.3" />
+  <link rel="stylesheet" href="./site.css?v=3.6.0" />
 </head>
 <body>
   <canvas id="fg-bg-webgl" aria-hidden="true"></canvas>
@@ -30,7 +30,7 @@
       <a class="brand" href="./" aria-current="page">
         <span class="brand__mark" aria-hidden="true">F</span>
         <span>FlawGate</span>
-        <span class="brand__ver">v3.5.3</span>
+        <span class="brand__ver">v3.6.0</span>
       </a>
       <nav class="nav" aria-label="Primary">
         <button type="button" class="nav__toggle" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">Menu</button>
@@ -56,11 +56,24 @@
           <span class="rivet rivet--bl" aria-hidden="true"></span>
           <span class="rivet rivet--br" aria-hidden="true"></span>
           <section class="hero hero--center">
-            <p class="kicker">Checked before token one · MIT · v3.5.3</p>
-            <h1>Stop AI from guessing, <span>flattering, and rambling.</span></h1>
-            <p class="hero__sub">
-              Paying for 40 seats with only 24 in use? FlawGate checks the quote and shows what to ask before you renew.
-            </p>
+            <p class="kicker">FlawGate · Open source · v3.6.0</p>
+            <h1>Check the quote <span>before you renew.</span></h1>
+            <p class="hero__sub">See what unused seats cost. Change the numbers below, then ask your vendor about a smaller plan.</p>
+
+            <form class="renewal" id="renewal" aria-label="Annual software renewal" autocomplete="off">
+              <div class="renewal__top"><strong>Try a renewal</strong><button type="reset">Reset example</button></div>
+              <div class="renewal__fields">
+                <label>Annual bill ($)<input id="annual" type="number" inputmode="decimal" min="0" max="999999999999" step="0.01" value="29400" required /></label>
+                <label>Paid seats<input id="paid" type="number" inputmode="numeric" min="1" max="99999999" value="40" required /></label>
+                <label>Active users<input id="active" type="number" inputmode="numeric" min="0" max="99999999" value="24" required /></label>
+              </div>
+              <output for="annual paid active" aria-live="polite" aria-atomic="true">
+                <strong id="unused">$11,760</strong>
+                <span id="breakdown">16 unused seats at $735 each per year</span>
+              </output>
+              <p>Flat annual rate in USD. Your numbers stay in this browser.</p>
+              <noscript>Enable JavaScript to edit this example.</noscript>
+            </form>
 
             <div class="cli-bar lg-surface" role="region" aria-label="Install FlawGate">
               <span class="cli-bar__prompt" aria-hidden="true">$</span>
@@ -94,12 +107,6 @@
               </article>
             </div>
 
-            <div class="stats" aria-label="Real measured outcomes">
-              <div class="stat lg-surface"><strong>$29,400</strong><span>Example annual quote</span></div>
-              <div class="stat lg-surface"><strong>16 of 40</strong><span>Unused seats</span></div>
-              <div class="stat lg-surface"><strong>$11,760/yr</strong><span>Idle spend at $735 each</span></div>
-              <div class="stat lg-surface"><strong>Local CLI</strong><span>Check on your device</span></div>
-            </div>
           </section>
         </div>
       </div>
@@ -115,31 +122,15 @@
         <p class="prompt-box">
           <strong>You paste:</strong> "Vendor wants $29,400/yr for 40 seats. Only 24 people log in. Should we renew?"
         </p>
-        <div class="split-compare" id="fg-compare-slider" aria-label="Drag to compare Raw AI against FlawGate">
-          <div class="split-compare__layer split-compare__layer--after">
-            <span class="split-compare__eyebrow">Checked quote · Worked example</span>
-            <p class="split-compare__quote">"Negotiate. The 16 unused seats cost $11,760 a year. Ask whether 25 seats would keep the same rate."</p>
-            <p class="split-compare__meta">At $735 each, 25 seats cost $18,375. That saves $11,025 and keeps one spare.</p>
-          </div>
-          <div class="split-compare__layer split-compare__layer--before">
-            <span class="split-compare__eyebrow">Illustrative reply · Unchecked</span>
-            <p class="split-compare__quote">"Seems reasonable for a growing team! You could politely ask for a 10% loyalty discount and consider a 2-year lock-in to stabilize pricing..."</p>
-            <p class="split-compare__meta">This reply skips the cost of unused seats.</p>
-          </div>
-          <div class="split-compare__divider" aria-hidden="true">
-            <span class="split-compare__knob">⇆ Drag</span>
-          </div>
-          <input
-            type="range"
-            min="8"
-            max="92"
-            value="46"
-            class="split-compare__range"
-            id="fg-compare-range"
-            aria-label="Slide left or right to compare Raw AI vs FlawGate"
-          />
+        <div class="renewal-proof">
+          <article><h3>What the numbers show</h3>
+            <p>$29,400 divided by 40 seats gives $735 per seat. The 16 unused seats account for $11,760 a year.</p>
+          </article>
+          <article><h3>What you could send</h3>
+            <p>“We have 24 active users. Can you quote 25 seats at the same $735 annual rate and confirm any minimums?”</p>
+          </article>
         </div>
-<p class="prompt-box" style="margin-block-start: 14px; margin-block-end: 0;">
+        <p class="prompt-box" style="margin-block-start: 14px; margin-block-end: 0;">
           <strong>Check the assumption.</strong> This example uses a flat per-seat rate. Confirm minimums and volume discounts before budgeting savings.
         </p>
       </div>
@@ -190,7 +181,7 @@
 
   <footer class="foot">
     <div class="wrap foot__in">
-      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · FlawGate v3.5.3 · MIT License</span>
+      <span>Built by <a href="https://parasjaveri.com/">Paras Javeri</a> · FlawGate v3.6.0 · MIT License</span>
       <div class="foot__links">
         <a href="./">Home</a>
         <a href="./install.html">Install</a>
@@ -203,8 +194,9 @@
     </div>
   </footer>
 
+  <script src="./renewal.js?v=3.6.0" defer></script>
   <script src="./wave-bg.js?v=3.6.0" defer></script>
   <script src="./site-nav.js?v=3.6.0" defer></script>
-  <script src="./liquid-fx.js?v=3.5.3" defer></script>
+  <script src="./liquid-fx.js?v=3.6.0" defer></script>
 </body>
 </html>

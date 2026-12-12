@@ -1,3 +1,5 @@
+import { handleMcpMessage, TOOLS } from '../mcp/protocol.mjs';
+import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -14,6 +16,9 @@ for (const prompt of [
   'SaaS renewal: 40 seats at $61.25/month, 24 active.',
   'SaaS renewal: $2,450/month total for 40 seats, 24 active.',
   'SaaS renewal: $61.25/seat/mo for 40 seats, 24 active.',
+  'SaaS renewal. 40 seats at 61.25 USD per seat per month, 24 active.',
+  'SaaS renewal: 29,400 USD per year for 40 seats, 24 active.',
+  'SaaS renewal: 40 seats at USD 61.25 per seat per month, 24 active.',
   'SaaS renewal: total annual price $29,400 for 40 seats, 24 active.',
 ]) {
   test(prompt, () => {
@@ -154,5 +159,76 @@ test('replay all public cases without supplying hidden fields', async () => {
         assert.equal(kernel(tc.baselinePrompt + ' My time costs $60/hour.').evaluation.metrics[key], value);
       } else assert.equal(r.evaluation.metrics[key], value, tc.id + ' ' + key);
     }
+  }
+});
+
+for (const query of [
+  'Vendor wants $29,400/yr for 40 seats. Only 24 people log in. Should we renew?',
+  'SaaS renewal: 40 seats at $61.25/month, 48 active. Should we renew?',
+  'Draft a short email to our supplier requesting a new quote.',
+  'Write a poem about the moon.',
+  'Which database should our team migrate to?',
+]) {
+  test('compact API parity for ' + query, async () => {
+    const worker = (await import('../mcp/worker.mjs')).default;
+    const call = args => handleMcpMessage({ jsonrpc: '2.0', id: 1, method: 'tools/call',
+      params: { name: 'preflight', arguments: args } }).result;
+    const args = { query, council: false };
+    const full = call(args);
+    const small = call({ ...args, compact: true });
+    assert.equal(TOOLS[0].inputSchema.properties.compact.type, 'boolean');
+    assert.equal(small.content[0].text, full.structuredContent.prompt);
+    assert.equal(small.structuredContent.route, full.structuredContent.route);
+    assert.equal(small.structuredContent.gateAction, full.structuredContent.gateAction);
+    assert.equal(small.structuredContent.singleCallComplete, true);
+    assert.ok(!('prompt' in small.structuredContent));
+    assert.ok(JSON.stringify(small).length < JSON.stringify(full).length);
+    const e = full.structuredContent.evaluation;
+    if (e) {
+      assert.deepEqual(small.structuredContent.metrics, e.metrics);
+      assert.equal(small.structuredContent.score, e.scoring.deterministicScore);
+      assert.deepEqual(small.structuredContent.flags, e.triggeredFlags.map(f => f.id));
+      assert.ok(small.structuredContent.flags.every(Boolean));
+    }
+    for (const route of ['run','preflight']) {
+      const res = await worker.fetch(new Request('https://example.org/api/' + route, {
+        method: 'POST', body: JSON.stringify({ ...args, compact: true }),
+      }));
+      assert.equal(res.status, 200);
+      const { version, prompt, ...summary } = await res.json();
+      assert.equal(version, small.structuredContent.engineVersion);
+      if (route === 'preflight') {
+        assert.equal(prompt, small.content[0].text);
+        assert.deepEqual(summary, JSON.parse(JSON.stringify(small.structuredContent)));
+      } else {
+        assert.equal(prompt, kernel(query, { council: false }).prompt);
+      }
+    }
+  });
+}
+
+test('compact CLI returns one JSON value, retaining withheld scores and instructions', () => {
+  const query = 'SaaS renewal: 40 seats at $61.25/month, 48 active. Should we renew?';
+  const cli = flag => JSON.parse(execFileSync(process.execPath, ['cli/index.mjs', 'run', flag, query], {encoding:'utf8'}));
+  const full = cli('--json');
+  const small = cli('--compact');
+  assert.equal(small.gateAction, 'ASK_FIRST');
+  assert.equal(small.score, null);
+  assert.equal(small.prompt, full.prompt);
+  assert.ok(!('contract' in small));
+});
+
+test('all 24 directory links open the matching current Worker instructions', async () => {
+  const { default: worker } = await import('../mcp/worker.mjs');
+  const { ENGINE_VERSION, PACKS } = await import('../core/index.mjs');
+  const html = await readFile(new URL('../docs/packs.html', import.meta.url), 'utf8');
+  const expected = PACKS.map(p => 'https://flawgate-mcp.parasjaveri.workers.dev/' + p.id + '.txt');
+  const actual = [...html.matchAll(/class="pack-item" href="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(actual.length, 24);
+  assert.deepEqual(actual.sort(), expected.sort());
+  for (const url of actual) {
+    const r = await worker.fetch(new Request(url));
+    assert.equal(r.status, 200);
+    assert.ok((await r.text()).split('\n')[0].includes(ENGINE_VERSION));
   }
 });

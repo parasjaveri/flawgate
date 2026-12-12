@@ -1,17 +1,16 @@
 <p align="center">
   <a href="https://parasjaveri.github.io/flawgate/">
-    <img src="./docs/banner.svg" alt="FlawGate v3.5.3: Stop AI from guessing, flattering, and rambling. Checked before token one." width="100%" />
+    <img src="./docs/banner.svg" alt="FlawGate v3.6.0: Stop AI from guessing, flattering, and rambling. Checked before token one." width="100%" />
   </a>
 </p>
 
-> **ESLint before `git push`. FlawGate before AI answers.**
 > **Check the quote before you renew.** FlawGate checks calculations, flags missing details and helps your AI draft a shorter reply. Run the CLI locally or connect your preferred assistant.
 
 Built solo by **[Paras Javeri](https://parasjaveri.com)** · **[Docs & Quickstart](https://parasjaveri.github.io/flawgate/)** · **[Live Model Leaderboard](https://parasjaveri.github.io/flawgate/leaderboard.html)** · **[Live Receipts](https://parasjaveri.github.io/flawgate/stress-test.html)** · **[Browser Checker](https://parasjaveri.com/flawgate/)** · **[npm](https://www.npmjs.com/package/flawgate)**
 
 ---
 
-## Three Stars of the Show (What Changes on Day One)
+## What you can do
 
 | Pillar | What You Get Immediately |
 | :--- | :--- |
@@ -40,11 +39,15 @@ The installer updates FlawGate files and preserves instructions outside its mark
 
 ## Try a renewal check
 
+[Edit the example in your browser](https://parasjaveri.github.io/flawgate/#renewal) or run it locally.
+
 ```sh
-npx -y flawgate@latest run 'Vendor wants $29,400/yr for 40 seats. Only 24 people log in. Should we renew?' --json
+npx -y flawgate@latest run 'Vendor wants $29,400/yr for 40 seats. Only 24 people log in. Should we renew?' --compact
 ```
 
 The example costs $29,400 per year with $11,760 in idle seats. Confirm pricing before reducing your order. If the vendor keeps the same rate, 25 seats would save $11,025 and leave one spare.
+
+The [compact response](https://parasjaveri.github.io/flawgate/install.html) includes the route, next action, instructions and any calculated metrics. Use `--json` for the full trace. Set `compact: true` on MCP `preflight` or POST `{"query":"…","compact":true}` to `/api/preflight` or `/api/run`. Compact MCP returns the instructions once in `content[0].text` and the summary in `structuredContent`. The full response remains the default. Compact output can still contain your original text.
 
 The CLI calculates on your device. Hosted tools and cloud assistants receive text you send them. Local MCP and proxy activity logs exclude raw text by default. Disable them with `FLAWGATE_NO_SHADOW=1`.
 
@@ -67,7 +70,7 @@ You would never push code without a linter. Yet every day we send high-stakes sp
 - **Gated Self-Improvement Loop (`evals/rsi-loop.mjs` + `~/.flawgate/shadow-log.jsonl`):** Logs local structural anomalies (zero raw prompts, zero cloud), builds permanent regression tests, and blocks any update with `regressions > 0`. Read the **[Live Receipts Post-Mortem](https://parasjaveri.github.io/flawgate/stress-test.html)** & **[RSI Architecture](./docs/RSI-ARCHITECTURE.md)**.
 
 <p align="center">
-  <img src="./docs/pipeline.svg" alt="FlawGate v3.5.3 pipeline: Ask First, four perspectives, 24 Math Packs, and Bloat Cutter running locally before any AI model answers." width="100%" />
+  <img src="./docs/pipeline.svg" alt="FlawGate v3.6.0 pipeline: Ask First, four perspectives, 24 Math Packs, and Bloat Cutter running locally before any AI model answers." width="100%" />
 </p>
 
 ---
@@ -80,7 +83,7 @@ You would never push code without a linter. Yet every day we send high-stakes sp
   Dumps a 900-word generic list comparing Postgres, MongoDB, and DynamoDB without knowing
   your throughput, compliance requirements, ops headcount, or budget cap.
 
-[With FlawGate v3.5.3 · Ask First + Round Table]
+[With FlawGate v3.6.0 · Ask First + Round Table]
   Pulls known stack/context from local profile & chat memory first.
   Asks ONLY 3 crisp tap choices before answering:
     1. Exact outcome?      [Go vs Walk-Away / Compare top 3 / Step-by-step migration plan]
@@ -121,7 +124,7 @@ You would never push code without a linter. Yet every day we send high-stakes sp
 | **Always-On Agent CLIs & IDEs** | `npx -y flawgate@latest init` *(skills, commands and rules)* | Antigravity, Claude Code, Cursor, Windsurf, Codex |
 | **Direct Terminal CLI** | `npx -y flawgate@latest run "<question>"` · `npx -y flawgate@latest marketing "<copy>"` | macOS, Windows, Linux |
 | **Claude & ChatGPT Connectors** | Remote MCP: `https://flawgate-mcp.parasjaveri.workers.dev/mcp` | Claude Desktop/Mobile, ChatGPT, Cursor |
-| **Free / Pro Web Chat (Zero Install)** | Paste: `Read https://parasjaveri.com/flawgate/index.txt and use FlawGate on this: [prompt]` | Gemini, ChatGPT, Claude, Perplexity |
+| **Free / Pro Web Chat (Zero Install)** | Paste: `Read https://flawgate-mcp.parasjaveri.workers.dev/index.txt and use FlawGate on this: [prompt]` | Gemini, ChatGPT, Claude, Perplexity |
 | **Browser / Mobile (1-Tap)** | Open **[parasjaveri.com/flawgate/](https://parasjaveri.com/flawgate/)** for instant local check + 1-tap open | iPhone, Android, Desktop |
 | **Local Proxy for Ollama / OpenAI** | `npx -y flawgate@latest proxy --upstream http://127.0.0.1:11434/v1` | Ollama, LM Studio, Groq, OpenRouter |
 
@@ -168,7 +171,7 @@ Historical runs used engines 2.0.0 and 2.1.0 with prepared calculation inputs. S
 
 ---
 
-## Core Engine Capabilities (`v3.5.3`)
+## Core Engine Capabilities (`v3.6.0`)
 
 ### High-Stakes Engineering & Business Packs (Exact Local Code Math)
 Where an AI hallucination or polite nod actually costs real capital, compliance sign-off, or uptime:
@@ -263,7 +266,7 @@ node evals/rsi-loop.mjs --ingest-shadow --dry-run
 | [`cli/`](./cli/) | `npx flawgate` (`run`, `marketing`, `clarify`, `init`, `gate`, `grade`, `trim`, `distill`, `learn`, `ledger`, `proxy`, `raw`, `profile`, `mcp`) + local `shadow-log.mjs` telemetry |
 | [`mcp/`](./mcp/) | JSON-RPC 2.0 Atomic 2-Tool MCP Server (`preflight` + `grade_draft` + 9 legacy aliases; stdio + HTTP + Cloudflare Worker) |
 | [`extension/`](./extension/) | Privacy-first MV3 Chrome Side Panel Extension + On-Device Gemini Nano |
-| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` & `/flawgate-marketing` v3.5.3 Agent Skills for Antigravity, Claude Code, Cursor, Windsurf & Codex |
+| [`skills/`](./skills/) & [`plugin/`](./plugin/) | `/flawgate` & `/flawgate-marketing` v3.6.0 Agent Skills for Antigravity, Claude Code, Cursor, Windsurf & Codex |
 | [`evals/`](./evals/) | All 5 offline/fuzz/adversarial verification gates, Tiered Gated RSI engine (`rsi.mjs`, `rsi-loop.mjs`, `adversarial-elon.json`) & live benchmark harnesses |
 | [`scripts/`](./scripts/) | Static wiki & `llms.txt` builder (`build-wiki.mjs`) and release helpers |
 | [`docs/`](./docs/) | GitHub Pages site (`parasjaveri.github.io/flawgate/`), [Live Model Leaderboard](./docs/leaderboard.html), [Live Receipts Post-Mortem](./docs/stress-test.html), [RSI Architecture](./docs/RSI-ARCHITECTURE.md), and vector visuals |

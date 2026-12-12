@@ -39,6 +39,7 @@ import {
   distillRawText,
   analyzeClarity,
   runUniversalKernel,
+  compactResult,
   auditMarketingCopy,
   getMarketingGuide,
 } from '../core/index.mjs';
@@ -59,6 +60,7 @@ import { formatLedgerBadge } from '../core/closing.mjs';
 
 const BOOLEAN_FLAGS = new Set([
   'json',
+  'compact',
   'help',
   'version',
   'force',
@@ -329,7 +331,7 @@ function printHelp() {
   console.log(`FlawGate v${ENGINE_VERSION} — Universal Bloat-Cutter, Output Rater & Decision Engine (by Paras Javeri · parasjaveri.com)
 
 Usage:
-  flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--council|--no-council] [--luck|--no-luck] [--json]
+  flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--council|--no-council] [--luck|--no-luck] [--json | --compact]
                                       (auto-convenes a Round Table of 4 Experts on open calls, or exact math on 24 packs)
   flawgate marketing ["<copy>"] [--file <path>] [--x] [--prompt] [--json] [--guide]
                                       (Plain-English copy & X post gate; bare command or --guide prints quick reference)
@@ -753,7 +755,7 @@ async function main() {
   if (cmd === 'run' || cmd === 'ask') {
     const query = positionals.slice(1).join(' ').trim();
     if (!query) {
-      console.error('Usage: flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--luck|--no-luck] [--json]');
+      console.error('Usage: flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--luck|--no-luck] [--json | --compact]');
       process.exitCode = 1;
       return;
     }
@@ -770,6 +772,10 @@ async function main() {
       userProfile,
       lessonsStore,
     });
+    if (flags.compact) {
+      console.log(JSON.stringify(compactResult(res)));
+      return;
+    }
     if (flags.json) {
       console.log(JSON.stringify(res, null, 2));
       return;
