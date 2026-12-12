@@ -49,6 +49,36 @@ test('renewal wording generalizes and unrelated seats do not trigger procurement
     assert.notEqual(kernel(text).pluginId, 'saas-vendor');
 });
 
+test('a recurring price for physical seats does not imply a software subscription', () => {
+  for (const text of [
+    'We pay $29,400 a year for 40 seats in a theatre. What is the price per show?',
+    'Our season tickets are $1,200 per year for 6 seats in the stadium.',
+    'Our season tickets are $1,200 a year for 6 seats.',
+  ]) assert.notEqual(kernel(text).pluginId, 'saas-vendor', text);
+  const software = 'Our theatre uses CRM software. We pay $29,400 a year for 40 seats. Only 24 are active.';
+  assert.equal(kernel(software).evaluation.metrics.annual_unused_seat_waste, 11760);
+});
+
+test('a bundled invoice does not establish the price of an unused license', () => {
+  const renewal = 'We pay $29,400 a year for 40 seats. Only 24 are active. ';
+  for (const fee of [
+    'This includes $4,000 for support.',
+    'This includes $4,000.00 for support.',
+    'The price includes a $1,500 onboarding fee.',
+    'A fixed platform fee is included in that total.',
+  ]) {
+    const result = kernel(renewal + fee);
+    assert.equal(result.gateAction, 'ASK_FIRST', fee);
+    assert.equal(result.evaluation.metrics?.annual_unused_seat_waste, undefined);
+    assert.equal(result.evaluation.scoring.deterministicScore, null);
+  }
+  for (const note of [
+    'We pay another $4,000 for support separately.',
+    'Support is not included.',
+    'This does not include setup fees.',
+  ]) assert.equal(kernel(renewal + note).evaluation.metrics.annual_unused_seat_waste, 11760, note);
+});
+
 test('zero usage is measurable without dividing by zero', () => {
   const e = kernel('SaaS renewal: 40 seats at $61.25/month, 0 active.').evaluation;
   assert.equal(e.metrics.unused_seat_pct, 100);

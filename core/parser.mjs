@@ -283,6 +283,12 @@ export function detectArena(rawText, packsList = null) {
   if (scoreMap.has('emergency-crisis') && !LIFE_SAFETY_EMERGENCY_RE.test(text)) {
     scoreMap.delete('emergency-crisis');
   }
+  // Physical seats also have recurring prices. Look for license or usage evidence first.
+  if (scoreMap.has('saas-vendor') &&
+      /\b(?:a|per)\s+(?:year|month)\s+for\s+(?:all\s+)?[\d,]+\s+(?:seats|licenses)\b/i.test(text) &&
+      /\b(?:licenses|software|active|inactive|log\s+in|(?:people|users|members)\s+(?:actually\s+)?use)\b/i.test(text)) {
+    scoreMap.set('saas-vendor', scoreMap.get('saas-vendor') + 3);
+  }
   // Prevent internal SaaS product-churn diagnostics from hijacking into saas-vendor procurement
   if (
     scoreMap.has('saas-vendor') &&
@@ -835,6 +841,12 @@ function extractSubscriptionPrice(ctx) {
   const numeric = '(' + NUM_RE + ')\\s*(' + MULT_RE + ')?';
   const amount = new RegExp(CURR_PREFIX_RE + '\\s*' + numeric +
     '|(?<![\\w.,])' + numeric + '\\s*(?:USD|INR|EUR|GBP)\\b', 'gi');
+  // Ask for the seat-only rate if the quoted total includes other services.
+  const bundled = ctx.text.split(/[!?\n]|\.(?!\d)/).some(clause =>
+    /\b(?:support|onboarding|implementation|setup|platform fee|base fee)\b/i.test(clause) &&
+    /\b(?:includ(?:e[ds]?|ing)|bundled)\b/i.test(
+      clause.replace(/\b(?:not|never|doesn['’]t|isn['’]t)\s+(?:includ(?:e[ds]?|ing)|bundled)\b/gi, '')
+    ));
   const rates = [];
   for (const match of ctx.text.matchAll(amount)) {
     const end = match.index + match[0].length;
@@ -860,6 +872,7 @@ function extractSubscriptionPrice(ctx) {
     // "$120/seat/mo for 40 seats" explicitly gives a unit price.
     if (perSeat && (/^\s*(?:in\s+)?total\b/i.test(rest) || /\btotal\b/i.test(prefix))) return;
     if (!annual && !monthly) return;
+    if (bundled && total && !perSeat) return;
     const divisor = perSeat || !total ? 1 : seats;
     if (!(divisor > 0)) return;
     const value = parseNumberWithSuffix(match[1] ?? match[3], match[2] ?? match[4]) / divisor / (annual ? 12 : 1);
