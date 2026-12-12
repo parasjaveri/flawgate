@@ -4,17 +4,17 @@
 
 Catch what the user forgot to ask for. Preserve what the user already asked for. Verify what the AI actually delivered.
 
-This file is the public engineering specification. It includes targets and pending work. Only the section on release candidate coverage describes implemented scope. Keep project records, private examples, credentials and local ship logs outside public releases. Do not inject this document into every conversation.
+This file is the public engineering specification. It includes targets and pending work. Only the section on released functionality describes implemented scope. Keep project records, private examples, credentials and local ship logs outside public releases. Do not inject this document into every conversation.
 
-## Release candidate coverage
+## Released functionality
 
-The candidate exports **understand**, **preserve** and **verify** from the core package. Existing entry points remain available. The local CLI supports scoped correction records, provenance, explicit replacement and withdrawal, export, deletion, a loopback gallery check and limited comparisons of exported files. The Codex hooks require explicit review and trust. The Stop hook needs an armed plan and can request one correction. It cannot independently make the agent repair anything.
+Version 4 exports **understand**, **preserve** and **verify** from the core package. Existing entry points remain available. The local CLI supports scoped correction records, provenance, explicit replacement and withdrawal, export, deletion, a loopback gallery check and limited comparisons of exported files. The Codex hooks require explicit review and trust. The Stop hook needs an armed plan and can request one correction. It cannot independently make the agent repair anything.
 
-**Release candidate 2.** Use Foresight when a passing test might conceal a failed outcome. Ask whose next action matters. Begin before the first measured step, using only the information and access that person would have. Check what the recipient can actually use. Within Foresight, Möbius questions whether the step needs to exist. These perspectives are conditional. Keep the Understand, Preserve and Verify interfaces and skip routine overhead.
+**Foresight.** Use Foresight when a passing test might conceal a failed outcome. Ask whose next action matters. Begin before the first measured step, using only the information and access that person would have. Check what the recipient can actually use. Within Foresight, Möbius questions whether the step needs to exist. These perspectives are conditional. Keep the Understand, Preserve and Verify interfaces and skip routine overhead.
 
 An optional local baseline can cover selected Word obligations, ordinary spreadsheet formulas and referenced values, and OpenAPI 3 JSON operations with internal references. A separate temporary loopback preview can track gallery properties. The Codex submit and Stop hooks require trust. Treat detected changes as observations and honor intentional edits. Narrow English patterns recognize some conflicts, including payment timing and response codes. Preserve explicit corrections where exact wording matters. Automatic discovery and semantic equivalence remain incomplete. These checks cannot certify rendering, runtime behavior, recalculation, accessibility, a live handoff or deployment.
 
-Keep this candidate on the opt-in npm channel pending independent validation. Compare the initial decision on unfamiliar projects before showing the defect. Count when plain AI does as well. Measure whether a person completes the task with less supervision, including the time spent managing FlawGate itself. Do not count model votes as human outcomes.
+Compare the initial decision on unfamiliar projects before showing the defect. Count when plain AI does as well. Measure whether a person completes the task with less supervision, including the time spent managing FlawGate itself. Do not count model votes as human outcomes.
 
 ## Engineering sequence
 
@@ -49,7 +49,7 @@ Accept only supported applicable work. Repair confirmed defects. Escalate genuin
 - Activate anti-flattery, draft grading, voice, emergency guidance, marketing review and specialist packs only where appropriate. Preserve the four-second plain-English check. Avoid mandatory endings, rigid caps, unnecessary personas and forced interviews. Keep optional closings, local learning and the private ledger available. Use --signature-closing or --council with the run command to opt in. Do not expose internal rubrics in routine answers.
 - Keep CLI, MCP, hooks, skills, proxy and aliases compatible. Use semantic versions and provide migration notes. Detect missing host capabilities. Limit time, tokens, cost and retries. Report partial results. Prefer incremental checks where dependencies are known.
 
-## Outcome evaluation and release gates
+## Outcome evaluation and product research
 
 Turn an authorized correction into a private test. Identify its cause, generate unrelated variations and reserve unseen cases. Keep development, validation and held-out evaluation separate. Include intentional changes, project switches, interruptions, long histories, model switches and tasks that should produce no intervention. Retain negative controls. Never train on a held-out score and call the rerun independent.
 
@@ -68,10 +68,16 @@ The local outcome study takes a before and after build fingerprint, kind set to 
 | Standard browser verification | Below 10 seconds, report configuration |
 | Unsupported success claims | Zero |
 
-Before stable release, measure independent users' setup success, time to first helpful intervention, review effort, repeat usage, disabled or ignored checks, trust, willingness to pay and cost per verified success. Confirm incremental value against capable unaided models. Hold promotion when evidence is insufficient. Do not publish broad performance claims from internal tests.
+After release, study independent users' setup success, time to first helpful intervention, review effort, repeat usage, disabled or ignored checks, trust, willingness to pay and cost per verified success. Compare verified outcomes with capable unaided models. Require independent evidence before claiming saved time, reduced supervision or willingness to pay. Commercial validation is a research goal. It does not gate routine software releases.
+
+## Stable software releases
+
+Release tested functionality when the exact archive passes the engineering checks, clean installation, upgrade from the previous stable build and backwards compatibility checks. Verify supported entry points, scoped configuration, optional defaults, documented limitations and a workable rollback. Stop on a known release-blocking regression or unverified package identity. Verify the public registry, distribution tag and source revision after publication.
+
+The automated improvement loop has a separate promotion gate for applying proposed lessons. A green suite with no measured lift leaves automatic learning on hold. Keep that safeguard independent of software distribution. Record real corrections as minimal private regression cases with consent. Include the original constraint, a later change, a failure and a valid control. Keep customer data and raw conversations out of shared test files.
 
 ## Ship checklist
 
 - Audit components and establish baselines. Prove one revision workflow end to end, then test transfer to documents, software and spreadsheets. Freeze unrelated expansions while evaluating.
-- Run syntax, unit, fuzz, output and adversarial checks. Verify installation, browser rendering, repair limits and package contents. Test the actual tarball. Keep releases opt-in until independent validation supports a stable channel.
+- Run syntax, unit, fuzz, output and adversarial checks. Verify installation, browser rendering, repair limits and package contents. Test the actual tarball. Keep optional features opt-in. Recheck a previous working configuration after upgrading.
 - Protect existing users. Avoid changing stable channels, unrelated deployments, approvals or private records as a side effect. Document limitations and how to revert.

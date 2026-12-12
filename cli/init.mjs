@@ -143,7 +143,15 @@ export async function runFlawGateInit({
     await installRules(path.join(homeDir, '.claude', 'CLAUDE.md'), 'claude-always-on-rule');
   }
   if (includes('cursor')) {
-    await writeOrPlan(path.join(cwd, '.cursor', 'rules', 'flawgate.mdc'), CURSOR_RULE_MDC, 'cursor-always-on-rule');
+    const file = path.join(cwd, '.cursor', 'rules', 'flawgate.mdc');
+    const prior = await readIfPresent(file);
+    // Refresh only the generated description. Keep user front matter and surrounding rules.
+    const existing = prior.replace(
+      /^(\uFEFF?---\r?\ndescription: FlawGate v)\d+\.\d+\.\d+(?:-[\w.-]+)?(?= Always-On Layer \(Ask First, Check Math, Cut Bloat\)\r?\n)/,
+      (_, prefix) => prefix + ENGINE_VERSION
+    );
+    const next = prior ? upsertGuardedBlock(existing, ALWAYS_ON_RULE_BODY) : CURSOR_RULE_MDC;
+    await writeOrPlan(file, next, 'cursor-always-on-rule');
   }
   if (includes('codex') || includes('windsurf')) {
     await installRules(path.join(cwd, 'AGENTS.md'), 'agents-md-always-on-rule');

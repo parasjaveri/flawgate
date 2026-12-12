@@ -73,3 +73,32 @@ test('brand assets match the website in every distribution', async () => {
     assert.equal(await load(path), source, path);
   }
 });
+
+test('Cursor upgrades keep user rules and customized front matter across repeated installs', async t => {
+  const opts = { ...await fixture(t), target:'cursor' };
+  const dir = join(opts.cwd,'.cursor','rules');
+  await mkdir(dir,{recursive:true});
+  const file = join(dir,'flawgate.mdc');
+  const metadata = '---\r\ndescription: Team review\r\nalwaysApply: false\r\n---\r\n';
+  const prefix = metadata + 'Before the generated rule.\r\n';
+  const suffix = '\r\nAfter the generated rule.\r\n';
+  const original = prefix + '<!-- FLAWGATE:START -->old<!-- FLAWGATE:END -->' + suffix;
+  await writeFile(file,original);
+  await runFlawGateInit({...opts,dryRun:true});
+  assert.equal(await readFile(file,'utf8'),original);
+  await runFlawGateInit(opts);
+  await runFlawGateInit(opts);
+  assert.equal(await readFile(file,'utf8'),prefix+ALWAYS_ON_RULE_BODY+suffix);
+});
+
+test('Cursor refreshes its own version without losing a local addition', async t => {
+  const opts = { ...await fixture(t), target:'cursor' };
+  const file = join(opts.cwd,'.cursor','rules','flawgate.mdc');
+  await runFlawGateInit(opts);
+  const original = await readFile(file,'utf8');
+  for (const old of ['3.7.0','4.0.0-rc.2']) {
+    await writeFile(file,original.replace(/FlawGate v\S+ Always-On/, 'FlawGate v'+old+' Always-On')+'My note\n');
+    await runFlawGateInit(opts);
+    assert.equal(await readFile(file,'utf8'),original+'My note\n');
+  }
+});

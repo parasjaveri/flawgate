@@ -1,8 +1,8 @@
-# FlawGate 4.0.0-rc.2
+# FlawGate 4.0.0
 
 **Check whether AI kept your instructions and whether the result works for the person using it.**
 
-This opt-in release candidate adds Foresight and [local project protection](https://github.com/parasjaveri/flawgate/blob/v4.0.0-rc.2/docs/REQUIREMENT-INTEGRITY.md#local-project-protection). The stable install is unchanged.
+Version 4 adds optional Foresight and [local project protection](https://github.com/parasjaveri/flawgate/blob/v4.0.0/docs/REQUIREMENT-INTEGRITY.md#local-project-protection). The standard install keeps the two original skills. Foresight, project memory and Codex hooks are opt-in.
 
 ## FlawGate Foresight
 
@@ -13,33 +13,41 @@ Every link can work and a buyer can still leave without a quote. Foresight asks 
 Foresight is optional. Preview the Codex setup before changing any files.
 
 ~~~sh
-npx -y flawgate@4.0.0-rc.2 init --target codex --foresight --dry-run
+npx -y flawgate@4.0.0 init --target codex --foresight --dry-run
 ~~~
 
-Review the listed changes before removing the dry-run flag. This runs the standard setup with one extra skill. For just the standalone skill, use the [Foresight folder](https://github.com/parasjaveri/flawgate/tree/v4.0.0-rc.2/skills/flawgate-foresight). In a new chat, try “$flawgate-foresight Review the next step for a first-time customer.” The skill needs no hook, account, project memory or additional service of its own.
+Review the listed changes before removing the dry-run flag. This runs the standard setup with one extra skill. For just the standalone skill, use the [Foresight folder](https://github.com/parasjaveri/flawgate/tree/v4.0.0/skills/flawgate-foresight). In a new chat, try “$flawgate-foresight Review the next step for a first-time customer.” The skill needs no hook, account, project memory or additional service of its own.
 
 ## Check earlier instructions across edits
 
 If four photos belong directly after a headline, all four can be present and still be in the wrong place. FlawGate can check their order in a local browser and ask the agent to fix a mismatch.
 
-This is an opt-in preview. Use Node.js 18 or later. Preview changes before installing.
+Use Node.js 18 or later. Preview changes before installing.
 
 ~~~sh
-npx -y flawgate@4.0.0-rc.2 init --target codex --dry-run
-npx -y flawgate@4.0.0-rc.2 run "Keep all four photos together immediately after the hero." --json
+npx -y flawgate@4.0.0 init --target codex --dry-run
+npx -y flawgate@4.0.0 run "Keep all four photos together immediately after the hero." --json
 ~~~
 
-Read [what the candidate covers and how to evaluate it](https://github.com/parasjaveri/flawgate/blob/v4.0.0-rc.2/SHIP.md), the [local inspection guide](https://github.com/parasjaveri/flawgate/blob/v4.0.0-rc.2/docs/REQUIREMENT-INTEGRITY.md) and the [Codex hook guide](https://github.com/parasjaveri/flawgate/blob/v4.0.0-rc.2/docs/CODEX-HOOK.md). Hooks require explicit trust. Browser inspection needs an armed plan, Python Playwright and Chrome. The hosted service can run a different version.
+Read [what v4 covers and how to evaluate it](https://github.com/parasjaveri/flawgate/blob/v4.0.0/SHIP.md), the [local inspection guide](https://github.com/parasjaveri/flawgate/blob/v4.0.0/docs/REQUIREMENT-INTEGRITY.md) and the [Codex hook guide](https://github.com/parasjaveri/flawgate/blob/v4.0.0/docs/CODEX-HOOK.md). Hooks require explicit trust. Browser inspection needs an armed plan, Python Playwright and Chrome. The hosted service can run a different version.
 
 For structural file checks use the following command with two separate local exports and Python 3 installed.
 
 ~~~sh
-npx -y flawgate@4.0.0-rc.2 project compare --before old.xlsx --after new.xlsx
+npx -y flawgate@4.0.0 project compare --before old.xlsx --after new.xlsx
 ~~~
 
 Checks cover ordinary spreadsheet formulas, preserved Word paragraphs and declared OpenAPI 3 paths, methods and response codes. Check the reported scope before relying on a result.
 
-## Stable installation and existing features
+## Upgrade from v3
+
+Run the standard installer in the same project with the same target. It updates FlawGate’s own files and preserves instructions outside the marked blocks. Back up edits inside managed files first. Use the optional flag above if you also want Foresight.
+
+If you already use the Codex hooks, run the hook installer again with your existing scope. Review the updated commands in Codex before trusting them. Only a trusted, matching hook can request a correction. Project protection requires explicit setup per folder. No conversations are automatically saved. See the [hook guide](https://github.com/parasjaveri/flawgate/blob/v4.0.0/docs/CODEX-HOOK.md).
+
+To roll back, remove the new hook with the same scope, then run the previous installer with the same target. The previous stable npm package is available as `flawgate@3.7.0`. Restore any customized files from your backup. Remove optional skills and project memory separately if you no longer need them.
+
+## Installation and existing features
 
 [Install guide](https://parasjaveri.github.io/flawgate/install.html) · [Browser checker](https://parasjaveri.com/flawgate/#fg-live-checker) · [24 checks](https://parasjaveri.github.io/flawgate/packs.html) · [Test results](https://parasjaveri.github.io/flawgate/leaderboard.html) · [npm](https://www.npmjs.com/package/flawgate)
 
@@ -105,9 +113,9 @@ At a flat rate of $735 per seat, **16 unused seats cost $11,760 a year**. A 25-s
 npx -y flawgate@latest run "Annual software renewal of USD 29400 for 40 seats. Only 24 active. Should we renew?"
 ```
 
-## What changed in testing?
+## Earlier calculation experiment
 
-I ran the same 31 cases twice with Gemini 3.5 Flash-Lite. The second run included calculations prepared by FlawGate 2.0.0.
+This historical comparison does not establish how much human review v4 saves. I ran the same 31 cases twice with Gemini 3.5 Flash-Lite. The second run included calculations prepared by FlawGate 2.0.0.
 
 | Measure | Gemini alone | With FlawGate |
 | --- | ---: | ---: |

@@ -3,7 +3,7 @@
   "name": "FlawGate: AI Reality Check",
   "short_name": "FlawGate",
   "version": "4.0.0",
-  "version_name": "4.0.0-rc.2",
+  "version_name": "4.0.0",
   "description": "Stop AI from guessing, flattering, and rambling. Right-click any quote, offer, or bloated draft in Chrome for a private reality check.",
   "permissions": [
     "activeTab",

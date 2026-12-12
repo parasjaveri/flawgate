@@ -1,7 +1,7 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "4.0.0-rc.2",
+  "version": "4.0.0",
   "description": "Check AI work against earlier instructions, verify calculations and flag missing evidence before delivery.",
   "type": "module",
   "license": "MIT",
