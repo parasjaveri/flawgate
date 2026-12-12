@@ -105,7 +105,7 @@ function runNpmScript(scriptName) {
     const summaryLine = stdout
       .split(/\r?\n/)
       .reverse()
-      .find((l) => /Summary:|passed/i.test(l));
+      .find((l) => /^\s*Summary:\s*\d+/i.test(l));
     const countMatch = summaryLine ? summaryLine.match(/(\d+)\s+passed,\s+(\d+)\s+failed|(\d+)\/(\d+)/i) : null;
     // npm test runs our scenario suite followed by Node's test runner (TAP or spec).
     const nodeCount = scriptName === 'test'
@@ -118,7 +118,7 @@ function runNpmScript(scriptName) {
       durationMs: Date.now() - started,
       passed,
       failed,
-      summary: nodeCount ? passed + ' passed including ' + nodeCount + ' Node tests' : summaryLine?.trim() || 'OK',
+      summary: nodeCount && passed !== null ? passed + ' passed including ' + nodeCount + ' Node tests' : summaryLine?.trim() || 'OK',
     };
   } catch (err) {
     const combined = `${err.stdout || ''}\n${err.stderr || ''}`.trim();
