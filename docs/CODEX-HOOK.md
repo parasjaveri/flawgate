@@ -34,9 +34,9 @@ Open a new Codex session. Review both commands in **Settings → Hooks** on desk
 
 ## Check a local result before finishing
 
-Installation registers both UserPromptSubmit and Stop. Stop is idle unless an agent explicitly arms a [local gallery inspection](REQUIREMENT-INTEGRITY.md) for this Codex thread and working directory. The inspection starts a new local Chrome session, visits a trusted loopback preview and can compare a ZIP with installed files. Browser checks need Python, Playwright and Chrome. The submit hook runs independently of those dependencies.
+Installation registers both UserPromptSubmit and Stop. Stop is idle unless an agent arms a [local gallery inspection](REQUIREMENT-INTEGRITY.md) for this Codex thread and working directory. The inspection starts a new local Chrome session, visits a trusted loopback preview and can compare a ZIP with installed files. Browser checks need Python, Playwright and Chrome. The submit hook runs independently of those dependencies.
 
-A mismatch or missing review can request one continuation. The next Stop checks again without requesting another pass. A browser failure only generates a warning. The hook cannot repair files itself, approve a release or guarantee that a model responds correctly.
+A mechanical mismatch can request one continuation. Missing reviews produce warnings. The next Stop checks again without requesting another pass. A browser failure only generates a warning. The hook cannot repair files itself, approve a release or guarantee that a model responds correctly.
 
 ## Limits and privacy
 
@@ -45,3 +45,5 @@ The submit hook reads the submission event from standard input. It does not read
 The installer uses `.codex/hooks.json` or `$CODEX_HOME/hooks.json` and saves a self-contained runtime under `flawgate/<hash>` beside it. Keep machine-specific files out of Git. Review registration again after updating. To unregister, run `node /path/to/flawgate/cli/index.mjs codex remove` with the same scope. Removal preserves other handlers and leaves inactive runtime copies on disk.
 
 See [Codex hook events and trust](https://learn.chatgpt.com/docs/hooks) and [the Codex submit handler](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/events/user_prompt_submit.rs).
+
+On this development branch, an explicitly enabled local preview can arm the check automatically for matching website edits. See the [preview discovery guide](REQUIREMENT-INTEGRITY.md). This is separate from the published 4.0.0-rc.1 package.

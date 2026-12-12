@@ -11,8 +11,12 @@ async function slot(cwd,session) {
   return resolve(process.env.CODEX_HOME || resolve(homedir(),'.codex'),'flawgate','pending',key+'.json');
 }
 
-export async function arm(job, cwd=process.cwd(), session=process.env.CODEX_THREAD_ID) {
+export async function arm(job, cwd=process.cwd(), session=process.env.CODEX_THREAD_ID,onlyAuto=false) {
   const path=await slot(cwd,session);
+  if (onlyAuto || job?.auto) {
+    const existing=await readFile(path,'utf8').then(JSON.parse).catch(e=>{if (e.code!=='ENOENT') throw e;});
+    if (existing && !existing.job?.auto && existing.expires>Date.now()) return {armed:false,manual:true};
+  }
   if (!job) {
     await unlink(path).catch(e=>{if(e.code!=='ENOENT')throw e;});
     return {armed:false};
@@ -42,6 +46,7 @@ export async function onStop(event, run=inspect) {
   try {
     const {job,expires,retry}=JSON.parse(await readFile(claimed,'utf8'));
     if (!(expires>Date.now())) return {systemMessage:'FlawGate check expired. Verification is incomplete.'};
+    if (job.turn && ((!retry && job.turn!==event.turn_id) || (retry && !event.stop_hook_active && job.turn!==event.turn_id))) return {};
     const result=await run(job);
     if (result.complete) return {systemMessage:'FlawGate verified the configured local gallery checks.'};
     if (result.conflictFields?.length) return {systemMessage:'FlawGate found conflicting requirements. Resolve their scope and obtain user direction before changing them.'};
@@ -49,13 +54,15 @@ export async function onStop(event, run=inspect) {
     const unknown=result.checks.flatMap(c=>c.unknown);
     const manual=unknown.length>0;
     const visual=unknown.some(key=>['operator','machinery','technical'].includes(key));
-    const message=(issues.size?'FlawGate found a mismatch in '+[...issues].join(', ')+'. ':'')+
+    const observed=job.auto?'Baseline differences are observations. Respect authorized changes and never infer approval. ':'';
+    const shared=unknown.includes('shared resources');
+    const message=observed+(shared?'Shared page scripts or styles changed. Recheck other pages using them. ':'')+(issues.size?'FlawGate found a mismatch in '+[...issues].join(', ')+'. ':'')+
       (manual?'FlawGate still needs evidence for one or more requirements. ':'')+
       (visual?'Review the requested photo content and any technical claims separately.':'');
-    if (event.stop_hook_active!==false || retry) return {systemMessage:message.trim()};
+    if (event.stop_hook_active!==false || retry || !issues.size) return {systemMessage:message.trim()};
     // Only the same thread can consume the recheck. Never echo page content into a continuation.
     await writeFile(path,JSON.stringify({job,expires,retry:true}),{flag:'wx',mode:0o600});
-    return {decision:'block',reason:message+' Review the current deliverable once. Fix confirmed defects within the original scope. Report any unresolved checks. No new permission is granted.'};
+    return {decision:'block',reason:message.trim()+' Review the current deliverable once. Fix confirmed defects within the original scope. Report any unresolved checks. No new permission is granted.'};
   } catch { return {systemMessage:unavailable}; }
   finally { await unlink(claimed).catch(()=>{}); }
 }

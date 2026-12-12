@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { mkdir, mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
 import { prepare, inspect } from '../cli/inspect.mjs';
+import { follow, capture } from '../cli/follow.mjs';
 import { arm, onStop } from '../cli/codex-stop.mjs';
 import { configureCodex } from '../cli/codex-hook.mjs';
 import { deriveRequirements, verifyRequirements } from '../core/requirements.mjs';
@@ -96,4 +97,54 @@ test('install, update and remove preserve unrelated Stop handlers',async t=>{
   assert.equal(JSON.parse(await readFile(path)).hooks.Stop.length,2);
   await configureCodex('remove',{cwd});
   assert.deepEqual(JSON.parse(await readFile(path)),config);
+});
+
+async function tracked(t) {
+  const stop={...await setup(t),turn_id:'first'};
+  const prompt={...stop,hook_event_name:'UserPromptSubmit',prompt:'Keep four photos immediately after the hero.'};
+  const source=()=>rows().map(r=>({...r,selectors:p.selectors,visibleRoutes:['/buy/'],assets:{sheet:'baseline'}}));
+  const act=(action,observe=source)=>follow(action,p.url,stop.cwd,stop.session_id,observe);
+  return {stop,prompt,source,act};
+}
+test('preview discovery requires opt-in, one scope, matching mobile and desktop evidence',async t=>{
+  const {stop,prompt,act,source}=await tracked(t);
+  assert.deepEqual(await capture(prompt,{}),{});
+  await assert.rejects(act('follow',()=>[source()[0]]));
+  await assert.rejects(follow('follow','https://example.com',stop.cwd,stop.session_id,source));
+  const state=await act('follow');
+  assert.equal(state.images,4);
+  await assert.rejects(act('follow'));
+  assert.deepEqual(await capture({...prompt,session_id:'other'},{}),{});
+  for(const text of ['Write a poem','Update the campaign photos','How do I change CSS?','Keep the gallery for another project.'])
+    assert.deepEqual(await capture({...prompt,prompt:text},{}),{});
+  await act('unfollow');
+});
+test('follow-up remembers the anchor and flags both a visible regression and a shared dependency change',async t=>{
+  const {stop,prompt,act,source}=await tracked(t);
+  await act('follow');
+  const initial=await capture({...prompt,prompt:prompt.prompt+' PRIVATE_STRING'},{});
+  assert.doesNotMatch(JSON.stringify(initial),/PRIVATE_STRING/);
+  const result=await onStop(stop,job=>inspect(job,source));
+  assert.match(result.systemMessage,/verified the configured/);
+  const later=await capture({...prompt,prompt:'Update the homepage footer.'},{});
+  assert.match(later.hookSpecificOutput.additionalContext,/immediately after the hero/);
+  const broken=source(); broken[0].visibleOrder.splice(1,0,'other');
+  assert.equal((await onStop(stop,job=>inspect(job,()=>broken))).decision,'block');
+  const changed=source(); changed[1].assets.sheet='new';
+  const retry=await onStop({...stop,stop_hook_active:true},job=>inspect(job,()=>changed));
+  assert.match(retry.systemMessage,/Shared page/);
+  assert.equal(retry.decision,undefined);
+  await act('unfollow');
+});
+test('ambiguous changes suspend rechecks and manual jobs take precedence',async t=>{
+  const {stop,prompt,act}=await tracked(t);
+  await act('follow'); await capture(prompt,{});
+  await capture({...prompt,prompt:'Keep two photos instead.'},{});
+  assert.equal((await act('following')).needsReview,true);
+  assert.deepEqual(await onStop(stop,fail),{});
+  await act('unfollow'); await act('follow');
+  await arm(job,stop.cwd,stop.session_id);
+  assert.match((await capture(prompt,{})).hookSpecificOutput.additionalContext,/manual inspection/);
+  await act('unfollow');
+  assert.equal((await onStop(stop,fail)).decision,'block');
 });

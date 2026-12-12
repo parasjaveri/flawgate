@@ -21,7 +21,13 @@ export async function dispatch() {
     const event = JSON.parse(raw);
     if (event?.hook_event_name==='Stop') output=await (await import('./codex-stop.mjs')).onStop(event);
     else if (event?.hook_event_name==='UserPromptSubmit' && !isRoutine(event.prompt))
+    {
       output=(await import('./codex-submit.mjs')).preSubmit(event);
+      if (event.session_id && event.cwd && event.turn_id) {
+        try { output=await (await import('./follow.mjs')).capture(event,output); }
+        catch { output.systemMessage='FlawGate could not prepare local verification. Check the result separately.'; }
+      }
+    }
   } catch {
     // No transcript reads, user text in logs, remote fallback or blocking on malformed input.
   }

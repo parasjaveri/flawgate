@@ -19,7 +19,7 @@ async function safePath(p) {
 
 async function snapshot(dir, dryRun) {
   // npx caches are disposable. Keep a content-addressed local copy of just the runtime.
-  const files = ['cli/codex-entry.mjs','cli/codex-submit.mjs','cli/codex-stop.mjs','cli/inspect.mjs','cli/inspect.py'];
+  const files = ['cli/follow.mjs','cli/codex-entry.mjs','cli/codex-submit.mjs','cli/codex-stop.mjs','cli/inspect.mjs','cli/inspect.py'];
   async function walk(folder) {
     for (const entry of await readdir(join(root, folder), { withFileTypes: true })) {
       const file = folder + '/' + entry.name;

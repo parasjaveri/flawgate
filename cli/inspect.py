@@ -89,6 +89,42 @@ def working(page, selectors):
     return len(labels)
 
 
+# Derive stable identifiers for one conventional semantic gallery. A candidate
+# must be unique. Do not guess positions or persist text from the page.
+DISCOVER = r"""() => {
+ const one=xs=>xs.length===1?xs[0]:null;
+ const key=e=>{
+   if (!e) return null;
+   const safe=s=>/^[A-Za-z][A-Za-z0-9_-]{0,70}$/.test(s);
+   const options=[...(safe(e.id)?['#'+e.id]:[]),...[...e.classList].filter(safe).map(c=>'.'+c),e.tagName.toLowerCase()];
+   return options.find(k=>document.querySelectorAll(k).length===1);
+ };
+ const hint=(node,rx)=>rx.test([node.id,...node.classList].join(' '));
+ const hero=one([...document.querySelectorAll('section,header,div,article')].filter(e=>
+   hint(e,/(^|[-_ ])hero($|[-_ ])/i) && e.querySelector('h1')));
+ if(!hero) throw Error('ambiguous hero');
+ const gallery=one([...hero.parentElement.children].filter(e=>e!==hero &&
+   hint(e,/(gallery|installations?|photographs?|photo-grid)/i) && e.querySelectorAll('img').length>1));
+ if(!gallery) throw Error('ambiguous gallery');
+ const photos=[...gallery.querySelectorAll('img')];
+ let group=photos[0].parentElement;
+ while(group && !photos.every(p=>group.contains(p))) group=group.parentElement;
+ const selectors={root:key(hero.parentElement),anchor:key(hero),gallery:key(gallery),group:key(group),images:'img'};
+ if(Object.keys(selectors).length!==5 || Object.values(selectors).some(k=>!k)) throw Error('unstable selectors');
+ const buttons=[...gallery.querySelectorAll('button[type="button"][aria-controls][aria-pressed]')];
+ if(buttons.length && buttons.length<=12){
+   const target=document.getElementById(buttons[0].getAttribute('aria-controls'));
+   if(target && key(target) && gallery.contains(target) && buttons.every(b=>b.getAttribute('aria-controls')===target.id)){
+     selectors.controls='button[type="button"][aria-controls][aria-pressed]';
+     selectors.output=key(target);
+   }
+ }
+ const paths=[...hero.querySelectorAll('nav a[href]')].filter(a=>a.origin===location.origin &&
+    !a.search && !a.hash && /^\/[a-z0-9/_-]+$/i.test(a.pathname)).map(a=>a.pathname);
+ return {selectors,paths:[...new Set(paths)]};
+}"""
+
+
 def inspect(plan):
     from playwright.sync_api import sync_playwright
     url = plan["url"]
@@ -113,13 +149,20 @@ def inspect(plan):
                 page.context.route("**/*", route)
                 page.context.route_web_socket("**/*", lambda ws: ws.close())
                 images = {}
+                resources = {}
                 def on_response(resp):
                     if resp.request.resource_type == "image" and resp.ok:
                         images[resp.url] = resp
+                    elif plan.get("track") and resp.ok and resp.request.resource_type in ("script", "stylesheet"):
+                        key = digest(urlsplit(resp.url).path.encode())
+                        resources[key] = resp
                 page.on("response", on_response)
                 response = page.goto(url, wait_until="load", timeout=7000)
                 if not response or not response.ok or page.url != url:
                     raise ValueError("unexpected page")
+                info = page.evaluate(DISCOVER) if plan.get("discover") else None
+                if info:
+                    selectors = info["selectors"]
                 routes = page.evaluate("""paths => {
                     const links = [...document.links].filter(a => {
                       const b=a.getBoundingClientRect();
@@ -129,7 +172,7 @@ def inspect(plan):
                         a.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
                     });
                     return paths.filter(path=>links.some(a=>a.pathname===path));
-                }""", plan["routes"])
+                }""", info["paths"] if info else plan["routes"])
                 page.evaluate("s=>document.querySelector(s)?.scrollIntoView()", selectors["gallery"])
                 page.wait_for_timeout(250)
                 data = page.evaluate(MEASURE, selectors)
@@ -142,6 +185,12 @@ def inspect(plan):
                 downloaded.update(ids or [])
                 rows.append(dict(surface=surface, width=width, visibleRoutes=routes, source="local Chrome render", visibleOrder=data["order"],
                     gallery=dict(items=ids, groups=data["groups"], workingControls=working(page, selectors))))
+                if info:
+                    rows[-1]["selectors"] = selectors
+                if plan.get("track"):
+                    if len(resources) > 100:
+                        raise ValueError("too many dependencies")
+                    rows[-1]["assets"] = {k:digest(r.body()) for k,r in resources.items()}
                 page.close()
         finally:
             browser.close()

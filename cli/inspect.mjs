@@ -67,5 +67,16 @@ export async function inspect(job, observe=collect) {
   const surfaces=Object.keys(plan.widths);
   const routes=plan.routes;
   const result=verifyRequirements(requirements,observations,{artifact,revision,surfaces,routes});
+  if (job.dependencies) {
+    const changed=observations.some(row=>{
+      const prev=job.dependencies[row.surface];
+      return !prev || !row.assets || Object.keys({...prev,...row.assets}).some(k=>prev[k]!==row.assets[k]);
+    });
+    if (changed) {
+      result.checks.push({id:'dependencies',state:'unverified',status:'unverified',issues:[],unknown:['shared resources']});
+      result.complete=false;
+      if (result.decision==='accept') result.decision='escalate';
+    }
+  }
   return {...result,basis:'local browser and optional package comparison',surfaces,routes,observations};
 }

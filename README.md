@@ -1,3 +1,5 @@
+> **Development branch.** The opt-in [local preview discovery workflow](docs/REQUIREMENT-INTEGRITY.md) is only in this checkout. The npm version below is the tested release candidate.
+
 # FlawGate 4 release candidate
 
 **Check whether AI kept your instructions when it changed your work.**

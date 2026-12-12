@@ -345,6 +345,7 @@ Usage:
   flawgate project inspect|arm --file <local-plan.json> --record <file> --project <id> --scope <id>
   flawgate project show|export|forget --record <file> --project <id> --scope <id> [--file <new-export>] [--id <key>]
   flawgate project disarm
+  flawgate project follow --url <trusted-loopback-preview> | following | unfollow
   flawgate project compare --before <original.docx|xlsx|json> --after <export>
   flawgate project delivery --file <evidence.json>
   flawgate codex [install|status|remove] [--user] [--dry-run] [--json]

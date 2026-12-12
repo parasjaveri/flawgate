@@ -75,3 +75,21 @@ The adapter uses a fresh profile and limits routed HTTP requests to GET and HEAD
 Keep records private. Use project show, export or forget with the record, project and scope. Export takes a new file path. Forget takes an exact requirement ID and removes its history from this record. Delete separate exports independently. Disarm pending checks before changing scope or removing the record. Use --withdraw to retain a history of a user withdrawal. Never assign approval to an inference. Use --basis inferred, observed or unknown for suggestions, --priority preference or optional for nonbinding ideas, and --rationale, --objective, --evidence and --flexibility to preserve context. Use --supersede only for a user-authorized replacement.
 
 The three core functions are understand(query, options), preserve(entries, project, scope) and verify(requirements, observations, target). The CLI can compare local exports with project compare --before A --after B. Python reads the selected files without running formulas or macros. This is a structural check only. Review the exact limitations in [SHIP.md](../SHIP.md).
+
+## Development branch only • automatic local gallery discovery
+
+This feature follows the 4.0.0-rc.1 tag. Run from this checkout inside the working directory of a Codex thread with both hooks installed from this branch and explicitly trusted. Start with a read-only local preview you control. Preview discovery can click gallery buttons, so use a test environment without write actions. No record file or selectors are required for this workflow.
+
+~~~sh
+node /path/to/flawgate/cli/index.mjs project follow --url http://127.0.0.1:8080/
+node /path/to/flawgate/cli/index.mjs project following
+node /path/to/flawgate/cli/index.mjs project unfollow
+~~~
+
+Follow establishes a baseline on mobile and desktop. Discovery needs one hero with an H1, one adjacent-level gallery or installation section and a stable grouping ancestor. It recognizes conventional hero and gallery names, eligible same-origin navigation links in the hero, and non-submit buttons sharing one controlled output. If discovery cannot establish a unique match, use explicit inspection instead.
+
+For example, tell the agent to keep four photos together immediately after the hero, then ask it to change the footer. On recognized website edits, the submit hook retrieves the scoped reference and arms a check. It records limited structured placement and content constraints, not the raw prompt. A suspected conflict pauses the preview. Resolve it with the user before setting a replacement baseline. The agent must distinguish intentional changes from regressions. Files, claims and constraints outside the local gallery remain separate checks.
+
+The profile stores a local URL, selectors, visible navigation paths, image hashes, control counts, placement and fingerprints of loaded external scripts and stylesheets. Inline CSS, server logic and unvisited dependencies are outside this check. Changed resource fingerprints request a separate regression review of affected pages. They cannot establish which pages actually broke. Only confirmed mechanical mismatches can request one retry. Manual review gaps alone do not restart the turn.
+
+Matching uses the thread and exact real working directory. Follow expires after eight hours. The next matching check removes expired state. Unfollow removes the profile and its pending automatic check without deleting an explicitly armed manual job. New sessions require a new opt-in. No background watcher runs.

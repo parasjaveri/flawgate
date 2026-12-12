@@ -12,6 +12,8 @@ export async function readRecord({record,project,scope}) {
 
 export async function projectCLI([action,...parts], flags) {
   const {project,scope,id,kind,record,file}=flags;
+  if (['follow','following','unfollow'].includes(action))
+    return console.log(JSON.stringify(await (await import('./follow.mjs')).follow(action,flags.url),null,2));
   if (action==='compare') {
     const {execFileSync}=await import('node:child_process');
     const {fileURLToPath}=await import('node:url');
