@@ -50,10 +50,10 @@ def exercise(browser, width, *, rotate_during=False, manual=False):
     example = opened.value
     example.locator("[data-fault]").click()
     for _ in range(2):
-        example.locator("[data-next]").click()
+        example.locator("#swipe [data-next]").click()
     example.get_by_text("Stuck at 3.", exact=False).wait_for()
     example.locator("[data-fault]").click()
-    example.locator("[data-next]").click()
+    example.locator("#swipe [data-next]").click()
     example.get_by_text("Photo 4 of 4", exact=True).wait_for()
     example.close()
     page.bring_to_front()

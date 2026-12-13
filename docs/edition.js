@@ -113,7 +113,7 @@
 
 // A seamless 18-second cycle. The surface, edge light and fine fibres move together.
 (() => {
-  const field = document.querySelector('.tide');
+  const field = document.querySelector('.tide:has(> canvas)');
   if (!field) return;
   const canvas = field.querySelector('canvas');
   const g = canvas.getContext('2d',{alpha:false});

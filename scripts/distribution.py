@@ -276,8 +276,11 @@ def audit(expected, fetch=get):
 
     def pages():
         names = ['index.html', 'install.html', 'whats-new.html', 'packs.html', 'leaderboard.html',
-                 'stress-test.html', 'first-look.html', 'pilot.html', 'architecture.css', 'editor.js',
-                 'preflight.js', 'assets/preflight.mjs', 'assets/continuity.mjs', 'og-flawgate-ide.png',
+                 'stress-test.html', 'first-look.html', 'pilot.html', 'architecture.css', 'edition.css', 'edition.js',
+                 'summit.js', 'summit.css', 'launch.css', 'assets/alpine.webp',
+                 'assets/silkglass/glide.js', 'assets/silkglass/ink.js', 'assets/silkglass/eclipse.js',
+                 'assets/test-phone.png', 'assets/test-wide.png', 'og-flawgate-summit.png',
+                 'preflight.js', 'assets/preflight.mjs', 'assets/continuity.mjs',
                  'assets/flawgate-architecture.mp4', 'assets/flawgate-demo.mp4']
         if download.encode() not in read('docs/install.html') or VERSION.encode() not in read('docs/install.html'):
             return 'MISMATCH', 'Update the installation page version and Chrome ZIP link'

@@ -8,7 +8,7 @@ import {prepare,inspect} from '../cli/inspect.mjs';
 
 const files=new Map();
 const items=[];
-for (const name of ['index.html','renewal.js','edition.js','edition.css',...Array.from({length:4},(_,i)=>'assets/swipe-'+(i+1)+'.webp')]){
+for (const name of ['index.html','renewal.js','edition.js','edition.css','summit.css','launch.css','architecture.css',...Array.from({length:4},(_,i)=>'assets/swipe-'+(i+1)+'.webp')]){
   const data=await readFile(new URL('../docs/'+name,import.meta.url));
   files.set('/'+name,data);
   if(name.endsWith('.webp'))items.push(createHash('sha256').update(data).digest('hex'));
@@ -30,7 +30,7 @@ try {
   await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
   const url='http://127.0.0.1:'+server.address().port+'/index.html';
   const rules=deriveRequirements('On desktop I’d want all four photos next to each other. On my phone I’d want one and a swipe. Can you get it to swipe through and check that all four are still there?',{items});
-  const selectors={root:'.tide-inner:has(#swipe)',gallery:'#swipe',anchor:'.fg-brand',group:'.fg-track',images:'img'};
+  const selectors={root:'.tide-inner:has(#swipe)',gallery:'#swipe',anchor:'.situation',group:'.fg-track',images:'img'};
   for(const [scenario,widths,expected] of [
     ['unreachable',{mobile:390,desktop:1440},'mobile swipe'],
     ['locked',{mobile:390,desktop:1440},'mobile swipe'],

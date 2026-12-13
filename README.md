@@ -1,8 +1,10 @@
 # FlawGate 5.1.0
 
-**Catch what your AI missed.** Foresight spots risks before you build. Round Table gives your AI four perspectives. Check calculations and test edits against your original requirements.
+**Catch what your AI missed.** FlawGate gives your AI editor a way to check the math, question assumptions and carry your requirements through revisions.
 
-[Use FlawGate in your IDE](https://parasjaveri.github.io/flawgate/#editor) · [Try without installing](https://parasjaveri.github.io/flawgate/#preflight) · [ChatGPT connector](https://parasjaveri.github.io/flawgate/install.html#use-web) · [Chrome](https://parasjaveri.github.io/flawgate/install.html#chrome)
+A gallery can load all four photos and still stop at the third on a phone. [Try the broken swipe](https://parasjaveri.github.io/flawgate/#swipe). **Foresight** helps your AI think of that test. You can then run a browser check to find out whether the last photo is reachable.
+
+[Choose your editor](https://parasjaveri.github.io/flawgate/#editor) · [Try without installing](https://parasjaveri.github.io/flawgate/#preflight) · [ChatGPT connector](https://parasjaveri.github.io/flawgate/install.html#use-web) · [Chrome](https://parasjaveri.github.io/flawgate/install.html#chrome)
 
 ### Use @FlawGate in Codex today
 
@@ -20,9 +22,9 @@ At a flat rate, 16 unused seats cost $11,760 a year. The contract determines how
 
 | When | What FlawGate adds | Where to try it |
 | --- | --- | --- |
-| Before an answer | Local rules, calculations and selective guidance for the responding AI | [Run a prompt check](https://parasjaveri.github.io/flawgate/#preflight) |
+| Before an answer | Check supported calculations or use Round Table to weigh a decision from four perspectives with one AI | [Run a prompt check](https://parasjaveri.github.io/flawgate/#preflight) |
 | Across edits | Opt-in project records for requirements you want to keep | [Project guide](https://github.com/parasjaveri/flawgate/blob/v5.1.0/docs/REQUIREMENT-INTEGRITY.md) |
-| Before delivery | Evidence from observed records or explicit local browser trials | [Compare three outcomes](https://parasjaveri.github.io/flawgate/#expense-demo) |
+| Before delivery | Test whether an upgrade keeps both edits after two tabs save and the app restarts | [Compare three outcomes](https://parasjaveri.github.io/flawgate/#expense-demo) |
 
 The web preview runs locally without a model call. Copy the prompt and guidance into your AI to try it. [Open the browser checker](https://parasjaveri.com/flawgate/#fg-live-checker) for quotes and drafts.
 

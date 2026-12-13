@@ -55,6 +55,16 @@ function run(){
     raw.querySelector('p').textContent=guidance;
   }
 }
+// Keep the example in sync on handoff. If the visitor edited the text or
+// selected another case, leave their work and the restore buffer intact.
+const example = document.querySelector('#sample-text');
+const quote = choices[0];
+document.querySelector('.try-link')?.addEventListener('click', () => {
+  if (!example || input.value !== quote.dataset.sample) return;
+  quote.dataset.sample = example.textContent;
+  input.value = quote.dataset.sample;
+  run();
+});
 function editDraft(){
   if(sample())input.value=draft;
   clear();
@@ -114,6 +124,7 @@ run();
 
 for(const link of document.querySelectorAll('a[href="#preflight"]')){
   link.addEventListener('click',()=>requestAnimationFrame(()=>{
+    if (![link, form, document.body, input].includes(document.activeElement)) return;
     input.focus({preventScroll:true});
     if(sample())input.select();
   }));
