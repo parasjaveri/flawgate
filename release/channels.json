@@ -1,0 +1,16 @@
+{
+  "release": "5.0.0",
+  "chrome": {
+    "target": "5.0.0.2",
+    "reviewedOn": "2026-12-13",
+    "pending": "4.0.3.2"
+  },
+  "chatgpt": {
+    "target": "1.0.0",
+    "reviewedOn": "2026-12-13",
+    "observed": "1.0.0",
+    "status": "in_review",
+    "listing": null,
+    "tested": false
+  }
+}

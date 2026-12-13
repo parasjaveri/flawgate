@@ -1,0 +1,47 @@
+name: FlawGate distribution audit
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Stable tag to check (blank uses the checked out version)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify-distribution:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the decision rules offline
+        run: python scripts/distribution_test.py
+      - name: Check live distribution
+        env:
+          TARGET: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          if [ -n "$TARGET" ]; then
+            python scripts/distribution.py --expected "$TARGET"
+          else
+            python scripts/distribution.py
+          fi
+      - name: Keep the report even when a store is still reviewing
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: distribution-report
+          path: dist/distribution/
+          if-no-files-found: warn

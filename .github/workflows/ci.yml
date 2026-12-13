@@ -19,6 +19,8 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - name: Syntax check all ESM modules
         run: npm run check
+      - name: Exercise distribution checks offline
+        run: npm run test:distribution
       - name: Run 51 offline deterministic, parser, DSL security, MCP & Worker assertions
         run: npm test
       - name: Verify Chrome comparisons and menu handling

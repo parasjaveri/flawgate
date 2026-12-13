@@ -74,6 +74,10 @@ After release, study independent users' setup success, time to first helpful int
 
 ## Stable software releases
 
+Treat publication and completed rollout as separate decisions. For each stable version update the targets in `release/channels.json`. Run `npm run test:distribution` before release and `npm run release:audit` after publication. A stable GitHub release triggers the same audit. A normal npm publish from this checkout runs it after the upload. Keep the report with the release evidence.
+
+Use “fully rolled out” only when the current distribution report says COMPLETE. Record every pending review, public version mismatch and unknown check by name. A pending marketplace is never a reason to repeat an accepted npm publication. See the [distribution guide](https://github.com/parasjaveri/flawgate/blob/main/release/README.md) for retry and evidence requirements.
+
 Release tested functionality when the exact archive passes the engineering checks, clean installation, upgrade from the previous stable build and backwards compatibility checks. Verify supported entry points, scoped configuration, optional defaults, documented limitations and a workable rollback. Stop on a known release-blocking regression or unverified package identity. Verify the public registry, distribution tag and source revision after publication.
 
 The automated improvement loop has a separate promotion gate for applying proposed lessons. A green suite with no measured lift leaves automatic learning on hold. Keep that safeguard independent of software distribution. Record real corrections as minimal private regression cases with consent. Include the original constraint, a later change, a failure and a valid control. Keep customer data and raw conversations out of shared test files.
