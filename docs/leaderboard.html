@@ -1,21 +1,21 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlawGate benchmarks · 618 calls across four Gemini models</title>
-<meta name="description" content="Compare calculation accuracy, answer length and how often four Gemini models challenged a bad deal across 309 paired tests. Explore the raw results.">
+<title>FlawGate · Historical benchmarks and the 5.0 release</title>
+<meta name="description" content="Explore 618 historical calls on earlier engines. Try the separate FlawGate 5.0 upgrade check with sample data.">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
-<meta property="og:title" content="FlawGate benchmarks · 618 calls across four Gemini models">
-<meta property="og:description" content="Compare calculation accuracy, answer length and how often four Gemini models challenged a bad deal across 309 paired tests. Explore the raw results.">
+<meta property="og:title" content="FlawGate · Historical benchmarks and the 5.0 release">
+<meta property="og:description" content="Explore 618 historical calls on earlier engines. Try the separate FlawGate 5.0 upgrade check with sample data.">
 <meta property="og:url" content="https://parasjaveri.github.io/flawgate/leaderboard.html">
-<meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-wave.png">
+<meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-5.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="FlawGate. In 31 paired Gemini tests, answers averaged 486 words without FlawGate and 142 with it.">
+<meta property="og:image:alt" content="FlawGate 5.0. Two saves, one missing purchase. Expected 29.70, stored 26.55.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-wave.png">
-<meta name="twitter:title" content="FlawGate benchmarks · 618 calls across four Gemini models">
-<meta name="twitter:description" content="Compare calculation accuracy, answer length and how often four Gemini models challenged a bad deal across 309 paired tests. Explore the raw results.">
-<meta name="twitter:image:alt" content="FlawGate. In 31 paired Gemini tests, answers averaged 486 words without FlawGate and 142 with it.">
+<meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-5.png">
+<meta name="twitter:title" content="FlawGate · Historical benchmarks and the 5.0 release">
+<meta name="twitter:description" content="Explore 618 historical calls on earlier engines. Try the separate FlawGate 5.0 upgrade check with sample data.">
+<meta name="twitter:image:alt" content="FlawGate 5.0. Two saves, one missing purchase. Expected 29.70, stored 26.55.">
 <meta name="author" content="Paras Javeri">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:site_name" content="FlawGate">
@@ -28,8 +28,8 @@
     {
       "@type": "WebPage",
       "@id": "https://parasjaveri.github.io/flawgate/leaderboard.html#page",
-      "name": "FlawGate benchmarks · 618 calls across four Gemini models",
-      "description": "Compare calculation accuracy, answer length and how often four Gemini models challenged a bad deal across 309 paired tests. Explore the raw results.",
+      "name": "FlawGate · Historical benchmarks and the 5.0 release",
+      "description": "Explore 618 historical calls on earlier engines. Try the separate FlawGate 5.0 upgrade check with sample data.",
       "url": "https://parasjaveri.github.io/flawgate/leaderboard.html",
       "inLanguage": "en",
       "isPartOf": {
@@ -38,7 +38,7 @@
       "about": {
         "@id": "https://parasjaveri.github.io/flawgate/#software"
       },
-      "image": "https://parasjaveri.github.io/flawgate/og-flawgate-wave.png",
+      "image": "https://parasjaveri.github.io/flawgate/og-flawgate-5.png",
       "breadcrumb": {
         "@id": "https://parasjaveri.github.io/flawgate/leaderboard.html#breadcrumb"
       }
@@ -62,7 +62,8 @@
         "@type": "Person",
         "name": "Paras Javeri",
         "url": "https://parasjaveri.com/"
-      }
+      },
+      "softwareVersion": "5.0.0"
     },
     {
       "@type": "BreadcrumbList",
@@ -87,13 +88,14 @@
 </script>
 <link rel="canonical" href="https://parasjaveri.github.io/flawgate/leaderboard.html">
 <link rel="icon" href="./assets/mark.svg?v=2">
-<link rel="stylesheet" href="./site.css?v=3.8.0">
+<link rel="stylesheet" href="./site.css?v=5">
 <link rel="stylesheet" href="./edition.css?v=2">
+<link rel="stylesheet" href="./launch.css">
 </head><body class="fg-doc" id="top"><a class="folio-skip" href="#main">Skip to content</a>
 <header class="mast">
   <div class="pagewidth mast-row">
     <a class="byline" href="./"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 43V18C5 10.268 11.268 4 19 4H44L37 13H19a5 5 0 0 0-5 5v3h16l-7 9h-9v8l-9 5Z" fill="#111529"/><path d="M33 22l9-6v22l-9 5V22Z" fill="#455CF5"/></svg>FlawGate</a>
-    <nav class="mast-nav" id="folio-links" aria-label="Primary"><a href="./">Overview</a><a href="./install.html">Install</a><a href="./packs.html">Checks</a><a href="./leaderboard.html" aria-current="page">Benchmarks</a><a href="./stress-test.html">Test notes</a></nav>
+    <nav class="mast-nav" id="folio-links" aria-label="Primary"><a href="./">Overview</a><a href="./whats-new.html">What’s new</a><a href="./install.html">Install</a><a href="./packs.html">Checks</a><a href="./leaderboard.html" aria-current="page">Benchmarks</a><a href="./stress-test.html">Test notes</a></nav>
     <a class="source" href="https://github.com/parasjaveri/flawgate"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
 </svg></a>
@@ -104,7 +106,7 @@
   <path d="m6 6 12 12" />
 </svg></button>
   </div>
-</header><main class="appendix" id="main">
+</header><main class="appendix" id="main"><div class="five five-strip"><a href="./whats-new.html">FlawGate 5.0.0 is here →</a> These results cover earlier versions.</div>
     <div class="hero-stage">
 
 
@@ -432,4 +434,4 @@ node evals/leaderboard-runner.mjs --live \
           '<tr><td colspan="8" class="muted" data-label="Status">Serve <code>docs/</code> over HTTP (or GitHub Pages) to load <code>leaderboard-data.json</code>.</td></tr>';
       });
   </script>
-  <script src="./site-nav.js?v=3.8.0" defer></script><script src="./edition.js?v=2" defer></script></body></html>
+  <script src="./site-nav.js?v=5" defer></script><script src="./edition.js?v=2" defer></script></body></html>

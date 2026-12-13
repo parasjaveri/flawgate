@@ -1,0 +1,85 @@
+/* The launch, quick start and interactive sample use the existing site fonts. */
+.five,.five *{box-sizing:border-box}
+.five{font:450 17px/1.52 var(--sans,Arial);color:#171c36;letter-spacing:-.015em;text-align:left}
+.five a{color:#243dc5;text-underline-offset:4px;text-decoration:underline}
+.five :focus-visible{outline:3px solid #cb6100;outline-offset:4px}
+.five [hidden]{display:none!important}
+body:has(#expense-demo) #intro.tide{padding:132px 6vw 74px;min-height:min(91svh,830px)}
+.five-intro{width:min(1170px,100%);display:grid;grid-template-columns:1.03fr 1fr;align-items:center;gap:clamp(28px,5vw,84px);margin:auto}
+.five-intro>*{min-width:0}
+.five a.five-badge,.five-tag{display:inline-flex;gap:9px;align-items:center;font:620 13px/1.3 var(--sans);letter-spacing:.025em;color:#2840b7}
+.five a.five-badge{padding:8px 13px;background:#ffffffad;border:1px solid #fff;border-radius:32px;text-decoration:none}
+.five-badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#435bff}
+#intro.tide .five h1#flawgate-title,.five h1,.five h2{font:590 clamp(44px,5.25vw,78px)/1.03 var(--sans);letter-spacing:-.067em;color:#10142d;text-align:left;margin:22px 0;text-wrap:balance;max-width:17em}
+.five h1 em{font:italic 450 1.09em/.95 var(--serif);letter-spacing:-.05em;color:#324ed9}
+.five p{margin:10px 0 0;line-height:1.55;text-wrap:pretty;color:#404863}
+.five .five-sub{font-size:clamp(17px,1.38vw,21px);max-width:55ch}
+.five-links{display:flex;align-items:center;gap:13px 20px;flex-wrap:wrap;margin:27px 0 18px}
+.five-links a{font:590 15px/1.3 var(--sans);letter-spacing:-.015em}
+.five-links a:first-child{padding:16px 22px;border-radius:12px;color:white;background:#304bd9;text-decoration:none;box-shadow:0 5px 12px #304bd922}
+.five-links a:first-child:hover{background:#2032ab}
+.five small,.five .five-note{display:block;font:440 13px/1.5 var(--sans);color:#505b77}
+#expense-demo{border:1px solid #fff;border-radius:26px;padding:clamp(18px,2.2vw,32px);background:linear-gradient(140deg,#fff 0%,#f9faffef 96%);box-shadow:0 25px 60px #293b8924,0 3px 8px #293b8908;line-height:1.4}
+.five-bar,.five-event,.five-bottom{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.five-bar{font-size:16px;letter-spacing:-.025em}
+.five-bar small,.five-bottom{font-size:12px}
+.five-event{font-size:15px;border-bottom:1px solid #dde2f1;padding:12px 0}
+.five-event b{font-weight:570}
+.five-event span:first-child{flex:0 0 22%;color:#526079;font-size:13px}
+.five-event span:nth-child(2){flex:1}
+.five-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:18px 0 13px;padding:4px;background:#ebeffa;border-radius:13px}
+.five-switch button{border:0;border-radius:10px;background:transparent;cursor:pointer;color:#394363;padding:10px 2px;min-height:42px;font:570 14px/1.2 var(--sans);letter-spacing:-.02em}
+.five-switch button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #34457920;color:#2741cf}
+.five-switch button:hover{color:#182da0}
+.five-result{background:#111835;color:white;border-radius:16px;padding:18px 21px;margin:14px 0}
+.five-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px;border-bottom:1px solid #ffffff30;padding-bottom:14px}
+.five-numbers span{font-size:13px;color:#cbd5ff}
+.five-numbers b{display:block;font:520 clamp(22px,2.2vw,32px)/1.25 var(--sans);font-variant-numeric:tabular-nums;color:white;letter-spacing:-.04em}
+.five-result strong{font-size:16px;color:#ffc69b;font-weight:600}
+[data-verdict=preserved] .five-result strong{color:#7ee7c6}
+.five-result p{font-size:14px;line-height:1.4;color:#e3e8ff;margin:4px 0 0;min-height:2.8em}
+.five-bottom code{font:500 12px/1.3 var(--type,monospace);color:#414c71;overflow-wrap:anywhere}
+.five-wrap{width:min(90%,1030px);margin:0 auto;padding:68px 0}
+.five h2{font-size:clamp(32px,3.6vw,53px);margin:14px 0 24px}
+.five-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:30px}
+.five-grid article{border-top:1px solid #abb4d2;padding-top:18px}
+.five-grid h3{font:605 21px/1.23 var(--sans);letter-spacing:-.04em;margin:6px 0 10px;color:#111835}
+.five-grid p{font-size:16px}
+.five-intro a:hover,.five-wrap a:hover{text-decoration:underline}
+.five-strip{display:block;margin:auto;padding:15px 5%;text-align:center;font-size:15px;background:#edf1ff;border-block:1px solid #dbe2ff;text-wrap:pretty}
+body:has(#expense-demo) .tide.five-gallery{min-height:0;padding-block:48px;background:#eef2ff}
+.five-start{padding-bottom:30px}
+.five-start+.fg-focus{padding-top:25px}
+.five-start h1{font-size:clamp(38px,5vw,66px)}
+.five-story{background:linear-gradient(#ecf0ff,#fff);padding-top:8px}
+.five-story+.fg-focus{border:0}
+.five-rule{border-top:1px solid #d8deee}
+.five code{overflow-wrap:anywhere}
+.five-how li{padding:5px 0}
+.five-how ol{padding-inline-start:23px}
+.five-how .terminal{margin-block:12px}
+@media(min-width:881px) and (max-width:1120px){.mast .mast-row{gap:16px}.mast .mast-nav{gap:15px;font-size:13px!important}}
+@media(max-width:960px){
+ body:has(#expense-demo) #intro.tide{padding:102px 5% 50px}
+ .five-intro{display:block;max-width:620px}
+ #intro.tide .five h1#flawgate-title{font-size:clamp(41px,8vw,64px);margin:15px 0}
+ .five-links{margin:20px 0 12px}
+ #expense-demo{margin-top:28px}
+ .five-grid{grid-template-columns:1fr;gap:20px}
+ .five-wrap{padding-block:40px}
+}
+@media(max-width:520px){
+ body:has(#expense-demo) #intro.tide{padding:86px 4% 45px}
+ .five-intro>div:first-child{padding:0 5px}
+ .five-links{gap:12px;font-size:14px}
+ .five-links a{font-size:14px}
+ .five-links a:first-child{padding:14px 16px}
+ #expense-demo{padding:15px;border-radius:20px}
+ .five-switch button,.five-event,.five-bar{font-size:13px}
+ .five-bottom,.five-bottom code,.five-bar small{font-size:11px}
+ .five-event{padding:10px 0}
+ .five-result{padding:14px}
+ .five-numbers span{font-size:12px}
+ .five-result strong{font-size:15px}
+ .five-strip{font-size:14px}
+}

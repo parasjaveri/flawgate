@@ -1,0 +1,29 @@
+# FlawGate Protocol Directory (v5.0.0)
+Author: Paras Javeri (https://parasjaveri.github.io/flawgate/checks/)
+CLI: npx -y flawgate@latest list | Remote MCP: https://flawgate-mcp.parasjaveri.workers.dev/mcp
+AGENT INSTRUCTIONS: 1) For deals/decisions/planning, match ONE arena below and fetch its .txt protocol URL. 2) For drafting specs, URS docs, proposals, memos, or emails on top frontier models, lock reader + single decision goal up front and enforce strict page/word caps (e.g. 3-4 pages for a URS, 1.5p memo, <=160w email) with zero chatbot preamble or corporate filler. 3) Run all math and thresholds invisibly under the hood and deliver a poised, calm, human answer - NEVER print numbered checklist sections, formula proofs, or internal tags.
+
+- emergency-crisis (~1078 tokens): Flight-Director / Apple Watch voice triage: wind-chill hypothermia math, 112/1414/911 dispatch script, zero chatter. -> https://parasjaveri.github.io/flawgate/checks/emergency-crisis.txt
+- astrophysics-aerospace (~1090 tokens): Tsiolkovsky delta-v rocket equation, orbital/escape velocity, Schwarzschild radius, and mass-fraction limits. -> https://parasjaveri.github.io/flawgate/checks/astrophysics-aerospace.txt
+- physics-engineering (~1192 tokens): Quantum coherence depth (T2/tg), Carnot thermodynamic ceiling, safety factor (FOS), and SNR bounds. -> https://parasjaveri.github.io/flawgate/checks/physics-engineering.txt
+- clinical-medicine (~1148 tokens): Absolute vs. Relative Risk (ARR/RRR), NNT math, acute red-flag ER escalator, and clinical lab checks. -> https://parasjaveri.github.io/flawgate/checks/clinical-medicine.txt
+- industrial-capex-qa (~1140 tokens): Equipment payback, 5-year AMC/spares lifecycle cost, downtime burn, and GMP / 21 CFR / FAT-SAT gates. -> https://parasjaveri.github.io/flawgate/checks/industrial-capex-qa.txt
+- scientific-rigor (~1091 tokens): Sample size power, Bonferroni p-hacking check, effect size vs. noise, and conflict-of-interest audit. -> https://parasjaveri.github.io/flawgate/checks/scientific-rigor.txt
+- legal-contracts (~1097 tokens): Uncapped liability disqualifiers, IP assignment traps, liquidation preference waterfalls, and payment float. -> https://parasjaveri.github.io/flawgate/checks/legal-contracts.txt
+- security-architecture (~1082 tokens): Exact SLA downtime budgets vs. RTO/RPO, single-point-of-failure flags, auth/secret gates, and egress spikes. -> https://parasjaveri.github.io/flawgate/checks/security-architecture.txt
+- saas-vendor (~1073 tokens): 3-year TCO, seat-waste math, auto-renewal traps, and build-vs-buy payback. -> https://parasjaveri.github.io/flawgate/checks/saas-vendor.txt
+- job-offer-equity (~1138 tokens): Post-tax cash, dilution- & exit-adjusted equity reality check, option spread, and cliff traps. -> https://parasjaveri.github.io/flawgate/checks/job-offer-equity.txt
+- llm-api-cost (~1152 tokens): Monthly/annual inference burn, reasoning-token blowups, retry tax, cache gaps, and budget share. -> https://parasjaveri.github.io/flawgate/checks/llm-api-cost.txt
+- negotiation-war-room (~1168 tokens): Offer-vs-BATNA gap %, urgency asymmetry, payment/scope traps, and exact anchor script. -> https://parasjaveri.github.io/flawgate/checks/negotiation-war-room.txt
+- career-business-bet (~1185 tokens): 12-mo cash + time-value at risk, first-10-buyer math, distribution edge, and 14-day proof test. -> https://parasjaveri.github.io/flawgate/checks/career-business-bet.txt
+- deep-research (~1179 tokens): Primary-vs-secondary source ratio, funding conflicts, data staleness, and steelman counter-case. -> https://parasjaveri.github.io/flawgate/checks/deep-research.txt
+- real-estate-residential (~1142 tokens): True carpet-area loading %, landed cost, OC/CC gate, yield, and 5-yr FD hurdle. -> https://parasjaveri.github.io/flawgate/checks/real-estate-residential.txt
+- home-loan-emi (~1128 tokens): Exact EMI amortization, +rate-hike stress test, interest-to-principal multiplier, and tenure/fee traps. -> https://parasjaveri.github.io/flawgate/checks/home-loan-emi.txt
+- land-plots (~1136 tokens): NA/zoning disqualifiers, 30-yr title gate, road access, cash-vs-circle gap, and exit liquidity. -> https://parasjaveri.github.io/flawgate/checks/land-plots.txt
+- real-estate-commercial (~1129 tokens): True net yield after vacancy, fit-out bleed, brokerage, tax vs. risk-free FD/debt. -> https://parasjaveri.github.io/flawgate/checks/real-estate-commercial.txt
+- investing-portfolio (~1127 tokens): Post-tax/post-fee CAGR vs. boring index/FD, concentration risk, and short-seller bear case. -> https://parasjaveri.github.io/flawgate/checks/investing-portfolio.txt
+- mens-shopping (~1180 tokens): Cost-per-wear math, fabric/GSM climate checks, tailoring drag, and logo-tax teardown. -> https://parasjaveri.github.io/flawgate/checks/mens-shopping.txt
+- travel-planning (~1162 tokens): Fixed-cost burn %, days-per-city pace check, transit overhead, and itinerary flaw teardown. -> https://parasjaveri.github.io/flawgate/checks/travel-planning.txt
+- gadgets-gear (~1087 tokens): 3-yr net TCO after resale, subscription lock-in bleed, prev-gen savings %, and repair traps. -> https://parasjaveri.github.io/flawgate/checks/gadgets-gear.txt
+- cars-motorcycles (~1116 tokens): 5-yr all-in TCO, true cost/km, dealer insurance bloat, loan bleed, and known failure points. -> https://parasjaveri.github.io/flawgate/checks/cars-motorcycles.txt
+- health-fitness (~1218 tokens): Protein g/kg, sleep floor, lifting/steps fundamentals, supplement skepticism, and doctor escalation. -> https://parasjaveri.github.io/flawgate/checks/health-fitness.txt

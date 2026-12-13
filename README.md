@@ -1,10 +1,8 @@
 # FlawGate 5.0.0
 
-**Catch what your AI missed.** FlawGate helps your AI find questions you forgot to ask, keep earlier instructions through edits and check the finished work.
+**Did the upgrade keep your work?** An AI redesign can look right and still lose a save. FlawGate checks earlier instructions, saved records and what people can actually see.
 
-[Try the four-photo demo](https://parasjaveri.com/flawgate/#swipe) · [Compare two AI responses](https://github.com/parasjaveri/flawgate/blob/main/docs/foresight-example.md) · [Choose your setup](https://parasjaveri.github.io/flawgate/install.html)
-
-All four images loaded. On a phone, only three were reachable. Choose **Try a broken swipe**, reach photo three, then restore photo four. The [local Chrome test](https://github.com/parasjaveri/flawgate/blob/main/docs/REQUIREMENT-INTEGRITY.md#test-a-responsive-gallery) checks the desktop row and swipes both ways.
+[Try three save outcomes](https://parasjaveri.github.io/flawgate/#expense-demo) · [What’s new in 5.0](https://parasjaveri.github.io/flawgate/whats-new.html) · [Install or update](https://parasjaveri.github.io/flawgate/install.html) · [Check a quote or draft](https://parasjaveri.com/flawgate/#fg-live-checker)
 
 ## New in 5.0.0 · Check an upgrade before replacing your app
 
@@ -23,13 +21,13 @@ npx -y flawgate@5.0.0 project continuity --trial plan.json
 npx -y flawgate@5.0.0 project continuity --file observations.json
 ~~~
 
-Each command checks a different input. Exit 0 means the observed journey passed. Exit 2 means it needs review, including a conflict that required a retry. Check the reported stage and coverage before relying on a result. The checker cannot recover lost data or certify untested behavior. [Set up your first trial](docs/REQUIREMENT-INTEGRITY.md#checking-an-in-place-upgrade-and-two-dependent-saves).
+Each command checks a different input. Exit 0 means the observed journey passed. Exit 2 means it needs review, including a conflict that required a retry. Check the reported stage and coverage before relying on a result. The checker cannot recover lost data or certify untested behavior. [Set up your first trial](https://github.com/parasjaveri/flawgate/blob/v5.0.0/docs/REQUIREMENT-INTEGRITY.md#checking-an-in-place-upgrade-and-two-dependent-saves).
 
 The optional prompt hook supplies guidance. Browser trials require an explicit command. Existing project commands remain available.
 
 ## Automatic decision review
 
-The Round Table helps one AI weigh four perspectives when a choice has material trade-offs. Foresight adds a practical check for a weak assumption, a risky update or a handoff. Routine work skips the extra review. Ask to see the separate views if useful. [How the shared preflight works](docs/CODEX-HOOK.md#automatic-round-table-and-foresight).
+The Round Table helps one AI weigh four perspectives when a choice has material trade-offs. Foresight adds a practical check for a weak assumption, a risky update or a handoff. Routine work skips the extra review. Ask to see the separate views if useful. [How the shared preflight works](https://github.com/parasjaveri/flawgate/blob/v5.0.0/docs/CODEX-HOOK.md#automatic-round-table-and-foresight).
 
 ## Codex skills
 
