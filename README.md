@@ -1,8 +1,16 @@
 # FlawGate 5.0.0
 
-**Did the upgrade keep your work?** An AI redesign can look right and still lose a save. FlawGate checks earlier instructions, saved records and what people can actually see.
+**Give your AI a way to check its work.** FlawGate is an open-source verification layer for AI assistants.
 
-[Try three save outcomes](https://parasjaveri.github.io/flawgate/#expense-demo) · [What’s new in 5.0](https://parasjaveri.github.io/flawgate/whats-new.html) · [Install or update](https://parasjaveri.github.io/flawgate/install.html) · [Check a quote or draft](https://parasjaveri.com/flawgate/#fg-live-checker)
+[Try your own prompt](https://parasjaveri.github.io/flawgate/#preflight) · [How it works](https://parasjaveri.github.io/flawgate/#architecture) · [Install or update](https://parasjaveri.github.io/flawgate/install.html) · [What’s new](https://parasjaveri.github.io/flawgate/whats-new.html)
+
+| When | What FlawGate adds | Where to try it |
+| --- | --- | --- |
+| Before an answer | Local rules, calculations and selective guidance for the responding AI | [Run a prompt check](https://parasjaveri.github.io/flawgate/#preflight) |
+| Across edits | Opt-in project records for requirements you want to keep | [Project guide](https://github.com/parasjaveri/flawgate/blob/v5.0.0/docs/REQUIREMENT-INTEGRITY.md) |
+| Before delivery | Evidence from observed records or explicit local browser trials | [Compare three outcomes](https://parasjaveri.github.io/flawgate/#expense-demo) |
+
+The web preview runs locally without a model call. Copy the prompt and guidance into your AI to try it. [Open the browser checker](https://parasjaveri.com/flawgate/#fg-live-checker) for quotes and drafts.
 
 ## New in 5.0.0 · Check an upgrade before replacing your app
 

@@ -1,0 +1,76 @@
+body:has(#preflight) #intro.tide{padding:120px 5.3vw 68px;min-height:min(850px,92svh)}
+body:has(#preflight) .five-intro{width:min(1220px,100%);gap:clamp(24px,4.3vw,70px);grid-template-columns:1fr 1.02fr}
+body:has(#preflight) #intro.tide .five h1#flawgate-title{font-size:clamp(48px,5.1vw,79px);letter-spacing:-.063em;text-wrap:balance}
+#flawgate-title em{white-space:nowrap}
+.five-intro .five-sub{max-width:48ch;color:#2c3652}
+.five-intro .five-note{color:#394462}
+.five-intro a.five-badge{font-size:14px}
+#preflight{border:1px solid #ffffff50;border-radius:24px;color:#edf3ff;background:radial-gradient(90% 88% at 98% 0,#263877,#10172f 75%);box-shadow:0 32px 52px -18px #17244d70,0 5px 14px #17244d16;text-align:left;min-width:0}
+#preflight fieldset{border:0;min-width:0;padding:clamp(18px,2.2vw,31px);margin:0;display:block}
+#preflight .console-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#preflight .console-top b{font-size:19px;letter-spacing:-.04em;font-weight:570}
+.console-top span{font:500 12px var(--type);color:#c7d7ff;white-space:nowrap}
+.console-top span:before{content:"";display:inline-block;margin:0 6px 1px 0;border-radius:50%;height:7px;width:7px;background:#78efc4;box-shadow:0 0 10px #78efc488}
+#preflight .samples{display:flex;gap:5px;margin:18px 0 12px;flex-wrap:wrap}
+#preflight button{font:520 14px/1.28 var(--sans);letter-spacing:-.015em;cursor:pointer;color:white;border-radius:9px;background:none;border:1px solid #ffffff40;padding:10px 13px;min-height:40px}
+#preflight button:hover{background:#ffffff1c}
+#preflight .samples button{font-size:13px;padding:8px 12px;border-radius:30px;min-height:36px}
+#preflight .samples [aria-pressed=true]{background:#e3ebff;color:#121e4c}
+#preflight textarea{display:block;width:100%;min-height:102px;margin:0;background:#080e22a6;border-radius:13px;border:1px solid #8999d052;padding:15px;font:450 16px/1.45 var(--sans);letter-spacing:-.015em;color:#fff;resize:vertical;box-shadow:none}
+#preflight .console-row{display:flex;align-items:center;gap:15px;margin-top:13px}
+#preflight .console-row small{color:#c2cce4;font-size:13px;line-height:1.4}
+#preflight button[type=submit]{background:#506dff;padding:12px 19px;font-weight:610;border-color:#ffffff15;white-space:nowrap}
+#preflight button[type=submit]:hover{background:#3854de}
+#preflight .signal{display:flex;gap:10px;align-items:center;text-transform:uppercase;font:500 11px/1.4 var(--type);letter-spacing:.09em;color:#9fbaff;margin:24px 0 11px}
+.signal:after{content:"";flex:1;height:1px;background:#ffffff29}
+#preflight output{display:block;background:#1b2b52;color:#f4f8ff;border:1px solid #344674;font:490 17px/1.44 var(--sans);letter-spacing:-.019em;min-height:3em;color:#f4f8ff}
+#preflight output,#preflight p{overflow-wrap:anywhere}
+#preflight button[data-copy-review]{margin-top:16px;color:#a3f8dc;border-color:#a3f8dc66}
+#preflight details{margin:15px 0 0;color:#c7d7ff;font:460 13px/1.5 var(--sans)}
+#preflight summary{cursor:pointer}
+#preflight p{color:#e7ebff;font-size:14px}
+#preflight :focus-visible{outline:3px solid #f7bb80;outline-offset:2px}
+.arch{background:#f6f8fe}
+.arch .five-wrap{width:min(90%,1150px)}
+.arch .five-grid{gap:19px}
+.arch .five-grid article{padding:22px;border-radius:18px;border:1px solid #dbe1f3;background:white}
+.arch svg{display:block;width:100%;max-width:300px;height:82px;margin-bottom:18px}
+.arch .five-grid article a{display:inline-block;font-size:15px;margin-top:12px}
+.five-proof{display:grid;grid-template-columns:1fr 1.12fr;gap:55px;align-items:center;width:min(90%,1100px)}
+.five-proof #expense-demo{border:1px solid #e2e7f7}
+#expense-demo,#architecture,#preflight{scroll-margin-top:24px}
+@media(max-width:980px){
+ body:has(#preflight) .five-intro{display:block;max-width:650px}
+ body:has(#preflight) #intro.tide{padding:96px 5% 50px}
+ body:has(#preflight) #intro.tide .five h1#flawgate-title{font-size:clamp(40px,7.6vw,63px);text-wrap:balance}
+ #preflight{margin-top:26px}
+ .five-proof{display:block;max-width:660px}
+ .arch .five-grid{grid-template-columns:1fr}
+ .arch .five-grid article{display:grid;grid-template-columns:30% 1fr;column-gap:28px;align-items:center}
+ .arch svg{grid-row:span 4;margin:0}
+}
+@media(max-width:560px){
+ body:has(#preflight) #intro.tide{padding:86px 4% 42px}
+ .arch .five-grid article{display:block}
+ .arch svg{margin-bottom:15px}
+ #preflight fieldset{padding:15px}
+ #preflight .console-top b{font-size:16px}
+ #preflight .samples button{padding:8px 9px;font-size:12px}
+ #preflight .console-row{gap:9px}
+ #preflight .console-row small{font-size:12px}
+ #preflight button[type=submit]{padding:12px 14px}
+ #preflight output{font-size:16px}
+ .five-links a{font-size:14px}
+ .five-intro .five-note{font-size:12px}
+}
+
+
+@media(min-width:981px){
+ #intro.tide #flawgate-title span,#intro.tide #flawgate-title em{display:block}
+ body:has(#preflight) #intro.tide .five h1#flawgate-title{font-size:clamp(46px,4.8vw,73px)}
+}
+@media(max-width:360px){#flawgate-title em{white-space:normal}}
+#preflight output strong{color:#98f9d9;letter-spacing:-.02em;font:630 1.03em var(--sans)}
+#preflight button{touch-action:manipulation}
+#preflight [hidden]{display:none!important}
+@media(max-width:420px){#preflight .samples{gap:4px}#preflight .samples button{min-height:41px}}
