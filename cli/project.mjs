@@ -1,5 +1,5 @@
 import { readFile, writeFile, lstat } from 'node:fs/promises';
-import { projectContext, projectGuidance, deriveRequirements, replayRequirements, verifyRequirements, preserve, assessDelivery } from '../core/index.mjs';
+import { projectContext, projectGuidance, deriveRequirements, replayRequirements, verifyRequirements, preserve, assessDelivery, verifyContinuity } from '../core/index.mjs';
 
 const load = async p => JSON.parse((await readFile(p,'utf8')).replace(/^\uFEFF/,''));
 const valid = s => typeof s==='string' && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(s) && !Object.hasOwn(Object.prototype,s);
@@ -12,6 +12,46 @@ export async function readRecord({record,project,scope}) {
 
 export async function projectCLI([action,...parts], flags) {
   const {project,scope,id,kind,record,file}=flags;
+  if (action === 'continuity') {
+    if (flags.example !== undefined) {
+      const doubleClick=flags.example === 'double-click';
+      if ((!doubleClick && flags.example !== true) || flags.trial !== undefined || file !== undefined || parts.length)
+        throw new Error('Use --example alone or --example double-click to print a trial plan.');
+      // No file reads, browser or fixture code in this branch.
+      return console.log(JSON.stringify({
+        before:'old.html', after:'new.html', store:'records',
+        ...(doubleClick ? {secondGesture:'doubleClick'} : {}),
+        seed:[{id:'paper',value:7},{id:'clips',value:2}],
+        first:{id:'pens',value:3}, second:{id:'folders',value:5},
+        fields:{id:'name',value:'value'}, amountFormat:'integer',
+        selectors:{id:'#name',value:'#value',add:'#add',rows:'li',label:'.name',amount:'.value',total:'#total'}
+      },null,2));
+    }
+    if (flags.trial !== undefined) {
+      if (typeof flags.trial !== 'string' || file !== undefined)
+        throw new Error('Choose either --trial with a local plan or --file with observations.');
+      const { collectTrial, TrialIssue } = await import('./trial.mjs');
+      try {
+        const trace = await collectTrial(flags.trial);
+        return report(trialReport(trace));
+      } catch (error) {
+        if (error instanceof TrialIssue) return report(error.result);
+        throw error;
+      }
+    }
+    if (typeof file !== 'string') throw new Error('Supply --file with a local observation trace.');
+    const entry = await lstat(file);
+    if (!entry.isFile() || entry.size > 8 * 1024 * 1024)
+      throw new Error('Expected a regular observation file up to 8 MiB.');
+    let observations;
+    const { parseTrialJSON } = await import('./trial.mjs');
+    try {
+      const bytes=await readFile(file);
+      if (bytes.length>8*1024*1024) throw Error();
+      observations=parseTrialJSON(bytes);
+    } catch { throw new Error('Could not read the observation JSON. Use UTF-8 or UTF-16 with a byte order mark.'); }
+    return report(verifyContinuity(observations));
+  }
   if (['protect','memory','check','unprotect'].includes(action)) {
     const result=await (await import('./guard.mjs')).projectMemory(action,flags);
     if (action==='check') return report(result);
@@ -107,6 +147,23 @@ export async function projectCLI([action,...parts], flags) {
     recordedAt:new Date().toISOString(),priority,evidence:flags.evidence,rationale:flags.rationale,flexibility:flags.flexibility,withdrawn:Boolean(flags.withdraw),supersedes:flags.supersede===true});
   if (!flags.dry_run) await writeFile(record,JSON.stringify(data,null,2)+'\n',{mode:0o600,flag:existing?'w':'wx'});
   console.log(JSON.stringify({project,scope,id,basis,requirements,manualReview:basis==="explicit" && priority==="required" && !flags.withdraw && !requirements.length,dryRun:Boolean(flags.dry_run)},null,2));
+}
+
+export function trialReport(trace) {
+  const basis='disposable offline Chromium trial';
+  const result=verifyContinuity(trace);
+  // A confirmed overwrite remains more specific than a changed detail.
+  if (result.checked && trace.fieldChange) {
+    return { basis, status:'field_mismatch', stage:trace.fieldChange, complete:false,
+      reason:'A saved field outside the ID and amount changed or disappeared. Check for a deliberate conversion before replacing the original.' };
+  }
+  if (result.checked && trace.displayChange) {
+    return {basis, status:'display_mismatch', stage:trace.displayChange, complete:false,
+      reason:'The stored detail remains, but its original text was not found beside the same record. Check for hidden, reformatted or reassigned text.'};
+  }
+  if (result.checked && trace.displayCompared) result.checked.displayedDetails=true;
+  if (result.checked && trace.extraFieldsCompared) result.checked.storedDetails=true;
+  return { ...result, basis };
 }
 
 function report(result) {

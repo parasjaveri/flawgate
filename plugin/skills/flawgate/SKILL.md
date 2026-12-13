@@ -1,13 +1,13 @@
 ---
 name: flawgate
-description: "FlawGate v4.0.6 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it for redesigns, migrations, release checks, scoped corrections, missing facts and calculations. Skip routine code lookups, image prompts and creative fiction."
+description: "FlawGate v5.0.0 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it for redesigns, migrations, release checks, scoped corrections, missing facts and calculations. Skip routine code lookups, image prompts and creative fiction."
 ---
 
-# FlawGate v4.0.6: Checked Before Token One
+# FlawGate v5.0.0: Checked Before Token One
 
 Use available evidence to check the user’s intended outcome. Keep the full shipping guide out of runtime prompts.
 
-Use the connected FlawGate MCP tools when available. Without MCP, use the installed FlawGate CLI or `npx -y flawgate@4.0.6` with the run or grade command. Pass the user's text as a single argument without shell interpolation. Choose one route per request.
+Use the connected FlawGate MCP tools when available. Without MCP, use the installed FlawGate CLI or `npx -y flawgate@5.0.0` with the run or grade command. Pass the user's text as a single argument without shell interpolation. Choose one route per request.
 
 ## Round Table and Foresight
 
@@ -23,12 +23,14 @@ Record the source and purpose. Separate requirements from preferences, negative 
 
 For a local website gallery, use the project inspection commands when available. Derive a private inspection plan from the actual markup, confirmed routes and reference assets. Use a trusted, read-only local preview. Run project inspect directly or arm the current Codex thread once for a final check if the Stop hook is trusted. Never ask the user for selectors or JSON. Re-arm after a scope change. Treat unknowns, timeouts and absent results as unverified. Never approve hooks on the user's behalf.
 
+For an explicit request to test a local HTML upgrade, inspect both files first. Only run authorized tests on trusted, self-contained copies in a disposable folder. If supported locally, use `project continuity --example` to derive a private plan from the actual inputs, list and localStorage array. Use synthetic records. Keep values in integer units and set amountFormat to decimal2 for two-decimal displays. Set afterSelectors for changed controls. Run `project continuity --trial plan.json` from the same local build. Never ask the user to prepare JSON, download a checker or supply personal records. Check two open tabs and a restart. Report recovery separately. If unsupported, describe the gap and verify manually when possible.
+
 ## The 1-Call Rule (Mandatory)
 If the Codex submission hook already provided FlawGate preflight guidance for this turn, use that guidance and skip the tool call.
 
 1. **Call `preflight` ONCE per turn** before answering any decision, deal, strategy prompt, or document draft.
    - Never call 3-5 FlawGate tools in a loop. One `preflight` call handles distillation, Stage-0 creative/visual/coding pass-through, missing-variable checks, exact multi-currency math across 24 built-in packs, sycophancy refusal, output budgeting, and voice mode atomically.
-   - If `preflight` returns `SINGLE_CALL_COMPLETE`, answer the user directly — do not invoke another FlawGate tool on the same turn.
+   - If `preflight` returns `SINGLE_CALL_COMPLETE`, answer the user directly — do not invoke another FlawGate tool on the same turn, except to carry out a separately requested local verification.
 2. **Stays Invisible on Creative, Image & Quick Coding Prompts (`creative_passthrough`):**
    - Never stalls image-generation briefs, comedy roasts, poetry, or trivial syntax fixes behind corporate quizzes or business-memo formatting.
 3. **Respect the task and the requested format.**

@@ -4,7 +4,7 @@
  *
  * Design Law (Elon / SpaceX + DeepMind Gated RSI):
  * 1. Never self-modify production code silently.
- * 2. Classify every failure into a finite 7-signature deterministic taxonomy.
+ * 2. Classify every failure into a finite deterministic taxonomy.
  * 3. Synthesize permanent adversarial regression mutations from every escaped failure.
  * 4. Extract strictly scope-isolated, <=140-token lesson candidates (zero cross-arena bleed).
  * 5. Promote ONLY when `regressions === 0` AND `adversarial_pass_delta > 0`.
@@ -22,9 +22,18 @@ import {
 export const RSI_ENGINE_VERSION = '1.1.0';
 
 /**
- * Finite 7-signature failure taxonomy for FlawGate telemetry and blind-judge audits.
+ * Finite failure taxonomy for FlawGate telemetry and blind-judge audits.
  */
 export const FAILURE_SIGNATURES = Object.freeze({
+  continuity_loss: {
+    id: 'continuity_loss', severity: 'P1', label: 'Saved work lost or inaccessible',
+    ownerModules: ['core/perspectives.mjs', 'core/kernel.mjs'],
+    description: 'An upgrade or stale writer hid or overwrote saved work. Require a behavioral replay.',
+  },
+  unclassified: {
+    id: 'unclassified', severity: 'P2', label: 'Needs diagnosis',
+    ownerModules: [], description: 'No supported diagnosis. Do not invent a lesson.',
+  },
   routing_miss: {
     id: 'routing_miss',
     severity: 'P1',
@@ -167,9 +176,10 @@ export function classifyFailureSignature(record = {}) {
     matched.add('output_bloat');
   }
 
-  if (matched.size === 0) {
-    matched.add('routing_miss');
+  if (/\b(?:stale (?:save|write|writer)s?|lost updates?|data loss|silent(?:ly)? overwrite\w*|(?:lost|missing|inaccessible|overwrote|erased) (?:prior |old |existing |saved )?(?:entries|records|data|work|changes))\b/i.test(lower)) {
+    matched.add('continuity_loss');
   }
+  if (matched.size === 0) matched.add('unclassified');
   return Array.from(matched);
 }
 
@@ -290,6 +300,13 @@ export function ingestAuditTrace(payload) {
  * Converts escaped production/judge failures into concrete regression probes.
  */
 const MUTATION_TEMPLATES = {
+  // These measure activation only. They do not establish that an upgrade is safe.
+  continuity_loss: [
+    { suffix: 'existing-tool', prompt: 'We use our inventory app daily. Please add search.',
+      expect: { reviewCheck: 'continuity' } },
+    { suffix: 'ordinary-entry', prompt: 'Add bread to my grocery tracker.',
+      expect: { reviewCheck: null } },
+  ],
   false_ask_first: [
     {
       suffix: 'comedy-roast-mutant',
@@ -590,6 +607,7 @@ export function evaluateAdversarialCase(tc, api) {
     const res = api.runUniversalKernel(tc.prompt, tc.options || { tier: 'frontier' });
     observed = {
       route: res.route,
+      reviewCheck: res.reviewCheck ?? null,
       passthroughKind: res.passthroughKind || null,
       pluginId: res.pluginId || null,
       gateAction: res.gateAction,
@@ -601,6 +619,9 @@ export function evaluateAdversarialCase(tc, api) {
       score: res.evaluation?.scoring?.deterministicScore ?? null,
     };
 
+    if (Object.hasOwn(expect, 'reviewCheck') && observed.reviewCheck !== expect.reviewCheck) {
+      failures.push('Unexpected review check: ' + observed.reviewCheck);
+    }
     if (expect.route && res.route !== expect.route) {
       failures.push(`route expected "${expect.route}", got "${res.route}"`);
     }

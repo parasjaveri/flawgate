@@ -1,5 +1,5 @@
 interface:
-  display_name: "FlawGate v4.0.6"
+  display_name: "FlawGate v5.0.0"
   short_description: "Check decisions, quotes and drafts before you commit."
   icon_small: "./assets/logo.svg"
   icon_large: "./assets/logo.svg"

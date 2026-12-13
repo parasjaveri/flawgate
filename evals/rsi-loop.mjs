@@ -3,7 +3,7 @@
  * FlawGate Tiered Gated RSI CLI (`evals/rsi-loop.mjs`)
  *
  * Orchestrates the 4-stage deterministic Recursive Self-Improvement cycle:
- *   1. Ingest failure telemetry / blind-judge report (`--ingest <json>`) -> 7-signature taxonomy
+ *   1. Ingest failure telemetry / blind-judge report (`--ingest <json>`) -> taxonomy
  *   2. Synthesize adversarial mutations & bounded (<=140 tok/scope) lesson candidates
  *   3. Execute full 5-gate verification suite:
  *        - `npm run check` (ESM syntax check across all modules)

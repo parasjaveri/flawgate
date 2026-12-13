@@ -1,4 +1,4 @@
-# FlawGate 4.0.6
+# FlawGate 5.0.0
 
 **Catch what your AI missed.** FlawGate helps your AI find questions you forgot to ask, keep earlier instructions through edits and check the finished work.
 
@@ -6,17 +6,38 @@
 
 All four images loaded. On a phone, only three were reachable. Choose **Try a broken swipe**, reach photo three, then restore photo four. The [local Chrome test](https://github.com/parasjaveri/flawgate/blob/main/docs/REQUIREMENT-INTEGRITY.md#test-a-responsive-gallery) checks the desktop row and swipes both ways.
 
-## New in 4.0.6
+## New in 5.0.0 · Check an upgrade before replacing your app
+
+A redesigned tracker can show yesterday’s records and still lose a new expense when two tabs save. FlawGate now checks an upgrade in place. It can distinguish an overwritten record, a changed stored field, a missing on-screen assignment and incomplete evidence.
+
+With Node.js 18 or newer, print a sample plan without opening an app or changing any settings.
+
+~~~sh
+npx -y flawgate@5.0.0 project continuity --example
+~~~
+
+For a browser trial, adapt the plan to two trusted standalone HTML copies. You need Python 3, Python Playwright and Chromium. Only run code you trust. Use synthetic records and keep a backup. To check existing JSON observations, Node.js alone is enough.
+
+~~~sh
+npx -y flawgate@5.0.0 project continuity --trial plan.json
+npx -y flawgate@5.0.0 project continuity --file observations.json
+~~~
+
+Each command checks a different input. Exit 0 means the observed journey passed. Exit 2 means it needs review, including a conflict that required a retry. Check the reported stage and coverage before relying on a result. The checker cannot recover lost data or certify untested behavior. [Set up your first trial](docs/REQUIREMENT-INTEGRITY.md#checking-an-in-place-upgrade-and-two-dependent-saves).
+
+The optional prompt hook supplies guidance. Browser trials require an explicit command. Existing project commands remain available.
+
+## Automatic decision review
 
 The Round Table helps one AI weigh four perspectives when a choice has material trade-offs. Foresight adds a practical check for a weak assumption, a risky update or a handoff. Routine work skips the extra review. Ask to see the separate views if useful. [How the shared preflight works](docs/CODEX-HOOK.md#automatic-round-table-and-foresight).
 
-## New in 4.0.5
+## Codex skills
 
 Codex now installs FlawGate, FlawGate Marketing and FlawGate Foresight together. Rerun the installer to add Foresight to an existing two-skill setup. The plugin also includes all three skills. The older `--foresight` flag still works. Antigravity keeps its existing setup.
 
-## New in 4.0.4
+## Everyday planning
 
-The optional Codex hook can now help with everyday plans. For a trip, it suggests a starting idea and asks about missing constraints. For a small shared app, it checks whether the next person can use what the first person saved. [Preview a prompt locally or update the hook](https://github.com/parasjaveri/flawgate/blob/v4.0.6/docs/CODEX-HOOK.md).
+The optional Codex hook can now help with everyday plans. For a trip, it suggests a starting idea and asks about missing constraints. For a small shared app, it checks whether the next person can use what the first person saved. [Preview a prompt locally or update the hook](https://github.com/parasjaveri/flawgate/blob/v5.0.0/docs/CODEX-HOOK.md).
 
 ## FlawGate Foresight
 
@@ -25,14 +46,14 @@ The optional Codex hook can now help with everyday plans. For a trip, it suggest
 Run this in your project terminal with Node.js 18+ to install FlawGate, FlawGate Marketing and FlawGate Foresight. Add `--dry-run` to preview file changes.
 
 ~~~sh
-npx -y flawgate@4.0.6 init --target codex
+npx -y flawgate@5.0.0 init --target codex
 ~~~
 
 Open a new Codex desktop chat in the same project. Type `@` and choose **FlawGate Foresight**. In the CLI or IDE use `$flawgate-foresight`.
 
 > My gallery loads all four images. Before I ship this page, what could still go wrong for a visitor? Suggest one test.
 
-Look for a visitor action such as swiping to the last photo. Responses vary. [Foresight alone](https://github.com/parasjaveri/flawgate/tree/v4.0.6/skills/flawgate-foresight) needs no separate service. Project memory, browser inspection and hooks each need their own setup.
+Look for a visitor action such as swiping to the last photo. Responses vary. [Foresight alone](https://github.com/parasjaveri/flawgate/tree/v5.0.0/skills/flawgate-foresight) needs no separate service. Project memory, browser inspection and hooks each need their own setup.
 
 [Try an Italy trip on your phone](https://parasjaveri.com/flawgate/?demo=italy#fg-live-checker). Add a budget and city count, then copy the prompt into your AI chat. No installation required.
 
@@ -43,16 +64,16 @@ If four photos belong directly after a headline, all four can be present and sti
 Use Node.js 18 or later. Preview changes before installing.
 
 ~~~sh
-npx -y flawgate@4.0.6 init --target codex --dry-run
-npx -y flawgate@4.0.6 run "Keep all four photos together immediately after the hero." --json
+npx -y flawgate@5.0.0 init --target codex --dry-run
+npx -y flawgate@5.0.0 run "Keep all four photos together immediately after the hero." --json
 ~~~
 
-Read [what v4 covers and how to evaluate it](https://github.com/parasjaveri/flawgate/blob/v4.0.6/SHIP.md), the [local inspection guide](https://github.com/parasjaveri/flawgate/blob/v4.0.6/docs/REQUIREMENT-INTEGRITY.md) and the [Codex hook guide](https://github.com/parasjaveri/flawgate/blob/v4.0.6/docs/CODEX-HOOK.md). Hooks require explicit trust. Browser inspection needs an armed plan, Python Playwright and Chrome. The hosted service can run a different version.
+Read [what FlawGate covers and how to evaluate it](https://github.com/parasjaveri/flawgate/blob/v5.0.0/SHIP.md), the [local inspection guide](https://github.com/parasjaveri/flawgate/blob/v5.0.0/docs/REQUIREMENT-INTEGRITY.md) and the [Codex hook guide](https://github.com/parasjaveri/flawgate/blob/v5.0.0/docs/CODEX-HOOK.md). Hooks require explicit trust. Browser inspection needs an armed plan, Python Playwright and Chrome. The hosted service can run a different version.
 
 For structural file checks use the following command with two separate local exports and Python 3 installed.
 
 ~~~sh
-npx -y flawgate@4.0.6 project compare --before old.xlsx --after new.xlsx
+npx -y flawgate@5.0.0 project compare --before old.xlsx --after new.xlsx
 ~~~
 
 Checks cover ordinary spreadsheet formulas, preserved Word paragraphs and declared OpenAPI 3 paths, methods and response codes. Check the reported scope before relying on a result.
@@ -61,7 +82,7 @@ Checks cover ordinary spreadsheet formulas, preserved Word paragraphs and declar
 
 Run the standard installer in the same project with the same target. It updates FlawGate’s own files and preserves instructions outside the marked blocks. Back up edits inside managed files first. Codex installs Foresight automatically. For Antigravity, add `--foresight`.
 
-If you already use the Codex hooks, run the hook installer again with your existing scope. Review the updated commands in Codex before trusting them. Only a trusted, matching hook can request a correction. Project protection requires explicit setup per folder. No conversations are automatically saved. See the [hook guide](https://github.com/parasjaveri/flawgate/blob/v4.0.6/docs/CODEX-HOOK.md).
+If you already use the Codex hooks, run the hook installer again with your existing scope. Review the updated commands in Codex before trusting them. Only a trusted, matching hook can request a correction. Project protection requires explicit setup per folder. No conversations are automatically saved. See the [hook guide](https://github.com/parasjaveri/flawgate/blob/v5.0.0/docs/CODEX-HOOK.md).
 
 To roll back, remove the new hook with the same scope, then run the previous installer with the same target. For example, if you upgraded from `flawgate@3.7.0`, reinstall that version. Restore any customized files from your backup. Remove optional skills and project memory separately if you no longer need them.
 

@@ -21,6 +21,25 @@ const common = [
   'Inspect evidence before asking. Repair and retest. Separate local checks, packaging, installation and public verification. Report gaps. Never infer authorization.',
 ];
 
+const cosmeticEdit = /^(?:(?:please|just|can you|could you) )?(?:keep everything else the same|tidy (?:it|this) up|give (?:it|this) a (?:cleaner|fresh|new) look|(?:change|improve|simplify) (?:the )?(?:design|layout|spacing|interface)(?: only)?|make (?:it|this|the (?:layout|buttons?|screen|text|interface)) (?:look better|look nicer|cleaner|simpler|bigger|easier to (?:read|use)))(?:[, ]+(?:and |but )?keep everything else the same)?[.!?]*$/i;
+
+export const isCosmeticEdit = text => cosmeticEdit.test(text.trim().replace(/\s+/g,' '));
+
+// For an explicitly selected software scope, match the object of the edit.
+// A word like "button" elsewhere in a sentence is not enough to replay a record.
+function softwareFollowUp(text) {
+  if (isCosmeticEdit(text)) return true;
+  const edit = text.replace(/\s+/g,' ').match(/^(?:(?:please|can you|could you) )?(?:move|improve|update|refine|change|restore|edit|adjust|polish|keep|fix|remove|revise|redo|retest|verify|check|add)(?: (.*?))?[.!?]*$/i);
+  if (!edit) return false;
+  const object = edit[1] || '';
+  if (!object || /^(?:it|this|again)$/i.test(object)) return true;
+  if (/\b(?:in|on|to|of|from|for) (?:this|our|the) (?:app|application|tool|tracker|interface|software)$/i.test(object)) return true;
+  const subject = object.replace(/^(?:this|the|my|our) /i,'')
+    .replace(/ (?:intact|unchanged|as is|only|(?:to|at|on) the (?:top|bottom|left|right))$/i,'');
+  if (/\b(?:about|regarding|of|for|in|on|from|under|with|another|different|unrelated)\b/i.test(subject)) return false;
+  return /^(?:[\w-]+ ){0,3}(?:data|entries|records|history|storage|localstorage|database|backups?|offline mode|screens?|layout|interface|ui|theme|colou?r scheme|spacing|fonts?|navigation|menu|tabs?|buttons?|controls?|inputs?|forms?|box|fields?|filters?|search|export|import|option|settings|columns?|rows?|categories|category|features?|dashboard|tracker|app|software|api|workflow|codebase)$/i.test(subject);
+}
+
 export function projectKind(raw, activeKind) {
   const text = raw.trim();
   if (CONTINUE.test(text)) return Object.hasOwn(PLAN, activeKind) ? activeKind : null;
@@ -33,6 +52,7 @@ export function projectKind(raw, activeKind) {
   if (RELEASE.test(text) && (WEBSITE.test(text) || PRODUCT.test(text) || /\b(?:build|zip|production)\b/i.test(text))) return 'release';
   if (change && PRODUCT.test(text)) return 'software';
   if (change && DOCUMENT.test(text)) return 'document';
+  if (activeKind === 'software') return softwareFollowUp(text) ? 'software' : null;
   if (Object.hasOwn(PLAN,activeKind) && /^(?:please\s+)?(?:move|improve|update|refine|change|restore|edit|adjust|polish|keep|fix|remove|revise|redo|retest|verify|check)\b/i.test(text)) return activeKind;
   return null;
 }

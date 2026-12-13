@@ -358,6 +358,10 @@ Usage:
   flawgate project follow --url <trusted-loopback-preview> | following | unfollow
   flawgate project compare --before <original.docx|xlsx|json> --after <export>
   flawgate project delivery --file <evidence.json>
+  flawgate project continuity --example  (print a sample plan without running an app)
+  flawgate project continuity --example double-click  (print a sample for a repeated Add click)
+  flawgate project continuity --file <observations.json> | --trial <local-plan.json>
+                                      (compare saved and visible records through an upgrade and two edits)
   flawgate codex [install|status|remove] [--user] [--dry-run] [--json]
   flawgate codex preview "<message>" [--json]
   flawgate init [--foresight] [--target all|antigravity|claude|cursor|codex|windsurf] [--dry-run] [--json]

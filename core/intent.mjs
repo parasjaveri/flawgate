@@ -1,3 +1,5 @@
+import { saasSignals } from './cues.mjs';
+
 // Infer the requested work separately from nouns that happen to match a calculator.
 // Stateless, deterministic hints. A named pack, supplied numbers and crises take priority.
 const INTERVIEW = /\bask\s+me\s+(?:(?:only|just|the|first)\s+)*(?:(one|two|three|four|[1-4]|a)\s+)?(?:\w+\s+){0,2}questions?\b/i;
@@ -10,7 +12,7 @@ const SUPPLIED = /(?:[:\n]\s*\S|https?:\/\/|[“"‘][^”"’\n]+[”"’]|'[^'
 const OUTPUT = /\b(?:headlines?|taglines?|slogans?|captions?|comeback|reply|whatsapp|checklist|json|csv|bullets?|sentences?|no intro|no explanation|nothing else|just the|what (?:do|should|can) i (?:say|ask|text|send|write)|(?:write|draft|compose|send)\b[^.!?\n]{0,50}\b(?:email|message|text|update|questions?|prompt)|(?:give|show|list) me\b[^.!?\n]{0,50}\bquestions?|(?:convert|turn|format)\b[^.!?\n]{0,50}\b(?:into|table)|summari[sz]e|rewrite|translate)\b/i;
 const PERSONAL_CHOICE = /\b(?:choose|pick|choosing|decid(?:e|ing)|which)\b/i;
 const HOUSING = /\b(?:flats?|houses?|apartments?|homes?|neighbou?rhoods?|commute)\b/i;
-const WORK_TERMS = /\b(?:hybrid|remote|relocation|office|work from home|in writing|notice period|non[- ]?compete)\b/i;
+const WORK_TERMS = /\b(?:hybrid|remote|relocation|office|work from home|in writing|notice period|(?:start|joining) date|non[- ]?compete)\b/i;
 const PAY = /\b(?:salary|compensation|ctc|vesting|equity|options|stock|bonus|pay cut|esop)\b/i;
 const DEAL = /\b(?:seats?|licen[cs]es?|active users?|price|pricing|calculate|costs?|quote|evaluate|audit|how much)\b/i;
 
@@ -39,6 +41,12 @@ export function inspectIntent(text) {
     followUp = { id: 'context', question: 'Ask one short question to identify the situation and the result the user needs.' };
   }
   return { output, followUp, definition };
+}
+
+export function vendorOnly(text) {
+  if (!/\bvendor\b/i.test(text) || DEAL.test(text)) return false;
+  const rest = text.replace(/\bvendor\b/gi,' ');
+  return !saasSignals.some(([signal]) => signal.test(rest));
 }
 
 export function skipIncidentalPack(id, text, intent) {

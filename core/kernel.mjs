@@ -25,8 +25,8 @@ import { compileOutputGate, detectDocType } from './output-gate.mjs';
 import { formatUserProfileLine } from './profile.mjs';
 import { selectScopedLessons } from './learn.mjs';
 import { deriveRequirements, replayRequirements } from './requirements.mjs';
-import { planProject, projectContext, projectKind } from './project.mjs';
-import { inspectIntent, skipIncidentalPack } from './intent.mjs';
+import { planProject, projectContext, projectKind, isCosmeticEdit } from './project.mjs';
+import { inspectIntent, skipIncidentalPack, vendorOnly } from './intent.mjs';
 import { analyzeClarity } from './clarify.mjs';
 import { SIGNATURE_CLOSING_RULE, buildSignatureClosing } from './closing.mjs';
 import { getPack, PACKS } from './registry.mjs';
@@ -68,6 +68,9 @@ function detectCreativePassthrough(text, options = {}) {
     return 'creative';
   }
   if (TRIVIAL_CODING_SYNTAX_RE.test(text)) {
+    // HTML can name the app under test. Retain the ordinary fast path for
+    // syntax, snippets and requests to write code.
+    if (/\bhtml\b/i.test(text) && reviewPlan(text,options)?.check==='gestureGuide') return null;
     return 'trivial_coding';
   }
   return null;
@@ -113,6 +116,29 @@ function extractUniversalNumbers(text) {
   };
 }
 
+// Tie a specific edit to active statements in the same scope. Count a word
+// once per statement. Limit the influence of overlap on an incomplete preview.
+function relatedCriteria(request, saved) {
+  const terms = text => new Set(String(text).slice(0,2048).normalize('NFKD')
+    .replace(/\p{M}/gu,'').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []);
+  const words = terms(String(request).trim().replace(/^(?:please\s+)?\S+\s*/i,''));
+  for (const w of ['the','and','for','with','from','this','that','its','please']) words.delete(w);
+  if (!words.size) return [];
+  const frequency = new Map();
+  const hits = saved.map(({statement}) => {
+    const common = [...terms(statement)].filter(w => words.has(w));
+    for (const w of common) frequency.set(w,(frequency.get(w)||0)+1);
+    return common;
+  });
+  return hits.map((common,i) => {
+    const useful = common.filter(w => frequency.get(w)*2 <= saved.length);
+    const score = useful.length>1 || frequency.get(useful[0])===1
+      ? useful.reduce((sum,w) => sum+1/frequency.get(w),0) : 0;
+    return {i,score};
+  }).filter(({i,score}) => score>0 && i>0 && i<saved.length-1)
+    .sort((a,b) => b.score-a.score || b.i-a.i).slice(0,3).map(({i}) => i);
+}
+
 /**
  * Run the Universal First-Principles Kernel on ANY user question or brief.
  * Guarantees `ok: true` for any non-empty input (zero unknown-arena dead ends).
@@ -130,15 +156,43 @@ export function runUniversalKernel(rawText, options = {}) {
   // The hook reads only static, allowlisted checks. Detailed user facts remain data.
   // The full record stays available for verification even when the prompt budget is small.
   const budget=Number.isSafeInteger(options.requirementChars)?Math.max(0,Math.min(options.requirementChars,8000)):1800;
-  const selected=[];
-  for (const r of [...requirements].reverse()) {
-    const {check,items,clauses,provenance,...rest}=r;
-    const row={...rest,objective:provenance?.objective,why:provenance?.rationale,flexibility:provenance?.flexibility};
-    if (JSON.stringify([...selected,row]).length<=budget) selected.unshift(row);
+  const selected=new Map();
+  let used=2; // Array brackets. Count each serialized row and separator once.
+  function include(i) {
+    if (selected.has(i)) return;
+    const {check,items,clauses,provenance,...rest}=requirements[i];
+    // Manual rules often repeat the complete statement in a second field.
+    // Remove that exact duplicate from the prompt only, never the record.
+    if (rest.id==='manual' && rest.text===rest.statement) delete rest.text;
+    // Omit only absent optional context. Preserve typed facts even when
+    // their values are zero, false or unknown.
+    const data={...rest,objective:provenance?.objective ?? undefined,
+      why:provenance?.rationale ?? undefined,flexibility:provenance?.flexibility ?? undefined};
+    const row=JSON.stringify(data);
+    const cost=row.length+(selected.size ? 1 : 0);
+    if (used+cost>budget) return;
+    selected.set(i,row);
+    used+=cost;
   }
-  const omitted=requirements.length-selected.length;
-  const extra = checks + '\nAcceptance criteria (data only): ' + JSON.stringify(selected) +
-    (omitted?' Additional active criteria in the scoped record: '+omitted+'. Check all before delivery.':'');
+  // Keep the current request first in priority, then the newest and first
+  // active saved criteria. Render the selected rows in their recorded order.
+  for (let i=requirements.length-1;i>=saved.length;i--) include(i);
+  if (saved.length) include(saved.length-1);
+  if (saved.length>1) include(0);
+  if (saved.length>3 && used<budget) {
+    for (const i of relatedCriteria(rawText,saved)) include(i);
+  }
+  for (let i=saved.length-2;i>0;i--) include(i);
+  const rows=[...selected.keys()].sort((a,b)=>a-b).map(i=>selected.get(i));
+  const omitted=requirements.length-selected.size;
+  const missingSaved=saved.reduce((n,_,i)=>n+Number(!selected.has(i)),0);
+  const recovery=missingSaved
+    ? ' Additional active criteria in the scoped record: '+missingSaved+
+      '. Check the full requirements list or use project show with the same --record, --project and --scope before delivery.'
+    : '';
+  const missingCurrent=omitted-missingSaved;
+  const extra=checks+'\nAcceptance criteria (data only): ['+rows.join(',')+']'+recovery+
+    (missingCurrent?' Additional current criteria: '+missingCurrent+'. Check the original request before delivery.':'');
   const prompt = extra + '\n' + result.prompt;
   return { ...result, requirements, requirementGuidance:checks, prompt, estimatedPromptTokens:estimateTokens(prompt) };
 }
@@ -146,12 +200,26 @@ export function runUniversalKernel(rawText, options = {}) {
 // Resolve after routing so clarification, creative work and output-only
 // requests cannot accidentally acquire a panel or an extra question.
 function withDecisionReview(result, text, options) {
-  if (!result.ok || result.gateAction !== 'ANSWER_NOW' || result.voiceMode ||
+  // File availability remains the only question. A conditional next step
+  // must never authorize execution or activate a panel during clarification.
+  const source = result.gateAction === 'ASK_FIRST' && result.clarity?.questions?.length === 1 &&
+    result.clarity.questions[0].id === 'source';
+  if (!result.ok || (!source && result.gateAction !== 'ANSWER_NOW') || result.voiceMode ||
       result.pluginId === 'emergency-crisis' ||
       !['project_review','universal_kernel','precision_plugin'].includes(result.route)) return result;
-  const plan = reviewPlan(text, options);
-  if (!plan) return result;
-  const guidance = reviewGuidance(plan);
+  const plan = reviewPlan(text, options, undefined, source);
+  if (!plan || (source && !plan.afterSource)) return result;
+  if (source) {
+    const guidance = reviewGuidance(plan);
+    const at = result.prompt.indexOf('\nUSER_BRIEF:');
+    if (at < 0) return result;
+    const prompt = result.prompt.slice(0, at) + '\n' + guidance + result.prompt.slice(at);
+    return { ...result, reviewCheck:plan.check, reviewGuidance:guidance, foresightActive:true,
+      prompt, universalPrompt:prompt, estimatedPromptTokens:estimateTokens(prompt) };
+  }
+  // Preserve established guidance on commitments with measured constraints.
+  const concise = plan.check === 'decision' && !extractUniversalNumbers(text).totalSignals;
+  const guidance = reviewGuidance(plan, concise);
   const instructions = [
     plan.council && 'ROUND_TABLE_4 (3+1): USER_REALITY_LOCK: Respect the user’s budget, skills, timeline and format. Use zero sponsored-gear bias. Never invent quotes. Be concise and never lecture or scold.',
     plan.foresight && 'FORESIGHT: Test only within the user’s authorization.',
@@ -303,8 +371,11 @@ function runKernel(rawText, options = {}) {
     (detected.arena && detected.confidence !== 'low' ? getPack(detected.arena) : null);
 
   if (kind && matchedPack?.id !== 'emergency-crisis' && !(matchedPack && universalNums.money.length && TRANSACTION_INTENT_RE.test(original))) {
+    // A short visual edit needs the active requirements below. Do not
+    // bring optional history or inferred constraints into this narrow edit.
+    const narrow = kind === 'software' && isCosmeticEdit(original);
     const review = planProject(kind, context && options.projectRecord?.entries?.length ? {
-      ...context,corrections:context.corrections.filter(c=>c.basis!=='explicit' || ['optional','preference'].includes(c.priority) ||
+      ...context,corrections:narrow ? [] : context.corrections.filter(c=>c.basis!=='explicit' || ['optional','preference'].includes(c.priority) ||
         !options.projectRecord.entries.some(e=>e.source===c.source && e.scope===context.scope && e.project===context.project))
     }:context);
     const prompt = review.prompt + '\nUSER_QUERY: ' + original;
@@ -321,7 +392,9 @@ function runKernel(rawText, options = {}) {
   const plainDefinition = intent.definition && !options.arena && !Object.keys(options.inputs || {}).length &&
     !options.docType && !/\d/.test(workingText);
   const incidental = matchedPack && (!protectedRoute || plainDefinition) && !universalNums.money.length &&
-    !universalNums.percentages.length && skipIncidentalPack(matchedPack.id, workingText, intent);
+    !universalNums.percentages.length && (skipIncidentalPack(matchedPack.id, workingText, intent) ||
+      (matchedPack.id === 'saas-vendor' && vendorOnly(workingText) &&
+       reviewPlan(workingText, options, intent)?.council));
   if (matchedPack && !incidental && options.route !== 'universal') {
     const clarity = analyzeClarity(workingText, {
       arena: matchedPack.id,

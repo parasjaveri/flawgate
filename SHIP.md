@@ -1,4 +1,4 @@
-# FlawGate v4 shipping instructions
+# FlawGate v5 shipping instructions
 
 **Reduce total human effort per successfully verified outcome.** Count setup, explanations, review, corrections and abandoned attempts. A silent wrong answer is a failure.
 
@@ -8,7 +8,9 @@ This file is the public engineering specification. It includes targets and pendi
 
 ## Released functionality
 
-Version 4 exports **understand**, **preserve** and **verify** from the core package. Existing entry points remain available. The local CLI supports scoped correction records, provenance, explicit replacement and withdrawal, export, deletion, a loopback gallery check and limited comparisons of exported files. The Codex hooks require explicit review and trust. The Stop hook needs an armed plan and can request one correction. It cannot independently make the agent repair anything.
+Version 5 adds **verifyContinuity** and the explicit **project continuity** command. The checker compares supplied observations or collects them in an offline Chromium trial with trusted standalone HTML copies. It covers a single configured localStorage array, stable string IDs, integer units and a bounded two-tab sequence. A preserved result describes only the observed records, actions and fields. A successful recovery still requires review. See [the trial guide](docs/REQUIREMENT-INTEGRITY.md#checking-an-in-place-upgrade-and-two-dependent-saves) for supported inputs and limitations.
+
+FlawGate exports **understand**, **preserve** and **verify** from the core package. Existing entry points remain available. The local CLI supports scoped correction records, provenance, explicit replacement and withdrawal, export, deletion, a loopback gallery check and limited comparisons of exported files. The Codex hooks require explicit review and trust. The Stop hook needs an armed plan and can request one correction. It cannot independently make the agent repair anything.
 
 **Foresight.** Use Foresight when a passing test might conceal a failed outcome. Ask whose next action matters. Begin before the first measured step, using only the information and access that person would have. Check what the recipient can actually use. Within Foresight, Möbius questions whether the step needs to exist. These perspectives are conditional. Keep the Understand, Preserve and Verify interfaces and skip routine overhead.
 
