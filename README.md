@@ -1,8 +1,22 @@
 # FlawGate 5.0.0
 
-**Give your AI a way to check its work.** FlawGate is an open-source verification layer for AI assistants.
+**Catch what your AI missed.** Foresight spots risks before you build. Round Table gives your AI four perspectives. Check calculations and test edits against your original requirements.
 
-[Try your own prompt](https://parasjaveri.github.io/flawgate/#preflight) · [How it works](https://parasjaveri.github.io/flawgate/#architecture) · [Install or update](https://parasjaveri.github.io/flawgate/install.html) · [What’s new](https://parasjaveri.github.io/flawgate/whats-new.html)
+[Use FlawGate in your IDE](https://parasjaveri.github.io/flawgate/#editor) · [Try without installing](https://parasjaveri.github.io/flawgate/#preflight) · [ChatGPT connector](https://parasjaveri.github.io/flawgate/install.html#use-web) · [Chrome](https://parasjaveri.github.io/flawgate/install.html#chrome)
+
+### Use @FlawGate in Codex today
+
+With Node.js 18+ in your project terminal, run the following once.
+
+~~~sh
+npx -y flawgate@latest init --target codex
+~~~
+
+In a new Codex desktop chat, type `@` and choose **FlawGate**. Use `$flawgate` in Codex IDE or CLI. For Claude Code, Cursor, Windsurf or Antigravity, [choose your editor](https://parasjaveri.github.io/flawgate/#editor) and use `/flawgate` after setup.
+
+> We pay $29,400 a year for 40 seats. Only 24 are active. Should we renew?
+
+At a flat rate, 16 unused seats cost $11,760 a year. The contract determines how much you can actually save. [Change the numbers](https://parasjaveri.github.io/flawgate/#preflight).
 
 | When | What FlawGate adds | Where to try it |
 | --- | --- | --- |

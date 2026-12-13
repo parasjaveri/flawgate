@@ -92,3 +92,39 @@ body:has(#preflight) #intro.tide .five h1#flawgate-title{font-size:clamp(48px,5.
 .films summary{cursor:pointer;color:#243dc5;font-weight:550;padding:5px 0}
 @media(max-width:960px){.films .five-wrap{grid-template-columns:1fr 1fr;max-width:710px}.films .film-copy{grid-column:1/-1;padding:0 0 10px}}
 @media(max-width:580px){.films .five-wrap{grid-template-columns:1fr;max-width:410px;gap:25px}}
+#editor{background:linear-gradient(140deg,#172451,#0c142d 78%);color:#f5f7ff;border:1px solid #ffffff65;border-radius:23px;box-shadow:0 35px 60px -30px #0a1b6090;padding:clamp(20px,2.1vw,32px);text-align:left;scroll-margin:36px}
+.editor-head,.editor-line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.editor-head strong{font:610 21px/1.2 var(--sans);letter-spacing:-.036em}
+#editor a{color:#bccfff;font-size:14px}
+.editor-choices{display:flex;flex-wrap:wrap;gap:7px;margin:19px 0}
+#editor button{border:1px solid #ffffff45;color:#edf3ff;font:510 14px var(--sans);border-radius:10px;padding:10px 13px;background:#ffffff06;cursor:pointer}
+#editor button:hover{background:#ffffff24}
+#editor [aria-pressed=true],#editor [aria-pressed=true]:hover{color:#101636;background:#ebf1ff}
+#editor .editor-call{font:480 19px/1.5 var(--sans);letter-spacing:-.025em;padding:18px;border:1px solid #455891;background:#213460;border-radius:14px}
+#editor .editor-call span{font-weight:650;color:#93ffe0}
+#editor p{font:430 16px/1.5 var(--sans);color:#e4ebff;margin:14px 0 20px}
+#editor .editor-install{font-size:13px;color:#b6c7ed;margin-bottom:8px}
+.editor-line{padding:8px 8px 8px 15px;background:#070e22;border-radius:11px}
+#editor code{font:500 14px/1.5 var(--type);color:white;overflow-wrap:anywhere;user-select:all}
+#editor .editor-line button{color:#a3f8dc;border-color:#82d9c2a1}
+.editor-more{display:inline-block;margin-top:14px}
+.proof-prompt{width:min(90%,1150px);display:grid;grid-template-columns:1fr 1.18fr;align-items:center;gap:6%}
+.proof-prompt ul{padding-left:19px}.proof-prompt li{margin-bottom:8px}
+#preflight output{padding:16px;border-radius:12px}
+#preflight textarea{box-sizing:border-box}
+#preflight{scroll-margin-top:42px}
+@media(max-width:980px){#editor{margin-top:26px}.proof-prompt{display:block;max-width:650px}}
+@media(max-width:560px){
+#editor{padding:17px}.editor-head strong{font-size:17px}#editor a{font-size:13px}
+#editor button{font-size:13px;padding:9px 10px}.editor-choices{margin:13px 0;gap:6px}
+#editor .editor-call{font-size:16px;padding:13px}
+#editor p{font-size:15px;margin:12px 0}#editor code{font-size:13px}
+.five-intro .five-links{gap:13px;margin:18px 0 13px}.five-intro .five-links a:first-child{padding:14px}
+}
+#editor .editor-call small{color:#d4e0ff;font:460 14px/1.4 var(--sans);margin-top:10px;letter-spacing:0}
+#editor .editor-choices{display:grid;grid-template-columns:repeat(3,1fr)}
+#editor .editor-choices button{padding:10px 4px}
+#editor .editor-head strong{font-size:clamp(17px,1.55vw,22px)}
+#editor .editor-head a{flex-shrink:0}
+.five-intro .promise .five-sub strong{font-weight:670}
+@media(max-width:435px){#editor .editor-choices button{font-size:12px;letter-spacing:-.03em}#editor .editor-head strong{font-size:16px}#editor .editor-head a{font-size:12px}.five-intro .promise .five-sub{font-size:16px}}

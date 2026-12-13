@@ -47,7 +47,7 @@ function buildOpenApiSpec(origin) {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'FlawGate Pre-LLM Output Gate & Reality Check API',
+      title: 'FlawGate · Check decisions, calculations and drafts',
       version: ENGINE_VERSION,
       description:
         'Check a quote, identify missing details or set a draft length. Requests are processed by this hosted service.',
@@ -354,8 +354,8 @@ function renderMcpStatusHtml(origin) {
 <body>
   <main class="card">
     <span class="badge"><span class="dot" aria-hidden="true"></span> FlawGate Remote MCP · v${ENGINE_VERSION} Live</span>
-    <h1>Code checks the facts and caps the bloat. AI does the thinking.</h1>
-    <p class="sub">This is a live stateless Streamable HTTP MCP endpoint (<code>POST /mcp</code>). Paste the URL below into your AI app's Connectors / MCP config to unlock all 6 FlawGate tools in under 2ms.</p>
+    <h1>Give your AI a second look at the numbers.</h1>
+    <p class="sub">Connect FlawGate to ChatGPT or another MCP client. Check a quote before deciding, question an assumption or review a draft. Text submitted to these tools goes to this hosted service. Use made-up details for your first check.</p>
 
     <div class="url-box">
       <code id="mcp-url">${mcpUrl}</code>
@@ -363,31 +363,22 @@ function renderMcpStatusHtml(origin) {
     </div>
 
     <ol class="steps">
-      <li><strong>Claude (Web, Desktop &amp; Mobile):</strong> Settings &rarr; Connectors &rarr; Add custom connector &rarr; paste URL above.</li>
-      <li><strong>ChatGPT (Plus / Pro Connectors):</strong> Settings &rarr; Connectors &rarr; New MCP Server &rarr; paste URL above.</li>
-      <li><strong>Cursor / Windsurf / Antigravity:</strong> Add as a Streamable HTTP MCP server using the URL above, or run <code>npx skills add parasjaveri/flawgate</code>.</li>
+      <li><strong>ChatGPT</strong> &middot; If your workspace allows it, open Plugins &rarr; + &rarr; Add custom MCP server. Name it FlawGate, paste the URL, choose no authentication, review the tools and confirm. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">Check eligibility</a>.</li>
+      <li><strong>Other MCP clients</strong> &middot; Choose Streamable HTTP and paste the same address. For local editor skills, see the <a href="https://parasjaveri.github.io/flawgate/install.html#invoke">editor guide</a>.</li>
+      <li><strong>Try it</strong> &middot; Select FlawGate in your chat. Ask “Use preflight. We pay USD 29400 per year for 40 seats. Only 24 are active. Should we renew?” Look for 16 unused seats worth $11,760 a year at a flat rate. Your contract determines potential savings.</li>
     </ol>
-
-    <div class="tools" aria-label="Available MCP tools">
-      <span class="pill">universal_gate</span>
-      <span class="pill">clarify_brief</span>
-      <span class="pill">gate_output_brief</span>
-      <span class="pill">grade_output_draft</span>
-      <span class="pill">distill_raw_text</span>
-      <span class="pill">audit_raw_text</span>
-      <span class="pill">run_audit_rubric</span>
-      <span class="pill">calculate_deal_math</span>
-      <span class="pill">list_arenas</span>
+    <div class="tools" aria-label="Start with these tools">
+      <span class="pill">preflight</span>
+      <span class="pill">grade_draft</span>
     </div>
-
     <div class="actions">
       <a class="btn" href="https://parasjaveri.com/flawgate/">Open Live Browser Checker &rarr;</a>
-      <a class="btn btn-ghost" href="https://parasjaveri.github.io/flawgate/">Docs &amp; Benchmarks</a>
+      <a class="btn btn-ghost" href="https://parasjaveri.github.io/flawgate/">FlawGate for your IDE</a>
       <a class="btn btn-ghost" href="${origin}/health">Health JSON</a>
       <a class="btn btn-ghost" href="${origin}/openapi.json">OpenAPI Spec</a>
     </div>
 
-    <p class="meta">Zero storage · Zero prompt logging · MIT open source by <a href="https://parasjaveri.com/">Paras Javeri</a> · <a href="${origin}/privacy">Privacy</a></p>
+    <p class="meta">MIT open source by <a href="https://parasjaveri.com/">Paras Javeri</a> · <a href="${origin}/privacy">Privacy</a></p>
   </main>
   <script>
     function fallbackCopy(text) {

@@ -106,8 +106,8 @@
 </svg></button>
   </div>
 </header><main id="main"><section class="five five-wrap five-start"><span class="five-tag">Setup · FlawGate 5.0.0</span>
-<h1>Get FlawGate 5</h1><p class="five-sub">Start with one question in Codex, try a sample expense check or choose your editor below.</p>
-<div class="five-links"><a href="#foresight">Install in Codex</a><a href="#invoke">Other tools</a><a href="#update">Update from 4.x</a><a href="./whats-new.html#reproduce">Try the v5 check</a></div></section><section class="fg-focus" id="foresight" aria-labelledby="fg-start-title">
+<h1>Get FlawGate 5</h1><p class="five-sub">Choose your editor, connect a ChatGPT workspace or compare a request with a reply in Chrome.</p>
+<div class="five-links"><a href="#use-codex">Use @FlawGate in Codex</a><a href="#invoke">Choose your IDE</a><a href="#use-web">ChatGPT</a><a href="#chrome">Chrome</a><a href="#update">Update from 4.x</a><a href="./whats-new.html#reproduce">Try the v5 check</a></div></section><section class="fg-focus" id="foresight" aria-labelledby="fg-start-title">
 <span class="fg-label">FlawGate Foresight · Included in Codex setup</span>
 <h2 id="fg-start-title">What didn’t you think to ask?</h2>
 <p>Give your AI a real task. Foresight helps it find an assumption worth testing before you rely on the answer.</p>
@@ -118,7 +118,13 @@
 <div class="prompt"><code>I redesigned my offline expense tracker. It looks good. What should I test before I replace the version I use every day?</code><button data-fg-copy type="button" aria-label="Copy sample question">Copy</button></div>
 <small>Look for a practical test, such as reopening the app and checking yesterday’s expenses. Answers vary. In the CLI or IDE, use <code>$flawgate-foresight</code>.</small></div></div>
 <small>Free and open source. Foresight guides your AI. To test a real upgrade, see the <a href="./whats-new.html#reproduce">local trial instructions</a>. · <a href="#invoke">Other setup options</a></small>
-</section><section class="fg-focus five five-how" id="update"><span class="five-tag">Already using FlawGate?</span><h2>Update your existing setup</h2>
+</section><section class="fg-focus five five-how" id="chrome"><span class="five-tag">Chrome · Runs on your device</span>
+<h2>“Ship Friday” can miss a Friday delivery.</h2>
+<p>In the 5.0 build, compare a customer’s request with your draft. Check prices, deadlines and promises before sending.</p>
+<div class="five-links"><a href="https://chromewebstore.google.com/detail/flawgate-ai-reality-check/oagimmecpblnnmjbahoeohponjlbbncp">Open Chrome Web Store ↗</a><a href="./assets/FlawGate-Chrome-5.0.0.2.zip" download>Download 5.0.0.2 ZIP ↓</a></div>
+<p>The Delivery example requires Foresight. Check Google’s version before installing. The separate manual ZIP includes it now.</p>
+<details><summary>Try the manual build in Chrome 120+</summary><p>Extract the ZIP to a permanent folder. Open <code>chrome://extensions</code>, turn on Developer mode and choose <strong>Load unpacked</strong>. Select the folder containing manifest.json. A manual copy needs manual updates.</p>
+<p>Open FlawGate from the toolbar. Choose <strong>Foresight → Delivery</strong>. Compare “ship by Friday” with “deliver by Friday”. Edit the draft and select <strong>Compare reply</strong>. The panel never sends a message.</p></details></section><section class="fg-focus five five-how" id="update"><span class="five-tag">Already using FlawGate?</span><h2>Update your existing setup</h2>
 <p>Publishing a new package leaves local copies in place. With Node.js 18 or newer, rerun the installer to refresh all three Codex skills.</p>
 <div class="terminal"><code>npx -y flawgate@5.0.0 init --target codex</code><button type="button" data-fg-copy aria-label="Copy init --target codex command">Copy</button></div>
 <p>Open a new chat. In Codex desktop type <b>@</b> and look for FlawGate, FlawGate Marketing and FlawGate Foresight at v5.0.0. Restart Codex if the old labels remain.</p>
@@ -173,14 +179,18 @@
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div></details>
   </section><section class="app-panel" id="use-web" aria-label="ChatGPT">
-    <h3>ChatGPT</h3>
-    <p>Type <code>@</code> and select <strong>FlawGate</strong> from the menu. Then add your question. This works only when the skill is available in this chat. A local Codex install does not add it to ChatGPT on the web.</p>
-    <div class="prompt" data-clip><code><strong>@flawgate</strong> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for ChatGPT"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+    <h3>ChatGPT · Custom connector</h3>
+    <p>Already connected? Select FlawGate in the chat’s tools or @ menu and ask your question. Installing Codex skills only changes Codex.</p>
+    <p>In a workspace that allows custom MCP servers, go to <strong>Plugins → + → Add custom MCP server</strong>. Name it FlawGate, enter the URL below and select no authentication. Review the warning and available tools before confirming. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">Check workspace access ↗</a></p>
+    <div class="terminal"><code>https://flawgate-mcp.parasjaveri.workers.dev/mcp</code><button type="button" data-fg-copy aria-label="Copy MCP URL">Copy</button></div>
+    <p>Text submitted to the connector goes to the hosted service. Use this fictional example first.</p>
+    <div class="terminal"><code>Use FlawGate preflight. We pay USD 29400 per year for 40 seats. Only 24 are active. Should we renew?</code><button type="button" data-fg-copy aria-label="Copy ChatGPT example">Copy</button></div>
+    <p>Look for 16 unused seats worth $11,760 annually at a flat rate. Check your renewal terms. <a href="https://flawgate-mcp.parasjaveri.workers.dev/mcp">Connector details ↗</a></p>
+<p><strong>Already have the FlawGate skill in your @ menu?</strong> Select it, then add this example.</p><div class="prompt" data-clip><code><strong>@flawgate</strong> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for ChatGPT"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div>
-    <p class="second-skill">Writing copy? Try <code>@flawgate-marketing</code> with your draft.</p>
-    <details><summary>Missing from the @ menu? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" />
+<details><summary>Missing from the @ menu? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" />
 </svg></summary><p>If FlawGate is missing, use this prompt in a chat that can read links. It supplies instructions only. For calculations, use the browser checker.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
   <path d="m4 17 6-6-6-6" />
 </svg></span><code id="setup-web">Read https://parasjaveri.github.io/flawgate/checks/index.txt and use FlawGate to check my next question.</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />

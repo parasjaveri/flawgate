@@ -1,21 +1,21 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlawGate 5.0 · Give your AI a way to check its work</title>
-<meta name="description" content="Try a local prompt check with no sign-in. Explore how FlawGate checks calculations, keeps instructions across edits and tests AI-built apps.">
+<title>FlawGate 5.0 · Catch what your AI missed in your IDE</title>
+<meta name="description" content="Use FlawGate in Codex, Claude Code, Cursor, Windsurf or Antigravity. Challenge assumptions, check the math and test what changed.">
 <meta name="theme-color" content="#e6ecff">
 <meta property="og:type" content="website">
-<meta property="og:title" content="FlawGate 5.0 · Give your AI a way to check its work">
-<meta property="og:description" content="Try a local prompt check with no sign-in. Explore how FlawGate checks calculations, keeps instructions across edits and tests AI-built apps.">
+<meta property="og:title" content="FlawGate 5.0 · Catch what your AI missed in your IDE">
+<meta property="og:description" content="Use FlawGate in Codex, Claude Code, Cursor, Windsurf or Antigravity. Challenge assumptions, check the math and test what changed.">
 <meta property="og:url" content="https://parasjaveri.github.io/flawgate/">
-<meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-architecture.png">
+<meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-ide.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="FlawGate 5.0. Check the request, keep instructions through edits and test the result.">
+<meta property="og:image:alt" content="FlawGate for your IDE. In Codex desktop, type @ and choose FlawGate.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-architecture.png">
-<meta name="twitter:title" content="FlawGate 5.0 · Give your AI a way to check its work">
-<meta name="twitter:description" content="Try a local prompt check with no sign-in. Explore how FlawGate checks calculations, keeps instructions across edits and tests AI-built apps.">
-<meta name="twitter:image:alt" content="FlawGate 5.0. Check the request, keep instructions through edits and test the result.">
+<meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-ide.png">
+<meta name="twitter:title" content="FlawGate 5.0 · Catch what your AI missed in your IDE">
+<meta name="twitter:description" content="Use FlawGate in Codex, Claude Code, Cursor, Windsurf or Antigravity. Challenge assumptions, check the math and test what changed.">
+<meta name="twitter:image:alt" content="FlawGate for your IDE. In Codex desktop, type @ and choose FlawGate.">
 <meta name="author" content="Paras Javeri">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:site_name" content="FlawGate">
@@ -28,8 +28,8 @@
     {
       "@type": "WebPage",
       "@id": "https://parasjaveri.github.io/flawgate/#page",
-      "name": "FlawGate 5.0 · Give your AI a way to check its work",
-      "description": "Try a local prompt check with no sign-in. Explore how FlawGate checks calculations, keeps instructions across edits and tests AI-built apps.",
+      "name": "FlawGate 5.0 · Catch what your AI missed in your IDE",
+      "description": "Use FlawGate in Codex, Claude Code, Cursor, Windsurf or Antigravity. Challenge assumptions, check the math and test what changed.",
       "url": "https://parasjaveri.github.io/flawgate/",
       "inLanguage": "en",
       "isPartOf": {
@@ -38,7 +38,7 @@
       "about": {
         "@id": "https://parasjaveri.github.io/flawgate/#software"
       },
-      "image": "https://parasjaveri.github.io/flawgate/og-flawgate-architecture.png",
+      "image": "https://parasjaveri.github.io/flawgate/og-flawgate-ide.png",
       "mainEntity": {
         "@id": "https://parasjaveri.github.io/flawgate/#software"
       }
@@ -72,7 +72,7 @@
 <link rel="icon" href="./assets/mark.svg?v=2">
 <link rel="stylesheet" href="./edition.css?v=5">
 <link rel="stylesheet" href="./launch.css">
-<link rel="stylesheet" href="./architecture.css?v=first-use"></head><body id="top"><a class="folio-skip" href="#main">Skip to content</a>
+<link rel="stylesheet" href="./architecture.css?v=ide5"></head><body id="top"><a class="folio-skip" href="#main">Skip to content</a>
 <header class="mast">
   <div class="pagewidth mast-row">
     <a class="byline" href="./"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 43V18C5 10.268 11.268 4 19 4H44L37 13H19a5 5 0 0 0-5 5v3h16l-7 9h-9v8l-9 5Z" fill="#111529"/><path d="M33 22l9-6v22l-9 5V22Z" fill="#455CF5"/></svg>FlawGate</a>
@@ -90,12 +90,58 @@
 </header><main id="main"><section class="tide" id="intro" aria-labelledby="flawgate-title">
  <canvas aria-hidden="true"></canvas>
 <div class="five five-intro">
-<div><a class="five-badge" href="./whats-new.html">FlawGate 5.0 · What’s new ↗</a>
-<h1 id="flawgate-title"><span>Give your AI</span> a way to <em>check its work.</em></h1>
-<p class="five-sub">FlawGate adds a verification layer to the AI you already use. It flags risky assumptions, checks the math and helps you test the finished work against your instructions.</p>
-<div class="five-links"><a href="#preflight">Try a prompt ↓</a><a href="./install.html">Install FlawGate →</a></div>
-<span class="five-note"><a href="#architecture">How it works</a> · <a href="#watch">Watch demos</a> · <a href="./install.html#invoke">Supported tools</a></span>
+<div class="promise"><a class="five-badge" href="./whats-new.html">FlawGate 5 · Free &amp; open source ↗</a>
+<h1 id="flawgate-title"><span>Catch what</span> <em>your AI missed.</em></h1>
+<p class="five-sub"><strong>Foresight</strong> spots risks before you build. <strong>Round Table</strong> weighs four perspectives. Check the math and test your edits against the original brief.</p>
+<div class="five-links"><a href="./install.html#use-codex" id="setup-action">Use FlawGate in your IDE →</a><a href="#preflight">Try without installing ↓</a></div>
+<span class="five-note"><a href="#architecture">How it works</a> · <a href="#watch">Watch demos</a> · <a href="./install.html#use-web">ChatGPT</a> · <a href="./install.html#chrome">Chrome</a></span>
 </div>
+<section id="editor" aria-label="Choose your FlawGate setup" tabindex="-1">
+<div class="editor-head"><strong>Use @FlawGate today</strong><a href="./install.html">Setup guide ↗</a></div>
+<div class="editor-choices" role="group" aria-label="Your editor"><button type="button" aria-pressed="true" aria-controls="pick-0">Codex desktop</button><button type="button" aria-pressed="false" aria-controls="pick-1">Codex IDE / CLI</button><button type="button" aria-pressed="false" aria-controls="pick-2">Claude Code</button><button type="button" aria-pressed="false" aria-controls="pick-3">Cursor</button><button type="button" aria-pressed="false" aria-controls="pick-4">Windsurf</button><button type="button" aria-pressed="false" aria-controls="pick-5">Antigravity</button></div><div aria-live="polite">
+<div class="tool-pick" id="pick-0">
+<div class="editor-call"><span>@FlawGate</span> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?<small>16 unused seats · $11,760 a year at a flat rate. Check the contract before counting on savings.</small></div>
+<p>In a new Codex desktop chat, type <b>@</b> and choose <b>FlawGate</b>. Add your question.</p>
+<div class="editor-install">Install once in your project terminal · Node.js 18+</div>
+<div class="editor-line"><code>npx -y flawgate@latest init --target codex</code><button type="button" data-fg-copy aria-label="Copy Codex install command">Copy</button></div>
+<a class="editor-more" href="./install.html#use-codex">First check in Codex →</a></div>
+<div class="tool-pick" id="pick-1" hidden>
+<div class="editor-call"><span>$flawgate</span> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?<small>16 unused seats · $11,760 a year at a flat rate. Check the contract before counting on savings.</small></div>
+<p>In Codex IDE or CLI, start a new chat and type <b>$flawgate</b>. Add your question.</p>
+<div class="editor-install">Install once in your project terminal · Node.js 18+</div>
+<div class="editor-line"><code>npx -y flawgate@latest init --target codex</code><button type="button" data-fg-copy aria-label="Copy Codex IDE / CLI install command">Copy</button></div>
+<a class="editor-more" href="./install.html#use-codex">Codex IDE / CLI setup →</a></div>
+<div class="tool-pick" id="pick-2" hidden>
+<div class="editor-call"><span>/flawgate</span> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?<small>16 unused seats · $11,760 a year at a flat rate. Check the contract before counting on savings.</small></div>
+<p>Open a new Claude Code session. Type <b>/flawgate</b>. Add your question.</p>
+<div class="editor-install">Install once in your project terminal · Node.js 18+</div>
+<div class="editor-line"><code>npx -y flawgate@latest init --target claude</code><button type="button" data-fg-copy aria-label="Copy Claude Code install command">Copy</button></div>
+<a class="editor-more" href="./install.html#use-claude">First check in Claude Code →</a></div>
+<div class="tool-pick" id="pick-3" hidden>
+<div class="editor-call"><span>/flawgate</span> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?<small>16 unused seats · $11,760 a year at a flat rate. Check the contract before counting on savings.</small></div>
+<p>Open Agent in this project. Type <b>/flawgate</b>. Add your question.</p>
+<div class="editor-install">Install once in your project terminal · Node.js 18+</div>
+<div class="editor-line"><code>npx -y flawgate@latest init --target cursor</code><button type="button" data-fg-copy aria-label="Copy Cursor install command">Copy</button></div>
+<a class="editor-more" href="./install.html#use-cursor">First check in Cursor →</a></div>
+<div class="tool-pick" id="pick-4" hidden>
+<div class="editor-call"><span>/flawgate</span> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?<small>16 unused seats · $11,760 a year at a flat rate. Check the contract before counting on savings.</small></div>
+<p>Open Cascade in this project. Select <b>/flawgate</b>. Add your question.</p>
+<div class="editor-install">Install once in your project terminal · Node.js 18+</div>
+<div class="editor-line"><code>npx -y flawgate@latest init --target windsurf</code><button type="button" data-fg-copy aria-label="Copy Windsurf install command">Copy</button></div>
+<a class="editor-more" href="./install.html#use-windsurf">First check in Windsurf →</a></div>
+<div class="tool-pick" id="pick-5" hidden>
+<div class="editor-call"><span>/flawgate</span> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?<small>16 unused seats · $11,760 a year at a flat rate. Check the contract before counting on savings.</small></div>
+<p>Type <b>/</b> and choose FlawGate, or use the skills menu. Add your question.</p>
+<div class="editor-install">Install once in your project terminal · Node.js 18+</div>
+<div class="editor-line"><code>npx -y flawgate@latest init --target antigravity</code><button type="button" data-fg-copy aria-label="Copy Antigravity install command">Copy</button></div>
+<a class="editor-more" href="./install.html#use-antigravity">First check in Antigravity →</a></div></div></section></div><button class="motion-toggle" type="button" aria-label="Pause background animation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/><path class="play" d="M7 3v18l14-9z"/></svg></button>
+</section>
+<section class="five five-wrap proof-prompt" id="try">
+<div><span class="five-tag">Live check · Runs on your device</span>
+<h2>16 empty seats.<br>What do they cost?</h2>
+<p class="five-sub">At a flat price of $735 per seat, that’s $11,760 a year. Your contract decides how much you can actually save.</p>
+<p>Change 24 to 36 and run the check again. Or try one of the other examples.</p>
+<ul><li><strong>Round Table</strong> gives one AI four perspectives on a decision.</li><li><strong>Foresight</strong> asks what could break for the next user.</li><li><strong>Routine requests</strong> can pass through unchanged.</li></ul></div>
 <form id="preflight" autocomplete="off" aria-label="Preview a prompt check" onsubmit="return false">
 <fieldset disabled>
 <div class="console-top"><b>Try a prompt check</b><span>Runs locally</span></div>
@@ -121,8 +167,7 @@
 <a href="./install.html" target="_blank" rel="noopener">Set up FlawGate ↗</a></div>
 </div>
 <details hidden><summary>See the exact Codex instructions</summary><p></p></details>
-</fieldset></form></div><button class="motion-toggle" type="button" aria-label="Pause background animation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/><path class="play" d="M7 3v18l14-9z"/></svg></button>
-</section>
+</fieldset></form></section>
 <section class="arch" id="architecture"><div class="five five-wrap"><span class="five-tag">Architecture / FlawGate 5</span>
 <h2>Three places to catch a mistake.</h2>
 <p class="five-sub">Your AI writes the answer. FlawGate gives it specific checks before, during and after the work. You choose which parts to use.</p>
@@ -249,12 +294,12 @@
 </svg><span role="status">Copy</span></button></div></details>
   </section><section class="app-panel" id="use-web" aria-label="ChatGPT">
     <h3>ChatGPT</h3>
-    <p>Type <code>@</code> and select <strong>FlawGate</strong> from the menu. Then add your question. This works only when the skill is available in this chat. A local Codex install does not add it to ChatGPT on the web.</p>
+    <p>If FlawGate appears in your <code>@</code> menu, choose it and add your question. To connect an eligible workspace, <a href="./install.html#use-web">set up the hosted MCP server</a>. A Codex install does not add FlawGate to ChatGPT.</p>
     <div class="prompt" data-clip><code><strong>@flawgate</strong> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for ChatGPT"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div>
-    <p class="second-skill">Writing copy? Try <code>@flawgate-marketing</code> with your draft.</p>
+    <p class="second-skill">If your chat offers the separate Marketing skill, choose <code>@flawgate-marketing</code> to review copy.</p>
     <details><summary>Missing from the @ menu? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" />
 </svg></summary><p>If FlawGate is missing, use this prompt in a chat that can read links. It supplies instructions only. For calculations, use the browser checker.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
   <path d="m4 17 6-6-6-6" />
@@ -388,4 +433,4 @@
 </svg></a><a href="https://x.com/parasjaveri">X <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
 </svg></a></nav></div>
-</div></footer><script src="./edition.js?v=5" defer></script><script type="module" src="./launch.js"></script><script type="module" src="./preflight.js?v=first-use"></script></body></html>
+</div></footer><script src="./editor.js" defer></script><script src="./edition.js?v=5" defer></script><script type="module" src="./launch.js"></script><script type="module" src="./preflight.js?v=first-use"></script></body></html>

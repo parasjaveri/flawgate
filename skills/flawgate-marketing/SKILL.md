@@ -7,6 +7,14 @@ description: "FlawGate Marketing v5.0.0 reviews positioning, first use and plain
 
 Before drafting, identify the person, their next action and a mistake they would care about. Work backwards from their first useful result. Use available evidence. Ask a focused question if the main benefit remains unclear.
 
+## Lead with the product and the first action
+
+For a developer tool, show the strongest useful capability and the exact way to invoke it in the reader’s existing editor on the first screen. Put a real request and a checkable result beside the action. Keep installation and prerequisites within reach. A case study, version number or browser demo can support the promise. Keep the main product and its everyday use in front.
+
+For FlawGate, show @ → FlawGate in Codex desktop. Distinguish $flawgate in Codex IDE and CLI from /flawgate in editors that support that installed command. Let visitors choose their editor and copy the matching command. Show what Foresight catches, what Round Table contributes and which checks require an explicit test. Use one clear example before branching to other use cases.
+
+Check the hosted MCP version, ChatGPT plugin review state, public Chrome listing and manual ZIP separately. Link to a working route for each. Never present a queued submission as a live store update. Verify the first meaningful action is visible on a phone without opening a menu.
+
 ## Show what the customer would otherwise discover too late
 
 - Put one recognizable problem and its consequence on the first screen. Use a short headline and a concrete example. Name what the product does, what the person does and what changes.
