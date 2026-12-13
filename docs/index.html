@@ -72,7 +72,7 @@
 <link rel="icon" href="./assets/mark.svg?v=2">
 <link rel="stylesheet" href="./edition.css?v=5">
 <link rel="stylesheet" href="./launch.css">
-<link rel="stylesheet" href="./architecture.css"></head><body id="top"><a class="folio-skip" href="#main">Skip to content</a>
+<link rel="stylesheet" href="./architecture.css?v=first-use"></head><body id="top"><a class="folio-skip" href="#main">Skip to content</a>
 <header class="mast">
   <div class="pagewidth mast-row">
     <a class="byline" href="./"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 43V18C5 10.268 11.268 4 19 4H44L37 13H19a5 5 0 0 0-5 5v3h16l-7 9h-9v8l-9 5Z" fill="#111529"/><path d="M33 22l9-6v22l-9 5V22Z" fill="#455CF5"/></svg>FlawGate</a>
@@ -94,7 +94,7 @@
 <h1 id="flawgate-title"><span>Give your AI</span> a way to <em>check its work.</em></h1>
 <p class="five-sub">FlawGate adds a verification layer to the AI you already use. It flags risky assumptions, checks the math and helps you test the finished work against your instructions.</p>
 <div class="five-links"><a href="#preflight">Try a prompt ↓</a><a href="./install.html">Install FlawGate →</a></div>
-<span class="five-note"><a href="#architecture">How it works</a> · Open source · <a href="./install.html#invoke">Supported tools</a></span>
+<span class="five-note"><a href="#architecture">How it works</a> · <a href="#watch">Watch demos</a> · <a href="./install.html#invoke">Supported tools</a></span>
 </div>
 <form id="preflight" autocomplete="off" aria-label="Preview a prompt check" onsubmit="return false">
 <fieldset disabled>
@@ -106,10 +106,20 @@
 <button type="button" data-sample="Translate good morning into Hindi.">Routine</button>
 </div>
 <textarea rows="3" maxlength="4000" required aria-label="Edit the sample or enter your own prompt" spellcheck="false" placeholder="Enter a prompt you would give your AI">We pay USD 29400 per year for 40 seats. Only 24 are active. Should we renew?</textarea>
+<div class="draft-tools" hidden>
+<button type="button" data-draft>Restore my draft</button>
+<button type="button" data-clear>Clear draft</button>
+</div>
 <div class="console-row"><button type="submit">Check prompt →</button><small>Edit the example or try your own. No sign-in or model call.</small></div>
 <div class="signal">Guidance for your AI</div>
 <output aria-live="polite">Enable JavaScript for a live preview, or open the install guide.</output>
 <button type="button" data-copy-review hidden>Copy for my AI</button>
+<div class="handoff" hidden>
+<p role="status"></p>
+<pre tabindex="0" aria-label="Complete prompt and instructions" hidden></pre>
+<div><button type="button" data-next>Try my own prompt</button>
+<a href="./install.html" target="_blank" rel="noopener">Set up FlawGate ↗</a></div>
+</div>
 <details hidden><summary>See the exact Codex instructions</summary><p></p></details>
 </fieldset></form></div><button class="motion-toggle" type="button" aria-label="Pause background animation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/><path class="play" d="M7 3v18l14-9z"/></svg></button>
 </section>
@@ -123,6 +133,20 @@
 </div>
 <div class="five-links"><a href="./install.html">Choose your setup</a><a href="./packs.html">Browse 24 checks</a><a href="https://parasjaveri.com/flawgate/#fg-live-checker">Check a quote or draft ↗</a></div>
 <small>The live preview runs the v5 Codex prompt rules on the text you enter here. No project files are read. Automatic Codex hooks require separate setup and trust. Browser tests run only when you start them.</small></div></section>
+<section class="films" id="watch" aria-labelledby="watch-title"><div class="five five-wrap">
+<div class="film-copy"><span class="five-tag">FlawGate in action</span>
+<h2 id="watch-title">Watch the checks at work.</h2>
+<p>Follow an app redesign from the first request to a restart test. Then see how changing one number can change a renewal decision.</p>
+<div class="five-links"><a href="#preflight">Try your own prompt ↑</a><a href="./pilot.html">Join the optional pilot →</a></div>
+<small>The pilot lets you report whether a check helped. You decide whether to share your summary.</small></div>
+<article id="architecture-film"><h3>How FlawGate works</h3><small>26 seconds · Silent</small>
+<video controls playsinline preload="none" width="1080" height="1350" aria-label="Three checks for an app redesign" poster="./assets/flawgate-architecture.png" src="./assets/flawgate-architecture.mp4"></video>
+<details><summary>Read the example</summary><p>Foresight flags the risk of overwriting a save during an expense tracker redesign. The user saves “Keep the expense tracker working offline” for review across edits. In three simulated tests, two tabs add expenses and the app restarts. A total of 26.55 could mean a lost or hidden purchase. Comparing storage with the screen reveals which one. When both saves survive, each total is 29.70.</p><a href="#expense-demo">Compare the three results ↓</a></details>
+</article>
+<article id="quote-film"><h3>Check a renewal</h3><small>15 seconds · Silent</small>
+<video controls playsinline preload="none" width="1080" height="1350" aria-label="How active seats affect a renewal estimate" poster="./assets/flawgate-demo.png" src="./assets/flawgate-demo.mp4"></video>
+<details><summary>Read the example</summary><p>A team pays $29,400 a year for 40 seats. At a flat price per seat, 24 active users leave $11,760 in unused capacity. Change that to 36 active users and the estimate drops to $2,940. Check the contract to see whether the team can actually reduce the bill.</p><a href="#preflight">Try the quote ↑</a></details>
+</article></div></section>
 <section class="five five-wrap five-proof" id="proof"><div><span class="five-tag">New in 5.0 · App upgrade checks</span><h2>Did the upgrade keep your work?</h2>
 <p>Two people add groceries in different tabs. One purchase disappears. Was it overwritten, or did the screen just hide it?</p>
 <p>Switch between examples to compare stored records with what appears after reopening. The v5 checker runs on sample observations.</p>
@@ -356,7 +380,7 @@
 <div><a class="byline" href="./"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 43V18C5 10.268 11.268 4 19 4H44L37 13H19a5 5 0 0 0-5 5v3h16l-7 9h-9v8l-9 5Z" fill="#111529"/><path d="M33 22l9-6v22l-9 5V22Z" fill="#455CF5"/></svg>FlawGate</a><a href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7" />
   <path d="M12 19V5" />
 </svg></a></div>
-<nav aria-label="More pages"><a href="./install.html">Install</a><a href="./packs.html">Checks</a><a href="./leaderboard.html">Benchmarks</a><a href="./stress-test.html">Test notes</a><a href="https://www.npmjs.com/package/flawgate">npm</a><a href="https://github.com/parasjaveri/flawgate/blob/main/LICENSE">License</a></nav>
+<nav aria-label="More pages"><a href="./pilot.html">Pilot</a><a href="./install.html">Install</a><a href="./packs.html">Checks</a><a href="./leaderboard.html">Benchmarks</a><a href="./stress-test.html">Test notes</a><a href="https://www.npmjs.com/package/flawgate">npm</a><a href="https://github.com/parasjaveri/flawgate/blob/main/LICENSE">License</a></nav>
 <div><span>Built by <a href="https://parasjaveri.com">Paras Javeri</a> · MIT</span><nav aria-label="Social profiles"><a href="https://github.com/parasjaveri/flawgate">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
 </svg></a><a href="https://www.linkedin.com/in/parasjaveri">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
@@ -364,4 +388,4 @@
 </svg></a><a href="https://x.com/parasjaveri">X <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
 </svg></a></nav></div>
-</div></footer><script src="./edition.js?v=5" defer></script><script type="module" src="./launch.js"></script><script type="module" src="./preflight.js"></script></body></html>
+</div></footer><script src="./edition.js?v=5" defer></script><script type="module" src="./launch.js"></script><script type="module" src="./preflight.js?v=first-use"></script></body></html>

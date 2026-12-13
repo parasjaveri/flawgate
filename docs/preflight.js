@@ -5,7 +5,24 @@ const choices=[...form.querySelectorAll('[data-sample]')];
 const result=form.querySelector('output');
 const copy=form.querySelector('[data-copy-review]');
 const raw=form.querySelector('details');
-const reset=()=>{copy.textContent='Copy for my AI';};
+const draftTools=form.querySelector('.draft-tools');
+const restore=form.querySelector('[data-draft]');
+const next=form.querySelector('[data-next]');
+const handoff=form.querySelector('.handoff');
+const message=handoff.querySelector('p');
+const manual=handoff.querySelector('pre');
+const sample=()=>choices.some(btn=>input.value.trim()===btn.dataset.sample);
+let draft='', revision=0;
+function reset(){
+  revision++;
+  copy.disabled=false;
+  copy.textContent='Copy for my AI';
+  handoff.hidden=manual.hidden=true;
+  message.textContent=manual.textContent='';
+  draftTools.hidden=!draft;
+  restore.hidden=draft===input.value;
+  next.textContent=draft && sample()?'Return to my draft':sample()?'Try my own prompt':'Edit and check again';
+}
 const clear=()=>{
   form.dataset.state='ready';
   result.textContent='Run the check to see what FlawGate would send to your AI.';
@@ -30,25 +47,74 @@ function run(){
     amount.textContent=money(price[2])+' a year in unused seats. ';
     result.replaceChildren(amount,'Confirm whether you can lower the '+money(price[1])+' bill before renewal. Savings depend on the contract.');
   }
-  if(!guidance)return;
-  raw.hidden=copy.hidden=false;
-  raw.querySelector('p').textContent=guidance;
+  if(!guidance){
+    handoff.hidden=false;
+    message.textContent='Use your original prompt as it is. Try a decision or an app edit to see when FlawGate adds a check.';
+  }else{
+    raw.hidden=copy.hidden=false;
+    raw.querySelector('p').textContent=guidance;
+  }
 }
+function editDraft(){
+  if(sample())input.value=draft;
+  clear();
+  input.focus();
+  input.setSelectionRange(input.value.length,input.value.length);
+}
+restore.addEventListener('click',editDraft);
+next.addEventListener('click',editDraft);
+form.querySelector('[data-clear]').addEventListener('click',()=>{
+  draft='';
+  if(sample())run();
+  else{
+    input.value='';
+    clear();
+    input.focus();
+  }
+});
 for(const button of choices)button.addEventListener('click',()=>{
   input.value=button.dataset.sample;
   run();
 });
 form.addEventListener('submit',e=>{e.preventDefault();run();});
-input.addEventListener('input',clear);
+input.addEventListener('input',()=>{
+  draft=sample()?'':input.value;
+  clear();
+});
 copy.addEventListener('click',async()=>{
   const note=raw.querySelector('p').textContent.replace(/^FlawGate preflight already ran for this turn\. Skip duplicate FlawGate calls\. /,'');
   const text=input.value.trim()+'\n\nReview instructions:\n'+note;
-  try{await navigator.clipboard.writeText(text);copy.textContent='Copied ✓';}
-  catch{raw.open=true;copy.textContent='Select guidance below';}
+  const attempt=++revision;
+  copy.disabled=true;
+  try{
+    await navigator.clipboard.writeText(text);
+    if(attempt!==revision)return;
+    copy.textContent='Copied ✓';
+    manual.hidden=true;
+    manual.textContent='';
+    message.textContent='Paste into your AI chat, then compare the answer with your original request.';
+  }catch{
+    if(attempt!==revision)return;
+    copy.textContent='Retry copy';
+    message.textContent='Clipboard unavailable. Copy the full text below and paste it into your AI chat.';
+    manual.textContent=text;
+    manual.hidden=handoff.hidden=false;
+    manual.focus();
+    const range=document.createRange();
+    range.selectNodeContents(manual);
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }finally{
+    if(attempt===revision)copy.disabled=handoff.hidden=false;
+  }
 });
 form.querySelector('fieldset').disabled=false;
 run();
 
-for (const link of document.querySelectorAll('a[href="#preflight"]')) {
-  link.addEventListener('click',()=>requestAnimationFrame(()=>{input.focus({preventScroll:true});input.select();}));
+for(const link of document.querySelectorAll('a[href="#preflight"]')){
+  link.addEventListener('click',()=>requestAnimationFrame(()=>{
+    input.focus({preventScroll:true});
+    if(sample())input.select();
+  }));
 }

@@ -1,0 +1,379 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>FlawGate 5 · Try a prompt check</title>
+<style>body:has(#preflight) #intro.tide{padding:120px 5.3vw 68px;min-height:min(850px,92svh)}
+body:has(#preflight) .five-intro{width:min(1220px,100%);gap:clamp(24px,4.3vw,70px);grid-template-columns:1fr 1.02fr}
+body:has(#preflight) #intro.tide .five h1#flawgate-title{font-size:clamp(48px,5.1vw,79px);letter-spacing:-.063em;text-wrap:balance}
+#flawgate-title em{white-space:nowrap}
+.five-intro .five-sub{max-width:48ch;color:#2c3652}
+.five-intro .five-note{color:#394462}
+.five-intro a.five-badge{font-size:14px}
+#preflight{border:1px solid #ffffff50;border-radius:24px;color:#edf3ff;background:radial-gradient(90% 88% at 98% 0,#263877,#10172f 75%);box-shadow:0 32px 52px -18px #17244d70,0 5px 14px #17244d16;text-align:left;min-width:0}
+#preflight fieldset{border:0;min-width:0;padding:clamp(18px,2.2vw,31px);margin:0;display:block}
+#preflight .console-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#preflight .console-top b{font-size:19px;letter-spacing:-.04em;font-weight:570}
+.console-top span{font:500 12px var(--type);color:#c7d7ff;white-space:nowrap}
+.console-top span:before{content:"";display:inline-block;margin:0 6px 1px 0;border-radius:50%;height:7px;width:7px;background:#78efc4;box-shadow:0 0 10px #78efc488}
+#preflight .samples{display:flex;gap:5px;margin:18px 0 12px;flex-wrap:wrap}
+#preflight button{font:520 14px/1.28 var(--sans);letter-spacing:-.015em;cursor:pointer;color:white;border-radius:9px;background:none;border:1px solid #ffffff40;padding:10px 13px;min-height:40px}
+#preflight button:hover{background:#ffffff1c}
+#preflight .samples button{font-size:13px;padding:8px 12px;border-radius:30px;min-height:36px}
+#preflight .samples [aria-pressed=true]{background:#e3ebff;color:#121e4c}
+#preflight textarea{display:block;width:100%;min-height:102px;margin:0;background:#080e22a6;border-radius:13px;border:1px solid #8999d052;padding:15px;font:450 16px/1.45 var(--sans);letter-spacing:-.015em;color:#fff;resize:vertical;box-shadow:none}
+#preflight .console-row{display:flex;align-items:center;gap:15px;margin-top:13px}
+#preflight .console-row small{color:#c2cce4;font-size:13px;line-height:1.4}
+#preflight button[type=submit]{background:#506dff;padding:12px 19px;font-weight:610;border-color:#ffffff15;white-space:nowrap}
+#preflight button[type=submit]:hover{background:#3854de}
+#preflight .signal{display:flex;gap:10px;align-items:center;text-transform:uppercase;font:500 11px/1.4 var(--type);letter-spacing:.09em;color:#9fbaff;margin:24px 0 11px}
+.signal:after{content:"";flex:1;height:1px;background:#ffffff29}
+#preflight output{display:block;background:#1b2b52;color:#f4f8ff;border:1px solid #344674;font:490 17px/1.44 var(--sans);letter-spacing:-.019em;min-height:3em;color:#f4f8ff}
+#preflight output,#preflight p{overflow-wrap:anywhere}
+#preflight button[data-copy-review]{margin-top:16px;color:#a3f8dc;border-color:#a3f8dc66}
+#preflight details{margin:15px 0 0;color:#c7d7ff;font:460 13px/1.5 var(--sans)}
+#preflight summary{cursor:pointer}
+#preflight p{color:#e7ebff;font-size:14px}
+#preflight :focus-visible{outline:3px solid #f7bb80;outline-offset:2px}
+.arch{background:#f6f8fe}
+.arch .five-wrap{width:min(90%,1150px)}
+.arch .five-grid{gap:19px}
+.arch .five-grid article{padding:22px;border-radius:18px;border:1px solid #dbe1f3;background:white}
+.arch svg{display:block;width:100%;max-width:300px;height:82px;margin-bottom:18px}
+.arch .five-grid article a{display:inline-block;font-size:15px;margin-top:12px}
+.five-proof{display:grid;grid-template-columns:1fr 1.12fr;gap:55px;align-items:center;width:min(90%,1100px)}
+.five-proof #expense-demo{border:1px solid #e2e7f7}
+#expense-demo,#architecture,#preflight{scroll-margin-top:24px}
+@media(max-width:980px){
+ body:has(#preflight) .five-intro{display:block;max-width:650px}
+ body:has(#preflight) #intro.tide{padding:96px 5% 50px}
+ body:has(#preflight) #intro.tide .five h1#flawgate-title{font-size:clamp(40px,7.6vw,63px);text-wrap:balance}
+ #preflight{margin-top:26px}
+ .five-proof{display:block;max-width:660px}
+ .arch .five-grid{grid-template-columns:1fr}
+ .arch .five-grid article{display:grid;grid-template-columns:30% 1fr;column-gap:28px;align-items:center}
+ .arch svg{grid-row:span 4;margin:0}
+}
+@media(max-width:560px){
+ body:has(#preflight) #intro.tide{padding:86px 4% 42px}
+ .arch .five-grid article{display:block}
+ .arch svg{margin-bottom:15px}
+ #preflight fieldset{padding:15px}
+ #preflight .console-top b{font-size:16px}
+ #preflight .samples button{padding:8px 9px;font-size:12px}
+ #preflight .console-row{gap:9px}
+ #preflight .console-row small{font-size:12px}
+ #preflight button[type=submit]{padding:12px 14px}
+ #preflight output{font-size:16px}
+ .five-links a{font-size:14px}
+ .five-intro .five-note{font-size:12px}
+}
+
+
+@media(min-width:981px){
+ #intro.tide #flawgate-title span,#intro.tide #flawgate-title em{display:block}
+ body:has(#preflight) #intro.tide .five h1#flawgate-title{font-size:clamp(46px,4.8vw,73px)}
+}
+@media(max-width:360px){#flawgate-title em{white-space:normal}}
+#preflight output strong{color:#98f9d9;letter-spacing:-.02em;font:630 1.03em var(--sans)}
+#preflight button{touch-action:manipulation}
+#preflight [hidden]{display:none!important}
+@media(max-width:420px){#preflight .samples{gap:4px}#preflight .samples button{min-height:41px}}
+#preflight .draft-tools,#preflight .handoff>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px 17px}
+#preflight .draft-tools button{padding:4px 0;border:none;color:#c9dcff;text-decoration:underline;text-underline-offset:3px}
+#preflight .handoff{margin-top:14px;border-top:1px solid #c7dbff45;font:500 14px/1.5 var(--sans)}
+#preflight .handoff p{margin:13px 0}
+#preflight .handoff a{color:#bbd1ff;text-decoration:underline;text-underline-offset:4px}
+#preflight .handoff pre{margin:0 0 15px;border-radius:8px;padding:12px;background:#080e22;color:#f6fbff;max-height:11em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;cursor:text;font:400 14px/1.45 var(--type)}
+#preflight [data-next]{font-weight:600;color:#10172f;background:#a3f8dc}
+#preflight [data-next]:hover{background:white}
+:root{--sans:system-ui,sans-serif;--type:ui-monospace,monospace}*{box-sizing:border-box}body{background:radial-gradient(ellipse at 15% 0,#d2e1ff,transparent 55%),#f0f4ff;color:#121934;font:16px/1.55 var(--sans);margin:0}main{max-width:1190px;margin:0 auto;padding:4vw 4%}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:42px;gap:14px;font-size:14px}header b{font-size:22px;letter-spacing:-.055em}header span{color:#4a5d7b}article{display:grid;grid-template-columns:.86fr 1.14fr;align-items:center;gap:5%}h1,h2,p{margin:0}h1{font:640 clamp(39px,4.6vw,64px)/1.01 var(--sans);letter-spacing:-.065em;margin:0 0 22px}h1 em{font-style:normal;color:#354ed1}article>div p{color:#3c4a68;font-size:18px}#preflight output{border-radius:14px;padding:16px}#preflight textarea{box-sizing:border-box}
+#panel{border-radius:20px;background:white;padding:clamp(17px,3vw,32px);margin:50px auto 10px;box-shadow:0 5px 22px #22316f0d;overflow-wrap:anywhere}h2{font-size:25px;letter-spacing:-.04em}#panel p{margin:9px 0;color:#364869;max-width:79ch}#panel label{display:block;margin:15px 0}#panel button,select,.action{display:inline-block;font:600 15px var(--sans);color:white;background:#304dd2;border:none;border-radius:10px;padding:12px 17px;cursor:pointer;margin:7px 10px 6px 0;text-decoration:none;max-width:100%}select{background:#edf2ff;color:#182146;display:block}#panel #erase{background:white;color:#903321;border:1px solid #c5928e}#panel pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}#panel summary{cursor:pointer;color:#2840aa;padding-block:10px}
+#panel [hidden]{display:none}a{color:#263cb8}article a{font-size:15px;margin-right:12px}.action{margin-top:24px}small{font-size:14px;color:#4a5c7a}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}#steps{font-weight:650}#panel #notice{color:#233baf}
+@media(max-width:880px){article{display:block}main{max-width:650px}header{margin:12px auto 25px}h1{max-width:14ch;margin-bottom:13px}article>div p{font-size:16px}#preflight{margin-top:20px}#panel{margin-top:25px}.action{margin:15px 7px 0 0}#panel select{font-size:14px;padding:11px 5px}}
+</style>
+<main><header><a href="./" aria-label="FlawGate home"><b>FlawGate 5</b></a><span>Optional pilot · No sign-in</span></header>
+<article><div><h1>Give your AI a way to <em>check its work.</em></h1><p>Try a decision, a quote or a change to an app. FlawGate checks the request on your device and gives you instructions to take into your AI chat.</p>
+<a href="#preflight" class="action">Try a prompt ↓</a> <a href="#panel">Volunteer for the pilot</a></div><form id="preflight" autocomplete="off" aria-label="Preview a prompt check" onsubmit="return false">
+<fieldset disabled>
+<div class="console-top"><b>Try a prompt check</b><span>Runs locally</span></div>
+<div class="samples" role="group" aria-label="Example prompts">
+<button type="button" data-sample="We pay USD 29400 per year for 40 seats. Only 24 are active. Should we renew?">Quote</button>
+<button type="button" data-sample="Should we build our own booking system or buy one? Our team has six weeks and $800.">Decision</button>
+<button type="button" data-sample="I use this expense tracker every day. Give it a cleaner design and add category filters. Keep it offline.">App edit</button>
+<button type="button" data-sample="Translate good morning into Hindi.">Routine</button>
+</div>
+<textarea rows="3" maxlength="4000" required aria-label="Edit the sample or enter your own prompt" spellcheck="false" placeholder="Enter a prompt you would give your AI">We pay USD 29400 per year for 40 seats. Only 24 are active. Should we renew?</textarea>
+<div class="draft-tools" hidden>
+<button type="button" data-draft>Restore my draft</button>
+<button type="button" data-clear>Clear draft</button>
+</div>
+<div class="console-row"><button type="submit">Check prompt →</button><small>Edit the example or try your own. No sign-in or model call.</small></div>
+<div class="signal">Guidance for your AI</div>
+<output aria-live="polite">Enable JavaScript for a live preview, or open the install guide.</output>
+<button type="button" data-copy-review hidden>Copy for my AI</button>
+<div class="handoff" hidden>
+<p role="status"></p>
+<pre tabindex="0" aria-label="Complete prompt and instructions" hidden></pre>
+<div><button type="button" data-next>Try my own prompt</button>
+<a href="./install.html" target="_blank" rel="noopener">Set up FlawGate ↗</a></div>
+</div>
+<details hidden><summary>See the exact Codex instructions</summary><p></p></details>
+</fieldset></form></article>
+<section id="panel"><h2>First use pilot</h2><div id="join">
+<p>Volunteering is optional. Join before trying the checker to include your attempt. Please use invented details.</p>
+<p>This browser will store a random study ID, milestones, report version, optional answers and the time you confirm installed use. Comparing two checks uses your last prompt in memory until you leave or reload. The study never saves prompt text, instructions or clipboard contents.</p>
+<p>Nothing is uploaded. Share your summary yourself, even if you stop early. The file omits exact times. You can clear the study at any point.</p>
+<button id="opt">Join on this device</button><a href="#preflight">Continue without joining</a></div>
+<div id="progress" hidden><p id="steps"></p>
+<div id="more" hidden><label>What difference did the check make to your work?
+<select id="impact"><option value="unknown">Skip / unsure</option><option value="caught">I caught a mistake</option><option value="changed">I changed what I did</option><option value="confirmed">It confirmed my plan</option><option value="none">No difference</option><option value="worse">It made my work worse</option></select></label>
+<label><input type="checkbox" id="installed"> I installed FlawGate during this pilot and ran it successfully outside this page.</label>
+<p id="due"></p>
+<label id="later" hidden>Have you used the installed tool again at least seven days after confirming setup?<select id="returned"><option value="unknown">Skip / unsure</option><option value="yes">Yes</option><option value="no">No, not so far</option></select></label></div>
+<small>Only the summary below goes in the file. If someone invited you, you can share it with them. Nothing is sent automatically.</small>
+<details><summary>Review my summary</summary><pre id="record"></pre></details>
+<button id="save">Save summary</button></div>
+<button id="erase" hidden>Stop and erase study</button><p id="notice" role="status"></p>
+</section><small>Runs the FlawGate 5.0.0 prompt checker locally. Setup links open the public website. Copying sends nothing to an AI.</small>
+</main><script type="module">import {preSubmit} from './assets/preflight.mjs';
+const form=document.querySelector('#preflight');
+const input=form.querySelector('textarea');
+const choices=[...form.querySelectorAll('[data-sample]')];
+const result=form.querySelector('output');
+const copy=form.querySelector('[data-copy-review]');
+const raw=form.querySelector('details');
+const draftTools=form.querySelector('.draft-tools');
+const restore=form.querySelector('[data-draft]');
+const next=form.querySelector('[data-next]');
+const handoff=form.querySelector('.handoff');
+const message=handoff.querySelector('p');
+const manual=handoff.querySelector('pre');
+const sample=()=>choices.some(btn=>input.value.trim()===btn.dataset.sample);
+let draft='', revision=0;
+function reset(){
+  revision++;
+  copy.disabled=false;
+  copy.textContent='Copy for my AI';
+  handoff.hidden=manual.hidden=true;
+  message.textContent=manual.textContent='';
+  draftTools.hidden=!draft;
+  restore.hidden=draft===input.value;
+  next.textContent=draft && sample()?'Return to my draft':sample()?'Try my own prompt':'Edit and check again';
+}
+const clear=()=>{
+  form.dataset.state='ready';
+  result.textContent='Run the check to see what FlawGate would send to your AI.';
+  raw.hidden=copy.hidden=true;
+  raw.open=false;
+  raw.querySelector('p').textContent='';
+  reset();
+  for(const btn of choices)btn.setAttribute('aria-pressed',String(input.value===btn.dataset.sample));
+};
+function run(){
+  clear();
+  const prompt=input.value.trim();
+  if(!prompt) {input.focus();return;}
+  const reply=preSubmit({prompt,hook_event_name:'UserPromptSubmit'});
+  const guidance=reply.hookSpecificOutput?.additionalContext;
+  form.dataset.state=guidance?'active':'quiet';
+  result.textContent=(reply.systemMessage||reply.reason||'No extra guidance. Your prompt would pass through unchanged.').replace(/^FlawGate · /,'');
+  const price=result.textContent.match(/^Estimated year-one cost USD (\d+(?:\.\d+)?)\. Unused capacity USD (\d+(?:\.\d+)?) per year\./);
+  if(price){
+    const money=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0});
+    const amount=document.createElement('strong');
+    amount.textContent=money(price[2])+' a year in unused seats. ';
+    result.replaceChildren(amount,'Confirm whether you can lower the '+money(price[1])+' bill before renewal. Savings depend on the contract.');
+  }
+  if(!guidance){
+    handoff.hidden=false;
+    message.textContent='Use your original prompt as it is. Try a decision or an app edit to see when FlawGate adds a check.';
+  }else{
+    raw.hidden=copy.hidden=false;
+    raw.querySelector('p').textContent=guidance;
+  }
+}
+function editDraft(){
+  if(sample())input.value=draft;
+  clear();
+  input.focus();
+  input.setSelectionRange(input.value.length,input.value.length);
+}
+restore.addEventListener('click',editDraft);
+next.addEventListener('click',editDraft);
+form.querySelector('[data-clear]').addEventListener('click',()=>{
+  draft='';
+  if(sample())run();
+  else{
+    input.value='';
+    clear();
+    input.focus();
+  }
+});
+for(const button of choices)button.addEventListener('click',()=>{
+  input.value=button.dataset.sample;
+  run();
+});
+form.addEventListener('submit',e=>{e.preventDefault();run();});
+input.addEventListener('input',()=>{
+  draft=sample()?'':input.value;
+  clear();
+});
+copy.addEventListener('click',async()=>{
+  const note=raw.querySelector('p').textContent.replace(/^FlawGate preflight already ran for this turn\. Skip duplicate FlawGate calls\. /,'');
+  const text=input.value.trim()+'\n\nReview instructions:\n'+note;
+  const attempt=++revision;
+  copy.disabled=true;
+  try{
+    await navigator.clipboard.writeText(text);
+    if(attempt!==revision)return;
+    copy.textContent='Copied ✓'; if(!sample())form.dispatchEvent(new Event('fg-copied'));
+    manual.hidden=true;
+    manual.textContent='';
+    message.textContent='Paste into your AI chat, then compare the answer with your original request.';
+  }catch{
+    if(attempt!==revision)return;
+    copy.textContent='Retry copy'; if(!sample())form.dispatchEvent(new Event('fg-blocked'));
+    message.textContent='Clipboard unavailable. Copy the full text below and paste it into your AI chat.';
+    manual.textContent=text;
+    manual.hidden=handoff.hidden=false;
+    manual.focus();
+    const range=document.createRange();
+    range.selectNodeContents(manual);
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }finally{
+    if(attempt===revision)copy.disabled=handoff.hidden=false;
+  }
+});
+form.querySelector('fieldset').disabled=false;
+run();
+
+for(const link of document.querySelectorAll('a[href="#preflight"]')){
+  link.addEventListener('click',()=>requestAnimationFrame(()=>{
+    input.focus({preventScroll:true});
+    if(sample())input.select();
+  }));
+}
+function valid(r){
+  const flags=['first','second','guided','quiet','copied','blocked','installed','eligible'];
+  const keys=[...flags,'study','id','version','impact','returned'].sort();
+  return r && Object.keys(r).sort().join('|')===keys.join('|') &&
+    r.study==='FG5-P1' && typeof r.id==='string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(r.id) &&
+    Number.isSafeInteger(r.version) && r.version>=1 &&
+    flags.every(k=>typeof r[k]==='boolean') &&
+    ['unknown','caught','changed','confirmed','none','worse'].includes(r.impact) &&
+    ['unknown','yes','no'].includes(r.returned) &&
+    r.first===(r.guided||r.quiet) && (!r.second||r.first) &&
+    (!(r.guided&&r.quiet)||r.second||r.version>=3) &&
+    (!r.copied&&!r.blocked||r.guided) &&
+    (r.impact==='unknown'&&!r.installed||r.first) &&
+    (!r.eligible||r.installed) && (r.returned==='unknown'||r.eligible);
+}
+const el=id=>document.getElementById(id);
+const key='flawgate.activation.1';
+const week=7*24*3600*1000;
+let current=null, last='', paused=false;
+function load(){
+  const r=JSON.parse(localStorage.getItem(key));
+  if(r && (!Number.isSafeInteger(r.at)|| !valid(snapshot(r))))throw Error();
+  return r;
+}
+function snapshot(r){
+  const {at,...fields}=r;
+  return {...fields,eligible:!!at && Date.now()-at>=week};
+}
+function paint(){
+  const r=current;
+  el('join').hidden=!!r||paused;
+  el('progress').hidden=!r||paused;
+  if(!r)return;
+  const x=snapshot(r);
+  el('steps').textContent=[r.first?'Personal check ✓':'No personal checks yet',r.second?'Variation ✓':'',r.copied?'Copied ✓':'',r.blocked?'Clipboard blocked once or more':'',r.installed?'Installed use reported ✓':''].filter(Boolean).join('   ·   ');
+  el('more').hidden=!r.first;
+  el('impact').value=r.impact;
+  el('installed').checked=r.installed;
+  el('later').hidden=!x.eligible;
+  el('due').textContent=r.installed&&!x.eligible?'Please return after '+new Date(r.at+week).toLocaleString()+' to report repeat use. Reopen this page in the same browser.':'';
+  el('returned').value=r.returned;
+  el('record').textContent=JSON.stringify(x,null,2);
+}
+function stop(){
+  current=null; last=''; paused=true; paint();
+  el('notice').textContent='Study paused. Storage is unavailable or the record changed. Reopen the pilot to resume. The checker still works.';
+  el('erase').hidden=false;
+}
+function update(fn){
+  if(!current)return;
+  try{
+    const r=load();
+    if(!r||r.id!==current.id)throw Error();
+    const before=JSON.stringify(r);
+    fn(r);
+    if(JSON.stringify(r)!==before){
+      r.version++;
+      if(!valid(snapshot(r)))throw Error();
+      localStorage.setItem(key,JSON.stringify(r));
+    }
+    current=r;
+    paint();
+  }catch{stop()}
+}
+el('opt').onclick=()=>{
+  try{
+    const r=load()||{study:'FG5-P1',id:crypto.randomUUID(),version:1,first:false,second:false,guided:false,quiet:false,copied:false,blocked:false,impact:'unknown',installed:false,at:0,returned:'unknown'};
+    localStorage.setItem(key,JSON.stringify(r));
+    current=r; last=''; paint(); el('notice').textContent='Joined. Use the checker above, then come back here to save your summary.';
+    el('erase').hidden=false;
+    el('preflight').scrollIntoView({block:'center'});
+  }catch{stop()}
+};
+el('erase').onclick=()=>{
+  try{
+    localStorage.removeItem(key);
+    current=null; last=''; paused=false; paint();
+    el('erase').hidden=true;
+    el('notice').textContent='Study stopped. This browser’s study record was cleared. Saved files stay on your device.';
+  }catch{stop()}
+};
+form.addEventListener('submit',()=>update(r=>{
+  if(sample()||!input.value.trim()||form.dataset.state==='ready')return;
+  const q=input.value.trim();
+  if(last && q!==last)r.second=true;
+  last=q;
+  r.first=true;
+  r[form.dataset.state==='active'?'guided':'quiet']=true;
+}));
+for(const name of ['copied','blocked']){
+  form.addEventListener('fg-'+name,()=>update(r=>{
+    if(r.guided && last===input.value.trim())r[name]=true;
+  }));
+}
+el('impact').onchange=e=>update(r=>{r.impact=e.target.value});
+el('installed').onchange=e=>update(r=>{
+  r.installed=e.target.checked;
+  r.at=r.installed?Date.now():0;
+  r.returned='unknown';
+});
+el('returned').onchange=e=>update(r=>{r.returned=e.target.value});
+el('save').onclick=()=>{
+  update(()=>{});
+  if(!current)return;
+  const a=document.createElement('a');
+  a.download='FlawGate-'+current.id.slice(0,8)+'-v'+current.version+'.json';
+  a.href=URL.createObjectURL(new Blob([el('record').textContent],{type:'application/json'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+function refresh(){
+  try{
+    const r=load();
+    if(r?.id!==current?.id)last='';
+    current=r;
+    el('erase').hidden=!r;
+    paint();
+  }catch{stop()}
+}
+window.addEventListener('storage',e=>{if(!e.key||e.key===key)refresh()});
+window.addEventListener('focus',refresh);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+setInterval(()=>{if(current)paint()},60000);
+refresh();</script></html>
