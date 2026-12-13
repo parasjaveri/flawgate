@@ -3,7 +3,7 @@
   "chrome": {
     "target": "5.1.0.2",
     "reviewedOn": "2026-12-13",
-    "pending": null
+    "pending": "5.1.0.2"
   },
   "chatgpt": {
     "target": "1.0.0",
