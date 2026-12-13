@@ -1,7 +1,7 @@
 {
-  "release": "5.0.0",
+  "release": "5.1.0",
   "chrome": {
-    "target": "5.0.0.2",
+    "target": "5.1.0.2",
     "reviewedOn": "2026-12-13",
     "pending": "4.0.3.2"
   },

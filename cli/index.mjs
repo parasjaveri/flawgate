@@ -59,6 +59,7 @@ import {
 import { formatLedgerBadge } from '../core/closing.mjs';
 
 const BOOLEAN_FLAGS = new Set([
+  'funnel',
   'json',
   'compact',
   'help',
@@ -345,6 +346,7 @@ function printHelp() {
 Usage:
   flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--council|--no-council] [--foresight|--no-foresight] [--signature-closing] [--luck|--no-luck] [--json | --compact]
                                       (one AI uses four perspectives and a Foresight check for consequential decisions)
+  flawgate marketing --funnel (--example | --file counts.json) [--json]
   flawgate marketing ["<copy>"] [--file <path>] [--x] [--prompt] [--json] [--guide]
                                       (Plain-English copy & X post gate; bare command or --guide prints quick reference)
   flawgate clarify "<short/vague brief>" [--arena <id>] [--doc <type>] [--json]
@@ -1070,6 +1072,25 @@ async function main() {
   }
 
   if (cmd === 'marketing') {
+    if (flags.funnel) {
+      const { measureFunnel, formatFunnel } = await import('../core/marketing-funnel.mjs');
+      const example = flags.example === true;
+      const file = typeof flags.file === 'string' && Boolean(flags.file.trim());
+      if (example === file || (example && flags.file) || positionals.length > 1 ||
+          flags.funnel !== true || (flags.example !== undefined && !example)) {
+        throw Error('Choose --example or --file counts.json for marketing --funnel.');
+      }
+      let counts = { visitors: 100, starts: 40, activated: 16, eligible: 10, returned: 3, referred: 2 };
+      if (file) {
+        const raw = await readFile(path.resolve(flags.file), 'utf8');
+        try { counts = JSON.parse(raw.replace(/^\uFEFF/, '')); }
+        catch { throw Error('Expected a JSON object containing aggregate counts.'); }
+      }
+      const result = { example, ...measureFunnel(counts) };
+      console.log(flags.json ? JSON.stringify(result, null, 2) :
+        (example ? 'Fictional example\n' : '') + formatFunnel(result));
+      return;
+    }
     let copyText = positionals.slice(1).join(' ').trim();
     if (typeof flags.file === 'string' && flags.file.trim()) {
       copyText = (await readFile(path.resolve(flags.file.trim()), 'utf8')).trim();
