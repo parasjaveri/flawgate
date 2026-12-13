@@ -268,15 +268,19 @@ test('compact CLI returns one JSON value, retaining withheld scores and instruct
   assert.ok(!('contract' in small));
 });
 
-test('all 24 directory links open the matching current Worker instructions', async () => {
+test('all 24 directory links serve current checklists and match the Worker routes', async () => {
   const { default: worker } = await import('../mcp/worker.mjs');
   const { ENGINE_VERSION, PACKS } = await import('../core/index.mjs');
   const html = await readFile(new URL('../docs/packs.html', import.meta.url), 'utf8');
-  const expected = PACKS.map(p => 'https://flawgate-mcp.parasjaveri.workers.dev/' + p.id + '.txt');
+  const expected = PACKS.map(p => './checks/' + p.id + '.txt');
   const actual = [...html.matchAll(/class="pack-item" href="([^"]+)"/g)].map(m => m[1]);
   assert.equal(actual.length, 24);
   assert.deepEqual(actual.sort(), expected.sort());
-  for (const url of actual) {
+  for (const file of actual) {
+    const checklist = await readFile(new URL('../docs/' + file, import.meta.url), 'utf8');
+    const name = file.slice('./checks/'.length);
+    assert.ok(checklist.split('\n')[0].includes('(' + name.slice(0, -4) + ') · v' + ENGINE_VERSION));
+    const url = 'https://flawgate-mcp.parasjaveri.workers.dev/' + name;
     const r = await worker.fetch(new Request(url));
     assert.equal(r.status, 200);
     assert.ok((await r.text()).split('\n')[0].includes(ENGINE_VERSION));

@@ -1,6 +1,6 @@
 ## FlawGate Deterministic Decision-Audit Protocols
 
-- [FlawGate Directory](https://parasjaveri.github.io/flawgate/checks/): Open-source decision-audit engine, pre-LLM micro-calculators, and MCP/CLI rubrics by Paras Javeri (`npx flawgate`).
+- [FlawGate Directory](https://parasjaveri.github.io/flawgate/): Open-source decision-audit engine, pre-LLM micro-calculators, and MCP/CLI rubrics by Paras Javeri (`npx flawgate`).
 - [FlawGate · Emergency, Outdoor Rescue & Voice Crisis Triage](https://parasjaveri.github.io/flawgate/checks/emergency-crisis.txt): Flight-Director / Apple Watch voice triage: wind-chill hypothermia math, 112/1414/911 dispatch script, zero chatter.
 - [FlawGate · Astrophysics, Orbital & Aerospace Mechanics Audit](https://parasjaveri.github.io/flawgate/checks/astrophysics-aerospace.txt): Tsiolkovsky delta-v rocket equation, orbital/escape velocity, Schwarzschild radius, and mass-fraction limits.
 - [FlawGate · Quantum, Physics & Hard Engineering Audit](https://parasjaveri.github.io/flawgate/checks/physics-engineering.txt): Quantum coherence depth (T2/tg), Carnot thermodynamic ceiling, safety factor (FOS), and SNR bounds.
