@@ -34,7 +34,6 @@
     const proof = id === 'foresight';
     document.body.dataset.view = proof ? 'proof' : 'example';
     for (const selector of ['#buyer-case','#proof-start','#copy-buyer','#skills-title']) one(selector).hidden = !proof;
-    install.querySelector('span').textContent = proof ? 'Install Foresight' : 'Install free for Codex';
     launch.hidden = false;
     (proof ? one('#sample-foresight') : one('.actions')).append(launch);
     for (const button of tabs) {
@@ -60,10 +59,6 @@
     const [label, href] = routes[id];
     launch.firstChild.textContent = label + ' ';
     launch.href = href;
-    const challenge = id === 'flawgate';
-    launch.classList.toggle('primary', challenge);
-    install.classList.toggle('primary', !challenge);
-    install.href = './install.html#' + (id === 'flawgate' ? 'use-codex' : id);
     for (const button of document.querySelectorAll('.copy')) {
       button.querySelector('span').textContent = button.dataset.copy === 'code' ? 'Copy' : 'Copy prompt';
     }
@@ -144,7 +139,7 @@
     const attempt = ++revision;
     if (!lab.open) lab.showModal();
     try {
-      const {show} = await import('./challenge.mjs');
+      const {show} = await import('./challenge.mjs?v=install1');
       if (attempt === revision && lab.open) show(id);
     } catch {
       one('#lab-intro').textContent = 'The comparison could not load. Refresh the page online and try again.';
@@ -198,6 +193,21 @@
     event.preventDefault();
     dialog.showModal();
   });
+  const link = one('#send-setup');
+  let linkTimer;
+  link.addEventListener('click', async () => {
+    const guide = one('.phone-link a');
+    const status = link.querySelector('span');
+    clearTimeout(linkTimer);
+    try {
+      await navigator.clipboard.writeText(guide.href);
+      status.textContent = 'Link copied ✓';
+    } catch {
+      status.textContent = 'Hold the guide link to copy';
+      guide.focus();
+    }
+    linkTimer = setTimeout(() => { status.textContent = 'Copy link for desktop'; }, 2600);
+  });
   one('#setup .close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => {
     const r = dialog.getBoundingClientRect();
@@ -218,6 +228,7 @@
         await navigator.clipboard.writeText(source.textContent);
         if (current !== active) return;
         status.textContent = 'Copied ✓';
+        if (button.dataset.copy === 'buyer') one('#compare-steps').hidden = false;
       } catch {
         if (current !== active) return;
         if (button.dataset.copy === 'buyer') source.scrollIntoView({block:'center'});

@@ -42,7 +42,7 @@ function setStatus(text, mode = '') {
 
 function clearCopy() {
   clearTimeout(timer);
-  copy.textContent = 'Copy for Codex';
+  copy.textContent = 'Copy prompt';
 }
 
 function updateOwn() {

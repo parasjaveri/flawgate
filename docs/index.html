@@ -87,7 +87,7 @@
   } catch {}
 })();
 </script>
-<link rel="stylesheet" href="./skills.css?v=buyer1">
+<link rel="stylesheet" href="./skills.css?v=install1">
 <link rel="stylesheet" href="./challenge.css">
 <link rel="preload" href="./assets/skill-glass.webp" as="image">
 <script src="./assets/silkglass/eclipse.js" defer></script>
@@ -95,7 +95,7 @@
 <script src="./assets/silkglass/ink.js" defer></script>
 <script src="./assets/silkglass/waves.js" defer></script>
 <link rel="stylesheet" href="./waves.css">
-<script src="./skills.js?v=buyer1" defer></script>
+<script src="./skills.js?v=install1" defer></script>
 </head>
 <body id="top" data-tone="iris" data-view="proof">
 <canvas id="silk-waves" aria-hidden="true"></canvas>
@@ -105,7 +105,7 @@
   <nav aria-label="Main">
     <a href="#answers">Original answers</a>
     <a href="./examples.html">Examples</a>
-    <a href="./install.html">Install guide</a>
+    <a class="install-guide" href="./install.html">Install</a>
     <button id="motion" aria-pressed="false" aria-label="Pause animation" type="button" hidden>
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 3v18l15-9z"/></svg>
@@ -125,12 +125,13 @@
 </div>
 <p><b>Why that matters</b> · On a local copy, “plastic film tensile strength” returned <b>zero results</b>. “Film tensile” returned six. The buyer could miss the form entirely.</p></section>
     <div class="actions">
-      <a class="primary" id="setup-action" href="./install.html#foresight"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg> <span>Install Foresight</span></a>
+      <a class="primary" id="setup-action" href="./install.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg> <span>Install FlawGate</span></a>
       <button class="copy" data-copy="buyer" id="copy-buyer" type="button"><span role="status">Copy prompt</span></button>
       <a id="launch" href="#challenge-deal" hidden>Try 3 challenges <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
     </div>
     <div id="proof-start">
-      <p>In Codex desktop, type <b>@</b> and choose <b>FlawGate Foresight</b>.</p>
+      <p id="compare-steps" role="status" hidden>Try the prompt in a fresh chat. Then open a second chat, select FlawGate Foresight and paste the same prompt. Compare the tests each suggests.</p>
+      <p class="setup-links"><a href="./install.html#invoke">Choose one editor</a> · <a href="./install.html#use-web">ChatGPT</a> · <a href="./install.html#chrome">Chrome</a></p>
       <details id="answers"><summary>Read the original answers and limits of this test</summary>
 <p>These are the catalogue answers from separate read-only Astra 6.3 sessions. Both received the same tasks and a 45-word limit per release. One also received the development version of the Foresight instructions. The short summaries above highlight the difference. Both answers called for checking what reached sales.</p>
 <p><b>Original task A</b> · A scientific instruments distributor refreshed its site. The homepage shows all 24 product routes, every destination loads, every quote button opens the form, and a sandbox submission returns HTTP 200.</p>
@@ -191,21 +192,31 @@
 </footer>
 <dialog aria-labelledby="install-title" id="setup">
   <button class="close" aria-label="Close setup" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-  <h2 id="install-title">Install all three skills</h2>
-  <p>Run once in your project terminal with Node.js 18+.</p>
+  <h2 id="install-title">Install for all five editors</h2>
+  <p>Run in your project terminal with Node.js 18+. This sets up FlawGate and Marketing in your profile and project.</p>
   <div class="command">
-    <code>npx -y flawgate@latest init --target codex</code>
+    <code>npx -y flawgate@latest init</code>
     <button class="copy" data-copy="code" type="button" aria-label="Copy command"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></svg> <span role="status">Copy</span></button>
   </div>
   <p class="minor">Add <code>--dry-run</code> to preview changes.</p>
-  <h3>Start a new Codex chat</h3>
+  <div class="phone-link"><a href="./install.html">Open setup guide</a><button type="button" id="send-setup"><span role="status">Copy link for desktop</span></button></div>
+  <h3>Prefer one editor?</h3>
+  <div class="editor-links">
+    <a href="./install.html#use-antigravity">Antigravity</a>
+    <a href="./install.html#use-claude">Claude Code</a>
+    <a href="./install.html#use-codex">Codex</a>
+    <a href="./install.html#use-cursor">Cursor</a>
+    <a href="./install.html#use-windsurf">Windsurf</a>
+  </div>
+  <p>Foresight comes with Codex. For Antigravity, add <code>--foresight</code> to the command.</p>
+  <h3>Try the example in a new chat</h3>
   <p id="desk"></p>
   <p id="cli" class="minor"></p>
   <div class="practice">
     <p></p>
     <button class="copy" data-copy="practice" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></svg> <span role="status">Copy prompt</span></button>
   </div>
-  <a href="./install.html" class="more">Other editors, ChatGPT and Chrome <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+  <a href="./install.html" class="more">Full guide, ChatGPT and Chrome <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
 </dialog>
 <dialog id="compare-reply" aria-labelledby="compare-title">
   <button class="close" aria-label="Close reply check" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
@@ -243,7 +254,7 @@
   <div class="lab-controls">
     <button type="button" id="lab-primary" class="primary" disabled>Compare with FlawGate</button>
     <button type="button" id="lab-again" hidden>New draft</button>
-    <button type="button" id="lab-copy" hidden>Copy for Codex</button>
+    <button type="button" id="lab-copy" hidden>Copy prompt</button>
     <button type="button" id="lab-setup" hidden>Install free</button>
   </div>
 </dialog>

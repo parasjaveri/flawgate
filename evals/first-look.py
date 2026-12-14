@@ -36,7 +36,7 @@ def exercise(browser, width, *, proof=False, rotate_during=False, manual=False):
     expected = "phone" if width <= 700 else "wide"
     code = "M7" if proof else "K4"
     story = "foresight" if proof else "flawgate"
-    preview = "test-" + ("gallery-" if proof else "") + expected + ".png?v=buyer1"
+    preview = "test-" + ("gallery-" if proof else "") + expected + ".png?v=install1"
     page.locator("#begin").click()
     assert page.locator("#screen").get_attribute("src").endswith("/" + preview)
     page.locator("#view").wait_for(state="visible")
@@ -105,7 +105,7 @@ def exercise(browser, width, *, proof=False, rotate_during=False, manual=False):
     page.reload()
     resized = "phone" if other["width"] <= 700 else "wide"
     assert page.locator("#screen").get_attribute("src") == (
-        "./assets/test-" + ("gallery-" if proof else "") + resized + ".png?v=buyer1")
+        "./assets/test-" + ("gallery-" if proof else "") + resized + ".png?v=install1")
     assert not page.locator("#what").input_value()
     assert all(method == "GET" and url.startswith(ORIGIN + "/") and "private-" not in url
                for method, url in requests)

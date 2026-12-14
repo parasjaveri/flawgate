@@ -82,7 +82,7 @@ try {
 <script src="./assets/silkglass/ink.js" defer></script>
 <script src="./assets/silkglass/waves.js" defer></script>
 <link rel="stylesheet" href="./waves.css">
-<script src="./summit.js?v=white2" defer></script>
+<script src="./summit.js?v=install1" defer></script>
 </head><body id="top"><a class="folio-skip" href="#main">Skip to content</a>
 <canvas id="silk-waves" aria-hidden="true"></canvas>
 <header class="ridge">
@@ -108,15 +108,15 @@ try {
   <p class="premise">FlawGate helps your AI editor check the math, question risky assumptions and remember what you asked for three edits ago.</p>
   <div class="start-actions">
     <div class="install-split">
-      <a id="setup-action" href="./install.html#use-codex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 6 6 6-6 6M12 18h7"/></svg><span>Install for Codex</span></a>
-      <label class="tool-select"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="choose-editor" aria-label="Choose your editor"><option value="0">Codex desktop</option><option value="1">Codex IDE / CLI</option><option value="2">Claude Code</option><option value="3">Cursor</option><option value="4">Windsurf</option><option value="5">Antigravity</option></select></label>
+      <a id="setup-action" href="./install.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 6 6 6-6 6M12 18h7"/></svg><span>Install FlawGate</span></a>
+      <label class="tool-select"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="choose-editor" aria-label="Choose your editor"><option value="all">All five editors</option><option value="0">Codex desktop</option><option value="1">Codex IDE / CLI</option><option value="2">Claude Code</option><option value="3">Cursor</option><option value="4">Windsurf</option><option value="5">Antigravity</option></select></label>
     </div>
     <a class="try-link" href="#preflight">Try a live check <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
   </div>
   <div id="editor" tabindex="-1" role="region" aria-label="FlawGate Foresight gallery example">
     <div class="window-bar">
       <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
-      <label class="tool-select"><span id="tool-label">Codex desktop</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="example-editor" aria-label="Change example editor"><option value="0">Codex desktop</option><option value="1">Codex IDE / CLI</option><option value="2">Claude Code</option><option value="3">Cursor</option><option value="4">Windsurf</option><option value="5">Antigravity</option></select></label>
+      <label class="tool-select"><span id="tool-label">All five editors</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="example-editor" aria-label="Change example editor"><option value="all">All five editors</option><option value="0">Codex desktop</option><option value="1">Codex IDE / CLI</option><option value="2">Claude Code</option><option value="3">Cursor</option><option value="4">Windsurf</option><option value="5">Antigravity</option></select></label>
       <button type="button" class="duplicate" data-sample-copy="prompt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5A2.5 2.5 0 0 0 13 3H5.5A2.5 2.5 0 0 0 3 5.5V13a2.5 2.5 0 0 0 2.5 2.5"/></svg><span role="status">Copy prompt</span></button>
     </div>
     <div class="conversation">
@@ -142,8 +142,19 @@ try {
   <dialog id="quick-start" aria-labelledby="setup-title">
     <button type="button" aria-label="Close setup" class="dismiss"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     <h2 id="setup-title">Install FlawGate</h2>
-    <select aria-label="Setup for editor" id="install-editor"><option value="0">Codex desktop</option><option value="1">Codex IDE / CLI</option><option value="2">Claude Code</option><option value="3">Cursor</option><option value="4">Windsurf</option><option value="5">Antigravity</option></select>
-    <section id="pick-0" data-mention="@FlawGate">
+    <select aria-label="Setup for editor" id="install-editor"><option value="all">All five editors</option><option value="0">Codex desktop</option><option value="1">Codex IDE / CLI</option><option value="2">Claude Code</option><option value="3">Cursor</option><option value="4">Windsurf</option><option value="5">Antigravity</option></select>
+    <section id="pick-all" data-mention="FlawGate">
+  <h3>1. Run once in your project terminal</h3>
+  <div class="summit-code"><code>npx -y flawgate@latest init</code>
+    <button type="button" class="duplicate" data-sample-copy="code" aria-label="Copy command for all editors"><span role="status">Copy</span></button>
+  </div>
+  <p>Node.js 18+. Sets up FlawGate and Marketing in your profile and project. Add <code>--dry-run</code> to preview.</p>
+  <p>Foresight comes with Codex. Add <code>--foresight</code> for Antigravity.</p>
+  <h3>2. Start a new chat</h3>
+  <p class="start-hint">Choose <b>FlawGate</b> in your editor.</p>
+  <a href="./install.html">Setup guide for all editors →</a>
+</section>
+<section id="pick-0" data-mention="@FlawGate" hidden>
   <h3>1. Run once in your project terminal</h3>
   <div class="summit-code"><code>npx -y flawgate@latest init --target codex</code>
     <button type="button" class="duplicate" data-sample-copy="code" aria-label="Copy Codex desktop install command"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5A2.5 2.5 0 0 0 13 3H5.5A2.5 2.5 0 0 0 3 5.5V13a2.5 2.5 0 0 0 2.5 2.5"/></svg><span role="status">Copy</span></button>
@@ -327,7 +338,7 @@ try {
 </svg> Quick start</span>
     <h2 id="start-heading">Where do you use AI?</h2>
     <p>Standard setup includes FlawGate and FlawGate Marketing for five editors. Codex also includes <a href="#foresight">FlawGate Foresight</a>.</p>
-    <details class="all-tools"><summary>Install for all five editors</summary><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+    <details class="all-tools" open><summary>Install for all five editors</summary><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
   <path d="m4 17 6-6-6-6" />
 </svg></span><code id="hero-cli-cmd">npx -y flawgate@latest init</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />

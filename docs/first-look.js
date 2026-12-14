@@ -24,7 +24,7 @@
     const request = ++loading;
     begin.disabled = true;
     device = mobile.matches ? 'phone' : 'wide';
-    screenImage.src = './assets/test-' + (variant === 'foresight' ? 'gallery-' : '') + device + '.png?v=buyer1';
+    screenImage.src = './assets/test-' + (variant === 'foresight' ? 'gallery-' : '') + device + '.png?v=install1';
     try {
       await screenImage.decode();
       if (request !== loading) return;

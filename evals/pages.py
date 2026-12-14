@@ -21,6 +21,24 @@ def frame(page):
     }""")
 
 
+COMMAND = "npx -y flawgate@latest init"
+
+
+def check_installer(page):
+    page.goto(SITE + "install.html")
+    assert page.locator("main code").first.inner_text() == COMMAND
+    assert page.locator("#hero-cli-cmd").evaluate(
+        "el => el.getBoundingClientRect().bottom <= innerHeight && el.getBoundingClientRect().top < document.querySelector('#tab-codex').getBoundingClientRect().top")
+    page.click("#install-all .clip")
+    page.wait_for_selector('#install-all [data-state=ok]')
+    assert page.evaluate("navigator.clipboard.readText()") == COMMAND
+    for tool in dict.fromkeys(TOOLS):
+        page.goto(SITE + "install.html#use-" + tool)
+        assert page.locator("#setup-" + tool).is_visible()
+        assert page.locator("#setup-" + tool).inner_text() == COMMAND + " --target " + tool
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def check_home(page):
     page.goto(SITE)
     page.evaluate("document.fonts.ready")
@@ -35,6 +53,8 @@ def check_home(page):
     page.wait_for_function("() => document.querySelector('#copy-buyer').textContent.includes('Copied')")
     assert page.evaluate("navigator.clipboard.readText()") == page.locator("#sample-foresight p span").inner_text()
     assert "24 working product links" in page.evaluate("navigator.clipboard.readText()")
+    assert page.locator("#compare-steps").is_visible()
+    assert "select FlawGate Foresight" in page.locator("#compare-steps").inner_text()
     page.click("#answers summary")
     assert "first-time buyer" in page.locator("#answers").inner_text()
     page.click("#answers summary")
@@ -66,13 +86,22 @@ def check_home(page):
         page.click('[data-copy="sample"]')
         page.wait_for_function("() => document.querySelector('[data-copy=sample]').textContent.includes('Copied')")
         assert page.evaluate("navigator.clipboard.readText()") == sample
+        assert page.locator(".actions .primary").get_attribute("id") == "setup-action"
+        assert page.locator("#setup-action").get_attribute("href") == "./install.html"
         page.click("#setup-action")
+        assert page.locator("#setup code").first.inner_text() == COMMAND
+        assert set(page.locator("#setup .editor-links a").evaluate_all(
+            "links => links.map(a=>a.hash.slice(5))")) == set(TOOLS)
+        if page.locator("#send-setup").is_visible():
+            page.click("#send-setup")
+            page.wait_for_function("() => document.querySelector('#send-setup').textContent.includes('copied')")
+            assert page.evaluate("navigator.clipboard.readText()") == SITE + "install.html"
         assert page.locator(".practice p").inner_text() == sample
         assert "$" + cmd + "." in page.locator("#cli").inner_text()
         assert page.locator("#desk").inner_text() == page.locator("#hint").inner_text()
         page.click('[data-copy="code"]')
         page.wait_for_function("() => document.querySelector('[data-copy=code]').textContent.includes('Copied')")
-        assert page.evaluate("navigator.clipboard.readText()") == "npx -y flawgate@latest init --target codex"
+        assert page.evaluate("navigator.clipboard.readText()") == COMMAND
         page.keyboard.press("Escape")
     page.locator("#marketing").press("Home")
     page.click("#launch")
@@ -95,6 +124,13 @@ def check_home(page):
     page.keyboard.press("Escape")
     page.goto(SITE + "examples.html")
     assert page.locator(".gallery-test").is_visible()
+    assert page.locator("#setup-action").get_attribute("href").endswith("install.html")
+    page.click("#setup-action")
+    assert page.input_value("#install-editor") == "all"
+    page.click("#pick-all button")
+    page.wait_for_function("() => document.querySelector('#pick-all button').textContent.includes('Copied')")
+    assert page.evaluate("navigator.clipboard.readText()") == COMMAND
+    page.keyboard.press("Escape")
     assert page.locator("#people").count() == 0
 
 
@@ -119,6 +155,7 @@ def check(browser, width, height):
     page.set_default_timeout(8000)
     page.on("pageerror", lambda error: errors.append(str(error)))
     check_home(page)
+    check_installer(page)
     page.goto(SITE + "examples.html?example=renewal")
     page.evaluate("document.fonts.ready")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

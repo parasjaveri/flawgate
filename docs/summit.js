@@ -28,28 +28,29 @@
   const hint = one('#hint');
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
-  function selectEditor(index) {
-    const panel = panels[index];
+  function selectEditor(value) {
+    const all = value === 'all';
+    const panel = one('#pick-' + value);
     if (gallery) {
-      const codex = index < 2;
-      one('.premise').textContent = codex
+      const codex = value === '0' || value === '1';
+      one('.premise').textContent = all || codex
         ? 'FlawGate Foresight asks what could go wrong even if every check passes. Your AI suggests a test.'
         : 'Use FlawGate in your editor to ask what a visitor could miss. The separate Foresight skill is included with Codex.';
       practice.textContent = sample.textContent = 'All four photos load. Is my gallery ready to publish?' +
-        (codex ? '' : ' Suggest one test from a visitor’s perspective.');
+        (all || codex ? '' : ' Suggest one test from a visitor’s perspective.');
       one('#setup-title').textContent = codex ? 'Install Foresight' : 'Install FlawGate';
     }
-    pickers.forEach(picker => { picker.selectedIndex = index; });
+    pickers.forEach(picker => { picker.value = value; });
     panels.forEach(item => { item.hidden = item !== panel; });
     action.href = panel.querySelector('a').href;
-    action.querySelector('span').textContent = 'Install for ' + shortcuts[index];
+    action.querySelector('span').textContent = all ? 'Install FlawGate' : 'Install for ' + shortcuts[value];
     one('#tool-label').textContent = pickers[0].selectedOptions[0].textContent;
     mention.textContent = panel.dataset.mention;
     const hintCopy = panel.querySelector('.start-hint').cloneNode(true);
     hint.replaceChildren(...hintCopy.childNodes, ' Paste the prompt.');
   }
   for (const picker of pickers) {
-    picker.addEventListener('change', () => selectEditor(picker.selectedIndex));
+    picker.addEventListener('change', () => selectEditor(picker.value));
   }
   action.addEventListener('click', e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !dialog.showModal) return;
@@ -120,10 +121,12 @@
     }, {once:true});
     one('.summit').classList.add('gallery-story');
     people.parentElement.replaceWith(summary);
-    panels[0].dataset.mention = '@FlawGate Foresight';
-    panels[0].querySelector('.start-hint b:last-child').textContent = 'FlawGate Foresight';
-    panels[1].dataset.mention = '$flawgate-foresight';
-    panels[1].querySelector('.start-hint b').textContent = '$flawgate-foresight';
+    one('#pick-all').dataset.mention = 'FlawGate Foresight';
+    one('#pick-all .start-hint').textContent = 'Choose Foresight in Codex or Antigravity, or use FlawGate in another editor.';
+    one('#pick-0').dataset.mention = '@FlawGate Foresight';
+    one('#pick-0').querySelector('.start-hint b:last-child').textContent = 'FlawGate Foresight';
+    one('#pick-1').dataset.mention = '$flawgate-foresight';
+    one('#pick-1').querySelector('.start-hint b').textContent = '$flawgate-foresight';
   }
   const gallery = new URLSearchParams(location.search).get('example') !== 'renewal';
   if (gallery) {
@@ -135,7 +138,7 @@
     people.addEventListener('input', updateExample);
     updateExample();
   }
-  selectEditor(0);
+  selectEditor('all');
 
   // The user selects the skill separately, so copy only the request.
   for (const button of document.querySelectorAll('[data-sample-copy]')) {
