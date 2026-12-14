@@ -1,0 +1,29 @@
+{
+  "audience": "Developers with slow AI requests",
+  "problem": "Should I replace my MacBook?",
+  "alternative": "Compare laptop specifications",
+  "consequence": "Buying a computer that cannot fix a slow remote service",
+  "claim": "FlawGate asks where the delay occurs.",
+  "action": "flawgate decide \"Which MacBook should I buy for my current workflow?\"",
+  "outcome": "A question about local versus cloud work",
+  "copy": "Slow AI requests? Check where the wait happens before buying a laptop.\nDemo with Node.js 18+ and FlawGate 5.2.1 installed\nflawgate decide \"Which MacBook should I buy for my current workflow?\"\nFlawGate asks where the delay occurs. Look for a question about local versus cloud work.",
+  "invite": true,
+  "setup": "Node.js 18+ and FlawGate 5.2.1 installed",
+  "firstResult": "a question about local versus cloud work",
+  "proof": {
+    "kind": "demo",
+    "claim": "FlawGate asks where the delay occurs.",
+    "outcome": "A question about local versus cloud work",
+    "source": "Local 5.2.1 archive, decide command",
+    "observation": "What runs on your computer versus in the cloud, and where is the bottleneck? What is your budget?",
+    "reviewedCopy": "Slow AI requests? Check where the wait happens before buying a laptop.\nDemo with Node.js 18+ and FlawGate 5.2.1 installed\nflawgate decide \"Which MacBook should I buy for my current workflow?\"\nFlawGate asks where the delay occurs. Look for a question about local versus cloud work."
+  },
+  "path": {
+    "action": "flawgate decide \"Which MacBook should I buy for my current workflow?\"",
+    "result": "A question about local versus cloud work",
+    "fresh": true,
+    "record": "Local archive test only",
+    "setup": "Node.js 18+ and FlawGate 5.2.1 installed",
+    "firstResult": "a question about local versus cloud work"
+  }
+}

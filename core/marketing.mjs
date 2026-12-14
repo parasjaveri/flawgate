@@ -106,24 +106,14 @@ function buildRewritePrompt(raw, { score, verdict, issues, xMode }) {
     `SYSTEM: FlawGate v${ENGINE_VERSION} Plain-English Marketing Rewrite Gate (${xMode ? 'X Post Mode' : 'General Copy Mode'}). Current score: ${score}/10 (${verdict}).`,
     `4_SECOND_DINNER_TEST: Read line 1 aloud to a smart non-technical friend at dinner. If they ask "Wait, what does it actually do?", rewrite in Grade-8 plain English focused on what pain disappears.`,
     `BANNED_JARGON: Zero "${BANNED_MARKETING_JARGON.join('", "')}". Zero "It's not X, it's Y", zero "No X, no Y, no Z", zero chatbot preambles, <=1 em-dash per 120 words, avg sentence <=18 words.`,
-    `FIVE_ADVISOR_FILTER:`,
-    `- Elon Musk: One visceral before/after contrast with concrete numbers. Cut every weightless adjective.`,
-    `- Mark Cuban: Plain-English payoff in 4 seconds, translated into real money or time won back.`,
-    `- Tim Ferriss / Mitchell Hashimoto: Sound like a real human builder, never a corporate brochure. Admit one real flaw you fixed.`,
-    `- Simon Sinek: Name the quiet human tension calmly. Never lecture or scold.`,
-    `- Category Frame: Apply at least 2 of the 6 Cinema Framing Laws below.`,
-    `SIX_CINEMA_FRAMING_LAWS:`,
-    `1. The Founder: Anchor next to a daily habit ("Check the reply before you send it.").`,
-    `2. Mad Men ("It's Toasted"): Own the clean process as your signature ("What did the edit change?").`,
-    `3. Air: Never dunk on tools the reader already loves — make their favorite tool sharper.`,
-    `4. Mad Men ("The Carousel"): Sell the human relief first; let numbers prove it.`,
-    `5. Thank You for Smoking: Turn one honest flaw you caught and fixed into proof.`,
-    `6. The Social Network: Never ship weak front-door social proof; pair with crisp visual proof.`,
+    `DECISION: Identify the reader, the current alternative, the moment it breaks and what the reader risks. Keep one reason to switch.`,
+    `PROOF: Bind each claim to a supplied observation. Keep demo labels. Preserve ties, uncertainty, costs and prerequisites. Remove invented savings, guarantees and testimonials.`,
+    `FIRST USE: For an invitation include setup, the exact next action and a visible result. Do not add an install block to a requested headline. When a missing fact changes the promise, ask one question instead of making it up.`,
     xMode
       ? `X_POST_RULES: For this short launch format, aim for <=45 words and put the link in a reply. Keep the same example through setup. This is an editorial choice.`
       : null,
     `ISSUES_TO_FIX:\n${fixBullets.join('\n')}`,
-    `DELIVERY: Output ONLY the clean rewritten copy (zero preamble, zero meta-commentary).`,
+    `DELIVERY: Return the requested format only, or the single blocking question.`,
     `ORIGINAL_COPY:\n${raw}`,
   ].filter(Boolean);
 
@@ -263,6 +253,12 @@ export function auditMarketingCopy(text, options = {}) {
     });
   }
 
+  if (/\b(?:just got better|change your life|work smarter|10x your productivity|take it to the next level)\b/i.test(raw)
+      && !/\b(?:for example|instead of|when|before|after|from .+ to)\b/i.test(raw)) {
+    issues.push({id:'vague-benefit', severity:'RED', label:'Vague benefit',
+      detail:'Show a specific task, what changed and the consequence for the reader.',penalty:3});
+    penalty+=3;
+  }
   const score = Math.max(0, Math.min(10, round1(10 - penalty)));
   const hasRed = issues.some((i) => i.severity === 'RED');
   const verdict = score >= 8 && !hasRed ? 'SHIP_IT' : score >= 5 ? 'TIGHTEN' : 'REWRITE';
@@ -280,6 +276,8 @@ export function auditMarketingCopy(text, options = {}) {
     engineVersion: ENGINE_VERSION,
     score,
     verdict,
+    scope: 'style_only',
+    publication: 'unverified',
     metrics: {
       word_count: wordCount,
       sentence_count: sentences.length,
@@ -312,7 +310,7 @@ export function getMarketingGuide() {
   return [
     `=== FlawGate v${ENGINE_VERSION} Plain-English Marketing Gate ===`,
     '',
-    '1. 4-SECOND DINNER TEST (Mark Cuban + Elon Musk)',
+    '1. 4-SECOND DINNER TEST',
     '   Read line 1 aloud to a smart non-technical friend at dinner.',
     '   If they ask "Wait, what does it actually do?", rewrite in Grade-8 plain English.',
     '   Sell what pain disappears, not how the engine works.',
@@ -322,19 +320,16 @@ export function getMarketingGuide() {
     '   AI-Slop Tells: "It\'s not X, it\'s Y" | "No X, no Y, no Z" | chatbot preambles | >1 em-dash/120w',
     '   Readability:   avg sentence <=18 words | X Post 1: <=45 words & zero external URLs (put links in self-reply)',
     '',
-    '3. THE 6 CINEMA FRAMING LAWS (Use >=2 Before Publishing)',
-    '   1. The Founder       — Anchor to a daily habit ("Check the reply before you send it.")',
-    '   2. Mad Men (Toasted) — Own the clean habit as your signature ("What did the edit change?")',
-    '   3. Air (Nike/Jordan) — Never dunk on tools users already love; make their favorite tool better',
-    '   4. Mad Men (Carousel)— Lead with human relief; back it with real before/after numbers',
-    '   5. Thank You/Smoking — Turn one real flaw you caught & fixed into your strongest proof',
-    '   6. Social Network    — Ship crisp visual proof (custom 1200x630 OG card or dark terminal clip)',
+    '3. CHECK THE CUSTOMER JOURNEY',
+    '   Compare the same task with the current alternative. Label demonstrations and report ties.',
+    '   Trace the advertised action to a fresh-session result. A click alone cannot prove completion.',
+    '   Run flawgate marketing --brief brief.json --json to check supplied relationships.',
     '',
     '4. FIRST USE AND PROOF',
     '   Product H1 (<=10w):   Catch what your AI missed.',
     '   GitHub About (<=120c): Help AI find missing questions, keep instructions through edits and check the result.',
     '   Show one consequence. Check the first click, copied command, actual picker and next useful result.',
-    '   Label simulations and source-only demos. A writing score cannot certify comprehension.',
+    '   Label simulations and source-only demos. A writing score cannot certify comprehension. Export a sample with flawgate marketing --brief example.',
     '',
     '5. FIRST USE AND REPEAT USE',
     '   Compare the current alternative. Lead with the benefit you can demonstrate.',

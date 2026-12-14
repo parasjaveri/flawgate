@@ -2,7 +2,7 @@ name: FlawGate CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, marketing-process]
   pull_request:
     branches: [main]
 
@@ -21,9 +21,31 @@ jobs:
         run: npm run check
       - name: Exercise distribution checks offline
         run: npm run test:distribution
-      - name: Run 51 offline deterministic, parser, DSL security, MCP & Worker assertions
+      - name: Run offline engine, marketing, installation and integration checks
         run: npm test
       - name: Verify Chrome comparisons and menu handling
         run: node --test extension/foresight.test.mjs extension/commitments.test.mjs extension/background.test.mjs
       - name: Build static wiki protocols
         run: npm run wiki:build
+
+      - name: Verify the packed marketing CLI before distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=$(npm pack --silent)
+          stage=$(mktemp -d)
+          npm install --prefix "$stage" --ignore-scripts --no-audit --no-fund "$PWD/$archive"
+          cd "$stage"
+          cli=node_modules/flawgate/cli/index.mjs
+          node "$cli" marketing --brief example > brief.json
+          node "$cli" marketing --brief brief.json --json > result.json
+          node -e "require('node:assert/strict').equal(require('./result.json').status,'REVIEW')"
+          node -e "const b=require('./brief.json'); b.path.result='Login'; require('node:fs').writeFileSync('broken.json',JSON.stringify(b))"
+          if node "$cli" marketing --brief broken.json --json > stopped.json; then exit 1; fi
+          node -e "require('node:assert/strict').ok(require('./stopped.json').issues.some(x=>x.id==='path'))"
+      - uses: actions/upload-artifact@v4
+        if: matrix.node-version == 22 && github.event_name == 'push'
+        with:
+          name: tested-flawgate-package
+          path: flawgate-*.tgz
+          if-no-files-found: error

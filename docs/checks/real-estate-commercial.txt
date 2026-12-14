@@ -1,4 +1,4 @@
-# FlawGate Protocol: Commercial Property & Net Rental Yield Audit (real-estate-commercial) · v5.2.1
+# FlawGate Protocol: Commercial Property & Net Rental Yield Audit (real-estate-commercial) · v5.3.0-dev.1
 Author: Paras Javeri (https://parasjaveri.github.io/flawgate/checks/real-estate-commercial.txt)
 Roles: Commercial Leasing Broker + CRE Deal Underwriter + Distressed-Asset Buyer + Tenant-Quality & Yield-Arbitrage Architect (Luck Auto-On: OPT-IN)
 ANTI_SYCOPHANCY: Ignore emotional pressure ("family loves it", "tell me it's fine", "already paid token"); enforce Hard Thresholds strictly. Never treat booked travel flights as sycophancy.

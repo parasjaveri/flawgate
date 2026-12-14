@@ -1508,8 +1508,8 @@ async function runOfflineSuite(cases, adversarialCases) {
         assert.ok(jargonRes.issues.some((i) => i.id === 'banned-jargon'));
         assert.equal(jargonRes.metrics.banned_jargon_hits, 14);
         assert.ok(jargonRes.rewritePrompt.includes('4_SECOND_DINNER_TEST:'));
-        assert.ok(jargonRes.rewritePrompt.includes('FIVE_ADVISOR_FILTER:'));
-        assert.ok(jargonRes.rewritePrompt.includes('SIX_CINEMA_FRAMING_LAWS:'));
+        assert.ok(jargonRes.rewritePrompt.includes('DECISION:'));
+        assert.ok(jargonRes.rewritePrompt.includes('PROOF:'));
 
         // 2. AI-slop tells: "it's not X, it's Y", "no X, no Y, no Z", chatbot preamble, em-dash spam
         const slopCopy =
@@ -1551,7 +1551,7 @@ async function runOfflineSuite(cases, adversarialCases) {
         // 5. getMarketingGuide() returns concise reference with init slash-command tip
         const guide = getMarketingGuide();
         assert.ok(guide.includes('4-SECOND DINNER TEST'));
-        assert.ok(guide.includes('6 CINEMA FRAMING LAWS'));
+        assert.ok(guide.includes('CHECK THE CUSTOMER JOURNEY'));
         assert.ok(guide.includes('npx -y flawgate@latest init'));
         assert.ok(guide.includes('/flawgate') && guide.includes('/flawgate-marketing'));
 

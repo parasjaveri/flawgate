@@ -349,6 +349,7 @@ Usage:
   flawgate decide "<question>" [--reply "<clarification>"] [--answer "<amount to check>"] [--json]
   flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--council|--no-council] [--foresight|--no-foresight] [--signature-closing] [--luck|--no-luck] [--json | --compact]
                                       (one AI uses four perspectives and a Foresight check for consequential decisions)
+  flawgate marketing --brief <brief.json|example> [--json]
   flawgate marketing --funnel (--example | --file counts.json) [--json]
   flawgate marketing ["<copy>"] [--file <path>] [--x] [--prompt] [--json] [--guide]
                                       (Plain-English copy & X post gate; bare command or --guide prints quick reference)
@@ -1122,6 +1123,21 @@ async function main() {
   }
 
   if (cmd === 'marketing') {
+    if (flags.brief !== undefined) {
+      if (flags.brief==='example') {
+        console.log(await readFile(new URL('../core/marketing-example.json',import.meta.url),'utf8'));
+        return;
+      }
+      if (typeof flags.brief !== 'string' || !flags.brief.trim() || flags.file || flags.funnel || positionals.length>1)
+        throw Error('Use marketing --brief brief.json as a separate check.');
+      const {reviewBrief} = await import('../core/marketing-brief.mjs');
+      const review = reviewBrief(JSON.parse((await readFile(flags.brief,'utf8')).replace(/^\uFEFF/,'')));
+      console.log(flags.json ? JSON.stringify(review,null,2) :
+        [review.status, ...review.issues.map(i=>i.id+' - '+i.fix), review.comparison && JSON.stringify(review.comparison),
+          review.ok && review.next, review.scope].filter(Boolean).join('\n'));
+      if (!review.ok) process.exitCode=1;
+      return;
+    }
     if (flags.funnel) {
       const { measureFunnel, formatFunnel } = await import('../core/marketing-funnel.mjs');
       const example = flags.example === true;
@@ -1171,7 +1187,7 @@ async function main() {
     }
     const m = result.metrics;
     console.log(`=== FlawGate v${ENGINE_VERSION} Plain-English Marketing Gate${m.x_mode ? ' (X Post Mode)' : ''} ===`);
-    console.log(`Score:   ${result.score}/10 (${result.verdict})`);
+    console.log(`Writing quality only: ${result.score}/10`);
     console.log(
       `Metrics: ${m.word_count}w${m.x_mode ? ` (max ${m.x_max_words}w)` : ''} | ${m.avg_sentence_words}w/sentence (target <=${m.target_avg_sentence_words}w) | ${m.banned_jargon_hits} jargon | ${m.ai_slop_hits} AI slop | ${m.em_dash_hits} em-dashes`
     );
@@ -1181,7 +1197,7 @@ async function main() {
         console.log(`  - [${issue.severity} -${issue.penalty}] ${issue.label}: ${issue.detail}`);
       }
     } else {
-      console.log('\nClean pass: passes the 4-Second Dinner Test. Ready to ship.');
+      console.log('\nNo style issues detected. The promise, evidence and customer journey remain unchecked. Use --brief to check their consistency.');
     }
     console.log('\nTip: run with `--prompt` to print the ready-to-paste AI rewrite prompt, or `--guide` for the quick reference.');
     return;

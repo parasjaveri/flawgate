@@ -1,11 +1,27 @@
 ---
 name: flawgate-marketing
-description: "FlawGate Marketing v5.2.1 helps position a product, rank benefits, plan acquisition, improve first use and measure repeat use, referrals and conversion. Reviews landing pages, launches and copy. By Paras Javeri."
+description: "FlawGate Marketing v5.3.0-dev.1 helps position a product, rank benefits, plan acquisition, improve first use and measure repeat use, referrals and conversion. Reviews landing pages, launches and copy. By Paras Javeri."
 ---
 
-# FlawGate Marketing v5.2.1
+# FlawGate Marketing v5.3.0-dev.1
 
 Before drafting, identify the person, their next action and a mistake they would care about. Work backwards from their first useful result. Use available evidence. Ask a focused question if the main benefit remains unclear.
+
+## Work from the decision
+
+Use this silently. For a short edit, keep the requested length and fix the one gap that matters. For a launch or audit, derive a brief from the conversation, current product and observed customer behavior. Never make the user fill in a schema.
+
+1. Find one person's last frustrating moment. What did they try, what failed, and what would they lose by doing nothing? Treat imagined pain as a hypothesis. Use one example per audience.
+2. Replay that task with the current alternative. If it works just as well, say so. Narrow the offer to the case where the difference matters. If no evidence distinguishes it, offer a fair experiment. Ask one question only when the answer would change the work.
+3. Pair the exact promise with the smallest reproducible observation. Check its source, date, scope and version. Distinguish a demo, an observed result and a causal claim. If the evidence supports only a weaker promise, rewrite it. Never infer savings from a detected risk.
+4. Make the next step executable in the requested medium. For a three-line invitation use the familiar mistake, the entry point with prerequisites, then a sample request and visible result. Test the route as a signed-out newcomer. A working button can still lose a product selection. Verify the final state without sending a real enquiry.
+5. For campaigns, count completed tasks per eligible person alongside one possible harm. Hold the audience, problem, outcome and observation window fixed. Keep missing data unknown. If more people start but fewer finish, investigate the handoff before buying traffic. Capture a corrected failure as a regression case with private details removed.
+
+For a release check, derive one record per promise and run the installed CLI with marketing --brief brief.json --json if supported. Use the bundled example as the field guide. The copy must contain the actual claim and action. Link proof to the same outcome and test the path through completion. A consistency pass still needs source review. A style score never grants permission to publish.
+
+Example for an AI user: “Your build finishes in seconds. The wait starts after you send the request. Would a faster laptop change that?” Check where time goes before recommending hardware. Test a local build bottleneck too. Never claim that an ordinary assistant always misses this.
+
+Example for an equipment buyer: “Know the sample and the test, but not the model number?” Start there, show a suitable model and confirm its identifier reaches the enquiry preview. If the identifier disappears, fix the handoff before promoting the catalogue.
 
 ## Lead with the product and the first action
 
@@ -26,7 +42,7 @@ Choose the parts that answer the request. For a headline, return the headline. F
 5. **Retention and referrals**. Identify the next naturally recurring task. Offer a reason to return at that point and a useful result someone could share voluntarily. Remove private data. Count distinct users who return or share. Keep new users acquired through a recommendation separate from users who shared.
 6. **Measurement**. Before testing, define the audience, denominator, useful action, observation window, baseline and one downside to watch. Compare one change at a time under matched conditions. Report counts, missing observations and harm. Small samples guide the next test. A writing score, traffic spike or before-and-after change alone cannot establish impact.
 
-When counts are supplied, use the same cohort throughout. For an optional local example run `npx -y flawgate@5.2.1 marketing --funnel --example`. For observed counts replace `--example` with `--file counts.json`. Use nonnegative whole counts of distinct people. Omit unknowns or use null. Never treat an unfinished follow-up window as a failed return.
+When counts are supplied, use the same cohort throughout. For an optional local example run `npx -y flawgate@5.3.0-dev.1 marketing --funnel --example`. For observed counts replace `--example` with `--file counts.json`. Use nonnegative whole counts of distinct people. Omit unknowns or use null. Never treat an unfinished follow-up window as a failed return.
 
 ```json
 {"visitors":100,"starts":40,"activated":16,"eligible":10,"returned":3,"referred":2}

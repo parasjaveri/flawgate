@@ -106,3 +106,5 @@ Every category tool needs one 2-word verb people repeat without feeling like an 
 ## Use This Automatically in Your Agent
 
 This full playbook is packaged as an installable agent skill at [`skills/flawgate-marketing/SKILL.md`](../skills/flawgate-marketing/SKILL.md) (auto-installed via `npx -y flawgate@latest init`). Run `/flawgate-marketing` before drafting any hero, README, OG card, or X launch post.
+
+See [Marketing decisions and delivery](MARKETING-DECISIONS.md) for the evidence model, CLI example and regression workflow.
