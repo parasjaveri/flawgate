@@ -4,7 +4,7 @@
   const theme = one('#scheme');
   const headline = one('.summit em, .five-start em');
   const controls = [
-    window.SilkglassEclipse?.page(theme, { mode: 'system', key: 'flawgate-theme', width: 68 }),
+    window.SilkglassEclipse?.page(theme, { mode: 'light', key: 'flawgate-theme', width: 68 }),
     window.SilkglassGlide?.mount(one('.ridge-nav'), { trackHash: true }),
     headline && window.SilkglassInk?.mount(headline)
   ];
@@ -35,7 +35,7 @@
       one('.premise').textContent = codex
         ? 'FlawGate Foresight asks what could go wrong even if every check passes. Your AI suggests a test.'
         : 'Use FlawGate in your editor to ask what a visitor could miss. The separate Foresight skill is included with Codex.';
-      practice.textContent = sample.textContent = 'All four photos load. Can I ship this gallery?' +
+      practice.textContent = sample.textContent = 'All four photos load. Is my gallery ready to publish?' +
         (codex ? '' : ' Suggest one test from a visitor’s perspective.');
       one('#setup-title').textContent = codex ? 'Install Foresight' : 'Install FlawGate';
     }
@@ -84,8 +84,9 @@
       : n === 40 ? 'Ask whether the renewal keeps your $735 per-seat price.'
       : 'Ask for a ' + n + '-seat quote. Will the vendor keep the $735 rate?';
   }
-  // An explicit preview link selects this story. Ordinary visits keep the renewal.
+  // Start with the gallery. Keep the old seat example available by explicit request.
   function galleryStory() {
+    document.body.dataset.tone = 'iris';
     const launch = one('.try-link');
     const demo = one('#swipe');
     const fault = demo.querySelector('[data-fault]');
@@ -118,22 +119,19 @@
       if (location.hash === '#swipe') start();
     }, {once:true});
     one('.summit').classList.add('gallery-story');
-    one('#editor').setAttribute('aria-label', 'FlawGate Foresight gallery example');
     people.parentElement.replaceWith(summary);
-    sample.textContent = 'All four photos load. Can I ship this gallery?';
-    practice.textContent = sample.textContent;
-    cost.removeAttribute('for');
-    cost.textContent = 'Can a visitor swipe to the last photo?';
-    question.textContent = 'In this demo, the phone gallery stops at photo 3.';
     panels[0].dataset.mention = '@FlawGate Foresight';
     panels[0].querySelector('.start-hint b:last-child').textContent = 'FlawGate Foresight';
     panels[1].dataset.mention = '$flawgate-foresight';
     panels[1].querySelector('.start-hint b').textContent = '$flawgate-foresight';
   }
-  const gallery = new URLSearchParams(location.search).get('example') === 'gallery';
+  const gallery = new URLSearchParams(location.search).get('example') !== 'renewal';
   if (gallery) {
     galleryStory();
   } else {
+    one('#editor').setAttribute('aria-label', 'Interactive renewal example');
+    cost.setAttribute('for', 'people');
+    people.parentElement.hidden = false;
     people.addEventListener('input', updateExample);
     updateExample();
   }

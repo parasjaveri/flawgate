@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#ecf4ff">
+<meta name="theme-color" content="#ffffff">
 <meta name="description" content="Look at a page for five seconds, then try it. No sign-in or installation needed.">
 <title>A five-second first impression</title>
 <style>
 @font-face{font-family:Inter;src:url("./assets/print-inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:News;src:url("./assets/print-newsreader-italic.woff2") format("woff2");font-style:italic;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:#edf4ff;color:#112042;font:450 16px/1.55 Inter,system-ui,sans-serif;letter-spacing:-.015em}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#eaf4ff33,#eaf4ff22),url("./assets/alpine.webp") center/cover}
+body{margin:0;background:white;color:#112042;font:450 16px/1.55 Inter,system-ui,sans-serif;letter-spacing:-.015em}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#fff}
 main{width:min(100%,660px);min-height:100svh;display:grid;align-items:center;margin:auto;padding:6vh 18px}
-section{border:1px solid white;border-radius:28px;background:#f8fbffeb;box-shadow:0 20px 80px #10234921;backdrop-filter:blur(24px);padding:clamp(22px,5vw,44px)}
+section{border:1px solid #e7e8ec;border-radius:28px;background:#ffffffed;box-shadow:0 20px 80px #10234921;backdrop-filter:blur(24px);padding:clamp(22px,5vw,44px)}
 h1,h2{font-weight:610;line-height:1.08;letter-spacing:-.06em;margin:18px 0 16px;font-size:clamp(33px,5.5vw,50px);text-wrap:balance}
 h2{font-size:clamp(28px,4vw,36px)}
 em{font:italic 1.09em/.96 News,Georgia,serif;letter-spacing:-.045em;color:#244dce}
@@ -85,5 +85,5 @@ select{height:47px}
   <div id="summary" hidden><label>Your answers<textarea readonly id="share" rows="11"></textarea></label></div>
 </section>
 </main>
-<script src="./first-look.js" defer></script>
+<script src="./first-look.js?v=white" defer></script>
 </body></html>

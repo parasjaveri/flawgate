@@ -3,7 +3,7 @@
   const mobile = matchMedia('(max-width:700px)');
   const screenImage = el('screen');
   const begin = el('begin');
-  const key = 'flawgate:first-look:v2';
+  const key = 'flawgate:first-look:v3';
   // Assign only inside the study, once per tab. No answers or visitor IDs in storage.
   let arm = crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? 'M7' : 'K4';
   let repeat = false;
@@ -14,8 +14,8 @@
       repeat = true;
     }
   } catch { /* An in-memory assignment is enough for this visit. */ }
-  const variant = arm === 'M7' ? 'gallery' : 'renewal';
-  el('visit').href = './?example=' + variant;
+  const variant = arm === 'M7' ? 'foresight' : 'flawgate';
+  el('visit').href = './?skill=' + variant;
   let revision = 0, loading = 0, viewing = false, started = false;
   let valid = true, device = '', opened = false;
 
@@ -24,7 +24,7 @@
     const request = ++loading;
     begin.disabled = true;
     device = mobile.matches ? 'phone' : 'wide';
-    screenImage.src = './assets/test-' + (variant === 'gallery' ? 'gallery-' : '') + device + '.png';
+    screenImage.src = './assets/test-' + (variant === 'foresight' ? 'gallery-' : '') + device + '.png?v=white';
     try {
       await screenImage.decode();
       if (request !== loading) return;
@@ -93,7 +93,7 @@
     const text = [
       'First impression • ' + device + (valid ? '' : ' • interrupted'),
       ...answers,
-      'Test v2 • ' + arm + (repeat ? ' • repeat' : '') + (opened ? '' : ' • no link click')
+      'Test v3 • ' + arm + (repeat ? ' • repeat' : '') + (opened ? '' : ' • no link click')
     ].join('\n');
     el('summary').hidden = false;
     el('share').value = text;

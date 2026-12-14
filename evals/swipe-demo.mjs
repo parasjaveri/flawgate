@@ -8,7 +8,7 @@ import {prepare,inspect} from '../cli/inspect.mjs';
 
 const files=new Map();
 const items=[];
-for (const name of ['index.html','renewal.js','edition.js','edition.css','summit.css','launch.css','architecture.css',...Array.from({length:4},(_,i)=>'assets/swipe-'+(i+1)+'.webp')]){
+for (const name of ['examples.html','renewal.js','edition.js','edition.css','summit.css','launch.css','architecture.css',...Array.from({length:4},(_,i)=>'assets/swipe-'+(i+1)+'.webp')]){
   const data=await readFile(new URL('../docs/'+name,import.meta.url));
   files.set('/'+name,data);
   if(name.endsWith('.webp'))items.push(createHash('sha256').update(data).digest('hex'));
@@ -18,7 +18,7 @@ const server=createServer((req,res)=>{
   const path=req.url.split('?')[0];
   if(!files.has(path)){res.writeHead(404);res.end();return;}
   res.setHeader('Content-Type',({'js':'text/javascript','css':'text/css','html':'text/html','webp':'image/webp'})[path.split('.').pop()]);
-  if(path!=='/index.html')return res.end(files.get(path));
+  if(path!=='/examples.html')return res.end(files.get(path));
   let html=files.get(path).toString();
   if(mode==='unreachable')html=html.replace('class="fg-live-demo"','class="fg-live-demo broken"');
   if(mode==='duplicate')html=html.replace('assets/swipe-4.webp','assets/swipe-2.webp');
@@ -28,7 +28,7 @@ const server=createServer((req,res)=>{
 });
 try {
   await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
-  const url='http://127.0.0.1:'+server.address().port+'/index.html';
+  const url='http://127.0.0.1:'+server.address().port+'/examples.html';
   const rules=deriveRequirements('On desktop I’d want all four photos next to each other. On my phone I’d want one and a swipe. Can you get it to swipe through and check that all four are still there?',{items});
   const selectors={root:'.tide-inner:has(#swipe)',gallery:'#swipe',anchor:'.situation',group:'.fg-track',images:'img'};
   for(const [scenario,widths,expected] of [

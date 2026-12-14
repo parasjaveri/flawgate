@@ -157,22 +157,40 @@ test('a future version propagates to standalone and plugin labels and stale rele
   }
 });
 
-test('first-use examples in the install pages and README produce the stated renewal numbers', async () => {
+test('first-use examples preserve availability, and the separate renewal still computes correctly', async () => {
   const {runUniversalKernel} = await import('../core/index.mjs');
   const readme = await readFile('README.md', 'utf8');
   const first = readme.match(/^\$flawgate (.*40 seats.*)$/m)?.[1];
   const terminal = readme.match(/flawgate@latest run "([^"]*40 seats[^"]*)"/)?.[1];
   assert.ok(first && terminal);
-  for (const file of ['docs/install.html', 'docs/index.html']) {
+  const opening = readme.match(/^> (I wrote .*6 pm.*)$/m)?.[1];
+  assert.ok(opening);
+  const home = await readFile('docs/index.html', 'utf8');
+  assert.ok(home.includes(opening));
+  assert.doesNotMatch(home, /40 seats|11,760|29,400/);
+  for (const module of ['commitments', 'foresight']) {
+    const file = module + '.mjs';
+    assert.deepEqual(await readFile('docs/assets/' + file), await readFile('extension/' + file));
+  }
+  const {review} = await import('../docs/assets/foresight.mjs');
+  const before = home.match(/id="request"[^>]*>([^<]*)</)[1];
+  const after = home.match(/id="draft"[^>]*>([^<]*)</)[1];
+  assert.ok(opening.includes(before) && opening.includes(after));
+  assert.equal(review(before, after).items[0].title, 'Deadline wording changed');
+  assert.deepEqual(review(before, 'What time after 6 pm works for you?').items, []);
+  const request = 'Please deliver by Friday.';
+  assert.equal(review(request, 'We will ship by Friday.').items[0].title, 'Arrival date unconfirmed');
+  assert.deepEqual(review(request, 'We will deliver by Friday.').items, []);
+  for (const file of ['docs/install.html', 'docs/examples.html']) {
     const html = await readFile(file, 'utf8');
     const prompts = [...html.matchAll(/<strong>[$@/]flawgate<\/strong> ([^<]*)<\/code>/g)];
     const desktop=html.match(/<section class="app-panel" id="use-codex"[\s\S]*?<\/section>/)?.[0];
     assert.match(desktop,/desktop[\s\S]*<code>@<\/code>.*CLI or IDE.*\$flawgate/);
     assert.match(desktop,/FlawGate Foresight is included/);
     assert.match(html,/flawgate@latest init --target codex<\/code>/);
-    assert.equal(desktop.match(/data-clip><code>([^<]*)<\/code>/)?.[1],first,file);
+    assert.equal(desktop.match(/data-clip><code>([^<]*)<\/code>/)?.[1],opening,file);
     assert.equal(prompts.length, 5, file);
-    for (const [,sample] of prompts) assert.equal(sample, first, file);
+    for (const [,sample] of prompts) assert.equal(sample, opening, file);
   }
   for (const input of [first, terminal]) {
     const answer = runUniversalKernel(input);

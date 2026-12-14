@@ -8,14 +8,14 @@
 <meta property="og:title" content="Install or update FlawGate 5.1 · Codex and other tools">
 <meta property="og:description" content="Install all three Codex skills, refresh optional automatic hooks or choose Claude Code, Cursor, Windsurf and Antigravity setup.">
 <meta property="og:url" content="https://parasjaveri.github.io/flawgate/install.html">
-<meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-summit.png">
+<meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-skills.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="FlawGate finds $11,760 a year in unused seats in a sample renewal.">
+<meta property="og:image:alt" content="FlawGate, Foresight and Marketing. Three free skills for your AI editor.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-summit.png">
+<meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-skills.png">
 <meta name="twitter:title" content="Install or update FlawGate 5.1 · Codex and other tools">
 <meta name="twitter:description" content="Install all three Codex skills, refresh optional automatic hooks or choose Claude Code, Cursor, Windsurf and Antigravity setup.">
-<meta name="twitter:image:alt" content="FlawGate finds $11,760 a year in unused seats in a sample renewal.">
+<meta name="twitter:image:alt" content="FlawGate, Foresight and Marketing. Three free skills for your AI editor.">
 <meta name="author" content="Paras Javeri">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:site_name" content="FlawGate">
@@ -38,7 +38,7 @@
       "about": {
         "@id": "https://parasjaveri.github.io/flawgate/#software"
       },
-      "image": "https://parasjaveri.github.io/flawgate/og-flawgate-summit.png",
+      "image": "https://parasjaveri.github.io/flawgate/og-flawgate-skills.png",
       "breadcrumb": {
         "@id": "https://parasjaveri.github.io/flawgate/install.html#breadcrumb"
       }
@@ -88,23 +88,29 @@
 </script>
 <link rel="canonical" href="https://parasjaveri.github.io/flawgate/install.html">
 <link rel="icon" href="./assets/mark.svg?v=2">
-<link rel="stylesheet" href="./summit.css">
+<link rel="stylesheet" href="./summit.css?v=white1">
 <script>
 try {
   const saved = localStorage.getItem('flawgate-theme');
-  document.documentElement.dataset.scheme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.scheme = saved === 'dark' ? 'dark' : 'light';
 } catch {}
 </script>
 <script src="./assets/silkglass/eclipse.js" defer></script>
 <script src="./assets/silkglass/glide.js" defer></script>
 <script src="./assets/silkglass/ink.js" defer></script>
-<script src="./summit.js" defer></script>
+<script src="./assets/silkglass/waves.js" defer></script>
+<link rel="stylesheet" href="./waves.css">
+<script src="./summit.js?v=white1" defer></script>
 </head><body class="fg-doc" id="top"><a class="folio-skip" href="#main">Skip to content</a>
+<canvas id="silk-waves" aria-hidden="true"></canvas>
 <header class="ridge">
   <div class="ridge-inner">
     <a class="wordmark" href="./"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 43V18C5 10.268 11.268 4 19 4H44L37 13H19a5 5 0 0 0-5 5v3h16l-7 9h-9v8l-9 5Z" fill="#111529"/><path d="M33 22l9-6v22l-9 5V22Z" fill="#455CF5"/></svg>FlawGate</a>
-    <nav class="ridge-nav" id="folio-links" aria-label="Primary"><a href="./">Overview</a><a href="./#architecture">How it works</a><a href="./#watch">Demos</a><a href="./install.html" aria-current="page">Install</a></nav>
-    <div class="ridge-tools"><button type="button" id="scheme" aria-label="Dark mode" hidden></button><a class="repo" aria-label="GitHub repository" href="https://github.com/parasjaveri/flawgate"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
+    <nav class="ridge-nav" id="folio-links" aria-label="Primary"><a href="./">Overview</a><a href="./examples.html#architecture">How it works</a><a href="./examples.html#watch">Demos</a><a href="./install.html" aria-current="page">Install</a></nav>
+    <div class="ridge-tools"><button id="motion" aria-pressed="false" aria-label="Pause animation" type="button" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 3v18l15-9z"/></svg>
+      </button><button type="button" id="scheme" aria-label="Dark mode" hidden></button><a class="repo" aria-label="GitHub repository" href="https://github.com/parasjaveri/flawgate"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
 </svg></a>
     <button class="nav-open" aria-controls="folio-links" type="button" aria-expanded="false" aria-label="Open navigation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16" />
@@ -155,14 +161,14 @@ try {
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div></details>
     <p>On desktop, open a new chat. Type <code>@</code> and choose <strong>FlawGate</strong>. In the CLI or IDE, use <code>$flawgate</code> or <code>/skills</code>. Then paste the question below.</p>
-    <div class="prompt" data-clip><code>Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for Codex"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+    <div class="prompt" data-clip><code>I wrote “I’m free after 6 pm.” AI wrote “See you at 6 pm!” Safe to send?</code><button type="button" class="clip" aria-label="Copy example prompt for Codex"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div>
     <p class="second-skill">For copy, choose FlawGate Marketing. FlawGate Foresight is included. <a href="#foresight">Try an example</a>.</p>
     <details><summary>Want automatic checks in Codex?</summary>
     <p>Choosing a skill runs it for that request. For automatic checks in this project, run <code>npx -y flawgate@latest codex install</code> in the project terminal. Open a new session and review both FlawGate commands in <strong>Settings → Hooks</strong> or <code>/hooks</code>. Codex skips untrusted hooks.</p>
-    <p>Try the <a href="./#renewal">renewal example</a>. Look for 16 unused seats. A change to the bill depends on your contract. <a href="https://github.com/parasjaveri/flawgate/blob/main/docs/CODEX-HOOK.md">Check setup or remove the hooks</a>.</p></details>
+    <p>Look for the difference between “after 6” and “at 6.” <a href="https://github.com/parasjaveri/flawgate/blob/main/docs/CODEX-HOOK.md">Check setup or remove the hooks</a>.</p></details>
 
   </section><section class="app-panel" id="use-web" aria-label="ChatGPT">
     <h3>ChatGPT · Custom connector</h3>
@@ -170,9 +176,9 @@ try {
     <p>In a workspace that allows custom MCP servers, go to <strong>Plugins → + → Add custom MCP server</strong>. Name it FlawGate, enter the URL below and select no authentication. Review the warning and available tools before confirming. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">Check workspace access ↗</a></p>
     <div class="terminal"><code>https://flawgate-mcp.parasjaveri.workers.dev/mcp</code><button type="button" data-fg-copy aria-label="Copy MCP URL">Copy</button></div>
     <p>Text submitted to the connector goes to the hosted service. Use this fictional example first.</p>
-    <div class="terminal"><code>Use FlawGate preflight. We pay USD 29400 per year for 40 seats. Only 24 are active. Should we renew?</code><button type="button" data-fg-copy aria-label="Copy ChatGPT example">Copy</button></div>
-    <p>Look for 16 unused seats worth $11,760 annually at a flat rate. Check your renewal terms. <a href="https://flawgate-mcp.parasjaveri.workers.dev/mcp">Connector details ↗</a></p>
-<p><strong>Already have the FlawGate skill in your @ menu?</strong> Select it, then add this example.</p><div class="prompt" data-clip><code><strong>@flawgate</strong> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for ChatGPT"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+    <div class="terminal"><code>Use FlawGate to check this edit. I wrote “I’m free after 6 pm.” AI wrote “See you at 6 pm!” Safe to send?</code><button type="button" data-fg-copy aria-label="Copy ChatGPT example">Copy</button></div>
+    <p>Check whether the rewrite commits you to a time you never agreed to. <a href="https://flawgate-mcp.parasjaveri.workers.dev/mcp">Connector details ↗</a></p>
+<p><strong>Already have the FlawGate skill in your @ menu?</strong> Select it, then add this example.</p><div class="prompt" data-clip><code><strong>@flawgate</strong> I wrote “I’m free after 6 pm.” AI wrote “See you at 6 pm!” Safe to send?</code><button type="button" class="clip" aria-label="Copy example prompt for ChatGPT"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div>
@@ -193,7 +199,7 @@ try {
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div></details>
     <p>Start a new Claude Code session. Type <code>/</code>, pick the command and add your question.</p>
-    <div class="prompt" data-clip><code><strong>/flawgate</strong> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for Claude Code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+    <div class="prompt" data-clip><code><strong>/flawgate</strong> I wrote “I’m free after 6 pm.” AI wrote “See you at 6 pm!” Safe to send?</code><button type="button" class="clip" aria-label="Copy example prompt for Claude Code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div>
@@ -209,7 +215,7 @@ try {
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div></details>
     <p>Open Agent in the project where you installed FlawGate. Type <code>/</code>, select the command and add your question.</p>
-    <div class="prompt" data-clip><code><strong>/flawgate</strong> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for Cursor"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+    <div class="prompt" data-clip><code><strong>/flawgate</strong> I wrote “I’m free after 6 pm.” AI wrote “See you at 6 pm!” Safe to send?</code><button type="button" class="clip" aria-label="Copy example prompt for Cursor"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div>
@@ -225,7 +231,7 @@ try {
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div></details>
     <p>Open Cascade in the same project. Type <code>/</code> and select the installed workflow, then add your question.</p>
-    <div class="prompt" data-clip><code><strong>/flawgate</strong> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for Windsurf"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+    <div class="prompt" data-clip><code><strong>/flawgate</strong> I wrote “I’m free after 6 pm.” AI wrote “See you at 6 pm!” Safe to send?</code><button type="button" class="clip" aria-label="Copy example prompt for Windsurf"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div>
@@ -241,7 +247,7 @@ try {
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div></details>
     <p>In the Antigravity app, type <code>/</code> and choose the skill. If your version has a skills menu, select FlawGate there.</p>
-    <div class="prompt" data-clip><code><strong>/flawgate</strong> Our software renewal is $29,400 per year for 40 seats. Only 24 people use them. What should I ask for?</code><button type="button" class="clip" aria-label="Copy example prompt for Antigravity"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+    <div class="prompt" data-clip><code><strong>/flawgate</strong> I wrote “I’m free after 6 pm.” AI wrote “See you at 6 pm!” Safe to send?</code><button type="button" class="clip" aria-label="Copy example prompt for Antigravity"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div>
@@ -262,7 +268,7 @@ try {
 <small>Free and open source. Foresight guides your AI. To test a real upgrade, see the <a href="./whats-new.html#reproduce">local trial instructions</a>. · <a href="#invoke">Other setup options</a></small>
 </section><section class="fg-focus five five-how" id="marketing"><span class="five-tag">Included in editor setup · 5.1</span>
 <h2>Use FlawGate Marketing</h2><p>Install for <a href="#invoke">your editor</a>. In a new Codex desktop chat, type <code>@</code> and choose <strong>FlawGate Marketing</strong>. Use <code>$flawgate-marketing</code> in Codex IDE or CLI, or <code>/flawgate-marketing</code> in supported slash menus.</p>
-<div class="prompt"><code>Our invoice tool flags duplicate charges. Buyers check invoices by hand. Give me a headline, one place to reach those buyers and a test for whether the first visit helped.</code><button type="button" data-fg-copy aria-label="Copy marketing prompt">Copy</button></div>
+<div class="prompt"><code>My app compares calendars. Can you improve “Smarter scheduling”? Give me one headline and one way to test if people understand it.</code><button type="button" data-fg-copy aria-label="Copy marketing prompt">Copy</button></div>
 <p>Look for a benefit you can demonstrate and an action that shows whether someone succeeded. <a href="./whats-new.html#counts">Measure first use and returns locally →</a></p></section>
 <section class="fg-focus five five-how" id="chrome"><span class="five-tag">Chrome · Runs on your device</span>
 <h2>“Ship Friday” can miss a Friday delivery.</h2>
@@ -284,7 +290,7 @@ try {
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div></details><details><summary>Local terminal</summary><p>Run a single check without installing editor rules. The CLI produces calculations and instructions for your assistant.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
   <path d="m4 17 6-6-6-6" />
-</svg></span><code id="conn-1">npx -y flawgate@latest run &quot;We pay USD 29400 a year for 40 seats and use 24. Should we renew?&quot;</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+</svg></span><code id="conn-1">npx -y flawgate@latest run &quot;My app needs a redesign. Keep it working offline.&quot;</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div></details><details><summary>Hosted MCP</summary><p>Add this URL in a client that supports remote MCP. Select the connected tool in that client. Your text goes to the FlawGate server.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />

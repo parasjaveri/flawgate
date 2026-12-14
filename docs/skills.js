@@ -1,0 +1,195 @@
+(() => {
+  const one = s => document.querySelector(s);
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  const editor = one('#editor');
+  const dialog = one('#setup');
+  const scheme = one('#scheme');
+  const install = one('#setup-action');
+  const launch = one('#launch');
+  const routes = {
+    flawgate: ['Check a reply', '#reply'],
+    foresight: ['Try the swipe', './examples.html?example=gallery#swipe'],
+    marketing: ['Use Marketing', './install.html#marketing']
+  };
+  const heading = one('h1');
+  const lead = one('.lead');
+  const headlines = {
+    flawgate: [heading.firstChild.data, one('h1 span').firstChild.data, one('h1 em').textContent, lead.textContent],
+    foresight: ['What did ', 'we ', 'overlook?', 'FlawGate Foresight asks where a customer could get stuck even if every test passes.'],
+    marketing: ['Why should ', 'I ', 'care?', 'FlawGate Marketing turns a list of features into a reason to buy.']
+  };
+  let current;
+  const controls = [
+    window.SilkglassEclipse?.page(scheme, {mode:'light', key:'flawgate-theme', width:70}),
+    window.SilkglassGlide?.mount(one('[role=tablist]')),
+    window.SilkglassInk?.mount(one('h1 em'))
+  ];
+  scheme.hidden = !controls[0];
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) controls.forEach(c => c?.destroy());
+  });
+
+  function choose(tab) {
+    const id = tab.id;
+    for (const button of tabs) {
+      const active = button === tab;
+      button.setAttribute('aria-selected', String(active));
+      button.tabIndex = active ? 0 : -1;
+      document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
+    }
+    const [first, middle, last, context] = headlines[id];
+    heading.firstChild.data = first;
+    one('h1 span').firstChild.data = middle;
+    one('h1 em').firstChild.data = last;
+    lead.textContent = context;
+    if (editor.dataset.skill !== id) controls[2]?.replay();
+    current = one('#sample-' + id);
+    const skill = current.querySelector('strong').textContent.slice(1);
+    editor.dataset.skill = id;
+    document.body.dataset.tone = {flawgate:'cobalt', foresight:'iris', marketing:'ember'}[id];
+    one('#hint b:last-child').textContent = skill;
+    one('#desk').textContent = one('#hint').textContent;
+    one('#cli').textContent = 'In the CLI or IDE, use $' + skill.toLowerCase().replaceAll(' ', '-') + '.';
+    one('.practice p').textContent = current.querySelector('p span').textContent;
+    const [label, href] = routes[id];
+    launch.firstChild.textContent = label + ' ';
+    launch.href = href;
+    install.href = './install.html#' + (id === 'flawgate' ? 'use-codex' : id);
+    for (const button of document.querySelectorAll('.copy')) {
+      button.querySelector('span').textContent = button.dataset.copy === 'code' ? 'Copy' : 'Copy prompt';
+    }
+  }
+  const compare = one('#compare-reply');
+  const request = one('#request');
+  const draft = one('#draft');
+  const output = one('#review');
+  const fix = one('#try-fix');
+  const suggestion = 'What time after 6 pm works for you?';
+  let review;
+  function refresh() {
+    if (!review) return;
+    const before = request.value.trim(), after = draft.value.trim();
+    const example = before === request.defaultValue;
+    fix.hidden = true;
+    output.dataset.state = '';
+    if (!before || !after) {
+      output.textContent = 'Enter both the request and the reply.';
+      return;
+    }
+    const result = review(before, after);
+    if (!result.items.length) {
+      if (example && after === suggestion && result.checked.includes('deadline wording')) {
+        output.dataset.state = 'fixed';
+        output.textContent = '“After 6 pm” is back. You’re asking for a time that works for both of you.';
+        return;
+      }
+      output.textContent = result.checked.length
+        ? 'No mismatch detected in the terms checked. Confirm the details before sending.'
+        : 'No supported terms found. Try a delivery date or a price.';
+      return;
+    }
+    output.dataset.state = 'review';
+    const lines = result.items.map(item => {
+      const row = document.createElement('div');
+      const title = document.createElement('strong');
+      if (example && after === draft.defaultValue && item.title === 'Deadline wording changed') {
+        title.textContent = '“After 6 pm” became “at 6 pm.”';
+        row.append(title, document.createTextNode('They’ll expect you at 6. You only said you were free later.'));
+        fix.hidden = false;
+        return row;
+      }
+      title.textContent = item.title;
+      row.append(title, document.createTextNode(item.question));
+      return row;
+    });
+    output.replaceChildren(...lines);
+  }
+  async function openCheck() {
+    if (!compare.open) compare.showModal();
+    try {
+      if (!review) ({review} = await import('./assets/foresight.mjs'));
+      refresh();
+    } catch {
+      output.textContent = 'The local check could not load. Reopen the page online and try again.';
+    }
+  }
+  compare.addEventListener('input', refresh);
+  fix.addEventListener('click', () => {
+    if (request.value.trim() !== request.defaultValue || draft.value.trim() !== draft.defaultValue) return;
+    draft.value = suggestion;
+    refresh();
+    draft.focus();
+  });
+  one('#reset-comparison').addEventListener('click', () => {
+    request.value = request.defaultValue;
+    draft.value = draft.defaultValue;
+    refresh();
+  });
+  one('#compare-reply .close').addEventListener('click', () => compare.close());
+  compare.addEventListener('close', () => {
+    if (location.hash === '#reply' && location.protocol !== 'file:') history.replaceState(null, '', '#flawgate');
+  });
+  launch.addEventListener('click', event => {
+    if (editor.dataset.skill !== 'flawgate' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openCheck();
+  });
+  function fromUrl() {
+    const named = new URLSearchParams(location.search).get('skill');
+    const id = location.hash.slice(1) || named;
+    choose(tabs.find(t => t.id === id) || tabs[0]);
+    if (id === 'reply') openCheck();
+  }
+  fromUrl();
+  window.addEventListener('hashchange', fromUrl);
+  for (const [i, tab] of tabs.entries()) {
+    tab.addEventListener('click', () => {
+      choose(tab);
+      if (location.protocol !== 'file:') history.replaceState(null, '', '#' + tab.id);
+    });
+    tab.addEventListener('keydown', event => {
+      const next = {ArrowLeft:(i+2)%3, ArrowRight:(i+1)%3, Home:0, End:2}[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      tabs[next].focus();
+      tabs[next].click();
+    });
+  }
+
+  install.addEventListener('click', event => {
+    if (!dialog.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    dialog.showModal();
+  });
+  one('.close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => {
+    const r = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right ||
+        e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+  });
+
+  for (const button of document.querySelectorAll('.copy')) {
+    const status = button.querySelector('span');
+    const label = status.textContent;
+    let timer;
+    button.addEventListener('click', async () => {
+      const active = current;
+      const source = {code:one('.command code'), practice:one('.practice p'), sample:active.querySelector('p span')}[button.dataset.copy];
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(source.textContent);
+        if (current !== active) return;
+        status.textContent = 'Copied ✓';
+      } catch {
+        if (current !== active) return;
+        const range = document.createRange();
+        range.selectNodeContents(source);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Copy manually';
+      }
+      timer = setTimeout(() => { status.textContent = label; }, 2100);
+    });
+  }
+})();

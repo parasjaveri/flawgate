@@ -1,10 +1,14 @@
 # FlawGate 5.1.0
 
-**Catch what your AI missed.** FlawGate gives your AI editor a way to check the math, question assumptions and carry your requirements through revisions.
+**What else did AI change?** You asked for a friendlier email. FlawGate flags a meeting time you never agreed to.
 
-A gallery can load all four photos and still stop at the third on a phone. [Try the broken swipe](https://parasjaveri.github.io/flawgate/#swipe). **Foresight** helps your AI think of that test. You can then run a browser check to find out whether the last photo is reachable.
+Three free skills for your AI editor
 
-[Choose your editor](https://parasjaveri.github.io/flawgate/#editor) · [Try without installing](https://parasjaveri.github.io/flawgate/#preflight) · [ChatGPT connector](https://parasjaveri.github.io/flawgate/install.html#use-web) · [Chrome](https://parasjaveri.github.io/flawgate/install.html#chrome)
+- [FlawGate](https://parasjaveri.github.io/flawgate/#flawgate) checks whether a rewrite kept your requirements.
+- [Foresight](https://parasjaveri.github.io/flawgate/#foresight) suggests a test you might have overlooked.
+- [Marketing](https://parasjaveri.github.io/flawgate/#marketing) turns a product feature into a reason to buy.
+
+[Install guide](https://parasjaveri.github.io/flawgate/install.html) · [Interactive examples](https://parasjaveri.github.io/flawgate/examples.html) · [ChatGPT](https://parasjaveri.github.io/flawgate/install.html#use-web) · [Chrome](https://parasjaveri.github.io/flawgate/install.html#chrome)
 
 ### Use @FlawGate in Codex today
 
@@ -14,11 +18,11 @@ With Node.js 18+ in your project terminal, run the following once.
 npx -y flawgate@latest init --target codex
 ~~~
 
-In a new Codex desktop chat, type `@` and choose **FlawGate**. Use `$flawgate` in Codex IDE or CLI. For Claude Code, Cursor, Windsurf or Antigravity, [choose your editor](https://parasjaveri.github.io/flawgate/#editor) and use `/flawgate` after setup.
+In a new Codex desktop chat, type `@` and choose **FlawGate**. Use `$flawgate` in Codex IDE or CLI. For Claude Code, Cursor, Windsurf or Antigravity, [choose your editor](https://parasjaveri.github.io/flawgate/install.html#invoke) and use `/flawgate` after setup.
 
-> We pay $29,400 a year for 40 seats. Only 24 are active. Should we renew?
+> I wrote “I’m free after 6 pm.” AI wrote “See you at 6 pm!” Safe to send?
 
-At a flat rate, 16 unused seats cost $11,760 a year. The contract determines how much you can actually save. [Change the numbers](https://parasjaveri.github.io/flawgate/#preflight).
+They’ll expect you at 6. Try “What time after 6 pm works for you?” [Check a reply](https://parasjaveri.github.io/flawgate/#reply).
 
 | When | What FlawGate adds | Where to try it |
 | --- | --- | --- |

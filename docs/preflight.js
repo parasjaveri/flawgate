@@ -120,7 +120,8 @@ copy.addEventListener('click',async()=>{
   }
 });
 form.querySelector('fieldset').disabled=false;
-run();
+if (new URLSearchParams(location.search).get('example') === 'renewal') run();
+else choices[2].click();
 
 for(const link of document.querySelectorAll('a[href="#preflight"]')){
   link.addEventListener('click',()=>requestAnimationFrame(()=>{

@@ -275,11 +275,11 @@ def audit(expected, fetch=get):
         return 'PASS', 'All three skills and their plugin copies match the published package'
 
     def pages():
-        names = ['index.html', 'install.html', 'whats-new.html', 'packs.html', 'leaderboard.html',
+        names = ['index.html', 'examples.html', 'install.html', 'whats-new.html', 'packs.html', 'leaderboard.html',
                  'stress-test.html', 'first-look.html', 'pilot.html', 'architecture.css', 'edition.css', 'edition.js',
-                 'summit.js', 'summit.css', 'launch.css', 'assets/alpine.webp',
-                 'assets/silkglass/glide.js', 'assets/silkglass/ink.js', 'assets/silkglass/eclipse.js',
-                 'assets/test-phone.png', 'assets/test-wide.png', 'og-flawgate-summit.png',
+                 'summit.js', 'summit.css', 'launch.css', 'skills.js', 'skills.css', 'assets/skill-glass.webp', 'assets/foresight.mjs', 'assets/commitments.mjs',
+                 'assets/silkglass/glide.js', 'assets/silkglass/ink.js', 'assets/silkglass/eclipse.js', 'assets/silkglass/waves.js', 'waves.css',
+                 'assets/test-phone.png', 'assets/test-wide.png', 'og-flawgate-skills.png',
                  'first-look.js', 'assets/test-gallery-phone.png', 'assets/test-gallery-wide.png',
                  'preflight.js', 'assets/preflight.mjs', 'assets/continuity.mjs',
                  'assets/flawgate-architecture.mp4', 'assets/flawgate-demo.mp4']

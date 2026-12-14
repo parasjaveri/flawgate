@@ -1,0 +1,38 @@
+/* White paper stays visible between the two moving layers of Silkglass fibres. */
+body{position:relative;isolation:isolate}
+#silk-waves{
+  display:block;position:absolute;inset:0 0 auto;z-index:-1;pointer-events:none;
+  width:100%;height:clamp(670px,92svh,1050px);opacity:.61;
+}
+[data-scheme=dark] #silk-waves{opacity:.41}
+body:has(.ridge) #silk-waves{z-index:0}
+body:has(.ridge) :is(.summit,.five-start){background:transparent}
+body:has(.five-start) #silk-waves{height:475px}
+body:has(.ridge) main{position:relative}
+.ridge .ridge-tools button#motion,button#motion{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;
+  cursor:pointer;color:var(--body,var(--copy));border:1px solid var(--line);border-radius:50%;
+  padding:0;background:var(--paper);box-shadow:0 2px 6px #2027430a;
+}
+#motion[hidden]{display:none!important}
+#motion[aria-pressed=false] svg:last-child,#motion[aria-pressed=true] svg:first-child{display:none}
+#motion:hover{color:var(--accent,var(--blue))}
+nav #motion{margin-right:-15px}
+@media(max-width:760px){
+  #silk-waves{height:680px;opacity:.56}
+  nav #motion{margin-right:-6px}
+  .ridge-tools{gap:6px}
+}
+@media(max-width:390px){
+  .ridge .ridge-tools button#motion{height:30px;width:30px}
+  .ridge .ridge-tools{gap:4px}
+  .ridge .ridge-tools button.nav-open{width:27px}
+  .ridge .ridge-tools .repo{padding:6px}
+  .ridge .ridge-inner{width:95%}
+}
+@media(max-width:350px){
+  .ridge .ridge-tools .repo{display:none}
+  .ridge .ridge-tools{gap:7px}
+  header nav{gap:10px}
+  nav #motion{margin-right:0}
+}

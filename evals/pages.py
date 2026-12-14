@@ -10,6 +10,77 @@ SITE = "https://preview.test/"
 TOOLS = ("codex", "codex", "claude", "cursor", "windsurf", "antigravity")
 
 
+def frame(page):
+    return page.evaluate("""() => {
+        const source = document.querySelector('#silk-waves');
+        const copy = document.createElement('canvas');
+        copy.width = 180;
+        copy.height = 120;
+        copy.getContext('2d').drawImage(source, 0, 0, 180, 120);
+        return copy.toDataURL();
+    }""")
+
+
+def check_home(page):
+    page.goto(SITE)
+    page.evaluate("document.fonts.ready")
+    assert page.locator("#motion").is_hidden()
+    assert page.locator("#silk-waves").is_visible()
+    assert "seats" not in page.locator("main").inner_text()
+    assert "FlawGate Finance" in page.locator(".soon").inner_text()
+    still = frame(page)
+    page.wait_for_timeout(250)
+    assert frame(page) == still
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_selector("#motion")
+    page.wait_for_timeout(500)
+    assert frame(page) != still
+    page.click("#motion")
+    assert page.locator("#motion").get_attribute("aria-pressed") == "true"
+    paused = frame(page)
+    page.wait_for_timeout(250)
+    assert frame(page) == paused
+    page.click("#motion")
+    page.wait_for_timeout(500)
+    assert frame(page) != paused
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_selector("#motion", state="hidden")
+    for tab, cmd in (("flawgate", "flawgate"), ("foresight", "flawgate-foresight"),
+                     ("marketing", "flawgate-marketing")):
+        page.click("#" + tab)
+        assert page.locator('[role="tab"][aria-selected=true]').get_attribute("id") == tab
+        assert page.locator("[role=tabpanel]:visible").count() == 1
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        sample = page.locator("#sample-" + tab + " p span").inner_text()
+        page.click('[data-copy="sample"]')
+        page.wait_for_function("() => document.querySelector('[data-copy=sample]').textContent.includes('Copied')")
+        assert page.evaluate("navigator.clipboard.readText()") == sample
+        page.click("#setup-action")
+        assert page.locator(".practice p").inner_text() == sample
+        assert "$" + cmd + "." in page.locator("#cli").inner_text()
+        assert page.locator("#desk").inner_text() == page.locator("#hint").inner_text()
+        page.click('[data-copy="code"]')
+        page.wait_for_function("() => document.querySelector('[data-copy=code]').textContent.includes('Copied')")
+        assert page.evaluate("navigator.clipboard.readText()") == "npx -y flawgate@latest init --target codex"
+        page.keyboard.press("Escape")
+    page.locator("#marketing").press("Home")
+    page.click("#launch")
+    page.click("#try-fix")
+    assert page.locator("#review").get_attribute("data-state") == "fixed"
+    page.click("#reset-comparison")
+    assert page.locator("#try-fix").is_visible()
+    page.fill("#draft", "I can call after 6 pm.")
+    assert page.locator("#try-fix").is_hidden()
+    assert "No mismatch detected" in page.locator("#review").inner_text()
+    page.keyboard.press("Escape")
+    page.click("#launch")
+    assert page.input_value("#draft") == "I can call after 6 pm."
+    page.keyboard.press("Escape")
+    page.goto(SITE + "examples.html")
+    assert page.locator(".gallery-test").is_visible()
+    assert page.locator("#people").count() == 0
+
+
 def check(browser, width, height):
     context = browser.new_context(viewport={"width": width, "height": height},
                                   reduced_motion="reduce", color_scheme="light",
@@ -30,7 +101,8 @@ def check(browser, width, height):
     page = context.new_page()
     page.set_default_timeout(8000)
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(SITE)
+    check_home(page)
+    page.goto(SITE + "examples.html?example=renewal")
     page.evaluate("document.fonts.ready")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.locator("#cost").evaluate("el => el.getBoundingClientRect().bottom <= innerHeight")

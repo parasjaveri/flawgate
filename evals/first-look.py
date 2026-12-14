@@ -35,8 +35,8 @@ def exercise(browser, width, *, gallery=False, rotate_during=False, manual=False
     page.goto(ORIGIN + "/first-look.html")
     expected = "phone" if width <= 700 else "wide"
     code = "M7" if gallery else "K4"
-    story = "gallery" if gallery else "renewal"
-    preview = "test-" + ("gallery-" if gallery else "") + expected + ".png"
+    story = "foresight" if gallery else "flawgate"
+    preview = "test-" + ("gallery-" if gallery else "") + expected + ".png?v=white"
     page.locator("#begin").click()
     assert page.locator("#screen").get_attribute("src").endswith("/" + preview)
     page.locator("#view").wait_for(state="visible")
@@ -57,34 +57,37 @@ def exercise(browser, width, *, gallery=False, rotate_during=False, manual=False
         page.locator("#visit").click()
     example = opened.value
     example.wait_for_load_state("load")
-    assert urlsplit(example.url).query == "example=" + story
+    assert urlsplit(example.url).path == "/"
+    assert urlsplit(example.url).query == "skill=" + story
+    assert example.locator("#editor").get_attribute("data-skill") == story
+    assert not example.locator("#people").count()
+    example.locator("#launch").click()
     if gallery:
-        assert example.locator("#mention").inner_text() == "@FlawGate Foresight"
-        example.locator(".try-link").click()
+        example.locator("#swipe.broken").wait_for()
         example.wait_for_function("document.activeElement === document.querySelector('.fg-track')")
-    else:
-        assert example.locator("#mention").inner_text() == "@FlawGate"
-        example.locator("#people").fill("36")
-        example.locator(".try-link").click()
-        assert "$2,940" in example.locator("#preflight output").inner_text()
+        for _ in range(2):
+            example.locator("#swipe [data-next]").click()
+        example.get_by_text("Stuck at 3.", exact=False).wait_for()
         example.locator("[data-fault]").click()
-    for _ in range(2):
         example.locator("#swipe [data-next]").click()
-    example.get_by_text("Stuck at 3.", exact=False).wait_for()
-    example.locator("[data-fault]").click()
-    example.locator("#swipe [data-next]").click()
-    example.get_by_text("Photo 4 of 4", exact=True).wait_for()
-    if gallery:
+        example.get_by_text("Photo 4 of 4", exact=True).wait_for()
         example.reload()
         example.locator("#swipe.broken").wait_for()
         assert example.locator("#swipe .fg-state").inner_text() == "Photo 1 of 4"
+    else:
+        example.get_by_text("They’ll expect you", exact=False).wait_for()
+        example.click("#try-fix")
+        assert example.input_value("#draft") == "What time after 6 pm works for you?"
+        assert example.locator("#review").get_attribute("data-state") == "fixed"
+        example.fill("#draft", "I can talk after 6 pm.")
+        example.get_by_text("No mismatch detected", exact=False).wait_for()
     example.close()
     page.bring_to_front()
     page.locator("#did").fill("private-task-answer")
     page.locator("#copy").click()
     result = page.locator("#share").input_value()
     assert "Had you seen this product before today? No" in result
-    assert result.endswith("Test v2 • " + code)
+    assert result.endswith("Test v3 • " + code)
     assert result.splitlines()[0] == "First impression • " + expected + (" • interrupted" if rotate_during else "")
     assert "private-recall-answer" in result and "private-task-answer" in result
     assert "(skipped)" in result
@@ -104,7 +107,7 @@ def exercise(browser, width, *, gallery=False, rotate_during=False, manual=False
     page.reload()
     resized = "phone" if other["width"] <= 700 else "wide"
     assert page.locator("#screen").get_attribute("src") == (
-        "./assets/test-" + ("gallery-" if gallery else "") + resized + ".png")
+        "./assets/test-" + ("gallery-" if gallery else "") + resized + ".png?v=white")
     assert not page.locator("#what").input_value()
     assert all(method == "GET" and url.startswith(ORIGIN + "/") and "private-" not in url
                for method, url in requests)
