@@ -2,11 +2,11 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlawGate · Historical blind tests and the 5.1 release</title>
-<meta name="description" content="Read the five rounds that exposed seven earlier bugs. See the current FlawGate 5.0 continuity checker separately.">
+<meta name="description" content="See the five blind rounds FlawGate 3.3.1 played, the three it lost and the fixes that followed the blind review and stress test.">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="FlawGate · Historical blind tests and the 5.1 release">
-<meta property="og:description" content="Read the five rounds that exposed seven earlier bugs. See the current FlawGate 5.0 continuity checker separately.">
+<meta property="og:description" content="See the five blind rounds FlawGate 3.3.1 played, the three it lost and the fixes that followed the blind review and stress test.">
 <meta property="og:url" content="https://parasjaveri.github.io/flawgate/stress-test.html">
 <meta property="og:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-architecture.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://parasjaveri.github.io/flawgate/og-flawgate-architecture.png">
 <meta name="twitter:title" content="FlawGate · Historical blind tests and the 5.1 release">
-<meta name="twitter:description" content="Read the five rounds that exposed seven earlier bugs. See the current FlawGate 5.0 continuity checker separately.">
+<meta name="twitter:description" content="See the five blind rounds FlawGate 3.3.1 played, the three it lost and the fixes that followed the blind review and stress test.">
 <meta name="twitter:image:alt" content="FlawGate 5.1. Check the request, keep instructions through edits and test the result.">
 <meta name="author" content="Paras Javeri">
 <meta name="robots" content="max-image-preview:large">
@@ -29,7 +29,7 @@
       "@type": "WebPage",
       "@id": "https://parasjaveri.github.io/flawgate/stress-test.html#page",
       "name": "FlawGate · Historical blind tests and the 5.1 release",
-      "description": "Read the five rounds that exposed seven earlier bugs. See the current FlawGate 5.0 continuity checker separately.",
+      "description": "See the five blind rounds FlawGate 3.3.1 played, the three it lost and the fixes that followed the blind review and stress test.",
       "url": "https://parasjaveri.github.io/flawgate/stress-test.html",
       "inLanguage": "en",
       "isPartOf": {
@@ -120,12 +120,12 @@
             <a class="back" href="./">← Back to FlawGate</a>
             <p class="kicker">Test notes · v3.5.1</p>
             <h1>FlawGate lost <span>three rounds out of five.</span></h1>
-            <p class="hero__sub">A blind comparison exposed seven bugs in FlawGate 3.3.1. Read the test cases and the fixes.</p>
+            <p class="hero__sub">Version 3.3.1 lost the three creative and casual tasks. It won the property and engineering reviews. The blind review and a separate 20-prompt stress test led to seven reported fixes.</p>
 
             <div class="stats" aria-label="Stress test outcomes">
               <div class="stat stat--bad lg-surface">
                 <strong>3–2 Loss</strong>
-                <span>Pre-fix v3.3.1 blind test on creative prompts</span>
+                <span>Five blind rounds with v3.3.1, before fixes</span>
               </div>
               <div class="stat stat--good lg-surface">
                 <strong>-72.1% Bloat</strong>
@@ -133,7 +133,7 @@
               </div>
               <div class="stat lg-surface">
                 <strong>7 Bugs Fixed</strong>
-                <span>Caught by blind judge &amp; 20-prompt stress test; locked against regressions</span>
+                <span>Findings from both tests, with regression checks</span>
               </div>
               <div class="stat stat--good lg-surface">
                 <strong>All 5 Gates Green</strong>
@@ -223,10 +223,10 @@
     <section id="fixes" class="sec sec--obsidian" aria-labelledby="fixes-title">
       <div class="wrap wrap--wide">
         <div class="sec__head">
-          <h2 id="fixes-title">7 Ugly Bugs Exposed, Fixed, and Locked in v3.5.1</h2>
+          <h2 id="fixes-title">What changed in v3.5.1</h2>
         </div>
         <p class="sec__sub">
-          Every bug below was reproduced against our code, fixed in <code>core/</code>, and locked into <code>evals/adversarial-elon.json</code> so it cannot return.
+          The project reported seven fixes across the six groups below. The <a href="https://github.com/parasjaveri/flawgate/blob/v5.1.0/evals/adversarial-elon.json">regression cases</a> help check for repeat failures. These historical results do not measure version 5.1.0.
         </p>
 
         <div class="diff-grid">

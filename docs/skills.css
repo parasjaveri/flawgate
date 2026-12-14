@@ -312,3 +312,34 @@ code{font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 }
 
 dialog :is(.minor,.lab-disclosure) a{display:inline;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+#comparison{max-width:920px;margin:54px auto 0;padding:40px 0 20px;border-block:1px solid var(--line);scroll-margin:16px}
+#comparison h2{font-size:clamp(26px,3vw,36px);font-weight:620;line-height:1.12;letter-spacing:-.05em;text-wrap:balance}
+#comparison p{color:var(--body);margin:12px auto;text-wrap:pretty}
+#comparison table{margin:26px auto 14px;border-collapse:collapse;table-layout:fixed;width:100%;font-size:15px;line-height:1.48;color:var(--body);text-align:left}
+#comparison th,#comparison td{padding:15px 18px;vertical-align:top;border-bottom:1px solid var(--line)}
+#comparison th{font-weight:610;color:var(--text)}
+#comparison thead th:first-child{width:22%}
+#comparison thead th:nth-child(2){width:28%}
+#comparison tr>:last-child{background:color-mix(in srgb,var(--accent) 5%,var(--paper))}
+#comparison a,#comparison thead th:last-child,#comparison summary{color:var(--accent);font-weight:560}
+#comparison a{display:inline;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+#comparison td a{display:block;font-size:14px;margin-top:5px}
+#comparison td span{display:none}
+#comparison summary{cursor:pointer;padding:10px 0;font-size:16px}
+#comparison details[open]{text-align:left;max-width:740px;margin:0 auto;font-size:15px}
+#comparison pre{padding:16px;border-radius:14px;background:var(--cloud);white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+#comparison .scope{max-width:80ch;color:var(--subtle);font-size:14px}
+@media(max-width:680px){
+ #comparison{margin-top:30px;padding:28px 0 14px}
+ #comparison table,#comparison tbody,#comparison tr,#comparison th,#comparison td{display:block}
+ #comparison thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #comparison th,#comparison td{border:none;padding:7px 13px}
+ #comparison tbody th{font-size:19px;letter-spacing:-.04em;padding-top:0}
+ #comparison tr{margin-bottom:20px}
+ #comparison td span{display:block;font-size:13px;font-weight:620;margin-bottom:3px}
+ #comparison td:last-child span{color:var(--accent)}
+ #comparison td:last-child{margin-top:6px;border-radius:13px;padding-block:12px}
+ #comparison p{font-size:15px}
+ #comparison summary{font-size:15px}
+}

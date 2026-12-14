@@ -10,11 +10,37 @@ We gave Astra 6.3 the same catalogue review twice. All 24 product links worked a
 
 In a separate check on a local copy, “plastic film tensile strength” returned **zero results**. “Film tensile” returned six. A buyer could get stuck before reaching the form.
 
-[Read the original answers and limits](https://parasjaveri.github.io/flawgate/#answers) · [Install in Codex](https://parasjaveri.github.io/flawgate/install.html#foresight)
+[Read the original answers and limits](https://parasjaveri.github.io/flawgate/#answers) · [Install FlawGate](https://parasjaveri.github.io/flawgate/install.html)
 
 In Codex desktop, type `@` and choose **FlawGate Foresight**. In Codex CLI or IDE use `$flawgate-foresight`. Try this prompt.
 
 > Our catalogue has 24 working product links. Every quote form opens. What’s the most useful test before we launch?
+
+## What does FlawGate add to a prompt?
+
+Take one AI chat with no tools connected. Add FlawGate to check the numbers, the decision and the finished work.
+
+| Task | Prompt alone | With FlawGate 5.1.0 |
+| --- | --- | --- |
+| **Check a quote** | Ask the AI to do the arithmetic. | FlawGate extracts supported figures and calculates costs in code before the AI answers. Check the assumptions it used. [See a formula](https://github.com/parasjaveri/flawgate/blob/v5.1.0/core/packs/declarative/llm-api-cost.flawgate.json) |
+| **Challenge a decision** | Ask the AI to consider other viewpoints. | One preflight can include Round Table. It asks the same AI to weigh four perspectives silently when a decision involves trade-offs. [Read the review rules](https://github.com/parasjaveri/flawgate/blob/v5.1.0/core/perspectives.mjs) |
+| **Verify a change** | Ask what changed in the text you supplied. | Compare Word paragraphs, Excel formulas or OpenAPI operations and response codes locally. Run a Playwright test to check gallery order on a local page or whether two tabs keep both edits after restart. [Set up the tests](https://github.com/parasjaveri/flawgate/blob/v5.1.0/docs/REQUIREMENT-INTEGRITY.md) |
+| **See where it failed** | Review one answer at a time, or keep your own scorecard. | FlawGate 3.3.1 lost three of five blind rounds. The blind review and a separate 20-prompt stress test led to seven reported fixes. [Read the losses](https://parasjaveri.github.io/flawgate/stress-test.html#scoreboard) |
+
+One preflight means one FlawGate tool call. File and browser tests run separately. For example, a formula check can pass even when an input cell changes.
+
+<details>
+<summary>See how retries add $240 a month</summary>
+
+At these example rates, assume 30 days and no caching. Each request costs $0.008. With 10% extra requests from retries, the monthly estimate rises from $2,400 to $2,640.
+
+~~~sh
+npx -y flawgate@5.1.0 run "Should we launch? Our LLM API handles 10000 requests per day, 2000 input tokens and 500 output tokens per request. USD 2 per 1M input tokens and USD 8 per 1M output tokens. 10% retries."
+~~~
+
+Look for `monthly_api_cost=2640` and `ROUND_TABLE_4`. The [expression evaluator](https://github.com/parasjaveri/flawgate/blob/v5.1.0/core/dsl.mjs) runs the pricing formula without a model call. Round Table asks one AI to consider a practitioner, a benchmark organisation, a specialist team and an outsider. No outside experts are contacted.
+
+</details>
 
 ### More examples
 
@@ -239,7 +265,7 @@ Two bad deals still slipped through. This test used prepared inputs. It does not
 
 [Inspect the scorecard](./docs/evidence/results-gemini-3_5-flash-lite.json) · [Explore all 618 calls](https://parasjaveri.github.io/flawgate/leaderboard.html) · [Review the 10-document comparison](./docs/leaderboard-data.json)
 
-In a separate [blind comparison](https://parasjaveri.github.io/flawgate/stress-test.html), FlawGate lost three of five rounds. An early version even interrupted a comedy request to ask business questions. The test exposed seven bugs.
+In the [blind comparison](https://parasjaveri.github.io/flawgate/stress-test.html#scoreboard), version 3.3.1 interrupted a comedy request to ask business questions. [See the fixes reported in 3.5.1](https://parasjaveri.github.io/flawgate/stress-test.html#fixes).
 
 ## Choose a workflow
 
