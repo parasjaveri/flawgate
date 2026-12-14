@@ -130,7 +130,7 @@ try {
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
 </svg><span role="status">Copy</span></button></div>
-<p class="helper">Writes to your profile and project. Add <code>--dry-run</code> to preview.</p>
+<p class="helper">Writes to your profile and project. Add <code>--dry-run</code> to preview. <a href="./terms.html" target="_blank" rel="noopener noreferrer"><u>Terms of use</u></a></p>
 <p class="helper">Foresight comes with Codex. Add <code>--foresight</code> for Antigravity.</p>
 </div>
 <div class="five-links"><a href="#invoke">Choose one editor</a><a href="#use-web">ChatGPT</a><a href="#chrome">Chrome</a></div><div class="setup-shortcuts"><a href="#foresight">Foresight</a><a href="#marketing">Marketing</a><a href="#update">Update skills</a><a href="./whats-new.html#reproduce">Test an upgrade</a></div></section><section class="guide" id="invoke" aria-labelledby="start-heading"><div class="pagewidth">
@@ -178,8 +178,9 @@ try {
     <h3>ChatGPT · Custom connector</h3>
     <p>Already connected? Select FlawGate in the chat’s tools or @ menu and ask your question. Installing Codex skills only changes Codex.</p>
     <p>In a workspace that allows custom MCP servers, go to <strong>Plugins → + → Add custom MCP server</strong>. Name it FlawGate, enter the URL below and select no authentication. Review the warning and available tools before confirming. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">Check workspace access ↗</a></p>
+    <p>Requests go to FlawGate’s hosted service. Omit secrets and private data. By sending a request you agree to the <a href="./terms.html" target="_blank" rel="noopener noreferrer"><u>terms of use</u></a>. Read the <a href="https://flawgate-mcp.parasjaveri.workers.dev/privacy" target="_blank" rel="noopener noreferrer"><u>privacy notice</u></a>.</p>
     <div class="terminal"><code>https://flawgate-mcp.parasjaveri.workers.dev/mcp</code><button type="button" data-fg-copy aria-label="Copy MCP URL">Copy</button></div>
-    <p>Text submitted to the connector goes to the hosted service. Use this fictional example first.</p>
+    <p>Use this fictional example first.</p>
     <div class="terminal"><code>Use FlawGate to review this purchase. I’m buying two machines for $48,000. Both must arrive by Friday. What should I check?</code><button type="button" data-fg-copy aria-label="Copy ChatGPT example">Copy</button></div>
     <p>Check what is due upfront and who covers shipping. <a href="https://flawgate-mcp.parasjaveri.workers.dev/mcp">Connector details ↗</a></p>
 <p><strong>Already have the FlawGate skill in your @ menu?</strong> Select it, then add this example.</p><div class="prompt" data-clip><code><strong>@flawgate</strong> I’m buying two machines for $48,000. Both must arrive by Friday. What should I check?</code><button type="button" class="clip" aria-label="Copy example prompt for ChatGPT"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
@@ -300,7 +301,7 @@ try {
 </svg></span><code id="conn-1">npx -y flawgate@latest run &quot;My app needs a redesign. Keep it working offline.&quot;</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" />
-</svg><span role="status">Copy</span></button></div></details><details><summary>Hosted MCP</summary><p>Add this URL in a client that supports remote MCP. Select the connected tool in that client. Your text goes to the FlawGate server.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
+</svg><span role="status">Copy</span></button></div></details><details><summary>Hosted MCP</summary><p>Add this URL in a client that supports remote MCP. Select the connected tool in that client. Requests go to FlawGate’s hosted service. Omit secrets and private data. By sending a request you agree to the <a href="./terms.html" target="_blank" rel="noopener noreferrer"><u>terms of use</u></a>. Read the <a href="https://flawgate-mcp.parasjaveri.workers.dev/privacy" target="_blank" rel="noopener noreferrer"><u>privacy notice</u></a>.</p><div class="terminal" data-clip><span aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" />
   <path d="m4 17 6-6-6-6" />
 </svg></span><code id="conn-2">./checks/mcp</code><button type="button" class="clip" aria-label="Copy terminal command"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
@@ -360,7 +361,7 @@ try {
 <div><a class="byline" href="./"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 43V18C5 10.268 11.268 4 19 4H44L37 13H19a5 5 0 0 0-5 5v3h16l-7 9h-9v8l-9 5Z" fill="#111529"/><path d="M33 22l9-6v22l-9 5V22Z" fill="#455CF5"/></svg>FlawGate</a><a href="#top">Back to top <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7" />
   <path d="M12 19V5" />
 </svg></a></div>
-<nav aria-label="More pages"><a href="./install.html">Install</a><a href="./packs.html">Checks</a><a href="./leaderboard.html">Benchmarks</a><a href="./stress-test.html">Test notes</a><a href="https://www.npmjs.com/package/flawgate">npm</a><a href="https://github.com/parasjaveri/flawgate/blob/main/LICENSE">License</a></nav>
+<nav aria-label="More pages"><a href="./terms.html">Terms of use</a><a href="./install.html">Install</a><a href="./packs.html">Checks</a><a href="./leaderboard.html">Benchmarks</a><a href="./stress-test.html">Test notes</a><a href="https://www.npmjs.com/package/flawgate">npm</a><a href="https://github.com/parasjaveri/flawgate/blob/main/LICENSE">License</a></nav>
 <div><span>Built by <a href="https://parasjaveri.com">Paras Javeri</a> · MIT</span><nav aria-label="Social profiles"><a href="https://github.com/parasjaveri/flawgate">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
 </svg></a><a href="https://www.linkedin.com/in/parasjaveri">LinkedIn <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" />
