@@ -141,8 +141,21 @@ function handleScore(req) {
   let mathReward = 0;
   let mathHits = 0;
   if (metricEntries.length > 0) {
-    for (const [, val] of metricEntries) {
-      if (metricPresentInText(visibleText, val)) mathHits += 1;
+    // An explicit key=value claim binds that value to its own metric. Count
+    // each key once and withhold credit for conflicting or malformed claims.
+    // Free prose still uses the legacy approximate check.
+    const named = new Map();
+    for (const m of visibleText.matchAll(/\b([a-z][a-z0-9_]*)\s*=\s*/gi)) {
+      const key = m[1].toLowerCase();
+      const value = /^([-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(%?)(?=$|\s|[;)\]}]|[.,](?!\d))/.exec(visibleText.slice(m.index + m[0].length));
+      const numeric = value && (!value[2] || /(?:^|_)pct(?:_|$)/.test(key))
+        ? Number(value[1].replaceAll(',', '')) : NaN;
+      if (!named.has(key)) named.set(key, new Set());
+      named.get(key).add(numeric);
+    }
+    for (const [key, val] of metricEntries) {
+      const claims = named.get(key.toLowerCase());
+      if (claims ? claims.size === 1 && claims.has(val) : metricPresentInText(visibleText, val)) mathHits += 1;
     }
     const ratio = mathHits / metricEntries.length;
     mathReward = ratio === 0 ? -0.35 : Math.round((ratio * 1.0) * 1000) / 1000;

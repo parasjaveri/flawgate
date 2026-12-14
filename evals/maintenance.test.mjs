@@ -60,7 +60,11 @@ test('custom launchers keep their complete command including flags',async t=>{
   const {path}=await configureCodex('install',{cwd:opts.cwd});
   const data=JSON.parse(await read(path));
   const hook=data.hooks.UserPromptSubmit[0].hooks[0];
-  hook.command=hook.command.replace('node ','node --no-warnings ');
+  const originalCommand=hook.command;
+  const prefix=process.platform==='win32'?'node ':"'"+process.execPath.replaceAll("'","'\\''")+"' ";
+  assert.ok(originalCommand.startsWith(prefix));
+  hook.command=prefix+'--no-warnings '+originalCommand.slice(prefix.length);
+  assert.notEqual(hook.command,originalCommand);
   const original=JSON.stringify(data);
   await writeFile(path,original);
   await assert.rejects(update(opts),/custom|merge/i);
