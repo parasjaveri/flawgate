@@ -29,6 +29,33 @@
     if (!event.persisted) controls.forEach(c => c?.destroy());
   });
 
+  const field = one('#brief-text');
+  const note = one('#brief-note');
+  const picks = [...document.querySelectorAll('[data-pick]')];
+  const drafts = new Map();
+  let help;
+  field.oninput = () => {
+    drafts.set(editor.dataset.skill, field.value);
+    note.textContent = help;
+    one('#copy-brief').disabled = !field.value.trim();
+  };
+  for (const pick of picks) pick.onclick = () => {
+    choose(one('#' + pick.dataset.pick));
+    if (location.protocol !== 'file:') history.replaceState(null, '', '?skill=' + pick.dataset.pick);
+  };
+  one('#copy-brief').onclick = async () => {
+    const value = field.value.trim(), selected = current;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (current === selected && field.value.trim() === value) note.textContent = 'Copied. ' + help;
+    } catch {
+      if (current !== selected) return;
+      field.focus();
+      field.select();
+      note.textContent = 'Copy the selected text manually. ' + help;
+    }
+  };
+
   function choose(tab) {
     const id = tab.id;
     const proof = id === 'foresight';
@@ -51,6 +78,11 @@
     current = one('#sample-' + id);
     const skill = current.querySelector('strong').textContent.slice(1);
     editor.dataset.skill = id;
+    for (const pick of picks) pick.setAttribute('aria-pressed', String(id === pick.dataset.pick));
+    field.value = drafts.get(id) ?? current.querySelector('p span').textContent;
+    help = 'Select @' + skill + ' in Codex, then paste.';
+    field.oninput();
+    one('#brief').hidden = false;
     document.body.dataset.tone = {flawgate:'cobalt', foresight:'iris', marketing:'ember'}[id];
     one('#hint b:last-child').textContent = skill;
     one('#desk').textContent = one('#hint').textContent;
