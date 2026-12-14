@@ -36,7 +36,7 @@ def exercise(browser, width, *, gallery=False, rotate_during=False, manual=False
     expected = "phone" if width <= 700 else "wide"
     code = "M7" if gallery else "K4"
     story = "foresight" if gallery else "flawgate"
-    preview = "test-" + ("gallery-" if gallery else "") + expected + ".png?v=white"
+    preview = "test-" + ("gallery-" if gallery else "") + expected + ".png?v=challenge"
     page.locator("#begin").click()
     assert page.locator("#screen").get_attribute("src").endswith("/" + preview)
     page.locator("#view").wait_for(state="visible")
@@ -75,19 +75,19 @@ def exercise(browser, width, *, gallery=False, rotate_during=False, manual=False
         example.locator("#swipe.broken").wait_for()
         assert example.locator("#swipe .fg-state").inner_text() == "Photo 1 of 4"
     else:
-        example.get_by_text("They’ll expect you", exact=False).wait_for()
-        example.click("#try-fix")
-        assert example.input_value("#draft") == "What time after 6 pm works for you?"
-        assert example.locator("#review").get_attribute("data-state") == "fixed"
-        example.fill("#draft", "I can talk after 6 pm.")
-        example.get_by_text("No mismatch detected", exact=False).wait_for()
+        example.locator("button.lab-row").nth(1).click()
+        example.click("#lab-primary")
+        assert "1 of 3" in example.locator("#lab-status").inner_text()
+        example.locator("div.lab-row").nth(1).locator(".restore").click()
+        example.click("#lab-primary")
+        assert "2 lines" in example.locator("#lab-status").inner_text()
     example.close()
     page.bring_to_front()
     page.locator("#did").fill("private-task-answer")
     page.locator("#copy").click()
     result = page.locator("#share").input_value()
     assert "Had you seen this product before today? No" in result
-    assert result.endswith("Test v3 • " + code)
+    assert result.endswith("Test v4 • " + code)
     assert result.splitlines()[0] == "First impression • " + expected + (" • interrupted" if rotate_during else "")
     assert "private-recall-answer" in result and "private-task-answer" in result
     assert "(skipped)" in result
@@ -107,7 +107,7 @@ def exercise(browser, width, *, gallery=False, rotate_during=False, manual=False
     page.reload()
     resized = "phone" if other["width"] <= 700 else "wide"
     assert page.locator("#screen").get_attribute("src") == (
-        "./assets/test-" + ("gallery-" if gallery else "") + resized + ".png?v=white")
+        "./assets/test-" + ("gallery-" if gallery else "") + resized + ".png?v=challenge")
     assert not page.locator("#what").input_value()
     assert all(method == "GET" and url.startswith(ORIGIN + "/") and "private-" not in url
                for method, url in requests)

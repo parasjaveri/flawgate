@@ -1,6 +1,10 @@
 # FlawGate 5.1.0
 
-**What else did AI change?** You asked for a friendlier email. FlawGate flags a meeting time you never agreed to.
+**Would you sign this?** AI shortened a $48,000 quote. The total stayed the same. Did the deal?
+
+[Review the proposal](https://parasjaveri.github.io/flawgate/#challenge-deal) · [Check a wedding trip](https://parasjaveri.github.io/flawgate/#challenge-trip) · [Audit an app launch](https://parasjaveri.github.io/flawgate/#challenge-launch) · [Try your own draft](https://parasjaveri.github.io/flawgate/#challenge-own)
+
+Mark what changed, compare your picks with FlawGate and edit the draft to test a fix. The examples are fictional. The browser checks selected English terms locally.
 
 Three free skills for your AI editor
 
@@ -20,9 +24,9 @@ npx -y flawgate@latest init --target codex
 
 In a new Codex desktop chat, type `@` and choose **FlawGate**. Use `$flawgate` in Codex IDE or CLI. For Claude Code, Cursor, Windsurf or Antigravity, [choose your editor](https://parasjaveri.github.io/flawgate/install.html#invoke) and use `/flawgate` after setup.
 
-> I wrote “I’m free after 6 pm.” AI wrote “See you at 6 pm!” Safe to send?
+> I’m buying two machines for $48,000. Both must arrive by Friday. What should I check?
 
-They’ll expect you at 6. Try “What time after 6 pm works for you?” [Check a reply](https://parasjaveri.github.io/flawgate/#reply).
+How much is due upfront? Who pays freight? Does Friday mean shipped or delivered? [Test yourself](https://parasjaveri.github.io/flawgate/#challenge-deal).
 
 | When | What FlawGate adds | Where to try it |
 | --- | --- | --- |

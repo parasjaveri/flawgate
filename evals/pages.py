@@ -65,6 +65,12 @@ def check_home(page):
         page.keyboard.press("Escape")
     page.locator("#marketing").press("Home")
     page.click("#launch")
+    page.locator("button.lab-row").nth(1).click()
+    page.click("#lab-primary")
+    assert "1 of 3" in page.locator("#lab-status").inner_text()
+    assert "$24,000 more upfront" in page.locator("#lab-grid").inner_text()
+    page.keyboard.press("Escape")
+    page.goto(SITE + "#reply")
     page.click("#try-fix")
     assert page.locator("#review").get_attribute("data-state") == "fixed"
     page.click("#reset-comparison")
@@ -73,7 +79,7 @@ def check_home(page):
     assert page.locator("#try-fix").is_hidden()
     assert "No mismatch detected" in page.locator("#review").inner_text()
     page.keyboard.press("Escape")
-    page.click("#launch")
+    page.goto(SITE + "#reply")
     assert page.input_value("#draft") == "I can call after 6 pm."
     page.keyboard.press("Escape")
     page.goto(SITE + "examples.html")

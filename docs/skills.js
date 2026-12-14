@@ -7,7 +7,7 @@
   const install = one('#setup-action');
   const launch = one('#launch');
   const routes = {
-    flawgate: ['Check a reply', '#reply'],
+    flawgate: ['Try 3 challenges', '#challenge-deal'],
     foresight: ['Try the swipe', './examples.html?example=gallery#swipe'],
     marketing: ['Use Marketing', './install.html#marketing']
   };
@@ -54,6 +54,9 @@
     const [label, href] = routes[id];
     launch.firstChild.textContent = label + ' ';
     launch.href = href;
+    const challenge = id === 'flawgate';
+    launch.classList.toggle('primary', challenge);
+    install.classList.toggle('primary', !challenge);
     install.href = './install.html#' + (id === 'flawgate' ? 'use-codex' : id);
     for (const button of document.querySelectorAll('.copy')) {
       button.querySelector('span').textContent = button.dataset.copy === 'code' ? 'Copy' : 'Copy prompt';
@@ -129,16 +132,36 @@
   compare.addEventListener('close', () => {
     if (location.hash === '#reply' && location.protocol !== 'file:') history.replaceState(null, '', '#flawgate');
   });
+  const lab = one('#lab');
+  let revision = 0;
+  async function challenge(id) {
+    const attempt = ++revision;
+    if (!lab.open) lab.showModal();
+    try {
+      const {show} = await import('./challenge.mjs');
+      if (attempt === revision && lab.open) show(id);
+    } catch {
+      one('#lab-intro').textContent = 'The comparison could not load. Refresh the page online and try again.';
+    }
+  }
+  one('#lab .close').addEventListener('click', () => lab.close());
+  lab.addEventListener('close', () => {
+    if (location.hash.startsWith('#challenge-') && location.protocol !== 'file:') history.replaceState(null, '', '#flawgate');
+  });
   launch.addEventListener('click', event => {
     if (editor.dataset.skill !== 'flawgate' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    openCheck();
+    if (location.protocol !== 'file:') history.replaceState(null, '', '#challenge-deal');
+    challenge('deal');
   });
   function fromUrl() {
     const named = new URLSearchParams(location.search).get('skill');
     const id = location.hash.slice(1) || named;
     choose(tabs.find(t => t.id === id) || tabs[0]);
+    if (!id?.startsWith('challenge-') && lab.open) lab.close();
+    if (id !== 'reply' && compare.open) compare.close();
     if (id === 'reply') openCheck();
+    if (id?.startsWith('challenge-')) challenge(id.slice(10));
   }
   fromUrl();
   window.addEventListener('hashchange', fromUrl);
@@ -161,7 +184,7 @@
     event.preventDefault();
     dialog.showModal();
   });
-  one('.close').addEventListener('click', () => dialog.close());
+  one('#setup .close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => {
     const r = dialog.getBoundingClientRect();
     if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right ||

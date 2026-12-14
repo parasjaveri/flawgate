@@ -157,13 +157,13 @@ test('a future version propagates to standalone and plugin labels and stale rele
   }
 });
 
-test('first-use examples preserve availability, and the separate renewal still computes correctly', async () => {
+test('first-use examples cover the proposal, and the separate renewal still computes correctly', async () => {
   const {runUniversalKernel} = await import('../core/index.mjs');
   const readme = await readFile('README.md', 'utf8');
   const first = readme.match(/^\$flawgate (.*40 seats.*)$/m)?.[1];
   const terminal = readme.match(/flawgate@latest run "([^"]*40 seats[^"]*)"/)?.[1];
   assert.ok(first && terminal);
-  const opening = readme.match(/^> (I wrote .*6 pm.*)$/m)?.[1];
+  const opening = readme.match(/^> (I’m buying .*48,000.*)$/m)?.[1];
   assert.ok(opening);
   const home = await readFile('docs/index.html', 'utf8');
   assert.ok(home.includes(opening));
@@ -175,7 +175,9 @@ test('first-use examples preserve availability, and the separate renewal still c
   const {review} = await import('../docs/assets/foresight.mjs');
   const before = home.match(/id="request"[^>]*>([^<]*)</)[1];
   const after = home.match(/id="draft"[^>]*>([^<]*)</)[1];
-  assert.ok(opening.includes(before) && opening.includes(after));
+  assert.match(home, /#challenge-deal/);
+  assert.equal(before, 'I’m free after 6 pm.');
+  assert.equal(after, 'See you at 6 pm!');
   assert.equal(review(before, after).items[0].title, 'Deadline wording changed');
   assert.deepEqual(review(before, 'What time after 6 pm works for you?').items, []);
   const request = 'Please deliver by Friday.';
@@ -199,4 +201,31 @@ test('first-use examples preserve availability, and the separate renewal still c
     assert.equal(inputs.seats - inputs.active_seats, 16);
     assert.equal(metrics.annual_unused_seat_waste, 11760);
   }
+});
+
+test('challenge results depend on the actual draft, including rewrites and empty lines', async () => {
+  const {cases, assess} = await import('../docs/assets/challenges.mjs');
+  const expected = {
+    deal: [[1, 2, 4], [3, 5]],
+    trip: [[0, 2, 5], [1, 4]],
+    launch: [[0, 2, 5], [1, 3]]
+  };
+  for (const [id, {rows}] of Object.entries(cases)) {
+    assert.equal(rows.length, 6);
+    for (const v of [0, 1, 2]) {
+      const results = assess(id, rows.map(row => row[v]));
+      const flagged = results.flatMap((r, i) => r.items.length ? [i] : []);
+      assert.deepEqual(flagged, v ? expected[id][v - 1] : [], id);
+    }
+  }
+  const texts = cases.deal.rows.map(row => row[1]);
+  const terms = assess('deal', texts)[1];
+  assert.match(terms.note, /24,000 more upfront/);
+  assert.equal(terms.items.length, 2);
+  texts[1] = 'Deposit $16,000. Final payment $32,000.';
+  const revised = assess('deal',texts)[1];
+  assert.equal(revised.note, '');
+  assert.equal(revised.items[0].to, '$16,000');
+  texts[1] = '  ';
+  assert.equal(assess('deal',texts)[1].empty, true);
 });

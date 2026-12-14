@@ -3,7 +3,7 @@
   const mobile = matchMedia('(max-width:700px)');
   const screenImage = el('screen');
   const begin = el('begin');
-  const key = 'flawgate:first-look:v3';
+  const key = 'flawgate:first-look:v4';
   // Assign only inside the study, once per tab. No answers or visitor IDs in storage.
   let arm = crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? 'M7' : 'K4';
   let repeat = false;
@@ -24,7 +24,7 @@
     const request = ++loading;
     begin.disabled = true;
     device = mobile.matches ? 'phone' : 'wide';
-    screenImage.src = './assets/test-' + (variant === 'foresight' ? 'gallery-' : '') + device + '.png?v=white';
+    screenImage.src = './assets/test-' + (variant === 'foresight' ? 'gallery-' : '') + device + '.png?v=challenge';
     try {
       await screenImage.decode();
       if (request !== loading) return;
@@ -93,7 +93,7 @@
     const text = [
       'First impression • ' + device + (valid ? '' : ' • interrupted'),
       ...answers,
-      'Test v3 • ' + arm + (repeat ? ' • repeat' : '') + (opened ? '' : ' • no link click')
+      'Test v4 • ' + arm + (repeat ? ' • repeat' : '') + (opened ? '' : ' • no link click')
     ].join('\n');
     el('summary').hidden = false;
     el('share').value = text;
