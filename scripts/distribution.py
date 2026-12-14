@@ -280,6 +280,7 @@ def audit(expected, fetch=get):
                  'summit.js', 'summit.css', 'launch.css', 'assets/alpine.webp',
                  'assets/silkglass/glide.js', 'assets/silkglass/ink.js', 'assets/silkglass/eclipse.js',
                  'assets/test-phone.png', 'assets/test-wide.png', 'og-flawgate-summit.png',
+                 'first-look.js', 'assets/test-gallery-phone.png', 'assets/test-gallery-wide.png',
                  'preflight.js', 'assets/preflight.mjs', 'assets/continuity.mjs',
                  'assets/flawgate-architecture.mp4', 'assets/flawgate-demo.mp4']
         if download.encode() not in read('docs/install.html') or VERSION.encode() not in read('docs/install.html'):

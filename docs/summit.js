@@ -30,6 +30,15 @@
 
   function selectEditor(index) {
     const panel = panels[index];
+    if (gallery) {
+      const codex = index < 2;
+      one('.premise').textContent = codex
+        ? 'FlawGate Foresight asks what could go wrong even if every check passes. Your AI suggests a test.'
+        : 'Use FlawGate in your editor to ask what a visitor could miss. The separate Foresight skill is included with Codex.';
+      practice.textContent = sample.textContent = 'All four photos load. Can I ship this gallery?' +
+        (codex ? '' : ' Suggest one test from a visitor’s perspective.');
+      one('#setup-title').textContent = codex ? 'Install Foresight' : 'Install FlawGate';
+    }
     pickers.forEach(picker => { picker.selectedIndex = index; });
     panels.forEach(item => { item.hidden = item !== panel; });
     action.href = panel.querySelector('a').href;
@@ -75,9 +84,60 @@
       : n === 40 ? 'Ask whether the renewal keeps your $735 per-seat price.'
       : 'Ask for a ' + n + '-seat quote. Will the vendor keep the $735 rate?';
   }
-  people.addEventListener('input', updateExample);
+  // An explicit preview link selects this story. Ordinary visits keep the renewal.
+  function galleryStory() {
+    const launch = one('.try-link');
+    const demo = one('#swipe');
+    const fault = demo.querySelector('[data-fault]');
+    const photos = demo.querySelectorAll('.fg-track img');
+    const summary = one('#gallery-story').content.cloneNode(true);
+    const preview = summary.querySelector('.photo-strip');
+    for (const photo of photos) {
+      const tile = document.createElement('span');
+      const duplicate = photo.cloneNode();
+      duplicate.alt = '';
+      tile.append(duplicate);
+      preview.append(tile);
+    }
+    const test = summary.querySelector('.gallery-test');
+    const start = () => {
+      if (!demo.classList.contains('broken')) fault.click();
+      const track = demo.querySelector('.fg-track');
+      track.scrollLeft = 0;
+      requestAnimationFrame(() => track.focus({preventScroll:true}));
+    };
+    launch.href = '#swipe';
+    launch.firstChild.textContent = 'Try the swipe ';
+    for (const link of [launch, test]) {
+      link.addEventListener('click', event => {
+        if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) start();
+      });
+    }
+    // A shared or refreshed deep link must reproduce the same starting fault.
+    document.addEventListener('DOMContentLoaded', () => {
+      if (location.hash === '#swipe') start();
+    }, {once:true});
+    one('.summit').classList.add('gallery-story');
+    one('#editor').setAttribute('aria-label', 'FlawGate Foresight gallery example');
+    people.parentElement.replaceWith(summary);
+    sample.textContent = 'All four photos load. Can I ship this gallery?';
+    practice.textContent = sample.textContent;
+    cost.removeAttribute('for');
+    cost.textContent = 'Can a visitor swipe to the last photo?';
+    question.textContent = 'In this demo, the phone gallery stops at photo 3.';
+    panels[0].dataset.mention = '@FlawGate Foresight';
+    panels[0].querySelector('.start-hint b:last-child').textContent = 'FlawGate Foresight';
+    panels[1].dataset.mention = '$flawgate-foresight';
+    panels[1].querySelector('.start-hint b').textContent = '$flawgate-foresight';
+  }
+  const gallery = new URLSearchParams(location.search).get('example') === 'gallery';
+  if (gallery) {
+    galleryStory();
+  } else {
+    people.addEventListener('input', updateExample);
+    updateExample();
+  }
   selectEditor(0);
-  updateExample();
 
   // The user selects the skill separately, so copy only the request.
   for (const button of document.querySelectorAll('[data-sample-copy]')) {

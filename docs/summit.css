@@ -388,3 +388,38 @@ html:has(dialog[open]) { overflow: hidden }
 
 #expense-demo .five-bottom a { color:#2342bf }
 .tide.five-gallery::before, .tide.fg-renew::before { display:none }
+
+
+/* Foresight example. Its thumbnails mirror the four files in the swipe test. */
+.gallery-story .gallery-test {
+  margin:16px 0 6px 45px; display:flex; justify-content:space-between; gap:16px;
+  color:var(--blue); font-size:14px; font-weight:600; text-align:right; border-radius:10px;
+}
+.gallery-test .photo-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; width:min(68%,370px) }
+.photo-strip span { position:relative; border-radius:9px; overflow:hidden; background:var(--sky) }
+.photo-strip img { display:block; width:100%; height:53px; object-fit:cover }
+.photo-strip span:last-child::after {
+  content:"4"; display:grid; place-items:center; font:bold 14px var(--sans);
+  color:white; position:absolute; inset:0; background:#07173280; border:2px dashed #ffffffed; border-radius:inherit;
+}
+.gallery-test .open-example { display:flex; align-items:center; gap:6px }
+.gallery-test:hover .open-example { text-decoration:underline; text-underline-offset:4px }
+.gallery-story .prompt-line { text-wrap:balance }
+@media(max-width:780px) {
+  .gallery-story .gallery-test { margin:13px 0 8px; gap:10px; font-size:13px }
+  .gallery-test .photo-strip { gap:4px; width:65% }
+  .gallery-test .open-example { gap:3px }
+  .photo-strip img { height:45px }
+}
+@media(max-width:540px) {
+  .gallery-story .prompt-line { text-wrap:pretty }
+  .gallery-test .open-example { max-width:95px; line-height:1.3 }
+  .gallery-test svg { flex:none; width:15px }
+  .gallery-story #cost { text-wrap:balance }
+}
+@media(max-height:720px) {
+  .gallery-story .gallery-test { margin-top:9px }
+  .photo-strip img { height:36px }
+}
+
+body:has(.gallery-story) #swipe { scroll-margin-top:clamp(105px,21svh,168px) }

@@ -60,7 +60,7 @@ function run(){
 const example = document.querySelector('#sample-text');
 const quote = choices[0];
 document.querySelector('.try-link')?.addEventListener('click', () => {
-  if (!example || input.value !== quote.dataset.sample) return;
+  if (!document.querySelector('#people') || !example || input.value !== quote.dataset.sample) return;
   quote.dataset.sample = example.textContent;
   input.value = quote.dataset.sample;
   run();

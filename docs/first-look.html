@@ -1,72 +1,89 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Five-second first impression</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ecf4ff">
+<meta name="description" content="Look at a page for five seconds, then try it. No sign-in or installation needed.">
+<title>A five-second first impression</title>
 <style>
-*{box-sizing:border-box}body{background:#f1f4fc;color:#11162c;font:17px/1.55 system-ui,sans-serif;margin:0}
-main{max-width:640px;margin:7vh auto;padding:24px}section{padding:clamp(19px,4vw,36px);border-radius:22px;background:white}
-h1,h2{line-height:1.12;letter-spacing:-.04em;margin:12px 0}p{margin:15px 0}
-button,a{font:600 16px/1.3 system-ui;display:inline-block;border:0;border-radius:12px;color:white;background:#2c46c8;text-decoration:none;padding:14px 20px;cursor:pointer}
-label{display:block;margin:16px 0}textarea{font:inherit;padding:10px;border:1px solid #9eabc6;display:block;width:100%;color:inherit;border-radius:10px;margin:6px 0}
-small{color:#495978}#view{position:fixed;inset:0;background:#edf2ff;z-index:2}#view img{width:100%;height:100%;object-fit:contain;object-position:top center}
-[hidden]{display:none!important}button:disabled{background:#566487}#share{background:#edf2ff}
-</style></head>
-<body><main>
-<section id="start"><small>First impression · About one minute</small><h1>What do you remember?</h1>
-<p>Look at a page for five seconds. It will disappear. Then describe what you saw in your own words.</p>
-<p>There are no right answers. Your answers stay in this tab unless you copy and share them. Please leave out personal details.</p>
-<button id="begin" disabled>Loading preview…</button><noscript>Enable JavaScript for the timed preview.</noscript></section>
-<div id="view" hidden><picture><source media="(max-width:700px)" srcset="./assets/test-phone.png"><img id="screen" src="./assets/test-wide.png" alt="Product homepage for the timed test"></picture></div>
-<section id="recall" hidden><small>Think back to the page</small><h2>What stood out?</h2>
-<label>What do you think this product does?<textarea id="what" rows="2"></textarea></label>
-<label>When would you use it?<textarea id="when" rows="2"></textarea></label>
-<label>What would you try first?<textarea id="how" rows="2"></textarea></label>
-<button id="next">Try the page</button></section>
-<section id="finish" hidden><h2>Try it for yourself</h2>
-<p>Think of a small task you’d give an AI. Use made-up details. See if you can get something ready to take into your chat, then change one detail and try again. Come back here when you finish. You can stop anywhere.</p>
-<a id="visit" href="./" target="_blank" rel="noopener noreferrer">Open the page ↗</a>
-<label>What did you try? What, if anything, changed on the second try?<textarea id="did" rows="3"></textarea></label>
-<label>Where did you need help, if anywhere?<textarea id="help" rows="2"></textarea></label>
-<button id="copy">Prepare my answers</button>
-<p id="message" role="status"></p>
-<div id="summary" hidden><label>Your answers<textarea readonly id="share" rows="9"></textarea></label></div></section>
-</main><script>
-const el=id=>document.getElementById(id);
-let valid=true,started=false,shown='',revision=0;
-const screenImage=el('screen');
-function unavailable(){
-  el('begin').disabled=true;
-  el('begin').textContent='Preview unavailable. Reload to retry.';
-}
-screenImage.decode().then(()=>{el('begin').textContent='Show me for 5 seconds';el('begin').disabled=false}).catch(unavailable);
-el('begin').onclick=async()=>{
-  el('begin').disabled=true;
-  try { await screenImage.decode(); } catch { unavailable();return; }
-  shown=screenImage.currentSrc;
-  valid=!document.hidden;
-  started=true;
-  el('start').hidden=true;el('view').hidden=false;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
-    el('view').hidden=true;el('recall').hidden=false;started=false;
-  },5000)));
-};
-document.addEventListener('visibilitychange',()=>{if(started&&document.hidden)valid=false});
-matchMedia('(max-width:700px)').addEventListener('change',()=>{if(started)valid=false});
-screenImage.addEventListener('load',()=>{if(started&&screenImage.currentSrc!==shown)valid=false});
-el('next').onclick=()=>{el('recall').hidden=true;el('finish').hidden=false;window.scrollTo(0,0)};
-el('finish').addEventListener('input',()=>{
-  if(el('summary').hidden)return;
-  ++revision;
-  el('summary').hidden=true;el('share').value='';
-  el('message').textContent='Your answers changed. Prepare them again before sharing.';
-});
-el('copy').onclick=async()=>{
-  const attempt=++revision;
-  const names=['what','when','how','did','help'];
-  const answer=['First impression • '+(shown.endsWith('/test-phone.png')?'phone':'wide')+(valid?'':' • interrupted'),...names.map(id=>el(id).parentNode.firstChild.textContent+' '+(el(id).value.trim()||'(skipped)'))].join('\n');
-  el('summary').hidden=false;el('share').value=answer;
-  try {await navigator.clipboard.writeText(answer);if(attempt===revision)el('message').textContent='Copied. Paste this back to the person who sent you the link.'}
-  catch {if(attempt!==revision)return;el('share').select();el('message').textContent='Copy the selected answers and share them with the person who sent you the link.'}
-};
-</script></body></html>
+@font-face{font-family:Inter;src:url("./assets/print-inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:News;src:url("./assets/print-newsreader-italic.woff2") format("woff2");font-style:italic;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#edf4ff;color:#112042;font:450 16px/1.55 Inter,system-ui,sans-serif;letter-spacing:-.015em}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#eaf4ff33,#eaf4ff22),url("./assets/alpine.webp") center/cover}
+main{width:min(100%,660px);min-height:100svh;display:grid;align-items:center;margin:auto;padding:6vh 18px}
+section{border:1px solid white;border-radius:28px;background:#f8fbffeb;box-shadow:0 20px 80px #10234921;backdrop-filter:blur(24px);padding:clamp(22px,5vw,44px)}
+h1,h2{font-weight:610;line-height:1.08;letter-spacing:-.06em;margin:18px 0 16px;font-size:clamp(33px,5.5vw,50px);text-wrap:balance}
+h2{font-size:clamp(28px,4vw,36px)}
+em{font:italic 1.09em/.96 News,Georgia,serif;letter-spacing:-.045em;color:#244dce}
+p{margin:14px 0;color:#334565}
+small,.privacy{display:block;font-size:14px;line-height:1.5;color:#405373}
+small{color:#244dce;font-size:13px;font-weight:610}
+small::before{content:"";display:inline-block;width:7px;height:7px;background:#3869f6;border-radius:50%;box-shadow:0 0 0 4px #3869f620;margin:0 10px 1px 4px}
+button,a{font:590 15px/1.3 Inter,system-ui,sans-serif;display:inline-block;border:0;border-radius:32px;color:white;background:#111f3e;text-decoration:none;padding:15px 23px;cursor:pointer}
+button:hover,a:hover{background:#244dce}
+button:disabled{background:#465d86;cursor:wait}
+label{display:block;font-weight:540;margin:18px 0}
+textarea,select{font:430 16px/1.45 Inter,system-ui,sans-serif;padding:11px 13px;border:1px solid #9cacc3;display:block;width:100%;background:white;color:inherit;border-radius:12px;margin:7px 0;resize:vertical}
+select{height:47px}
+:focus-visible{outline:3px solid #2458d2;outline-offset:4px}
+[tabindex="-1"]:focus{outline:0}
+#view{position:fixed;inset:0;background:#edf2ff;z-index:2}
+#view img{display:block;width:100%;height:100%;object-fit:contain;object-position:top center}
+[hidden]{display:none!important}
+#summary{margin-top:16px}
+#share{background:#eff5ff;font-size:14px}
+#message{color:#214284;font-weight:520;margin-bottom:0}
+#begin{margin-top:10px}
+#finish h3{font-size:19px;margin:24px 0 0;padding-top:20px;border-top:1px solid #bccde4}
+@media(max-width:460px){main{padding:18px 12px}section{border-radius:22px}a,button{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<main>
+<section id="start">
+  <small>First impression · About two minutes</small>
+  <h1>What sticks in <em>five seconds?</em></h1>
+  <p>You’ll see a page for five seconds. It will disappear. Tell us what you remember, then try it at your own pace.</p>
+  <p>Take part once. No sign-in or installation needed.</p>
+  <p class="privacy">Your answers stay in this tab. You choose whether to share them at the end. Please leave out personal details.</p>
+  <button id="begin" disabled>Loading preview…</button>
+  <noscript>Enable JavaScript for the timed preview.</noscript>
+</section>
+<div id="view" hidden><img id="screen" alt="Timed first impression of a product page"></div>
+<section id="recall" hidden>
+  <small>Step 2 of 3 · First impression</small>
+  <h2 tabindex="-1">What stood out?</h2>
+  <p>Use your own words. It’s fine to say you’re unsure.</p>
+  <label>What do you think this product does?<textarea autocomplete="off" id="what" rows="2" maxlength="1000"></textarea></label>
+  <label>When would you use it?<textarea autocomplete="off" id="when" rows="2" maxlength="1000"></textarea></label>
+  <label>What would you try first?<textarea autocomplete="off" id="how" rows="2" maxlength="1000"></textarea></label>
+  <label>Had you seen this product before today?
+    <select id="prior" autocomplete="off">
+      <option value="">Choose if you remember</option>
+      <option>No</option><option>Yes</option><option>Unsure</option>
+    </select>
+  </label>
+  <button id="next">Try the page →</button>
+</section>
+<section id="finish" hidden>
+  <small>Step 3 of 3 · Try it yourself</small>
+  <h2 tabindex="-1">Does the example hold up?</h2>
+  <p>Open the page. Try the example, change one thing and check what happens. See how you’d use the product in your own AI chat. No need to install anything.</p>
+  <p class="privacy">The page opens in a new tab. Return here when you finish or get stuck. Use made-up details only.</p>
+  <a id="visit" href="./" target="_blank" rel="noopener noreferrer">Open the page ↗</a>
+  <h3>When you’re back</h3>
+  <label>What did you change and what happened?<textarea id="did" autocomplete="off" rows="3" maxlength="1000"></textarea></label>
+  <label>How would you start in your own chat?<textarea id="action" autocomplete="off" rows="2" maxlength="1000"></textarea></label>
+  <label>Where did you need help, if anywhere?<textarea id="help" autocomplete="off" rows="2" maxlength="1000"></textarea></label>
+  <p class="privacy">Copying puts your answers and a short test code on your clipboard. You can review them before sending.</p>
+  <button id="copy">Copy my answers</button>
+  <p id="message" role="status"></p>
+  <div id="summary" hidden><label>Your answers<textarea readonly id="share" rows="11"></textarea></label></div>
+</section>
+</main>
+<script src="./first-look.js" defer></script>
+</body></html>
