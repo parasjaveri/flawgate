@@ -1,9 +1,9 @@
 ---
 name: flawgate-foresight
-description: "FlawGate Foresight v5.1.0 helps spot overlooked assumptions before a consequential plan or workflow ships. Use when passing checks might still leave the user stuck. Skip routine requests."
+description: "FlawGate Foresight v5.2.1 helps spot overlooked assumptions before a consequential plan or workflow ships. Use when passing checks might still leave the user stuck. Skip routine requests."
 ---
 
-# FlawGate Foresight v5.1.0
+# FlawGate Foresight v5.2.1
 
 If every check passed, how could the person still fail to get what they came for?
 
@@ -19,6 +19,8 @@ Propose the cheapest test that could change the decision. Use only the perspecti
 Before a pitch or demo, ask why someone would add this to what they already use. Compare the same task with and without it. Show one observable difference and its consequence. Report ties and limits. If unclear, test the claim or ask one focused question before building variants. Repeated confusion means revisit the benefit before adding complexity.
 
 Can a newcomer explain who does what and why? Check the link, prerequisites, availability and actual picker. Show setup, first action and one visible result. Distinguish desktop, CLI and browser access.
+
+For a shared link or QR code, test what a signed-out recipient can actually open. Show only what they need. Check for private details even when access is read-only.
 
 The executing agent investigates, makes justified corrections and repeats the test. Preserve explicit instructions. Stay within existing authorization. Simulate unapproved external actions. Separate facts from hypotheses and state precisely what remains unverified.
 

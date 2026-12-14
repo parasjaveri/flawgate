@@ -344,6 +344,9 @@ function printHelp() {
   console.log(`FlawGate v${ENGINE_VERSION} — Universal Bloat-Cutter, Output Rater & Decision Engine (by Paras Javeri · parasjaveri.com)
 
 Usage:
+  flawgate decide "<question>" --remember NAME (local plaintext, seven days)
+  flawgate decide --resume NAME [--reply "update"] | --inspect-memory NAME | --forget NAME
+  flawgate decide "<question>" [--reply "<clarification>"] [--answer "<amount to check>"] [--json]
   flawgate run "<ANY question, deal, or brief>" [--assume] [--no-cap] [--council|--no-council] [--foresight|--no-foresight] [--signature-closing] [--luck|--no-luck] [--json | --compact]
                                       (one AI uses four perspectives and a Foresight check for consequential decisions)
   flawgate marketing --funnel (--example | --file counts.json) [--json]
@@ -355,6 +358,10 @@ Usage:
   flawgate project inspect|arm --file <local-plan.json> --record <file> --project <id> --scope <id>
   flawgate project show|export|forget --record <file> --project <id> --scope <id> [--file <new-export>] [--id <key>]
   flawgate project protect [--days 30] [--dry-run]
+  flawgate test-memory summary | protect --kind <kind> [--name <id>] [--days 30]
+  flawgate test-memory record|lookup --kind <kind> --artifact <sha256> --suite <sha256> --environment <sha256> --input <sha256> [--name <id>]
+  Record requires --state pass|fail|unknown. Cached results are advisory only.
+  flawgate test-memory history|forget --kind <kind> [--name <id>] | clear --confirm this-project
   flawgate project memory [--file <new-summary>] | check [--details] | unprotect
   flawgate project disarm
   flawgate project follow --url <trusted-loopback-preview> | following | unfollow
@@ -366,6 +373,9 @@ Usage:
                                       (compare saved and visible records through an upgrade and two edits)
   flawgate codex [install|status|remove] [--user] [--dry-run] [--json]
   flawgate codex preview "<message>" [--json]
+  flawgate doctor [--json]     Check Codex discovery and optional hook trust
+  flawgate test [--json]       Run local checks and show how to verify a real turn
+  flawgate update [--target codex|all|antigravity|cursor|claude|windsurf] [--dry-run] [--json]
   flawgate init [--foresight] [--target all|antigravity|claude|cursor|codex|windsurf] [--dry-run] [--json]
     Codex includes Foresight. Add --foresight to include it in Antigravity.
   flawgate gate "<brief>" [--doc urs|proposal|memo|email|plan|general] [--pages 3.5] [--words 1400] [--no-cap] [--audience "..."] [--goal "..."] [--json]
@@ -411,6 +421,21 @@ async function main() {
     return;
   }
 
+  if (['doctor','test','update'].includes(cmd)) {
+    const allowed = cmd === 'update' ? ['json','dry_run','target'] : ['json'];
+    if (positionals.length !== 1 || Object.keys(flags).some(k => !allowed.includes(k) ||
+        (k !== 'target' && flags[k] !== true))) throw new Error('Unexpected options for '+cmd+'. See flawgate --help.');
+    if (cmd === 'update') {
+      const {updateCLI} = await import('./upgrade.mjs');
+      return updateCLI(flags);
+    }
+    const {healthCLI} = await import('./health.mjs');
+    return healthCLI(cmd,flags);
+  }
+  if (cmd === 'test-memory') {
+    const { evidenceCLI } = await import('./test-memory.mjs');
+    return evidenceCLI(positionals.slice(1),flags);
+  }
   if (cmd === 'project') {
     const { projectCLI } = await import('./project.mjs');
     return projectCLI(positionals.slice(1),flags);
@@ -792,6 +817,23 @@ async function main() {
     return;
   }
 
+  if (cmd === 'decide') {
+    const { deliver } = await import('../core/delivery.mjs');
+    const query=positionals.slice(1).join(' ');
+    const useMemory=['remember','resume','forget','inspect_memory'].some(k=>flags[k]!==undefined);
+    const result = useMemory ? await (await import('./decision-memory.mjs')).remember(query,flags) : deliver(query, {
+      reply:flags.reply, answer:flags.answer, assumeAndRun:Boolean(flags.assume),
+    });
+    if (flags.json) console.log(JSON.stringify(result));
+    else {
+      if(result.expires) console.log('Saved locally in plaintext. Expires '+result.expires);
+      if (result.verification) console.log('Amount check: '+result.verification);
+      if (result.action === 'continue') console.log('Continue in your AI editor with this brief:');
+      console.log(result.text);
+    }
+    return;
+  }
+
   if (cmd === 'run' || cmd === 'ask') {
     const query = positionals.slice(1).join(' ').trim();
     if (!query) {
@@ -878,11 +920,19 @@ async function main() {
       console.log(JSON.stringify(result, null, 2));
       return;
     }
-    console.log(`=== FlawGate v${ENGINE_VERSION} Always-On Setup (${result.dryRun ? 'DRY RUN' : 'INSTALLED'}) ===`);
+    if (result.backup) console.log('Backup: '+result.backup);
+    if (!result.dryRun && result.target === 'codex') {
+      console.log('FlawGate '+ENGINE_VERSION+' installed. In a new Codex chat, type @ and choose FlawGate.');
+      console.log('Try “We pay $29,400 a year for 40 seats. Only 24 are active. What is unused?”');
+      console.log('Also available: FlawGate Foresight and FlawGate Marketing. In the CLI or IDE, type $flawgate.');
+      console.log('No hook approval needed for skills. To check setup in chat, ask @FlawGate check my setup.');
+      return;
+    }
+    console.log(`=== FlawGate v${ENGINE_VERSION} Setup (${result.dryRun ? 'DRY RUN' : 'INSTALLED'}) ===`);
     for (const a of result.actions) {
       console.log(`  [${a.kind}] ${a.filePath} (${a.bytes} bytes)`);
     }
-    if (!result.dryRun && ['codex', 'all'].includes(result.target)) {
+    if (!result.dryRun && result.target === 'all') {
       console.log('Open a new Codex desktop chat. Type @ to choose FlawGate, FlawGate Marketing or FlawGate Foresight.');
       console.log('In Codex CLI or the IDE, use /skills or type $flawgate, $flawgate-marketing or $flawgate-foresight. Restart Codex if missing.');
     }

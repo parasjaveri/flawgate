@@ -16,8 +16,10 @@
  *        asks for missing evidence or a requested interview before generic domain checks.
  */
 
+import { selection } from './selection.mjs';
 import { reviewPlan, reviewGuidance } from './perspectives.mjs';
 import { ENGINE_VERSION, round } from './engine.mjs';
+import { checkCosts } from './cost-check.mjs';
 import { estimateTokens } from './compiler.mjs';
 import { distillRawText } from './distill.mjs';
 import { detectArena, detectSycophancyPressure, parseRawText } from './parser.mjs';
@@ -144,8 +146,15 @@ function relatedCriteria(request, saved) {
  * Guarantees `ok: true` for any non-empty input (zero unknown-arena dead ends).
  */
 export function runUniversalKernel(rawText, options = {}) {
-  const result = withDecisionReview(runKernel(rawText, options), rawText, options);
+  let result = withDecisionReview(runKernel(rawText, options), rawText, options);
   if (!result.ok || result.pluginId === 'emergency-crisis' || result.voiceMode) return result;
+  if (result.route === 'universal_kernel' && result.gateAction === 'ANSWER_NOW') {
+    const costCheck = checkCosts(rawText);
+    if (costCheck) {
+      const prompt = costCheck.guidance + '\n' + result.prompt;
+      result = {...result, costCheck, prompt, estimatedPromptTokens:estimateTokens(prompt)};
+    }
+  }
   const context = projectContext(options.projectRecord, options.projectId, options.projectScope);
   const saved = context && (result.projectReview?.kind === context.kind || result.projectReview?.kind === 'release')
     ? replayRequirements(options.projectRecord.entries, context.project, context.scope) : [];
@@ -204,7 +213,7 @@ function withDecisionReview(result, text, options) {
   // must never authorize execution or activate a panel during clarification.
   const source = result.gateAction === 'ASK_FIRST' && result.clarity?.questions?.length === 1 &&
     result.clarity.questions[0].id === 'source';
-  if (!result.ok || (!source && result.gateAction !== 'ANSWER_NOW') || result.voiceMode ||
+  if (!result.ok || (result.decision && options.council !== true && options.foresight !== true) || (!source && result.gateAction !== 'ANSWER_NOW') || result.voiceMode ||
       result.pluginId === 'emergency-crisis' ||
       !['project_review','universal_kernel','precision_plugin'].includes(result.route)) return result;
   const plan = reviewPlan(text, options, undefined, source);
@@ -369,6 +378,23 @@ function runKernel(rawText, options = {}) {
   const matchedPack =
     explicitPack ||
     (detected.arena && detected.confidence !== 'low' ? getPack(detected.arena) : null);
+
+  const decision = !explicitPack && !options.route && !options.docType && !options.targetPages &&
+    !options.maxWords && !Object.keys(options.inputs || {}).length && !explicitVoiceTrigger &&
+    matchedPack?.id !== 'emergency-crisis' && selection(original, intent, options);
+  if (decision) {
+    const gateAction = decision.ask ? 'ASK_FIRST' : 'ANSWER_NOW';
+    const prompt = decision.guidance + '\nA budget is a ceiling, never evidence of a quoted price.\nUSER_QUERY: ' + original;
+    const questions = decision.ask ? [{id:'choice', question:decision.question, options:[]}] : [];
+    return {
+      ok:true, engineVersion:ENGINE_VERSION, route:'universal_kernel', pluginId:null,
+      signatureClosing:null, voiceMode:false, voiceProfile:'text', councilActive:false,
+      noCap:Boolean(options.noCap), distillation, sycophancyPressure, pressureSignals,
+      decision, gateAction, prompt, universalPrompt:prompt, estimatedPromptTokens:estimateTokens(prompt),
+      clarity:{ok:true, bankUsed:'universal', gateAction, questions, missingCount:questions.length,
+        askPrompt:decision.ask ? prompt : '', memoryInstruction:'Use relevant known facts first.'},
+    };
+  }
 
   if (kind && matchedPack?.id !== 'emergency-crisis' && !(matchedPack && universalNums.money.length && TRANSACTION_INTENT_RE.test(original))) {
     // A short visual edit needs the active requirements below. Do not
@@ -559,6 +585,8 @@ export function compactResult(result) {
   const e = result.evaluation;
   return {
     ok, engineVersion, route, pluginId, gateAction, docType, prompt, estimatedPromptTokens, error,
+    ...(result.costCheck ? {costCheck:result.costCheck} : {}),
+    ...(result.decision ? {decision: result.decision} : {}),
     ...(result.reviewGuidance ? { councilActive:result.councilActive, foresightActive:result.foresightActive } : {}),
     ...(result.requirements ? { requirements:result.requirements } : {}),
     ...(result.projectReview ? { projectKind: result.projectReview.kind } : {}),

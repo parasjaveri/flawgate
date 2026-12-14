@@ -262,9 +262,22 @@ export function extractGadgetsGear(ctx) {
     /\b(?:sealed\s+battery|glued\s+battery|non[- ]?repairable|unrepairable|soldered\s+(?:battery|ram|ssd))\b/i
   );
 
-  ctx.extractAnchoredMoney(
-    'quoted_price',
-    [new RegExp(`${ANCHORED_MONEY_RE}(?!\\s*\\/\\s*(?:mo|month|yr|year))`, 'i')],
-    { min: 10 }
-  );
+  // A ceiling, saving or recurring charge is not a seller's price.
+  // Prefer explicit offers over unlabeled amounts. Keep span tracking for prior-gen prices.
+  const money = new RegExp(ANCHORED_MONEY_RE, 'gi');
+  const offers = [], unspecified = [];
+  for (const m of ctx.text.matchAll(money)) {
+    const end = m.index + m[0].length;
+    if (ctx.overlaps(m.index, end)) continue;
+    const before = ctx.text.slice(Math.max(0, m.index - 55), m.index).trimEnd();
+    const after = ctx.text.slice(end).trimStart();
+    if (/^(?:\/|per)\s*(?:mo|month|yr|year|day|week)|^(?:max(?:imum)?|budget|limit|ceiling|cap|off|discount|or less|trade[- ]?in)\b/i.test(after)) continue;
+    const value = parseNumberWithSuffix(m[1] || m[3], m[1] ? m[2] : m[4]);
+    if (!(value >= 10)) continue;
+    const quote = /\b(?:quoted?|offer(?:ed)?|costs?|priced?|selling|listed|asking)(?:\s+(?:price|me|us|at|for|is|of|only)){0,3}\s*[:=-]?$/i.test(before);
+    if (/\b(?:budget|spend|afford|(?:i|we) have|i['’]ve got|set aside|saved|cap|limit|ceiling|under|below|up to|at most|max(?:imum)?|save|saving|discount|trade[- ]?in|deposit|income|salary|resale)\b[^.!?;,]{0,22}$/i.test(before) && !quote) continue;
+    (quote ? offers : unspecified).push({value, m});
+  }
+  const candidates = offers.length ? offers : unspecified;
+  if (candidates.length === 1) ctx.record('quoted_price', candidates[0].value, candidates[0].m);
 }

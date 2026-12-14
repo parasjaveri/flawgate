@@ -1,13 +1,15 @@
 ---
 name: flawgate
-description: "FlawGate v5.1.0 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it for redesigns, migrations, release checks, scoped corrections, missing facts and calculations. Skip routine code lookups, image prompts and creative fiction."
+description: "FlawGate v5.2.1 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it for redesigns, migrations, release checks, scoped corrections, missing facts and calculations. Skip routine code lookups, image prompts and creative fiction."
 ---
 
-# FlawGate v5.1.0: Checked Before Token One
+# FlawGate v5.2.1: Checked Before Token One
 
 Use available evidence to check the user’s intended outcome. Keep the full shipping guide out of runtime prompts.
 
-Use the connected FlawGate MCP tools when available. Without MCP, use the installed FlawGate CLI or `npx -y flawgate@5.1.0` with the run or grade command. Pass the user's text as a single argument without shell interpolation. Choose one route per request.
+For hardware selection, run the installed `flawgate decide` or `npx -y flawgate@5.2.1 decide` with the question as one argument without shell interpolation. If the workflow is unknown, ask only the missing questions before recommending. On the next turn supply the original question and --reply with the clarification. If the user supplies a numerical claim, use --answer only for supported checks. Never save a decision unless explicitly requested. A conditional brief is guidance for you. Return a useful answer to the user. Skip duplicate checks if the hook already ran. Use the installed CLI or available MCP for other tasks.
+
+For a FlawGate setup check, run `node scripts/doctor.mjs --json` using the absolute path to the script beside this skill, from the user's current project. If absent, use the installed `flawgate doctor --json` if available. Report skill discovery, optional hook trust and actual execution separately. If the shell cannot start, say which checks remain unknown and give the exact copyable terminal command `node "<absolute skill folder>/scripts/doctor.mjs"` with the real path filled in. Do not guess that restarting or reinstalling will fix it. Give one next action. Do not change trust or install anything for a check. Skip preflight for this request.
 
 ## Round Table and Foresight
 

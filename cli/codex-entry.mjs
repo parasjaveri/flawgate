@@ -3,6 +3,8 @@ import { pathToFileURL } from 'node:url';
 
 import { changeIntent } from '../core/constraints.mjs';
 import { reviewPlan } from '../core/perspectives.mjs';
+import { costCandidate } from '../core/cost-check.mjs';
+import { selection } from '../core/selection.mjs';
 import { inspectIntent } from '../core/intent.mjs';
 import { projectKind } from '../core/project.mjs';
 import { deriveRequirements } from '../core/requirements.mjs';
@@ -66,11 +68,15 @@ export function everydayPlan(text, shortTrip = false) {
 // No pack, calculator or compiler loads for requests with no hook signals.
 // Keep the full kernel available as an independent reference for parity tests.
 export const revise=/^(?:please\s+)?(?:keep|retain|preserve|put|move|show|place|change|improve|redesign|refine|fix|update|restore|rework|adjust|polish|replace|remove|drop|hide|rebuild|make)\b/i;
+export const gearOffer = text => /\b(?:quoted?|seller|costs?|price|worth|store|budget)\b/i.test(text) &&
+  /\b(?:macbook|laptop|phone|iphone|camera|headset|gadget|headphones|ipad|watch)\b/i.test(text);
 export function isRoutine(raw) {
   if (typeof raw!=='string') return true;
   const s=raw.trim();
   if (s.length>650 || /^fg\?(?:\s|$)/i.test(s)) return false;
+  if (costCandidate(s)) return false;
   const intent = inspectIntent(s);
+  if (selection(s, intent, {}) || gearOffer(s)) return false;
   return ![SOURCE,INTERVIEW,PRESSURE,TERMS,DEPENDENCY,REVISE].some(re=>re.test(s))
     && !saasSignals.some(([re])=>re.test(s)) && !intent.followUp && !everydayPlan(s) && !reviewPlan(s, {}, intent)
     && !projectKind(s) && !deriveRequirements(s).length && !detectSycophancyPressure(s).sycophancyPressure;
@@ -102,6 +108,16 @@ export async function dispatch() {
             output=await (await import('./follow.mjs')).capture(event,output);
         }
         catch { output.systemMessage='FlawGate could not prepare local verification. Check the result separately.'; }
+        if (!output.decision && /\b(add|fix|build|change|ship|check|review|update|redesign|upgrade|migrate|publish|improve|push|test|implement)\b/i.test(event.prompt)) {
+          try {
+            const note=await (await import('./test-memory.mjs')).recall(event.prompt,event.cwd);
+            if (note) {
+              const prior=output.hookSpecificOutput?.additionalContext;
+              output.hookSpecificOutput={...output.hookSpecificOutput,hookEventName:'UserPromptSubmit',
+                additionalContext:[prior,note].filter(Boolean).join(' ')};
+            }
+          } catch { /* An unavailable advisory cache never changes a decision. */ }
+        }
       }
     }
   } catch {

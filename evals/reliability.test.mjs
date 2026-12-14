@@ -364,3 +364,154 @@ test('writing terms do not suppress a real seat calculation', () => {
   assert.equal(r.evaluation.metrics.annual_unused_seat_waste, 720);
   assert.equal(kernel('Give me a headline about auto-renewal', { arena: 'saas-vendor' }).gateAction, 'ASK_FIRST');
 });
+
+import { preSubmit } from '../cli/codex-submit.mjs';
+import { runRequest } from '../mcp/protocol.mjs';
+import { parseRawText } from '../core/parser.mjs';
+
+for (const [query, topic] of [
+  ['Which MacBook should I buy for my current workflow?', /cloud/],
+  ['Which laptop should I buy?', /cloud/],
+  ['Which CRM should we buy for our sales team?', /integrations/],
+  ['Which dishwasher should we buy?', /capacity/],
+  ['Which camera should I buy under $800?', /photograph/],
+]) {
+  test('selection reaches kernel, MCP and hook for ' + query, () => {
+    const k = kernel(query);
+    const m = runRequest({query,compact:true});
+    const h = preSubmit({hook_event_name:'UserPromptSubmit',prompt:query});
+    const live = JSON.parse(execFileSync(process.execPath,['cli/codex-entry.mjs'],{
+      input:JSON.stringify({hook_event_name:'UserPromptSubmit',prompt:query}),encoding:'utf8'
+    }));
+    assert.deepEqual(live,h);
+    assert.equal(k.gateAction,'ASK_FIRST');
+    assert.equal(m.gateAction,k.gateAction);
+    assert.match(m.decision.question,topic);
+    assert.ok(h.hookSpecificOutput.additionalContext.includes(k.decision.question));
+    assert.match(h.systemMessage,topic);
+    assert.doesNotMatch(m.prompt,/LOCKED_MATH|quoted retail|BUY\|NEGOTIATE/i);
+  });
+}
+
+test('honor context and opt outs without transferring facts across requests', () => {
+  const query = 'Which MacBook should I buy?';
+  const known = runRequest({query,user_profile:{decision_context:{workload:'Xcode',constraint:'battery life'}}});
+  assert.equal(known.gateAction,'ANSWER_NOW');
+  assert.equal(kernel(query).gateAction,'ASK_FIRST');
+  assert.equal(kernel(query+' No follow-up questions.').decision.question,null);
+  assert.equal(kernel(query,{assumeAndRun:true}).gateAction,'ANSWER_NOW');
+  assert.doesNotMatch(kernel(query+' My budget is $1200. I run Docker.').decision.question,/budget|cloud/i);
+  assert.equal(kernel(query+' I use cloud AI and only API requests are slow.').gateAction,'ANSWER_NOW');
+  assert.equal(kernel('Which font should I use for a pricing page?').decision,undefined);
+});
+
+test('gear prices retain their meaning across word order and multiple amounts', () => {
+  const price = text => parseRawText(text,{arena:'gadgets-gear'}).inputs.quoted_price;
+  for (const text of ['My budget is $2000','I have USD 2000 for a MacBook','up to Rs 85000',
+    'MacBook $1300 max','MacBook $60 per month','MacBook $1500 or $1700']) {
+    assert.equal(price(text),undefined,text);
+  }
+  const quote = runRequest({query:'Is the camera worth buying? My budget is $950. Seller quoted $720.', compact:true});
+  assert.equal(quote.metrics.gross_3yr_outlay,720);
+  for (const text of ['My budget is $2000. Seller quoted $1800 for a MacBook.',
+    'The MacBook costs USD 1800, my limit is USD 2500.', 'MacBook $1800, previous gen $1400']) {
+    assert.equal(price(text),1800,text);
+  }
+});
+
+import {deliver} from '../core/delivery.mjs';
+const deviceQuery = 'Which MacBook should I buy for my current workflow?';
+const capacityQuery = 'We pay USD 50 per seat per month for 20 seats. Only 12 are active. What is the annual unused capacity cost?';
+
+test('direct reply and follow-up are scoped to the supplied request',()=>{
+  const first=deliver(deviceQuery);
+  assert.equal(first.action,'clarify');
+  assert.match(first.text,/cloud/);
+  const reply='My budget is USD 1800. Docker is fine. Only remote API requests are slow.';
+  const next=deliver(deviceQuery,{reply});
+  assert.equal(next.action,'continue');
+  assert.ok(next.text.includes(reply) && next.text.includes(deviceQuery));
+  assert.doesNotMatch(next.text,/LOCKED_MATH/);
+  assert.equal(deliver(deviceQuery).text,first.text);
+  assert.doesNotMatch(deliver(deviceQuery,{reply:'New topic: explain SQL.'}).text,/MacBook/);
+  assert.equal(runRequest({query:deviceQuery,compact:true}).directReply,first.text);
+  assert.equal(runRequest({query:deviceQuery,clarification:reply}).gateAction,'ANSWER_NOW');
+  assert.throws(()=>deliver('Explain SQL',{reply:'old context'}));
+});
+
+test('check an annual unused-seat claim with an independent calculation',()=>{
+  for(const [answer,status] of [['USD 12000','conflict'],['$4,800','amount-matches'],['GBP 4800','conflict'],
+    ['USD 4800 per month','ambiguous'],['USD 4800 and USD 12000','ambiguous'],['none','ambiguous']]){
+    const r=deliver(capacityQuery,{answer});
+    assert.equal(r.verification,status);
+    assert.match(r.text,/USD 4800/);
+  }
+  assert.equal(runRequest({query:capacityQuery,answer_to_check:'USD 12000'}).verification.status,'conflict');
+  assert.equal(deliver('How much is my subscription?',{answer:'$4800'}).verification,'unchecked');
+  assert.equal(deliver(capacityQuery+' Apply a 10% discount.').action,'continue');
+});
+
+test('opt-in direct proxy skips generation and keeps the original question across a reply',async t=>{
+  const bodies=[];
+  const upstream=createServer(async(req,res)=>{
+    let s='';for await(const c of req)s+=c;
+    bodies.push(JSON.parse(s));res.end('{}');
+  });
+  const proxy=createProxyServer({upstreamBaseUrl:await listen(upstream),quiet:true,apiKey:''});
+  t.after(()=>{proxy.close();upstream.close()});
+  const url=await listen(proxy)+'/chat/completions';
+  const user=content=>({role:'user',content});
+  const send=async(messages,extra={},mode='auto')=>(await fetch(url,{method:'POST',headers:{
+    'content-type':'application/json','x-flawgate-delivery':'direct','x-flawgate-mode':mode
+  },body:JSON.stringify({messages,model:'test',...extra})})).json();
+  const ask=(await send([user(deviceQuery)])).choices[0].message;
+  assert.match(ask.content,/cloud/);
+  assert.match((await send([user(capacityQuery)])).choices[0].message.content,/4800/);
+  assert.equal(bodies.length,0);
+  await send([user(deviceQuery),ask,user('I use Docker. Only remote API requests are slow.')]);
+  assert.match(bodies[0].messages.at(-1).content,/MacBook[\s\S]*Docker/);
+  assert.equal(bodies[0].messages.at(-1).role,'user');
+  await send([user(deviceQuery)],{},'off');
+  await send([user(deviceQuery)],{tools:[]});
+  await send([user(deviceQuery)],{stream:true});
+  assert.equal(bodies.length,4);
+});
+
+test('explicit decision records survive restart, isolate folders and expire',async t=>{
+  const {remember}=await import('../cli/decision-memory.mjs');
+  const fs=await import('node:fs/promises');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const home=await fs.mkdtemp(join(tmpdir(),'fg-note-'));
+  t.after(()=>fs.rm(home,{recursive:true,force:true}));
+  const env={home,cwd:home,now:100};
+  const resume='laptop';
+  await remember(deviceQuery,{remember:resume},env);
+  await remember('',{resume,reply:'Docker runs fine. My budget is USD 1800.'},env);
+  const r=await remember('',{resume,reply:'Actually USD 1400.'},env);
+  assert.match(r.text,/Docker[\s\S]*1400/);
+  await assert.rejects(remember('',{resume},{...env,cwd:tmpdir()}));
+  await assert.rejects(remember('',{resume},{...env,now:9*86400000}));
+  await remember(deviceQuery,{remember:resume},env);
+  await remember('',{forget:resume},env);
+  await assert.rejects(remember('',{resume},env));
+});
+test('metric checks preserve scope, signed values, missing evidence and assumptions',async()=>{
+  const {checkMetric}=await import('../core/metric-check.mjs');
+  const r=kernel(capacityQuery);
+  assert.equal(checkMetric(r,'year1_cost=4800').absoluteError,7200);
+  assert.equal(runRequest({query:capacityQuery,answer_to_check:'monthly_burn=1000'}).verification.status,'value-matches');
+  for(const a of ['year1_cost=1e4','__proto__=1','missing=0','monthly_burn=NaN'])
+    assert.equal(checkMetric(r,a).status,'unchecked');
+  assert.equal(checkMetric({...r,mixedCurrency:{detected:true}},'monthly_burn=1000').status,'unchecked');
+});
+test('conversation responds to changed circumstances and clears previous state',async()=>{
+  const {workflow,scenarios}=await import('../core/workflow.mjs');
+  const r=workflow({},scenarios.cloud);
+  assert.equal(r.state.issue,'cloud');
+  assert.equal(workflow(r.state,scenarios.replace).state.replace,true);
+  assert.equal(workflow(r.state,scenarios.local).state.issue,'local');
+  assert.equal(workflow(r.state,scenarios.memory).state.issue,'memory');
+  assert.equal(workflow(r.state,'reset').state.issue,null);
+  assert.equal(workflow({},'I am not having slow API requests').ask,true);
+});

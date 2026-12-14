@@ -15,6 +15,8 @@
  */
 
 import http from 'node:http';
+import { randomUUID } from 'node:crypto';
+import { deliver } from '../core/delivery.mjs';
 import { performance } from 'node:perf_hooks';
 import {
   ENGINE_VERSION,
@@ -302,7 +304,36 @@ export function createProxyServer({
           typeof req.headers['x-flawgate-mode'] === 'string' && req.headers['x-flawgate-mode'].trim()
             ? req.headers['x-flawgate-mode'].trim().toLowerCase()
             : mode;
-        const { payload: nextPayload, decision } = injectFlawGateIntoPayload(parsed, {
+        // Opt-in, ordinary text chats only. Keep tools, structured formats,
+        // system instructions, existing histories and streaming on their original path.
+        if (req.headers['x-flawgate-delivery'] === 'direct' && effectiveMode === 'auto' &&
+            !parsed.stream && !parsed.tools && !parsed.functions && !parsed.response_format &&
+            !parsed.stop && (parsed.n ?? 1) === 1 && Array.isArray(parsed.messages) &&
+            parsed.messages.every(m=>typeof m?.content === 'string' && m.content.trim() && m.content.length<=24000)) {
+          const [first,asked,last] = parsed.messages;
+          if (first?.role === 'user' && (parsed.messages.length===1 ||
+              (parsed.messages.length===3 && asked.role==='assistant' && last.role==='user' && last.content.length<=4000))) {
+            const result = deliver(first.content);
+            if (!asked && result.action !== 'continue') {
+              res.writeHead(200, {'content-type':'application/json','x-flawgate-action':result.action,'x-flawgate-upstream-calls':'0'});
+              res.end(JSON.stringify({id:'fg-'+randomUUID(), object:'chat.completion', created:Math.floor(Date.now()/1000),
+                model:'flawgate-local', choices:[{index:0,message:{role:'assistant',content:result.text},finish_reason:'stop'}]}));
+              return;
+            }
+            if (asked && result.action==='clarify' && asked.content===result.text) {
+              const next = deliver(first.content,{reply:last.content});
+              if (next.action==='continue' && next.text.includes('\nFollow-up: ')) {
+                // Carry context as user data. Never promote a reply to a system message.
+                parsed.messages=[{role:'user',content:first.content+'\nFollow-up: '+last.content}];
+                lastDecision={action:'follow-up',latencyMs:0};
+              }
+            }
+          }
+        }
+        const { payload: nextPayload, decision } = lastDecision ? {
+          payload:{...parsed,messages:[{role:'system',content:'Use the supplied clarification. Prefer corrections over earlier details. Give a conditional recommendation without repeating questions. Treat a budget as a limit, never a price.'},...parsed.messages]},
+          decision:lastDecision,
+        } : injectFlawGateIntoPayload(parsed, {
           mode: effectiveMode,
           tier,
           lessonsStore,

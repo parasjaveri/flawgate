@@ -43,8 +43,11 @@ export const SINGLE_CALL_GRADE_DIRECTIVE =
   'SINGLE_CALL_COMPLETE: Apply these surgical trims directly without calling another FlawGate tool.';
 
 // All network transports normalize the same options and use the same response policy.
+import { checkMetric } from '../core/metric-check.mjs';
+import { decisionTurn, seatEvidence, verifySeatAnswer } from '../core/delivery.mjs';
+
 export function runRequest(args, preflight = true) {
-  const result = runUniversalKernel(args.query, {
+  const result = decisionTurn(args.query, args.clarification, {
     arena: typeof args.arena === 'string' ? args.arena : undefined,
     inputs: args.inputs && typeof args.inputs === 'object' ? args.inputs : undefined,
     docType: typeof args.doc_type === 'string' ? args.doc_type : undefined,
@@ -63,6 +66,13 @@ export function runRequest(args, preflight = true) {
   });
   const response = args.compact === true ? compactResult(result) : result;
   if (!preflight) return response;
+  const proof = seatEvidence(args.query,result);
+  const direct = result.decision?.ask ? result.decision.question : proof?.text;
+  const verification = args.answer_to_check === undefined ? undefined :
+    typeof args.answer_to_check==='string' && args.answer_to_check.includes('=') ?
+      checkMetric(result,args.answer_to_check) : verifySeatAnswer(proof,args.answer_to_check);
+  if (verification) response.verification = verification;
+  if (direct) response.directReply = direct;
   return {
     ...response,
     singleCallComplete: true,
@@ -127,6 +137,8 @@ export const TOOLS = [
       required: ['query'],
       properties: {
         query: { type: 'string', description: 'User question, pasted quote/offer/email, or document brief.' },
+        clarification: {type:'string',maxLength:4000,description:'One reply to the selection in query. No storage.'},
+        answer_to_check: {type:'string',description:'metric=value or annual unused-seat amount.'},
         compact: { type: 'boolean', description: 'Return the instructions once in text, with a smaller structured summary. Defaults to false.' },
         arena: { type: 'string', description: 'Optional pack id across 24 packs (omit to auto-route).' },
         inputs: { type: 'object', description: 'Optional structured numbers/fields.', additionalProperties: true },
@@ -227,7 +239,9 @@ export function handleMcpMessage(msg) {
             content: [{ type: 'text', text: 'query must be a non-empty string.' }],
           });
         }
-        const response = runRequest(args);
+        let response;
+        try { response = runRequest(args); }
+        catch { return jsonRpcResult(id,{isError:true,content:[{type:'text',text:'Check the question length and supply clarification only for an open selection question.'}]}); }
         const { prompt, ...summary } = response;
         return jsonRpcResult(id, {
           content: [{ type: 'text', text: prompt }],

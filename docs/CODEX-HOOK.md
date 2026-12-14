@@ -2,12 +2,20 @@
 
 The optional local hook runs when you submit a message, before the model starts. Codex keeps the original message. The hook can add a short check or pause an explicit preview. It cannot edit the composer while you type.
 
+## Check your setup
+
+For everyday use, type `@` in a new desktop chat and select FlawGate. Ask “Check my setup.” The Codex installer includes a local script with the skill. You can also run `npx -y flawgate@latest doctor` from your project. The CLI inspects user and current project registrations, compares runtime files with the package and asks Codex for discovery and trust metadata. Missing or unsupported host responses are unknown. If a chat cannot start a terminal, use the local checker from your project terminal. In Windows PowerShell run `node "$HOME/.agents/skills/flawgate/scripts/doctor.mjs"`. This works without downloading another package. Running `test` checks the bundled code using synthetic inputs, without running arbitrary configured commands. Add `--json` for structured results.
+
+To update the existing Codex installation, run `npx -y flawgate@latest update --target codex` from the project. Add `--dry-run` for a preview. This does not register new hooks. Changed commands may need review in the interactive Codex CLI using `/hooks`. Trust is always your decision.
+
+To check a real submit hook after trusting it, send `fg? FlawGate test` in a new Codex chat. Look for a blocked turn with the installed version before a model response. A normal AI reply does not count. This confirms the submit path for that session only. Completion checks need a separate armed trial. The checker never records conversations.
+
 ## Try a local preview
 
 Use Node.js 18 or newer. This preview never contacts a model.
 
 ```sh
-npx -y flawgate@5.1.0 codex preview "The order form auto-renews, but the rep said cancel anytime. What should I ask before I sign?"
+npx -y flawgate@5.2.1 codex preview "The order form auto-renews, but the rep said cancel anytime. What should I ask before I sign?"
 ```
 
 You can pipe a message to the preview to keep it out of command history. Use synthetic examples when testing.
@@ -33,27 +41,27 @@ The first weighs a decision, the second checks for lost edits and the last needs
 Try these examples without registering a hook.
 
 ```sh
-npx -y flawgate@5.1.0 codex preview "Could you plan an inexpensive night away this spring?"
-npx -y flawgate@5.1.0 codex preview "Design a shared garden log app I can build in one weekend."
+npx -y flawgate@5.2.1 codex preview "Could you plan an inexpensive night away this spring?"
+npx -y flawgate@5.2.1 codex preview "Design a shared garden log app I can build in one weekend."
 ```
 
 The first preview flags missing trip details. The second checks the shared workflow. In a chat, that could mean logging a watering, closing the app and having someone else confirm the entry is still there. The local preview shows a check, not a generated answer. Short English planning requests are supported. Wording matters and some requests get no guidance.
 
-If you registered an earlier hook, repeat the installer below in the same scope. Updating the npm package alone leaves the previous hook snapshot in place.
+If you registered an earlier hook, use the update command above. Updating the npm package alone leaves the previous hook snapshot in place.
 
 ## Register the hook
 
 Run these commands from the project where you want the hook.
 
 ```sh
-npx -y flawgate@5.1.0 codex install --dry-run
-npx -y flawgate@5.1.0 codex install
-npx -y flawgate@5.1.0 codex status
+npx -y flawgate@5.2.1 codex install --dry-run
+npx -y flawgate@5.2.1 codex install
+npx -y flawgate@5.2.1 codex status
 ```
 
 The default scope is one trusted project. To use the user profile instead, add `--user` to each command. Use only one scope. Codex can run a hook twice if both are registered. Ordinary `flawgate init` installs skills without registering a hook.
 
-Open a new Codex session. Review both commands in **Settings → Hooks** on desktop or **/hooks** in the CLI. Codex skips untrusted hooks. Status reports registration in that configuration file. The Codex review screen shows whether it can run.
+Open a new Codex session. Review both commands in **/hooks** in the interactive Codex CLI. Codex skips untrusted hooks. Status reports registration in that configuration file. The Codex review screen shows whether it can run.
 
 ## In a chat
 
@@ -71,7 +79,7 @@ A mechanical mismatch can request one continuation. Missing reviews produce warn
 
 The submit hook reads the submission event from standard input. It does not read the transcript, write prompt logs, call a model or send a network request. It passes predefined advice and selected numeric values to Codex. The host can record hook output. Checks are heuristic and can miss context, attachments or unusual wording. A missing, untrusted, timed-out or failed hook may allow the original prompt through, even with `fg?`. Use the local CLI preview for material that must remain off the model.
 
-The installer uses `.codex/hooks.json` or `$CODEX_HOME/hooks.json` and saves a self-contained runtime under `flawgate/<hash>` beside it. Keep machine-specific files out of Git. Review registration again after updating. To unregister, run `npx -y flawgate@5.1.0 codex remove` with the same scope. Removal preserves other handlers and leaves inactive runtime copies on disk.
+The installer uses `.codex/hooks.json` or `$CODEX_HOME/hooks.json` and saves a self-contained runtime under `flawgate/<hash>` beside it. Keep machine-specific files out of Git. Review registration again after updating. To unregister, run `npx -y flawgate@5.2.1 codex remove` with the same scope. Removal preserves other handlers and leaves inactive runtime copies on disk.
 
 See [Codex hook events and trust](https://learn.chatgpt.com/docs/hooks) and [the Codex submit handler](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/events/user_prompt_submit.rs).
 

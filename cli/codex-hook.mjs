@@ -1,3 +1,4 @@
+import { parseHooks } from './doctor.mjs';
 import { mkdir, readFile, writeFile, lstat, rename, readdir } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
@@ -8,8 +9,14 @@ import { preSubmit } from './codex-submit.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const statusMessage = 'FlawGate · Checking this prompt locally';
 const stopMessage = 'FlawGate · Checking armed local requirements';
-const owns = h => h?.type === 'command' && [statusMessage,stopMessage].includes(h.statusMessage) &&
+export const owns = h => h?.type === 'command' && [statusMessage,stopMessage].includes(h.statusMessage) &&
   /[\\/]flawgate[\\/][a-f0-9]{16}[\\/]cli[\\/]codex-(?:submit|entry)\.mjs["']$/.test(h.command);
+
+// Only the runtime folder and the legacy entry name may change automatically.
+export function sameLauncher(current,next) {
+  const normalize = value => value.replace(/([\\/]flawgate[\\/])[a-f0-9]{16}([\\/]cli[\\/]codex-)(?:submit|entry)(\.mjs["']$)/,'$1*$2entry$3');
+  return normalize(current) === normalize(next);
+}
 
 async function safePath(p) {
   const stat = await lstat(p).catch(e => { if (e.code !== 'ENOENT') throw e; });
@@ -17,9 +24,9 @@ async function safePath(p) {
   return stat;
 }
 
-async function snapshot(dir, dryRun) {
+export async function runtimeSource() {
   // npx caches are disposable. Keep a content-addressed local copy of just the runtime.
-  const files = ['cli/guard.mjs','cli/discover.py','cli/artifact.py','cli/follow.mjs','cli/codex-entry.mjs','cli/codex-submit.mjs','cli/codex-stop.mjs','cli/inspect.mjs','cli/inspect.py'];
+  const files = ['cli/test-memory.mjs','cli/guard.mjs','cli/discover.py','cli/artifact.py','cli/follow.mjs','cli/codex-entry.mjs','cli/codex-submit.mjs','cli/codex-stop.mjs','cli/inspect.mjs','cli/inspect.py'];
   async function walk(folder) {
     for (const entry of await readdir(join(root, folder), { withFileTypes: true })) {
       const file = folder + '/' + entry.name;
@@ -35,12 +42,17 @@ async function snapshot(dir, dryRun) {
     hash.update(name).update('\0').update(bytes).update('\0');
     sources.push([name, bytes]);
   }
-  const dest = join(dir, 'flawgate', hash.digest('hex').slice(0, 16));
+  return {sources, digest:hash.digest('hex')};
+}
+
+export async function snapshot(dir,dryRun,verify=false) {
+  const {sources,digest}=await runtimeSource();
+  const dest = join(dir, 'flawgate', digest.slice(0,16));
   const script = join(dest, 'cli', 'codex-entry.mjs');
   if (/[\r\n]/.test(script) || (process.platform === 'win32' && /["%!\x60$]/.test(script))) {
     throw new Error('Use a project path without shell expansion characters.');
   }
-  if (!dryRun) {
+  if (!dryRun || verify) {
     await safePath(dirname(dest));
     await safePath(dest);
     for (const [name, bytes] of sources) {
@@ -49,11 +61,12 @@ async function snapshot(dir, dryRun) {
         parent = join(parent, part);
         await safePath(parent);
       }
-      await mkdir(parent, { recursive: true });
+      if (!verify) await mkdir(parent, { recursive: true });
       const path = join(dest, name);
       if (await safePath(path)) {
         if (!(await readFile(path)).equals(bytes)) throw new Error('Local FlawGate snapshot changed. Review ' + path);
-      } else await writeFile(path, bytes, { flag: 'wx' });
+      } else if (verify) throw new Error("Missing local runtime file.");
+      else await writeFile(path, bytes, { flag: 'wx' });
     }
   }
   return process.platform === 'win32' ? 'node "' + script + '"' :
@@ -67,22 +80,22 @@ export async function configureCodex(action, { cwd = process.cwd(), dryRun = fal
   await safePath(dir);
   const stat = await safePath(path);
   const raw = stat ? await readFile(path, 'utf8') : '';
-  const config = stat ? JSON.parse(raw.replace(/^\uFEFF/, '')) : {};
-  if (!config || typeof config !== 'object' || Array.isArray(config) ||
-      ('hooks' in config && (!config.hooks || typeof config.hooks !== 'object' || Array.isArray(config.hooks)))) {
-    throw new Error('Invalid Codex hooks file. No changes made.');
-  }
+  const config = stat ? parseHooks(raw) : {};
   const events=['UserPromptSubmit','Stop'];
   const registered={};
   config.hooks ??= {};
   for (const event of events) {
     const groups=event in config.hooks ? config.hooks[event] : [];
-    if (!Array.isArray(groups) || groups.some(g => !Array.isArray(g?.hooks))) throw new Error('Invalid '+event+' groups.');
     registered[event]=groups.some(g=>g.hooks.some(owns));
   }
   const result={path,action,dryRun,registered:registered.UserPromptSubmit,stopRegistered:registered.Stop,changed:false};
   if (action==='status' || (action==='remove' && !Object.values(registered).some(Boolean))) return result;
-  if (action==='install') result.command=await snapshot(dir,dryRun);
+  const standard=await snapshot(dir,true);
+  for (const event of events) {
+    const customized=(config.hooks[event]||[]).some(group=>group.hooks.some(h=>owns(h)&&!sameLauncher(h.command,standard)));
+    if(customized)throw new Error('Kept a custom FlawGate launcher. Review '+path+' before changing hooks.');
+  }
+  if (action==='install') result.command=dryRun?standard:await snapshot(dir,false);
   for (const event of events) {
     if (!registered[event] && action==='remove') continue;
     const remaining=(config.hooks[event] || []).flatMap(g => {
@@ -131,5 +144,5 @@ export async function codexCLI(args, flags) {
   const r = await configureCodex(action, { dryRun: Boolean(flags.dry_run), user: Boolean(flags.user) });
   if (flags.json) return console.log(JSON.stringify(r, null, 2));
   console.log((r.dryRun ? 'Preview · ' : '') + r.path);
-  console.log(r.registered || r.stopRegistered ? 'Registered. Review the commands in Codex Settings > Hooks or /hooks before use.' : 'No FlawGate hook registered in this file.');
+  console.log(r.registered || r.stopRegistered ? 'Registered only. Run flawgate doctor to check trust. In Codex CLI, open /hooks to review.' : 'No FlawGate hook registered in this file.');
 }

@@ -1,6 +1,7 @@
 /** Install native FlawGate skills, commands and guarded instructions. */
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import os from 'node:os';
+import {codexSkillRoot} from './doctor.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REVIEW_FALLBACK } from '../core/perspectives.mjs';
@@ -71,7 +72,7 @@ async function readIfPresent(filePath) {
     return await readFile(filePath, 'utf8');
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
-    return '';
+    return null;
   }
 }
 
@@ -81,6 +82,7 @@ export async function runFlawGateInit({
   dryRun = false,
   cwd = process.cwd(),
   homeDir = os.homedir(),
+  planOnly = false,
 } = {}) {
   const t = String(target).trim().toLowerCase();
   const targets = ['all', 'antigravity', 'claude', 'cursor', 'codex', 'windsurf'];
@@ -89,12 +91,10 @@ export async function runFlawGateInit({
   if (foresight && !['all','codex','antigravity'].includes(t))
     throw new Error('The Foresight skill requires Codex or Antigravity.');
 
-  async function writeOrPlan(filePath, content, kind) {
+  const plans = [];
+  async function writeOrPlan(filePath, content, kind, base) {
+    plans.push({filePath,content,kind,base});
     actions.push({ filePath, kind, bytes: Buffer.byteLength(content, 'utf8'), dryRun });
-    if (!dryRun && (await readIfPresent(filePath)) !== content) {
-      await mkdir(path.dirname(filePath), { recursive: true });
-      await writeFile(filePath, content, 'utf8');
-    }
   }
 
   const loadSkill = async (name) => {
@@ -109,7 +109,7 @@ export async function runFlawGateInit({
 
   // User skills are shared across projects. Never add a second project copy.
   for (const [platform, root] of [
-    ['codex', path.join(homeDir, '.agents', 'skills')],
+    ['codex', codexSkillRoot(homeDir,process.env.CODEX_HOME||path.join(homeDir,'.codex'))],
     ['antigravity', path.join(homeDir, '.gemini', 'config', 'skills')],
   ]) {
     if (!includes(platform)) continue;
@@ -120,6 +120,10 @@ export async function runFlawGateInit({
     if (platform === 'codex' || foresight) {
       names.push('flawgate-foresight');
       await writeOrPlan(path.join(root,'flawgate-foresight','SKILL.md'),await loadSkill('flawgate-foresight'),platform+'-foresight-skill');
+    }
+    if (platform==='codex'){
+      const {portableDoctor}=await import('./health.mjs');
+      await writeOrPlan(path.join(root,'flawgate','scripts','doctor.mjs'),await portableDoctor(),'codex-doctor');
     }
     for (const name of names) {
       for (const resource of ['assets/logo.svg', 'agents/openai.yaml']) {
@@ -142,7 +146,7 @@ export async function runFlawGateInit({
 
   async function installRules(file, kind) {
     const existing = await readIfPresent(file);
-    await writeOrPlan(file, upsertGuardedBlock(existing, ALWAYS_ON_RULE_BODY), kind);
+    await writeOrPlan(file, upsertGuardedBlock(existing ?? '', ALWAYS_ON_RULE_BODY), kind, existing);
   }
   if (includes('claude')) {
     await installRules(path.join(homeDir, '.claude', 'CLAUDE.md'), 'claude-always-on-rule');
@@ -151,16 +155,21 @@ export async function runFlawGateInit({
     const file = path.join(cwd, '.cursor', 'rules', 'flawgate.mdc');
     const prior = await readIfPresent(file);
     // Refresh only the generated description. Keep user front matter and surrounding rules.
-    const existing = prior.replace(
+    const existing = (prior ?? '').replace(
       /^(\uFEFF?---\r?\ndescription: FlawGate v)\d+\.\d+\.\d+(?:-[\w.-]+)?(?= Always-On Layer \(Ask First, Check Math, Cut Bloat\)\r?\n)/,
       (_, prefix) => prefix + ENGINE_VERSION
     );
     const next = prior ? upsertGuardedBlock(existing, ALWAYS_ON_RULE_BODY) : CURSOR_RULE_MDC;
-    await writeOrPlan(file, next, 'cursor-always-on-rule');
+    await writeOrPlan(file, next, 'cursor-always-on-rule', prior);
   }
   if (includes('codex') || includes('windsurf')) {
     await installRules(path.join(cwd, 'AGENTS.md'), 'agents-md-always-on-rule');
   }
+
+  if (planOnly) return plans;
+  const {installPlans} = await import('./upgrade.mjs');
+  const installed=await installPlans(plans,{homeDir,dryRun,init:true});
+  for(const [i,plan] of plans.entries())actions[i].bytes=Buffer.byteLength(plan.content);
 
   return {
     ok: true,
@@ -168,6 +177,7 @@ export async function runFlawGateInit({
     target: t,
     dryRun,
     actions,
+    backup: installed.backup,
     webSnippet: WEB_ALWAYS_ON_SNIPPET,
   };
 }

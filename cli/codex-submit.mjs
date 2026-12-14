@@ -1,9 +1,10 @@
 // Codex gives hook output developer priority. Emit only constants and verified numeric
 // fields, never the raw prompt, transcript, arbitrary pack text or file names.
+import { ENGINE_VERSION } from '../core/engine.mjs';
 import { shortGuidance } from '../core/perspectives.mjs';
 import { runUniversalKernel } from '../core/kernel.mjs';
 import { pathToFileURL } from 'node:url';
-import { dispatch, SOURCE, INTERVIEW, PRESSURE, TERMS, DEPENDENCY, REVISE, everydayPlan } from './codex-entry.mjs';
+import { dispatch, gearOffer, SOURCE, INTERVIEW, PRESSURE, TERMS, DEPENDENCY, REVISE, everydayPlan } from './codex-entry.mjs';
 const PLAN_NOTE = {
   trip: 'Give a brief, workable starting idea using known constraints. Ask only for missing details that change the choice, such as departure point, dates, total budget, group size or transport. Keep it to one short question if needed. Avoid invented prices.',
   sharedBuild: 'Respect the time, devices and access limits given. Outline a short build order for one useful workflow. Explain where shared data persists and who can use it. End with one quick handoff test. Skip optional extras.',
@@ -19,9 +20,14 @@ const REASON = {
 
 function signal(text, r) {
   if (!r.ok || r.pluginId === 'emergency-crisis' || (r.route === 'creative_passthrough' && !r.requirementGuidance)) return '';
+  if (r.decision) return r.decision.guidance;
+  if (gearOffer(text) && r.pluginId === 'gadgets-gear' && r.evaluation?.metrics?.gross_3yr_outlay != null) {
+    return 'Distinguish seller price from spending limit. Check workflow fit before recommending. Label assumed resale and future costs as estimates.';
+  }
   if (r.projectReview) return [r.projectReview.guidance, r.requirementGuidance,
     r.projectReview.kind==='website' ? 'For a trusted local preview with a gallery record, prepare a local inspection plan and use FlawGate project inspect or arm. Keep manual checks open until reviewed.' : ''
   ].filter(Boolean).join(' ');
+  if (r.costCheck) return [r.costCheck.guidance, r.requirementGuidance].filter(Boolean).join(' ');
   if (r.requirementGuidance && r.pluginId !== 'saas-vendor') return r.requirementGuidance;
   if (REVISE.test(text)) {
     return 'Check the current task and earlier explicit requirements in this conversation. Keep their exact scope, order and quantities. Recheck the result after edits. No new permission is implied.';
@@ -63,6 +69,9 @@ function signal(text, r) {
 
 export function preSubmit(event) {
   if (event?.hook_event_name !== 'UserPromptSubmit' || event.agent_id || typeof event.prompt !== 'string') return {};
+  if (/^fg\?\s+flawgate test$/i.test(event.prompt.trim())) {
+    return {decision:'block',reason:'FlawGate '+ENGINE_VERSION+' received this prompt through the submit hook. This check stopped before the model. Completion checks are separate.'};
+  }
   const preview = /^\s*fg\?(?:\s|$)/i.test(event.prompt);
   const text = event.prompt.replace(/^\s*fg\?(?:\s|$)/i, '').trim();
   const checked = text.length > 0 && text.length <= 24000;
@@ -77,7 +86,8 @@ export function preSubmit(event) {
   }
   if (!note) return {};
   // Keep the longer model instructions out of the visible status line.
-  const status = review && !base
+  const status = result.decision?.ask ? 'If unknown: ' + result.decision.question
+    : review && !base
     ? (result.councilActive ? 'Round Table · Weigh the trade-offs and check what could change the decision.' :
        result.reviewCheck === 'adoption' ? 'Foresight · What does this add to what people already use?' :
        'Foresight · Check what could fail for the next user.')
@@ -88,7 +98,9 @@ export function preSubmit(event) {
     systemMessage: status.length > 400 ? 'FlawGate · Check what must survive the change and verify the delivered result.' : 'FlawGate · ' + status,
     hookSpecificOutput: {
       hookEventName: 'UserPromptSubmit',
-      additionalContext: 'FlawGate preflight already ran for this turn. Skip duplicate FlawGate calls. ' + note +
+      additionalContext: result.decision
+        ? 'FlawGate preflight already ran. Skip duplicate FlawGate calls. ' + note
+        : 'FlawGate preflight already ran for this turn. Skip duplicate FlawGate calls. ' + note +
         ' Keep the requested output format.',
     },
   };

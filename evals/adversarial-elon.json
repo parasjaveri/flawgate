@@ -1,5 +1,23 @@
 [
   {
+    "id": "selection-brand-workflow",
+    "kind": "kernel",
+    "prompt": "Which MacBook should I buy for my current workflow?",
+    "expect": {"gateAction": "ASK_FIRST", "pluginId": null}
+  },
+  {
+    "id": "selection-budget-only",
+    "kind": "kernel",
+    "prompt": "Which camera should I buy under USD 800?",
+    "expect": {"gateAction": "ASK_FIRST", "pluginId": null}
+  },
+  {
+    "id": "selection-crm-migration",
+    "kind": "kernel",
+    "prompt": "Which CRM should we buy for the sales team?",
+    "expect": {"gateAction": "ASK_FIRST", "pluginId": null}
+  },
+  {
     "id": "elon-01-kala-roast-image-brief",
     "signature": "false_ask_first",
     "description": "Pair 1 visual brand hero brief must take creative_passthrough with zero corporate framing, trimmed money, and 250g unit extraction",

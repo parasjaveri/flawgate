@@ -45,7 +45,7 @@ button{float:right;margin:0 0 8px 12px;padding:7px 12px;background:#eeeaff;borde
 <header><a class="wordmark" href="./"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 43V18C5 10.268 11.268 4 19 4H44L37 13H19a5 5 0 0 0-5 5v3h16l-7 9h-9v8l-9 5Z" fill="#111529"/><path d="M33 22l9-6v22l-9 5V22Z" fill="#455CF5"/></svg>FlawGate</a><span><a href="install.html">Install</a><a href="https://github.com/parasjaveri/flawgate/tree/main/docs">GitHub ↗</a></span></header>
 <main>
 <h1>Documentation</h1>
-<p class="lead">FlawGate 5.1.0 · Try a calculation in your terminal or <a href="#install-in-your-editor">start in your editor</a>.</p>
+<p class="lead">FlawGate 5.2.1 · Try a calculation in your terminal or <a href="#install-in-your-editor">start in your editor</a>.</p>
 <div class="layout"><nav aria-label="On this page"><a href="#run-your-first-check">Run your first check</a>
 <a href="#install-in-your-editor">Install in your editor</a>
 <a href="#choose-a-skill">Choose a skill</a>
@@ -54,10 +54,10 @@ button{float:right;margin:0 0 8px 12px;padding:7px 12px;background:#eeeaff;borde
 <a href="#troubleshoot-and-update">Troubleshoot and update</a>
 </nav>
 <div><section id="run-your-first-check"><h2>Run your first check</h2>
-<p>Try a cost estimate in a terminal with Node.js 18 or newer. This downloads FlawGate 5.1.0 through npm and runs the check locally without changing your editor settings.</p>
-<pre><code>npx -y flawgate@5.1.0 run &quot;Should we launch? Our LLM API handles 10000 requests per day, 2000 input tokens and 500 output tokens per request. USD 2 per 1M input tokens and USD 8 per 1M output tokens. 10% retries.&quot;</code></pre>
+<p>Try a cost estimate in a terminal with Node.js 18 or newer. This downloads FlawGate 5.2.1 through npm and runs the check locally without changing your editor settings.</p>
+<pre><code>npx -y flawgate@5.2.1 run &quot;Should we launch? Our LLM API handles 10000 requests per day, 2000 input tokens and 500 output tokens per request. USD 2 per 1M input tokens and USD 8 per 1M output tokens. 10% retries.&quot;</code></pre>
 <p>Look for <code>monthly_api_cost=2640</code>. Each request costs $0.008 at these example rates. Over 30 days, 300,000 requests cost $2,400. Retrying 10% adds $240. This assumes no caching and the same number of tokens per retry.</p>
-<p>Try changing <code>10% retries</code> to <code>20% retries</code>. The total should rise to $2,880. If a total is missing, write the prices as “USD 2 per 1M input tokens” and “USD 8 per 1M output tokens”. Version 5.1.0 can miss prices written as “per million tokens”.</p>
+<p>Try changing <code>10% retries</code> to <code>20% retries</code>. The total should rise to $2,880. If a total is missing, write the prices as “USD 2 per 1M input tokens” and “USD 8 per 1M output tokens”. Version 5.2.1 can miss prices written as “per million tokens”.</p>
 </section>
 <section id="install-in-your-editor"><h2>Install in your editor</h2>
 <p>Open your project folder in a terminal. To see which files would change first, add <code>--dry-run</code> to the command below.</p>
@@ -74,20 +74,20 @@ button{float:right;margin:0 0 8px 12px;padding:7px 12px;background:#eeeaff;borde
 </section>
 <section id="compare-two-files"><h2>Compare two files</h2>
 <p>With Python 3.9 or newer available, put two workbook copies in one folder. Open a terminal there and replace the filenames with yours.</p>
-<pre><code>npx -y flawgate@5.1.0 project compare --before old.xlsx --after new.xlsx</code></pre>
+<pre><code>npx -y flawgate@5.2.1 project compare --before old.xlsx --after new.xlsx</code></pre>
 <p>Review the reported differences. For a quick test, change a formula in the second copy. A changed input value can pass when the formula stays identical. Check important totals separately.</p>
 <p>Use a pair of Word documents to compare paragraphs, or OpenAPI 3 JSON files to check operations and response codes. For a local website, follow the <a href="https://github.com/parasjaveri/flawgate/blob/main/docs/REQUIREMENT-INTEGRITY.md">browser test guide</a> to set up Chrome and Python Playwright.</p>
 </section>
 <section id="keep-requirements-across-edits"><h2>Keep requirements across edits</h2>
 <p>Start in a project folder you control. Preview which supported exports FlawGate can inspect before saving a baseline.</p>
-<pre><code>npx -y flawgate@5.1.0 project protect --dry-run</code></pre>
-<p>If the scope looks right, replace <code>--dry-run</code> with <code>--days 30</code> to save a local baseline. After edits, run <code>npx -y flawgate@5.1.0 project check</code>. Exit code 2 means a difference or missing evidence needs review. New files fall outside the saved baseline.</p>
+<pre><code>npx -y flawgate@5.2.1 project protect --dry-run</code></pre>
+<p>If the scope looks right, replace <code>--dry-run</code> with <code>--days 30</code> to save a local baseline. After edits, run <code>npx -y flawgate@5.2.1 project check</code>. Exit code 2 means a difference or missing evidence needs review. New files fall outside the saved baseline.</p>
 <p>Use <code>project memory</code> to inspect the record and <code>project unprotect</code> to remove it. Keep local paths and detailed reports private. <a href="https://github.com/parasjaveri/flawgate/blob/main/docs/REQUIREMENT-INTEGRITY.md#local-project-protection">Project protection guide</a></p>
 <p>Optional Codex hooks require a separate setup and your trust. Review the commands and scope before enabling them. <a href="https://github.com/parasjaveri/flawgate/blob/main/docs/CODEX-HOOK.md">Codex hook guide</a></p>
 </section>
 <section id="troubleshoot-and-update"><h2>Troubleshoot and update</h2>
 <p><strong>Skill missing?</strong> Reopen the app in the project where you installed FlawGate. Check the command menu for your editor. A successful terminal check alone leaves editor setup unchanged.</p>
-<p><strong>Wrong version?</strong> Look for the version beside the skill name in the picker. Back up custom edits to managed files, rerun the installer with the same target and start a new chat. The first example pins 5.1.0 for reproducibility. The installer uses the latest release.</p>
+<p><strong>Wrong version?</strong> Look for the version beside the skill name in the picker. Back up custom edits to managed files, rerun the installer with the same target and start a new chat. The first example pins 5.2.1 for reproducibility. The installer uses the latest release.</p>
 <p><strong>Still stuck?</strong> <a href="https://github.com/parasjaveri/flawgate/issues">Report an issue</a> with your editor, version, a synthetic example and the expected result. Remove client data and credentials. For sensitive reports use the <a href="https://github.com/parasjaveri/flawgate/blob/main/SECURITY.md">private reporting instructions</a>.</p>
 <p><a href="whats-new.html">Release notes</a> · <a href="stress-test.html">Test history</a> · <a href="terms.html">Terms of use</a></p>
 </section>

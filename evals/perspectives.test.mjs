@@ -320,7 +320,6 @@ test('a question about testing an HTML save is distinct from an HTML syntax ques
   }
 });
 
-
 test('Foresight asks why add a product before building a demo, including outside software', async () => {
   const checks = [
     'Build a product demo for our calendar assistant. Teams already use Outlook.',

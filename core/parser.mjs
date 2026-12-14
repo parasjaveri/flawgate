@@ -165,6 +165,8 @@ const ARENA_SIGNALS = {
     [/\b(?:trip|travel|holiday|cities|flights?|hotels?|rail|train|visa|passport)\b/i, 2],
   ],
   'gadgets-gear': [
+    [/\b(?:camera|laptop|headset|phone)\b[^!?\n]{0,100}\b(?:seller|store)\s+quoted\b|\b(?:seller|store)\s+quoted\b[^\n]{0,90}\b(?:camera|laptop|headset|phone)\b/i, 4],
+    [/\b(?:camera|laptop|headset|phone)\s+worth buying\b/i, 3],
     [/\b(?:prev(?:ious)?[- ]?gen|sealed\s+battery|glued\s+battery|non[- ]?repairable|3[- ]?yr\s+resale|teardown)\b/i, 6],
     [/\b(?:flagship\s+(?:gadget|phone|laptop|camera|watch)|wearable|macbook|iphone|ipad|smartwatch|headphones|earbuds)\b/i, 4.5],
     [/\b(?:gadget|laptop|phone|camera|lens|watch|hardware|electronics|device|gear|resale)\b/i, 2],

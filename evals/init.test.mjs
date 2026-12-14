@@ -16,7 +16,7 @@ const names = ['flawgate', 'flawgate-marketing'];
 const codexNames = [...names, 'flawgate-foresight'];
 const skillFiles = (root, skills = names) => skills.flatMap(n => ['SKILL.md', 'assets/logo.svg', 'agents/openai.yaml'].map(f => root + n + '/' + f));
 const paths = {
-  codex: [...skillFiles('home/.agents/skills/', codexNames), 'project/AGENTS.md'],
+  codex: [...skillFiles('home/.agents/skills/', codexNames), 'home/.agents/skills/flawgate/scripts/doctor.mjs', 'project/AGENTS.md'],
   antigravity: skillFiles('home/.gemini/config/skills/'),
   claude: [...names.map(n => 'home/.claude/commands/' + n + '.md'), 'home/.claude/CLAUDE.md'],
   cursor: [...names.map(n => 'project/.cursor/commands/' + n + '.md'), 'project/.cursor/rules/flawgate.mdc'],
