@@ -47,20 +47,6 @@ def check_home(page):
     assert "seats" not in page.locator("main").inner_text()
     assert "FlawGate Finance" in page.locator(".soon").inner_text()
     assert page.locator("#buyer-case").is_visible()
-    field = page.locator("#brief-text")
-    assert field.input_value() == page.locator("#sample-foresight p span").inner_text()
-    field.fill("Check a launch")
-    page.click('[data-pick="marketing"]')
-    field.fill("Position a demo")
-    page.click('#copy-brief')
-    assert page.evaluate("navigator.clipboard.readText()") == "Position a demo"
-    page.click('[data-pick="flawgate"]')
-    assert field.input_value() == page.locator("#sample-flawgate p span").inner_text()
-    page.click('[data-pick="foresight"]')
-    assert field.input_value() == "Check a launch"
-    field.fill("  ")
-    assert page.locator("#copy-brief").is_disabled()
-    field.fill("Check a launch")
     assert page.locator("#foresight").get_attribute("aria-selected") == "true"
     assert page.locator("#setup-action").evaluate("a=>a.getBoundingClientRect().bottom <= innerHeight")
     page.click("#copy-buyer")

@@ -344,3 +344,89 @@ dialog :is(.minor,.lab-disclosure) a{display:inline;color:var(--accent);text-dec
  #comparison p{font-size:15px}
  #comparison summary{font-size:15px}
 }
+
+/* Give the installer and invocation priority over the recorded example. */
+[data-view=proof] header{margin-top:16px;height:64px;padding:0 23px;max-width:1060px;border:1px solid var(--line);border-radius:38px;background:color-mix(in srgb,var(--paper) 85%,transparent);box-shadow:0 5px 24px #3034680a}
+[data-view=proof] #intro{padding-top:clamp(34px,5.5vh,74px)}
+[data-view=proof] h1{font-size:clamp(54px,6.15vw,96px);line-height:.99}
+[data-view=proof] .lead{max-width:580px;margin:26px auto 0;line-height:1.43}
+[data-view=proof] .actions{margin:24px auto 13px;gap:10px}
+#quick-start{color:var(--body);font-size:14px;line-height:1.65}
+#quick-start kbd{border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:1px 5px;font:inherit}
+#quick-start details{margin:4px auto;max-width:590px}
+#quick-start summary,#quick-start a,#swap-term{color:var(--accent);cursor:pointer;font-weight:550}
+#quick-start summary{width:fit-content;margin:auto}
+#quick-start a{justify-content:center}
+#quick-start p{margin:10px auto;overflow-wrap:anywhere}
+#buyer-case{max-width:840px;margin:30px auto 18px;padding:25px 30px;background:color-mix(in srgb,var(--paper) 92%,transparent);box-shadow:0 20px 65px #35258213,0 3px 10px #5350a00b}
+#buyer-case h2{font-size:clamp(22px,2vw,30px)}
+#buyer-case small{font-weight:550;color:var(--accent);margin-bottom:8px}
+#replay{border-radius:15px;background:color-mix(in srgb,var(--accent) 5%,var(--paper));padding:12px 14px 3px;margin-bottom:12px}
+.search-result,.replay-foot{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.search-result{background:var(--paper);border:1px solid var(--line);padding:12px 15px;border-radius:10px;letter-spacing:-.02em}
+#term{flex:1}
+#hits{font-size:15px;color:var(--accent);white-space:nowrap}
+.replay-foot{font-size:13px;color:var(--body);flex-wrap:wrap;gap:0 8px}
+#swap-term{padding:0;min-height:44px;font-size:14px}
+@media(max-width:900px){[data-view=proof] header{padding:0 14px}}
+@media(max-width:680px){
+ [data-view=proof] header{margin-top:9px;padding:0 9px;height:54px;width:96%}
+ [data-view=proof] header nav a.repo{display:none}
+ [data-view=proof] #intro{padding-top:34px}
+ [data-view=proof] h1{font-size:clamp(33px,10vw,56px);line-height:1.06}
+ [data-view=proof] .lead{margin-top:20px;max-width:370px}
+ [data-view=proof] .actions{margin:19px 0 12px}
+ #quick-start{font-size:13px}
+ #buyer-case{padding:16px;margin-top:20px}
+ #buyer-case small{font-size:12px}
+ #buyer-case h2{font-size:20px}
+ #replay{padding:8px}
+ .search-result{font-size:14px;padding:9px;gap:6px}
+ .replay-foot{font-size:12px;justify-content:center}
+ #hits{font-size:13px}
+}
+@media(max-width:359px){[data-view=proof] header{padding:0 3px;border:0;box-shadow:none}}
+
+#quick-start .studio-link{display:inline-flex;min-height:34px;margin-right:10px}
+#quick-start code{white-space:normal;overflow-wrap:anywhere}
+[data-view=proof] .try-row{display:grid;grid-template-columns: .94fr 1.06fr;align-items:center;gap:5%;margin:14px auto 64px;text-align:left}
+[data-view=proof] .try-row h1{font-size:clamp(50px,6.4vw,92px)}
+[data-view=proof] .try-row .lead{text-wrap:pretty;margin:28px 0 0;max-width:425px;line-height:1.5}
+[data-view=proof] .try-row .actions{justify-content:flex-start}
+.try-row #quick-start summary{margin:0}
+#playground{border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 96%,transparent);border-radius:30px;padding:20px 24px;box-shadow:0 18px 70px #44218a1c,0 2px 12px #23104109;min-width:0;font-size:16px;letter-spacing:-.018em;line-height:1.42}
+#playground [hidden]{display:none}
+.demo-top,.demo-top strong,.demo-switch,#send-answer,#replies{display:flex;align-items:center;gap:8px}
+.demo-top{justify-content:space-between;margin-bottom:10px}
+.demo-top i{background:#35ad85;border-radius:50%;width:8px;height:8px;box-shadow:0 0 0 4px #36ac8617;margin-left:4px}
+#playground button{font-size:14px;justify-content:center;color:var(--accent);font-weight:560;min-height:42px}
+.demo-switch{padding:4px;border-radius:15px;background:color-mix(in srgb,var(--accent) 7%,var(--paper))}
+.demo-switch button{flex:1;letter-spacing:-.02em}
+#playground .demo-switch [aria-pressed=true]{background:var(--paper);color:var(--text);box-shadow:0 2px 6px #120f3011;border-radius:12px}
+#conversation{max-height:290px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px}
+#playground .mine,#playground .theirs{margin:16px 0;width:fit-content;max-width:91%;padding:12px 16px;overflow-wrap:anywhere;border-radius:18px}
+#playground .mine{background:#5739be;color:white;margin-left:auto;border-bottom-right-radius:4px}
+#playground .theirs{background:color-mix(in srgb,var(--accent) 7%,var(--paper));border-bottom-left-radius:4px}
+#replies{flex-wrap:wrap;gap:6px}
+#playground #replies button{border:1px solid color-mix(in srgb,var(--accent) 26%,var(--paper));border-radius:30px;padding:0 12px}
+#playground button:hover{background:color-mix(in srgb,var(--accent) 10%,var(--paper))}
+#send-answer{margin:14px 0 10px;border:1px solid var(--line);border-radius:26px;padding:5px 6px 5px 16px}
+#playground input{border:0;color:var(--text);font:inherit;min-width:0;width:100%;background:transparent}
+#playground #send-answer button{border-radius:50%;background:#5739be;color:white;flex:0 0 40px;font-size:22px}
+#playground small{display:block;text-align:center;color:var(--subtle);font-size:12px;margin-top:10px}
+#cost-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#cost-fields label{font-size:13px;color:var(--body);min-width:0}
+#playground #cost-fields input{display:block;margin-top:4px;border-radius:10px;padding:9px;border:1px solid var(--line);font-size:16px}
+#cost-check{margin-top:15px;color:var(--accent);font-weight:550}
+@media(max-width:900px){
+ [data-view=proof] .try-row{display:block;margin:0 auto 32px}
+ .pitch{text-align:center}
+ [data-view=proof] .try-row h1{font-size:clamp(42px,11vw,66px)}
+ [data-view=proof] .try-row .lead{margin:15px auto;text-align:center;text-wrap:balance}
+ [data-view=proof] .try-row .actions{justify-content:center}
+ .try-row #quick-start summary{margin:auto}
+ #playground{margin:22px auto;max-width:540px;padding:12px 14px;border-radius:22px;font-size:15px}
+ #playground button,#playground #replies button{font-size:13px;padding:0 8px}
+ #playground .mine,#playground .theirs{padding:9px 12px;margin:11px 0}
+}
+@media(max-width:380px){#playground .demo-switch button{padding:0 2px;font-size:12px}.try-row #copy-buyer{font-size:12px;padding:0 7px}}

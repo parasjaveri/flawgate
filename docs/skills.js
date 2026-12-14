@@ -29,38 +29,12 @@
     if (!event.persisted) controls.forEach(c => c?.destroy());
   });
 
-  const field = one('#brief-text');
-  const note = one('#brief-note');
-  const picks = [...document.querySelectorAll('[data-pick]')];
-  const drafts = new Map();
-  let help;
-  field.oninput = () => {
-    drafts.set(editor.dataset.skill, field.value);
-    note.textContent = help;
-    one('#copy-brief').disabled = !field.value.trim();
-  };
-  for (const pick of picks) pick.onclick = () => {
-    choose(one('#' + pick.dataset.pick));
-    if (location.protocol !== 'file:') history.replaceState(null, '', '?skill=' + pick.dataset.pick);
-  };
-  one('#copy-brief').onclick = async () => {
-    const value = field.value.trim(), selected = current;
-    try {
-      await navigator.clipboard.writeText(value);
-      if (current === selected && field.value.trim() === value) note.textContent = 'Copied. ' + help;
-    } catch {
-      if (current !== selected) return;
-      field.focus();
-      field.select();
-      note.textContent = 'Copy the selected text manually. ' + help;
-    }
-  };
-
   function choose(tab) {
     const id = tab.id;
     const proof = id === 'foresight';
     document.body.dataset.view = proof ? 'proof' : 'example';
-    for (const selector of ['#buyer-case','#proof-start','#copy-buyer','#skills-title']) one(selector).hidden = !proof;
+    for (const selector of ['#buyer-case','#quick-start','#proof-start','#copy-buyer','#skills-title']) one(selector).hidden = !proof;
+    one('#playground').hidden = !proof;
     launch.hidden = false;
     (proof ? one('#sample-foresight') : one('.actions')).append(launch);
     for (const button of tabs) {
@@ -78,11 +52,6 @@
     current = one('#sample-' + id);
     const skill = current.querySelector('strong').textContent.slice(1);
     editor.dataset.skill = id;
-    for (const pick of picks) pick.setAttribute('aria-pressed', String(id === pick.dataset.pick));
-    field.value = drafts.get(id) ?? current.querySelector('p span').textContent;
-    help = 'Select @' + skill + ' in Codex, then paste.';
-    field.oninput();
-    one('#brief').hidden = false;
     document.body.dataset.tone = {flawgate:'cobalt', foresight:'iris', marketing:'ember'}[id];
     one('#hint b:last-child').textContent = skill;
     one('#desk').textContent = one('#hint').textContent;
@@ -92,7 +61,7 @@
     launch.firstChild.textContent = label + ' ';
     launch.href = href;
     for (const button of document.querySelectorAll('.copy')) {
-      button.querySelector('span').textContent = button.dataset.copy === 'code' ? 'Copy' : 'Copy prompt';
+      button.querySelector('span').textContent = button.dataset.copy === 'code' ? 'Copy' : button.dataset.copy === 'buyer' ? 'Copy launch test' : 'Copy prompt';
     }
   }
   const compare = one('#compare-reply');
@@ -274,4 +243,18 @@
       timer = setTimeout(() => { status.textContent = label; }, 2100);
     });
   }
+})();
+
+(() => {
+  const button = document.querySelector('#swap-term');
+  if (!button) return;
+  const result = document.querySelector('#hits');
+  result.setAttribute('aria-live','polite');
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const short = result.textContent === '0 results';
+    document.querySelector('#term').textContent = short ? 'film tensile' : 'plastic film tensile strength';
+    result.textContent = short ? '6 results' : '0 results';
+    button.textContent = short ? 'Replay buyer search ↺' : 'Try “film tensile” →';
+  });
 })();
