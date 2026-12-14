@@ -28,6 +28,17 @@ def check_home(page):
     assert page.locator("#silk-waves").is_visible()
     assert "seats" not in page.locator("main").inner_text()
     assert "FlawGate Finance" in page.locator(".soon").inner_text()
+    assert page.locator("#buyer-case").is_visible()
+    assert page.locator("#foresight").get_attribute("aria-selected") == "true"
+    assert page.locator("#setup-action").evaluate("a=>a.getBoundingClientRect().bottom <= innerHeight")
+    page.click("#copy-buyer")
+    page.wait_for_function("() => document.querySelector('#copy-buyer').textContent.includes('Copied')")
+    assert page.evaluate("navigator.clipboard.readText()") == page.locator("#sample-foresight p span").inner_text()
+    assert "24 working product links" in page.evaluate("navigator.clipboard.readText()")
+    page.click("#answers summary")
+    assert "first-time buyer" in page.locator("#answers").inner_text()
+    page.click("#answers summary")
+    page.evaluate("scrollTo(0,0)")
     still = frame(page)
     page.wait_for_timeout(250)
     assert frame(page) == still

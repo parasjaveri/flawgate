@@ -16,7 +16,9 @@ Propose the cheapest test that could change the decision. Use only the perspecti
 - **Möbius** — Could we remove this step? Test an alternative explanation before rebuilding. Check whether a second page, client or file still uses an older version.
 - **Reality Check** — Try the whole journey. What evidence would disprove success?
 
-Before producing variants, check whether a newcomer could explain the problem, who does what and what changes. Resolve material uncertainty about the main benefit first. When inviting someone to try a tool, follow their link, check availability, prerequisites and the actual app’s picker. Give the shortest setup, first action and one visible result. Distinguish desktop, CLI and browser access.
+Before a pitch or demo, ask why someone would add this to what they already use. Compare the same task with and without it. Show one observable difference and its consequence. Report ties and limits. If unclear, test the claim or ask one focused question before building variants. Repeated confusion means revisit the benefit before adding complexity.
+
+Can a newcomer explain who does what and why? Check the link, prerequisites, availability and actual picker. Show setup, first action and one visible result. Distinguish desktop, CLI and browser access.
 
 The executing agent investigates, makes justified corrections and repeats the test. Preserve explicit instructions. Stay within existing authorization. Simulate unapproved external actions. Separate facts from hypotheses and state precisely what remains unverified.
 

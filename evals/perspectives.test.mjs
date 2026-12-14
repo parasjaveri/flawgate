@@ -319,3 +319,36 @@ test('a question about testing an HTML save is distinct from an HTML syntax ques
     assert.doesNotMatch(JSON.stringify(probe(q)),/project continuity/);
   }
 });
+
+
+test('Foresight asks why add a product before building a demo, including outside software', async () => {
+  const checks = [
+    'Build a product demo for our calendar assistant. Teams already use Outlook.',
+    'Redesign our homepage to show why developers should install our plugin when they already have a code editor.',
+    'Why would anyone need this if they already have AI?',
+    'I can’t see why I’d need FlawGate when I already have AI.',
+    'The examples still don’t make any sense to me. Use FlawGate Foresight.',
+    'The sales demos are still confusing. Use Foresight.',
+    'Use Foresight to review our product positioning before we build another demo.',
+    'Improve the marketing copy and rebuild the product landing page.',
+    'Plan a sales demo for a countertop water filter. Families already use a filter jug.'
+  ];
+  for (const q of checks) {
+    assert.equal(isRoutine(q), false, q);
+    const r = run(q);
+    assert.equal(r.reviewCheck, 'adoption', q);
+    assert.match(preSubmit(event(q)).hookSpecificOutput.additionalContext, /already use/, q);
+    assert.match(r.reviewGuidance, /already use.*same task with and without.*consequence.*tie.*focused question/);
+    assert.equal(run(q,{foresight:false}).foresightActive ?? false, false);
+  }
+  for (const q of ['Correct spelling on the product demo page.', 'Change the CSS padding on our marketing homepage.',
+    'Build a calendar widget.', 'Skip Foresight. Plan a product demo.', 'Translate this sales demo.',
+    'These math examples still don’t make any sense.', 'Use Foresight. These examples still make sense.',
+    'Write a one-line tagline for a product demo.', 'Explain the meaning of product positioning.']) {
+    assert.notEqual(run(q).reviewCheck, 'adoption', q);
+  }
+  assert.match(preSubmit(event(checks[3])).systemMessage, /What does this add/);
+  const before = await readFile('skills/flawgate-foresight/SKILL.md','utf8');
+  assert.match(before, /already use[\s\S]*same task with and without[\s\S]*ties and limits[\s\S]*Repeated confusion/);
+  assert.equal(before, await readFile('plugin/skills/flawgate-foresight/SKILL.md','utf8'));
+});

@@ -1,6 +1,22 @@
 # FlawGate 5.1.0
 
-**Would you sign this?** AI shortened a $48,000 quote. The total stayed the same. Did the deal?
+**You shouldn’t have to think of every test.** FlawGate Foresight gives your AI a question to ask before launch. Where could a real customer still get stuck?
+
+We gave Astra 6.3 the same catalogue review twice. All 24 product links worked and every quote form opened.
+
+| AI alone | AI with FlawGate Foresight |
+| --- | --- |
+| Check whether the right request reaches sales. | Start earlier. Can a buyer who knows only their problem find the right product? Then check what reaches sales. |
+
+In a separate check on a local copy, “plastic film tensile strength” returned **zero results**. “Film tensile” returned six. A buyer could get stuck before reaching the form.
+
+[Read the original answers and limits](https://parasjaveri.github.io/flawgate/#answers) · [Install in Codex](https://parasjaveri.github.io/flawgate/install.html#foresight)
+
+In Codex desktop, type `@` and choose **FlawGate Foresight**. In Codex CLI or IDE use `$flawgate-foresight`. Try this prompt.
+
+> Our catalogue has 24 working product links. Every quote form opens. What’s the most useful test before we launch?
+
+### More examples
 
 [Review the proposal](https://parasjaveri.github.io/flawgate/#challenge-deal) · [Check a wedding trip](https://parasjaveri.github.io/flawgate/#challenge-trip) · [Audit an app launch](https://parasjaveri.github.io/flawgate/#challenge-launch) · [Try your own draft](https://parasjaveri.github.io/flawgate/#challenge-own)
 

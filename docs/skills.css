@@ -218,3 +218,72 @@ code{font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 #try-fix{background:var(--text);color:var(--paper);padding:12px 16px;line-height:1.45;font-size:15px;border-radius:14px;margin-top:12px}
 #review[data-state=fixed]{background:#1fc9841c;color:var(--text)}
 #reset-comparison{font-size:14px;color:var(--accent);font-weight:560;min-height:36px}
+
+/* The recorded comparison is the first screen. The interactive labs stay below. */
+[data-view=proof] #intro{padding-top:clamp(12px,2.3vh,32px)}
+[data-view=proof] h1{font-size:clamp(48px,5.3vw,74px);letter-spacing:-.061em;line-height:1.01}
+[data-view=proof] h1 span{display:block}
+[data-view=proof] .lead{max-width:700px;font-size:clamp(17px,1.45vw,20px);margin:24px auto 0;letter-spacing:-.021em}
+[data-view=proof] #silk-waves{height:clamp(640px,95vh,960px)}
+#buyer-case,#proof-start{max-width:920px;margin:auto}
+#buyer-case{text-align:left;background:color-mix(in srgb,var(--paper) 93%,transparent);border:1px solid var(--line);border-radius:25px;padding:22px 24px;margin-top:26px;box-shadow:var(--lift);line-height:1.45}
+#buyer-case small{display:block;font-size:14px;color:var(--subtle);margin-bottom:5px}
+#buyer-case h2{font-size:21px;font-weight:600;letter-spacing:-.04em;line-height:1.3;text-wrap:balance}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.pair article{background:var(--paper);padding:15px 18px;border-radius:16px;border:1px solid var(--line);font-size:17px}
+.pair b{font-size:14px;font-weight:640;display:block;margin-bottom:4px}
+.pair article:last-child{background:color-mix(in srgb,var(--accent) 9%,var(--paper));border-color:color-mix(in srgb,var(--accent) 20%,var(--paper))}
+.pair article:last-child b{color:var(--accent)}
+#buyer-case>p{font-size:16px;color:var(--body)}
+#buyer-case>p b{font-weight:640;color:var(--text)}
+[data-view=proof] .actions{margin:22px 0 10px}
+#copy-buyer{border-radius:40px;border:1px solid var(--line);min-height:48px;background:var(--cloud);font-size:16px;padding:0 22px}
+#proof-start{font-size:15px;color:var(--body)}
+#answers{padding:14px 0 22px;border-bottom:1px solid var(--line);scroll-margin:20px}
+#answers summary{font-weight:560;color:var(--accent);cursor:pointer;min-height:33px}
+#answers p{margin:12px auto;max-width:78ch;text-align:left;line-height:1.55}
+#answers a,#sample-foresight a{color:var(--accent);font-weight:560;min-height:40px}
+#sample-foresight a{justify-content:flex-start;margin-top:8px}
+#skills-title{font-size:26px;letter-spacing:-.05em;font-weight:610;margin:38px 0 22px}
+@media(min-width:761px) and (max-height:830px) {
+ [data-view=proof] header{height:65px}
+ [data-view=proof] h1{font-size:min(5.3vw,7.8vh)}
+ [data-view=proof] .lead{margin-top:17px;font-size:17px}
+ #buyer-case{padding:17px 21px;margin-top:20px}
+ .pair{margin:12px 0}
+ .pair article{padding:13px 16px;font-size:16px}
+ [data-view=proof] .actions{margin:18px 0 10px}
+}
+@media(max-width:900px){
+ header nav a[href="#answers"]{display:none}
+}
+@media(max-width:680px){
+ [data-view=proof] h1{font-size:clamp(32px,9.45vw,49px)}
+ [data-view=proof] .lead{margin-top:15px;font-size:16px;line-height:1.42}
+ #buyer-case{padding:14px 15px;margin-top:18px;border-radius:20px}
+ #buyer-case h2{font-size:18px}
+ #buyer-case small{font-size:12px}
+ .pair{grid-template-columns:1fr;gap:8px;margin:12px 0}
+ .pair article{padding:10px 12px;font-size:16px;line-height:1.35}
+ #buyer-case>p{font-size:15px}
+ #proof-start{font-size:14px;text-wrap:balance}
+ [data-view=proof] .actions{margin:16px 0 10px}
+ #copy-buyer{min-height:46px;font-size:14px;padding-inline:14px}
+ #answers{padding:12px 0}
+ #answers p{text-wrap:pretty}
+ #skills-title{font-size:23px;margin:28px 0 16px}
+}
+@media(max-width:380px),(max-width:680px) and (max-height:750px) {
+ [data-view=proof] header{height:53px}
+ [data-view=proof] #intro{padding-top:6px}
+ [data-view=proof] .lead{font-size:14px;margin-top:12px}
+ #buyer-case{padding:10px;margin-top:12px}
+ #buyer-case h2{font-size:16px;text-wrap:pretty}
+ #buyer-case small{font-size:11px}
+ .pair{margin:9px 0;gap:6px}
+ .pair article{font-size:14px;padding:7px 9px}
+ .pair b{font-size:13px}
+ #buyer-case>p,#proof-start{font-size:13px}
+ #copy-buyer{font-size:13px;padding:0 11px}
+ [data-view=proof] .actions{margin:12px 0 8px}
+}

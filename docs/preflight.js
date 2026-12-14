@@ -1,4 +1,4 @@
-import {preSubmit} from './assets/preflight.mjs';
+import {preSubmit} from './assets/preflight.mjs?v=buyer1';
 const form=document.querySelector('#preflight');
 const input=form.querySelector('textarea');
 const choices=[...form.querySelectorAll('[data-sample]')];

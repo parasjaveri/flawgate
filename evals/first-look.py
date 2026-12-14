@@ -8,7 +8,7 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 ORIGIN = "https://preview.test"
 
 
-def exercise(browser, width, *, gallery=False, rotate_during=False, manual=False):
+def exercise(browser, width, *, proof=False, rotate_during=False, manual=False):
     size = {"width": width, "height": 844}
     context = browser.new_context(viewport=size, reduced_motion="reduce",
                                   permissions=["clipboard-read", "clipboard-write"])
@@ -27,16 +27,16 @@ def exercise(browser, width, *, gallery=False, rotate_during=False, manual=False
 
     context.route("**/*", local)
     # Exercise both random outcomes deterministically without test routes in production.
-    context.add_init_script("crypto.getRandomValues = bytes => bytes.fill(" + str(int(gallery)) + ")")
+    context.add_init_script("crypto.getRandomValues = bytes => bytes.fill(" + str(int(proof)) + ")")
     if manual:
         context.add_init_script("Object.defineProperty(navigator, 'clipboard', {value:undefined})")
     page = context.new_page()
     page.set_default_timeout(9000)
     page.goto(ORIGIN + "/first-look.html")
     expected = "phone" if width <= 700 else "wide"
-    code = "M7" if gallery else "K4"
-    story = "foresight" if gallery else "flawgate"
-    preview = "test-" + ("gallery-" if gallery else "") + expected + ".png?v=challenge"
+    code = "M7" if proof else "K4"
+    story = "foresight" if proof else "flawgate"
+    preview = "test-" + ("gallery-" if proof else "") + expected + ".png?v=buyer1"
     page.locator("#begin").click()
     assert page.locator("#screen").get_attribute("src").endswith("/" + preview)
     page.locator("#view").wait_for(state="visible")
@@ -61,20 +61,18 @@ def exercise(browser, width, *, gallery=False, rotate_during=False, manual=False
     assert urlsplit(example.url).query == "skill=" + story
     assert example.locator("#editor").get_attribute("data-skill") == story
     assert not example.locator("#people").count()
-    example.locator("#launch").click()
-    if gallery:
-        example.locator("#swipe.broken").wait_for()
-        example.wait_for_function("document.activeElement === document.querySelector('.fg-track')")
-        for _ in range(2):
-            example.locator("#swipe [data-next]").click()
-        example.get_by_text("Stuck at 3.", exact=False).wait_for()
-        example.locator("[data-fault]").click()
-        example.locator("#swipe [data-next]").click()
-        example.get_by_text("Photo 4 of 4", exact=True).wait_for()
-        example.reload()
-        example.locator("#swipe.broken").wait_for()
-        assert example.locator("#swipe .fg-state").inner_text() == "Photo 1 of 4"
+    if proof:
+        example.locator("#copy-buyer").click()
+        if not manual:
+            example.wait_for_function("() => document.querySelector('#copy-buyer').textContent.includes('Copied')")
+            assert "24 working product links" in example.evaluate("navigator.clipboard.readText()")
+        example.click("#answers summary")
+        assert "first-time buyer" in example.locator("#answers").inner_text()
+        example.click("#setup-action")
+        assert "FlawGate Foresight" in example.locator("#desk").inner_text()
+        assert "24 working product links" in example.locator(".practice p").inner_text()
     else:
+        example.locator("#launch").click()
         example.locator("button.lab-row").nth(1).click()
         example.click("#lab-primary")
         assert "1 of 3" in example.locator("#lab-status").inner_text()
@@ -87,7 +85,7 @@ def exercise(browser, width, *, gallery=False, rotate_during=False, manual=False
     page.locator("#copy").click()
     result = page.locator("#share").input_value()
     assert "Had you seen this product before today? No" in result
-    assert result.endswith("Test v4 • " + code)
+    assert result.endswith("Test v5 • " + code)
     assert result.splitlines()[0] == "First impression • " + expected + (" • interrupted" if rotate_during else "")
     assert "private-recall-answer" in result and "private-task-answer" in result
     assert "(skipped)" in result
@@ -107,7 +105,7 @@ def exercise(browser, width, *, gallery=False, rotate_during=False, manual=False
     page.reload()
     resized = "phone" if other["width"] <= 700 else "wide"
     assert page.locator("#screen").get_attribute("src") == (
-        "./assets/test-" + ("gallery-" if gallery else "") + resized + ".png?v=challenge")
+        "./assets/test-" + ("gallery-" if proof else "") + resized + ".png?v=buyer1")
     assert not page.locator("#what").input_value()
     assert all(method == "GET" and url.startswith(ORIGIN + "/") and "private-" not in url
                for method, url in requests)
@@ -122,7 +120,7 @@ if __name__ == "__main__":
         try:
             exercise(chrome, 390)
             exercise(chrome, 1440, manual=True)
-            exercise(chrome, 390, gallery=True, rotate_during=True)
-            exercise(chrome, 1440, gallery=True, manual=True)
+            exercise(chrome, 390, proof=True, rotate_during=True)
+            exercise(chrome, 1440, proof=True, manual=True)
         finally:
             chrome.close()

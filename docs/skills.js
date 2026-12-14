@@ -14,8 +14,8 @@
   const heading = one('h1');
   const lead = one('.lead');
   const headlines = {
-    flawgate: [heading.firstChild.data, one('h1 span').firstChild.data, one('h1 em').textContent, lead.textContent],
-    foresight: ['What did ', 'we ', 'overlook?', 'FlawGate Foresight asks where a customer could get stuck even if every test passes.'],
+    flawgate: ['Would you ', 'sign ', 'this?', 'AI shortened a $48,000 quote. The total stayed the same. Did the deal?'],
+    foresight: [heading.firstChild.data, one('h1 span').firstChild.data, one('h1 em').textContent, lead.textContent],
     marketing: ['Why should ', 'I ', 'care?', 'FlawGate Marketing turns a list of features into a reason to buy.']
   };
   let current;
@@ -31,6 +31,12 @@
 
   function choose(tab) {
     const id = tab.id;
+    const proof = id === 'foresight';
+    document.body.dataset.view = proof ? 'proof' : 'example';
+    for (const selector of ['#buyer-case','#proof-start','#copy-buyer','#skills-title']) one(selector).hidden = !proof;
+    install.querySelector('span').textContent = proof ? 'Install Foresight' : 'Install free for Codex';
+    launch.hidden = false;
+    (proof ? one('#sample-foresight') : one('.actions')).append(launch);
     for (const button of tabs) {
       const active = button === tab;
       button.setAttribute('aria-selected', String(active));
@@ -157,17 +163,25 @@
   function fromUrl() {
     const named = new URLSearchParams(location.search).get('skill');
     const id = location.hash.slice(1) || named;
-    choose(tabs.find(t => t.id === id) || tabs[0]);
+    const fallback = id === 'reply' || id?.startsWith('challenge-') ? tabs[0] : one('#foresight');
+    choose(tabs.find(t => t.id === id) || fallback);
+    if (id === 'answers') {
+      one('#answers').open = true;
+      one('#answers').scrollIntoView({block:'start'});
+    }
     if (!id?.startsWith('challenge-') && lab.open) lab.close();
     if (id !== 'reply' && compare.open) compare.close();
     if (id === 'reply') openCheck();
     if (id?.startsWith('challenge-')) challenge(id.slice(10));
   }
+  one('header a[href="#answers"]').addEventListener('click', () => { one('#answers').open = true; });
   fromUrl();
   window.addEventListener('hashchange', fromUrl);
   for (const [i, tab] of tabs.entries()) {
     tab.addEventListener('click', () => {
+      const oldY = tab.getBoundingClientRect().top;
       choose(tab);
+      window.scrollBy(0, tab.getBoundingClientRect().top - oldY);
       if (location.protocol !== 'file:') history.replaceState(null, '', '#' + tab.id);
     });
     tab.addEventListener('keydown', event => {
@@ -197,7 +211,8 @@
     let timer;
     button.addEventListener('click', async () => {
       const active = current;
-      const source = {code:one('.command code'), practice:one('.practice p'), sample:active.querySelector('p span')}[button.dataset.copy];
+      const source = {code:one('.command code'), practice:one('.practice p'),
+        buyer:one('#sample-foresight p span'), sample:active.querySelector('p span')}[button.dataset.copy];
       clearTimeout(timer);
       try {
         await navigator.clipboard.writeText(source.textContent);
@@ -205,6 +220,7 @@
         status.textContent = 'Copied ✓';
       } catch {
         if (current !== active) return;
+        if (button.dataset.copy === 'buyer') source.scrollIntoView({block:'center'});
         const range = document.createRange();
         range.selectNodeContents(source);
         const selection = window.getSelection();

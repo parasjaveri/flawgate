@@ -79,6 +79,7 @@ export function preSubmit(event) {
   // Keep the longer model instructions out of the visible status line.
   const status = review && !base
     ? (result.councilActive ? 'Round Table · Weigh the trade-offs and check what could change the decision.' :
+       result.reviewCheck === 'adoption' ? 'Foresight · What does this add to what people already use?' :
        'Foresight · Check what could fail for the next user.')
     : base === PLAN_NOTE.trip ? 'Check missing trip details while giving a useful starting plan.'
     : base === PLAN_NOTE.sharedBuild ? 'Check that people can share the first version in the time available.'

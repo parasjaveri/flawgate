@@ -111,6 +111,21 @@ function reviewBackground(text) {
   return /^(?:the|my|our|their|its|his|her|these|those|\d+|one|two|three|four|five|six|seven|eight|nine|ten)(?: of (?:\d+|[a-z]+))?$/i.test(prefix);
 }
 
+// A pitch needs a reason to change the current workflow. Cosmetic edits and
+// ordinary writing remain quiet. Match the task, never a particular vendor.
+function adoptionReview(s, requested) {
+  // A follow-up without a product is meaningful only in an explicit review.
+  if (requested && /\b(?:examples?|demos?|pitch|marketing copy)\b[^.!?]{0,34}\bstill\b[^.!?]{0,32}\b(?:unclear|confusing|(?:doesn'?t|don'?t|does not|do not) make (?:any )?sense|make no sense|doesn't explain|don't explain)\b/i.test(s)) return true;
+  const challenge = /\bwhy (?:(?:would|should|do|does|will) (?:\w+ ){1,4}|(?:i|we|they|you)(?:'d| would| should)? )(?:(?:ever|even) )?(?:need|use|add|install|pay for|choose|switch to|buy)\b/i.test(s)
+    && /\b(?:already (?:have|has|use|uses|own|pay|can)|instead of|over (?:my|our|the|their)|when (?:we|i|they) can)\b/i.test(s);
+  const positioning = /\b(?:product positioning|value proposition|position (?:our|my|this|the) (?:product|app|tool|service)|reason to (?:buy|switch|install))\b/i.test(s);
+  const demo = /\b(?:(?:product|sales|launch|customer|marketing) demos?|demos? (?:of|for) (?:our|my|this|the) (?:product|tool|service|app|plugin))\b/i.test(s);
+  const page = /\b(?:home ?page|landing page|product page)\b/i.test(s)
+    && /\b(?:market(?:ing)?|sell|pitch|conversions?|benefits?|positioning|why|already use|differentiat\w*)\b/i.test(s);
+  return challenge || ((positioning || demo || page) &&
+    /\b(?:build|rebuild|create|make|design|redesign|show|improve|review|rework|rethink|plan|test|evaluate|compare|position|prepare)\b/i.test(s));
+}
+
 export function reviewPlan(text, options = {}, intent, afterSource = false) {
   if (typeof text !== 'string' || !text.trim() || text.length > 24000) return null;
   const forced = options.council === true || options.foresight === true;
@@ -120,9 +135,11 @@ export function reviewPlan(text, options = {}, intent, afterSource = false) {
   const scoped = scopedEdit(s, options);
   const task = s === text && intent ? intent : inspectIntent(s);
   const trial = localTrial(s);
+  const adoption = !optOut.test(s) && !small.test(s) && !writing.test(s) &&
+    !/\b(?:css|font|button colou?r|typos?|logo size|padding|spacing|spelling)\b/i.test(s) && adoptionReview(s, options.foresight === true || explicitCheck.test(s));
   const sourceTrial = afterSource && task.followUp?.id === 'source' && trial;
   if ((task.followUp && !sourceTrial) || (!forced && (!s || task.definition || optOut.test(s) || small.test(s) ||
-      (!scoped && artifact.test(s) && !reviewBackground(s)) || writing.test(s) || /^(?:(?:please|can you|could you) )?(?:explain|describe|list|what (?:is|are|does)|how (?:is|does)|what's the meaning)\b/i.test(s) ||
+      (!scoped && !adoption && artifact.test(s) && !reviewBackground(s)) || writing.test(s) || /^(?:(?:please|can you|could you) )?(?:explain|describe|list|what (?:is|are|does)|how (?:is|does)|what's the meaning)\b/i.test(s) ||
       /\b(?:round table (?:for (?:the )?(?:kitchen|dining|living)|with (?:four|six|eight|\d+) (?:chairs|legs|seats))|dining table|round tablecloth)\b/i.test(s)))) return null;
   const explicit = explicitTable.test(s);
   const askedCheck = explicitCheck.test(s);
@@ -151,18 +168,19 @@ export function reviewPlan(text, options = {}, intent, afterSource = false) {
     (choice && consequence && /\b(?:what (?:to|should (?:we|i)) (?:build|focus on|prioriti[sz]e) first|how should (?:we|i) price)\b/i.test(s));
   const requested = explicit || options.council === true;
   const council = typeof options.council === 'boolean' ? options.council : explicit || highImpact || strategic;
-  const risk = Boolean(trial) || continuity || (shared && (choice || actionable.test(s) || transfer.test(s) || /\b(?:make sure|never|must|prevent|avoid)\b/i.test(s))) ||
+  const risk = adoption || Boolean(trial) || continuity || (shared && (choice || actionable.test(s) || transfer.test(s) || /\b(?:make sure|never|must|prevent|avoid)\b/i.test(s))) ||
     (migration && (choice || actionable.test(s) || /\b(?:keep|preserve|without losing|before)\b/i.test(s))) ||
     (launch && (choice || actionable.test(s) || /\b(?:ready|risk\w*|miss\w*|go[ /-]no[ /-]go)\b/i.test(s))) || journey;
   const foresight = typeof options.foresight === 'boolean' ? options.foresight :
     askedCheck || council || (options.council !== false && risk);
   if (!council && !foresight) return null;
   const check = trial || (shared && /\b(?:tabs?|same time|simultaneous\w*|concurrent\w*|two users|multiple users)\b/i.test(s) ? 'concurrent'
-    : migration ? 'migration' : shared || journey ? 'handoff' : continuity ? 'continuity' : (launch || (rollout && !/\b(?:initial|first|early) release\b/i.test(s))) ? 'release' : 'decision');
+    : migration ? 'migration' : shared || journey ? 'handoff' : continuity ? 'continuity' : adoption ? 'adoption' : (launch || (rollout && !/\b(?:initial|first|early) release\b/i.test(s))) ? 'release' : 'decision');
   return { council, foresight, requested, check };
 }
 
 const tests = {
+  adoption: 'Before building variants, ask why someone would add this to what they already use. Compare the same task with and without it. Show one observed difference and its consequence, or report a tie. If unclear, test the claim or ask one focused question first.',
   gestureGuide: 'Explain only. Do not run or open files. Suggest trusted offline copies and synthetic data. FlawGate project continuity --example double-click only prints a plan. Adapt it to the app. Check for a duplicate during the save and after restart.',
   gestureTrial: 'Only for trusted copies and authorized tests, adapt local project continuity --example double-click with synthetic data. Use --trial if supported. Check for a duplicate during the second tab’s save and after restart. Report gaps.',
   trial: 'Only for trusted copies and authorized tests, adapt local project continuity --example with synthetic data and run --trial if supported. Verify two tabs and a restart. Report untested gaps.',
