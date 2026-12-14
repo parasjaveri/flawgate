@@ -301,11 +301,12 @@ code{font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
   #setup .command{padding:8px 11px;gap:6px}
   #setup .command code{font-size:13px}
   #setup h3{margin-top:15px}
-  header nav a.install-guide{display:flex}
+  header nav a.docs-link,header nav a.install-guide{display:flex}
   header nav{gap:10px}
 }
-@media(max-width:359px){
-  header nav{gap:6px;font-size:13px}
+@media(max-width:379px){
+  header nav{gap:3px;font-size:13px}
+  header{width:95%} header .wordmark svg{width:21px}
   header .wordmark{font-size:17px}
   header nav a.repo{display:none}
   .setup-links{gap:0 6px;font-size:13px}

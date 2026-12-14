@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlawGate documentation · Get started and verify your work</title>
+<meta name="description" content="Run a local check, install FlawGate in your editor, choose a skill and compare files across revisions.">
+<link rel="canonical" href="https://parasjaveri.github.io/flawgate/docs.html">
+<style>
+:root{--accent:#5038bd;--wash:#f4f1ff;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.62 system-ui,sans-serif;color:#212534;background:#fff;overflow-wrap:anywhere}
+header,main,footer{width:min(1100px,90%);margin:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:23px 0;border-bottom:1px solid #e1e5ed}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+header a:first-child{font-size:23px;letter-spacing:-.055em;text-decoration:none;font-weight:720;color:inherit}
+header span,footer,.date{font-size:14px;color:#535d71}
+h1,h2{line-height:1.16;letter-spacing:-.045em;text-wrap:balance}
+h1{font-size:clamp(43px,6vw,76px);margin:52px 0 8px}
+h2{font-size:clamp(24px,2.4vw,32px);margin:0 0 15px}
+p{margin:0 0 16px}
+.lead{max-width:760px;font-size:clamp(19px,2vw,23px);line-height:1.45;margin:26px 0 42px;color:var(--accent);font-weight:550;letter-spacing:-.025em}
+.layout{display:grid;grid-template-columns:minmax(200px,270px) minmax(0,720px);gap:clamp(30px,6vw,80px);align-items:start}
+nav{position:sticky;top:15px;padding:20px;background:var(--wash);border-radius:18px;font-size:14px;max-height:90vh;overflow:auto}
+nav a{display:block;padding:7px 2px;line-height:1.35;text-decoration:none}
+nav a:hover{text-decoration:underline}
+section{padding:28px 0 10px;border-top:1px solid #e1e5ed;scroll-margin:16px}
+section:first-child{border:0;padding-top:0}
+section:target h2{color:var(--accent)}
+footer{margin-top:20px;border-top:1px solid #e1e5ed;border-bottom:0}
+@media(max-width:780px){body{font-size:16px}h1{margin-top:29px}.layout{display:block}nav{position:static;margin-bottom:28px;max-height:none}.lead{margin:20px 0 24px}}
+@media print{body{font-size:10.5pt;line-height:1.42}header,main,footer{width:100%}nav,footer{display:none}.layout{display:block}h1{font-size:30pt;margin:14px 0}.lead{font-size:13pt;margin:10px 0 20px}h2{font-size:16pt;break-after:avoid}p{orphans:3;widows:3}section{padding:14px 0 0}a{color:inherit}}
+
+.wordmark{display:flex;align-items:center;gap:8px}.wordmark svg{width:32px}
+header span{display:flex;gap:18px}header span a:first-child{font:inherit;letter-spacing:normal;color:var(--accent);text-decoration:underline}
+code{font: .9em/1.6 ui-monospace,monospace;background:var(--wash);border-radius:5px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;border-radius:14px;color:white;background:#1b1b37;font-size:16px}
+pre code{background:none;padding:0}
+button{float:right;margin:0 0 8px 12px;padding:7px 12px;background:#eeeaff;border:0;border-radius:8px;color:#35249b;cursor:pointer}
+@media(max-width:780px){nav{display:flex;flex-wrap:wrap;gap:2px 16px;padding:12px}}
+</style>
+</head>
+<body>
+<header><a class="wordmark" href="./"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 43V18C5 10.268 11.268 4 19 4H44L37 13H19a5 5 0 0 0-5 5v3h16l-7 9h-9v8l-9 5Z" fill="#111529"/><path d="M33 22l9-6v22l-9 5V22Z" fill="#455CF5"/></svg>FlawGate</a><span><a href="install.html">Install</a><a href="https://github.com/parasjaveri/flawgate/tree/main/docs">GitHub ↗</a></span></header>
+<main>
+<h1>Documentation</h1>
+<p class="lead">FlawGate 5.1.0 · Try a calculation in your terminal or <a href="#install-in-your-editor">start in your editor</a>.</p>
+<div class="layout"><nav aria-label="On this page"><a href="#run-your-first-check">Run your first check</a>
+<a href="#install-in-your-editor">Install in your editor</a>
+<a href="#choose-a-skill">Choose a skill</a>
+<a href="#compare-two-files">Compare two files</a>
+<a href="#keep-requirements-across-edits">Keep requirements across edits</a>
+<a href="#troubleshoot-and-update">Troubleshoot and update</a>
+</nav>
+<div><section id="run-your-first-check"><h2>Run your first check</h2>
+<p>Try a cost estimate in a terminal with Node.js 18 or newer. This downloads FlawGate 5.1.0 through npm and runs the check locally without changing your editor settings.</p>
+<pre><code>npx -y flawgate@5.1.0 run &quot;Should we launch? Our LLM API handles 10000 requests per day, 2000 input tokens and 500 output tokens per request. USD 2 per 1M input tokens and USD 8 per 1M output tokens. 10% retries.&quot;</code></pre>
+<p>Look for <code>monthly_api_cost=2640</code>. Each request costs $0.008 at these example rates. Over 30 days, 300,000 requests cost $2,400. Retrying 10% adds $240. This assumes no caching and the same number of tokens per retry.</p>
+<p>Try changing <code>10% retries</code> to <code>20% retries</code>. The total should rise to $2,880. If a total is missing, write the prices as “USD 2 per 1M input tokens” and “USD 8 per 1M output tokens”. Version 5.1.0 can miss prices written as “per million tokens”.</p>
+</section>
+<section id="install-in-your-editor"><h2>Install in your editor</h2>
+<p>Open your project folder in a terminal. To see which files would change first, add <code>--dry-run</code> to the command below.</p>
+<pre><code>npx -y flawgate@latest init</code></pre>
+<p>This sets up five editors. For one editor, use the <a href="install.html">installer</a> to choose your target. Open a new chat in the project after setup.</p>
+<p><strong>Codex desktop</strong> — Type <code>@</code> and choose a skill by name. In Codex CLI or IDE use <code>$flawgate</code>, <code>$flawgate-foresight</code> or <code>$flawgate-marketing</code>.</p>
+<p><strong>Claude Code, Cursor, Windsurf and Antigravity</strong> — Choose <code>/flawgate</code> or <code>/flawgate-marketing</code> from the command menu. Codex includes Foresight by default. For Antigravity add <code>--foresight</code> during setup.</p>
+</section>
+<section id="choose-a-skill"><h2>Choose a skill</h2>
+<p><strong>FlawGate</strong> checks a decision or draft. Try “We agreed to 30 days for payment. Compare this revised quote against the agreement and flag changes before I send it.”</p>
+<p><strong>FlawGate Foresight</strong> looks for a way someone could still get stuck. Try “All 24 product links work. A buyer knows their sample and test but no brands. What should I try before launch? Use a simulated enquiry only.”</p>
+<p><strong>FlawGate Marketing</strong> helps you explain a benefit to a particular audience. Try “Our app catches duplicate charges. Write a headline for people checking invoices by hand and suggest one way to see if they understand it.”</p>
+<p>For decisions with trade-offs, one preflight can give the same AI four perspectives to weigh. File checks and browser tests run separately. <a href="examples.html">Explore examples</a> · <a href="packs.html">Browse supported checks</a></p>
+</section>
+<section id="compare-two-files"><h2>Compare two files</h2>
+<p>With Python 3.9 or newer available, put two workbook copies in one folder. Open a terminal there and replace the filenames with yours.</p>
+<pre><code>npx -y flawgate@5.1.0 project compare --before old.xlsx --after new.xlsx</code></pre>
+<p>Review the reported differences. For a quick test, change a formula in the second copy. A changed input value can pass when the formula stays identical. Check important totals separately.</p>
+<p>Use a pair of Word documents to compare paragraphs, or OpenAPI 3 JSON files to check operations and response codes. For a local website, follow the <a href="https://github.com/parasjaveri/flawgate/blob/main/docs/REQUIREMENT-INTEGRITY.md">browser test guide</a> to set up Chrome and Python Playwright.</p>
+</section>
+<section id="keep-requirements-across-edits"><h2>Keep requirements across edits</h2>
+<p>Start in a project folder you control. Preview which supported exports FlawGate can inspect before saving a baseline.</p>
+<pre><code>npx -y flawgate@5.1.0 project protect --dry-run</code></pre>
+<p>If the scope looks right, replace <code>--dry-run</code> with <code>--days 30</code> to save a local baseline. After edits, run <code>npx -y flawgate@5.1.0 project check</code>. Exit code 2 means a difference or missing evidence needs review. New files fall outside the saved baseline.</p>
+<p>Use <code>project memory</code> to inspect the record and <code>project unprotect</code> to remove it. Keep local paths and detailed reports private. <a href="https://github.com/parasjaveri/flawgate/blob/main/docs/REQUIREMENT-INTEGRITY.md#local-project-protection">Project protection guide</a></p>
+<p>Optional Codex hooks require a separate setup and your trust. Review the commands and scope before enabling them. <a href="https://github.com/parasjaveri/flawgate/blob/main/docs/CODEX-HOOK.md">Codex hook guide</a></p>
+</section>
+<section id="troubleshoot-and-update"><h2>Troubleshoot and update</h2>
+<p><strong>Skill missing?</strong> Reopen the app in the project where you installed FlawGate. Check the command menu for your editor. A successful terminal check alone leaves editor setup unchanged.</p>
+<p><strong>Wrong version?</strong> Look for the version beside the skill name in the picker. Back up custom edits to managed files, rerun the installer with the same target and start a new chat. The first example pins 5.1.0 for reproducibility. The installer uses the latest release.</p>
+<p><strong>Still stuck?</strong> <a href="https://github.com/parasjaveri/flawgate/issues">Report an issue</a> with your editor, version, a synthetic example and the expected result. Remove client data and credentials. For sensitive reports use the <a href="https://github.com/parasjaveri/flawgate/blob/main/SECURITY.md">private reporting instructions</a>.</p>
+<p><a href="whats-new.html">Release notes</a> · <a href="stress-test.html">Test history</a> · <a href="terms.html">Terms of use</a></p>
+</section>
+</div></div>
+</main>
+<footer><a href="./">FlawGate home</a><a href="terms.html">Terms of use</a></footer>
+<script>
+if (navigator.clipboard) for (const code of document.querySelectorAll('pre code')) {
+  const button = document.createElement('button')
+  button.textContent = 'Copy'
+  button.onclick = async () => {
+    try { await navigator.clipboard.writeText(code.textContent); button.textContent = 'Copied' }
+    catch { button.textContent = 'Select text manually' }
+    setTimeout(() => button.textContent = 'Copy', 2200)
+  }
+  code.before(button)
+}
+</script>
+</body>
+</html>

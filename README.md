@@ -10,7 +10,7 @@ We gave Astra 6.3 the same catalogue review twice. All 24 product links worked a
 
 In a separate check on a local copy, “plastic film tensile strength” returned **zero results**. “Film tensile” returned six. A buyer could get stuck before reaching the form.
 
-[Read the original answers and limits](https://parasjaveri.github.io/flawgate/#answers) · [Install FlawGate](https://parasjaveri.github.io/flawgate/install.html)
+[Read the original answers and limits](https://parasjaveri.github.io/flawgate/#answers) · [Install FlawGate](https://parasjaveri.github.io/flawgate/install.html) · [Documentation](https://parasjaveri.github.io/flawgate/docs.html) · [Read on GitHub](./docs/README.md)
 
 In Codex desktop, type `@` and choose **FlawGate Foresight**. In Codex CLI or IDE use `$flawgate-foresight`. Try this prompt.
 
