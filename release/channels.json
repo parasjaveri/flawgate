@@ -7,9 +7,9 @@
   },
   "chatgpt": {
     "target": "1.0.0",
-    "reviewedOn": "2026-12-13",
+    "reviewedOn": "2026-12-15",
     "observed": "1.0.0",
-    "status": "in_review",
+    "status": "changes_required",
     "listing": null,
     "tested": false
   }
