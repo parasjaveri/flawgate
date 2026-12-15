@@ -1,0 +1,68 @@
+{
+  "version": "1",
+  "marker": "room-1",
+  "entry": "blocked.html",
+  "assets": [],
+  "modes": [
+    "desktop",
+    "touch",
+    "keyboard"
+  ],
+  "steps": [
+    {
+      "do": "type",
+      "role": "textbox",
+      "name": "Guest name",
+      "value": "Mira"
+    },
+    {
+      "do": "activate",
+      "role": "button",
+      "name": "Reserve Cedar at 10:30"
+    },
+    {
+      "do": "see",
+      "text": "Reservation confirmed"
+    },
+    {
+      "do": "reopen"
+    },
+    {
+      "do": "activate",
+      "role": "button",
+      "name": "My reservations"
+    },
+    {
+      "do": "activate",
+      "role": "button",
+      "name": "Cedar at 10:30 for Mira"
+    },
+    {
+      "do": "see",
+      "text": "Mira · Cedar · 10:30"
+    },
+    {
+      "do": "activate",
+      "role": "button",
+      "name": "Cancel reservation"
+    },
+    {
+      "do": "see",
+      "text": "No reservations"
+    },
+    {
+      "do": "reopen"
+    },
+    {
+      "do": "activate",
+      "role": "button",
+      "name": "My reservations"
+    },
+    {
+      "do": "see",
+      "text": "No reservations"
+    }
+  ],
+  "settleMs": 240,
+  "timeoutMs": 950
+}

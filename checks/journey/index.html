@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Room reservations</title>
+<style>body{font:17px Arial;margin:20px;color:#143635}main{max-width:520px;margin:auto}button,input{padding:12px;font:inherit;margin:10px 0;max-width:92%}button{background:#076650;color:white;border:0;border-radius:8px;display:block}#veil{display:none;position:fixed;inset:0;background:white;z-index:8}
+@media(max-width:600px){body.mobileOverlay #veil{display:block;opacity:.1}body.mobileOverflow #reserve{margin-left:700px}}body.altLayout main{border:1px solid #158467;padding:12px}</style>
+<body class="works"><div id="veil"></div><main><h1>Room reservations</h1><label for="guest">Guest name</label><br><input id="guest"><button id="reserve">Reserve Cedar at 10:30</button><div id="message"></div><button id="mine">My reservations</button><section id="list"></section></main>
+<script>
+const variant='works',store=variant==='sessionOnly'?sessionStorage:localStorage;
+let records=JSON.parse(store.getItem('bookings')||'[]');
+if(variant==='keyboardTrap')reserve.tabIndex=-1
+function write(){store.setItem('bookings',JSON.stringify(records))}
+reserve.onclick=()=>{
+ const row={id:'c10',guest:variant==='wrongOwner'?'Lea':guest.value,room:'Cedar',time:'10:30'}
+ if(variant!=='noSave'){records.push(row);if(variant==='duplicate')records.push(row);write()}
+ message.textContent='Reservation confirmed'
+}
+mine.onclick=()=>{
+ if(variant==='inert')return
+ const show=()=>{
+ list.innerHTML=''
+ for(const row of records){
+ const button=document.createElement('button')
+ button.textContent=row.room+' at '+row.time+' for '+row.guest
+ list.append(button)
+ if(variant==='disappears')setTimeout(()=>button.remove(),135)
+ button.onclick=()=>{
+ list.innerHTML='<h2>Booking details</h2><p id="result"></p><button id="cancel">Cancel reservation</button>'
+ result.textContent=variant==='wrongDetails'?'Lea · Cedar · 10:30':row.guest+' · Cedar · 10:30'
+ if(variant==='hidden')result.style.opacity='0'
+ if(variant==='covered')veil.style.display='block'
+ if(variant==='stale')setTimeout(()=>result.textContent='No booking found',140)
+ cancel.onclick=()=>{
+ if(variant==='noCancel')return
+ records=[];if(variant!=='falseCancel')write()
+ list.innerHTML='<p>No reservations</p>'
+ }
+ }
+ }
+ if(!records.length)list.innerHTML='<p>No reservations</p>'
+ }
+ if(variant==='slower')setTimeout(show,170);else show()
+}
+</script></body></html>

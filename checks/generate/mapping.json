@@ -1,0 +1,23 @@
+{
+  "entry": "index.html",
+  "assets": [],
+  "modes": [
+    "desktop",
+    "touch",
+    "keyboard"
+  ],
+  "version": "1",
+  "marker": "shelf",
+  "timeoutMs": 2000,
+  "reactionMs": 100,
+  "settleMs": 130,
+  "labels": {
+    "field": "Title",
+    "add": "Save",
+    "item": "{value}",
+    "remove": "Remove {value}",
+    "one": "One saved",
+    "two": "Two saved",
+    "empty": "Empty"
+  }
+}

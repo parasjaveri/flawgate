@@ -1,0 +1,51 @@
+{
+  "entry": "index.html",
+  "assets": [],
+  "modes": [
+    "desktop",
+    "touch",
+    "keyboard"
+  ],
+  "version": "1",
+  "marker": "shelf",
+  "timeoutMs": 2000,
+  "reactionMs": 100,
+  "settleMs": 130,
+  "labels": {
+    "field": "Title",
+    "add": "Save",
+    "item": "{value}",
+    "remove": "Remove {value}",
+    "one": "One saved",
+    "two": "Two saved",
+    "empty": "Empty"
+  },
+  "challenge": {
+    "schema": "collection-v1",
+    "goal": "Save multiple distinct titles, reopen, remove either one, preserve the other exactly, then clear and repeat. Similar titles, spaces, hyphens and accented letters are supported.",
+    "seed": "b0f7b5ad303fa6b921d1cc747344af41",
+    "tasks": [
+      {
+        "relation": "shared prefix",
+        "titles": [
+          "Opéra",
+          "Opéra South"
+        ],
+        "remove": 1,
+        "survivor": "Opéra"
+      },
+      {
+        "relation": "separator contrast",
+        "titles": [
+          "Musée-Park",
+          "Musée Park"
+        ],
+        "remove": 0,
+        "survivor": "Musée Park"
+      }
+    ],
+    "commitment": "1dd7d968dcf7ee665ddc201f4296bde8ce285afea4e5713b5eed2adc7c321a74",
+    "executed": false,
+    "reviewRequired": true
+  }
+}

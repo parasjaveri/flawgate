@@ -1,9 +1,9 @@
 ---
 name: flawgate-marketing
-description: "FlawGate Marketing v5.2.2 helps position a product, rank benefits, plan acquisition, improve first use and measure repeat use, referrals and conversion. Reviews landing pages, launches and copy."
+description: "FlawGate Marketing v5.3.0 helps position a product, rank benefits, plan acquisition, improve first use and measure repeat use, referrals and conversion. Reviews landing pages, launches and copy."
 ---
 
-# FlawGate Marketing v5.2.2
+# FlawGate Marketing v5.3.0
 
 Before drafting, identify the person, their next action and a mistake they would care about. Work backwards from their first useful result. Use available evidence. Ask a focused question if the main benefit remains unclear.
 
@@ -26,7 +26,7 @@ Choose the parts that answer the request. For a headline, return the headline. F
 5. **Retention and referrals**. Identify the next naturally recurring task. Offer a reason to return at that point and a useful result someone could share voluntarily. Remove private data. Count distinct users who return or share. Keep new users acquired through a recommendation separate from users who shared.
 6. **Measurement**. Before testing, define the audience, denominator, useful action, observation window, baseline and one downside to watch. Compare one change at a time under matched conditions. Report counts, missing observations and harm. Small samples guide the next test. A writing score, traffic spike or before-and-after change alone cannot establish impact.
 
-When counts are supplied, use the same cohort throughout. For an optional local example run `npx -y flawgate@5.2.2 marketing --funnel --example`. For observed counts replace `--example` with `--file counts.json`. Use nonnegative whole counts of distinct people. Omit unknowns or use null. Never treat an unfinished follow-up window as a failed return.
+When counts are supplied, use the same cohort throughout. For an optional local example run `npx -y flawgate@5.3.0 marketing --funnel --example`. For observed counts replace `--example` with `--file counts.json`. Use nonnegative whole counts of distinct people. Omit unknowns or use null. Never treat an unfinished follow-up window as a failed return.
 
 ```json
 {"visitors":100,"starts":40,"activated":16,"eligible":10,"returned":3,"referred":2}

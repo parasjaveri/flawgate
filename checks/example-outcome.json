@@ -1,0 +1,58 @@
+{
+  "intent": {
+    "id": "note-041",
+    "scope": "demo/notes",
+    "action": "append",
+    "version": "1",
+    "marker": "example-a",
+    "request": {
+      "text": "Blue"
+    },
+    "expected": {
+      "id": "n41",
+      "text": "Blue",
+      "pinned": false
+    }
+  },
+  "attempts": [
+    {
+      "intent": {
+        "id": "note-041",
+        "scope": "demo/notes",
+        "action": "append",
+        "version": "1",
+        "marker": "example-a",
+        "request": {
+          "text": "Blue"
+        },
+        "expected": {
+          "id": "n41",
+          "text": "Blue",
+          "pinned": false
+        }
+      },
+      "reply": "lost"
+    }
+  ],
+  "observation": {
+    "id": "note-041",
+    "scope": "demo/notes",
+    "action": "append",
+    "version": "1",
+    "marker": "example-a",
+    "source": "demo:notes",
+    "fresh": true,
+    "complete": true,
+    "afterAttempt": 1,
+    "effects": [
+      {
+        "receipt": "row-41",
+        "value": {
+          "id": "n41",
+          "text": "Blue",
+          "pinned": false
+        }
+      }
+    ]
+  }
+}

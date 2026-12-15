@@ -1,0 +1,57 @@
+{
+  "entry": "index.html",
+  "assets": [],
+  "modes": [
+    "desktop",
+    "touch",
+    "keyboard"
+  ],
+  "version": "1",
+  "marker": "shelf",
+  "timeoutMs": 2000,
+  "reactionMs": 100,
+  "settleMs": 130,
+  "labels": {
+    "field": "Title",
+    "add": "Save",
+    "item": "{value}",
+    "remove": "Remove {value}",
+    "one": "One saved",
+    "two": "Two saved",
+    "empty": "Empty"
+  },
+  "challenge": {
+    "schema": "adaptive-collection-v1",
+    "goal": "Save multiple distinct titles, reopen, remove either one, preserve the other exactly, then clear and repeat. Similar titles, spaces, hyphens and accented letters are supported.",
+    "seed": "18277b06660863c4ad39b2e6bff66dc8",
+    "limit": 32,
+    "tasks": [
+      {
+        "titles": [
+          "Thé",
+          "Thé North Lakeside Archive Volum"
+        ],
+        "remove": "Thé North Lakeside Archive Volum",
+        "survivors": [
+          "Thé"
+        ]
+      },
+      {
+        "titles": [
+          "Jardín-East",
+          "Jardín",
+          "Jardín East"
+        ],
+        "remove": "Jardín",
+        "survivors": [
+          "Jardín-East",
+          "Jardín East"
+        ]
+      }
+    ],
+    "policy": "Remove the opposite visible row first when clearing the last pair. Break equal heights from left to right.",
+    "commitment": "26d344b8f93480dcddce8c136d1fc0c236d12a34f0db6141fce0fdc9ad00ee03",
+    "executed": false,
+    "reviewRequired": true
+  }
+}

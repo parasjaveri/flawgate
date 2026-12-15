@@ -1,7 +1,7 @@
 {
   "name": "flawgate",
   "mcpName": "io.github.parasjaveri/flawgate",
-  "version": "5.2.2",
+  "version": "5.3.0",
   "description": "Check AI work against earlier instructions, verify calculations and flag missing evidence before delivery.",
   "type": "module",
   "license": "MIT",
@@ -37,7 +37,12 @@
   "exports": {
     ".": "./core/index.mjs",
     "./mcp": "./mcp/protocol.mjs",
-    "./packs": "./core/registry.mjs"
+    "./packs": "./core/registry.mjs",
+    "./execute-once": "./cli/execute-once.mjs",
+    "./observe": "./cli/observe.mjs",
+    "./generate": "./cli/generate.mjs",
+    "./discovery": "./cli/discovery.mjs",
+    "./journey": "./cli/journey.mjs"
   },
   "files": [
     "core/",
@@ -51,7 +56,14 @@
     "LICENSE",
     "SHIP.md",
     "docs/REQUIREMENT-INTEGRITY.md",
-    "docs/CODEX-HOOK.md"
+    "docs/CODEX-HOOK.md",
+    "docs/EXECUTION.md",
+    "checks/",
+    "docs/OBSERVATION.md",
+    "docs/JOURNEY.md",
+    "docs/DISCOVERY.md",
+    "docs/GENERATION.md",
+    "docs/ADAPTIVE.md"
   ],
   "scripts": {
     "sync:version": "node scripts/sync-version.mjs",
@@ -78,6 +90,8 @@
     "demo:build": "npx --yes esbuild@0.28.2 scripts/renewal.mjs --bundle --minify --target=es2020 --outfile=docs/renewal.js",
     "ext:build": "node extension/build.mjs",
     "deploy:mcp": "npx wrangler deploy",
-    "check": "node scripts/sync-version.mjs --check && node --check core/cost-check.mjs && node --check cli/guard.mjs && node --check core/constraints.mjs && node --check core/cues.mjs && node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/marketing.mjs && node --check core/distill.mjs && node --check core/learn.mjs && node --check core/rates.mjs && node --check core/project.mjs && node --check core/requirements.mjs && node --check cli/follow.mjs && node --check cli/inspect.mjs && node --check cli/codex-stop.mjs && node --check cli/project.mjs && node --check core/intent.mjs && node --check core/clarify.mjs && node --check core/closing.mjs && node --check core/perspectives.mjs && node --check core/kernel.mjs && node --check core/packs/frontier-packs.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check cli/proxy.mjs && node --check cli/doctor.mjs && node --check cli/health.mjs && node --check cli/upgrade.mjs && node --check cli/init.mjs && node --check cli/codex-hook.mjs && node --check cli/codex-entry.mjs && node --check cli/codex-submit.mjs && node --check cli/learn-store.mjs && node --check cli/ledger.mjs && node --check cli/shadow-log.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check scripts/build-wiki.mjs && node --check evals/supervision.mjs && node --check evals/rsi.mjs && node --check evals/run.mjs && node --check evals/output-gate-eval.mjs && node --check evals/fuzz-parser.mjs && node --check evals/rsi-loop.mjs && node --check extension/background.js && node --check extension/build.mjs && node --check extension/panel.js"
+    "check": "node scripts/sync-version.mjs --check && node --check core/cost-check.mjs && node --check cli/guard.mjs && node --check core/constraints.mjs && node --check core/cues.mjs && node --check core/schema.mjs && node --check core/engine.mjs && node --check core/dsl.mjs && node --check core/luck.mjs && node --check core/profile.mjs && node --check core/parser.mjs && node --check core/output-gate.mjs && node --check core/marketing.mjs && node --check core/distill.mjs && node --check core/learn.mjs && node --check core/rates.mjs && node --check core/project.mjs && node --check core/requirements.mjs && node --check cli/follow.mjs && node --check cli/inspect.mjs && node --check cli/codex-stop.mjs && node --check cli/project.mjs && node --check core/intent.mjs && node --check core/clarify.mjs && node --check core/closing.mjs && node --check core/perspectives.mjs && node --check core/kernel.mjs && node --check core/packs/frontier-packs.mjs && node --check core/packs/declarative/index.mjs && node --check core/compiler.mjs && node --check core/registry.mjs && node --check core/index.mjs && node --check cli/index.mjs && node --check cli/proxy.mjs && node --check cli/doctor.mjs && node --check cli/health.mjs && node --check cli/upgrade.mjs && node --check cli/init.mjs && node --check cli/codex-hook.mjs && node --check cli/codex-entry.mjs && node --check cli/codex-submit.mjs && node --check cli/learn-store.mjs && node --check cli/ledger.mjs && node --check cli/shadow-log.mjs && node --check mcp/protocol.mjs && node --check mcp/stdio.mjs && node --check mcp/http.mjs && node --check mcp/worker.mjs && node --check scripts/build-wiki.mjs && node --check evals/supervision.mjs && node --check evals/rsi.mjs && node --check evals/run.mjs && node --check evals/output-gate-eval.mjs && node --check evals/fuzz-parser.mjs && node --check evals/rsi-loop.mjs && node --check extension/background.js && node --check extension/build.mjs && node --check extension/panel.js",
+    "test:integrity": "node --test checks/integrity.test.mjs checks/observation.test.mjs",
+    "test:journey": "node --test checks/journey.test.mjs checks/discovery.test.mjs checks/generate.test.mjs checks/adaptive.test.mjs"
   }
 }

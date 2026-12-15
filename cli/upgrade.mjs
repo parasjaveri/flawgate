@@ -31,9 +31,9 @@ export function mergeTemplate(old,content,file) {
   const target=content.replaceAll('\r\n','\n');
   if(current===target)return old;
   const hash=createHash('sha256').update(current.replace(/4\.0\.[0-6]\b/g,'4.0.x')).digest('hex');
-  if(legacy.has(hash))return bom+target.replaceAll('\n',eol);
+  if(legacy.has(hash)||hash==='a2f706f1e6c152a4ed655c09c4b3e45ce4efc898ff95683295c96591161fa502')return bom+target.replaceAll('\n',eol);
   const match=current.match(/(?:FlawGate Always-On Layer \(|FlawGate(?: Marketing| Foresight)? )v(\d+\.\d+\.\d+(?:-[\w.-]+)?)(?![\d.-])/);
-  if(!match||!['5.0.0','5.1.0','5.2.0','5.2.1-preview.1','5.2.1',version].includes(match[1]))throw conflict(file);
+  if(!match||!['5.0.0','5.1.0','5.2.0','5.2.1-preview.1','5.2.1','5.2.2',version].includes(match[1]))throw conflict(file);
   const prior=match[1];
   const lines=current.split('\n');
   const expected=target.split('\n');
@@ -41,6 +41,17 @@ export function mergeTemplate(old,content,file) {
   for(let i=0;i<expected.length;i++){
     const line=expected[i];
     if(!line)continue;
+    if(line==='## Adaptive collection checks' && prior!==version){
+      const stop=expected.indexOf('## Round Table and Foresight',i)
+      if(stop<0)throw conflict(file)
+      const anchor=lines.indexOf(expected[stop],cursor)
+      if(anchor<0)throw conflict(file)
+      if(!lines.includes(line)){
+        const extra=expected.slice(i,stop).map(v=>v.replaceAll(version,prior))
+        if(extra.some(v=>v.startsWith('## ')&&lines.includes(v)))throw conflict(file)
+        lines.splice(anchor,0,...extra)
+      }
+    }
     if(line.startsWith('For a shared link or QR code,') && !lines.some(s=>s.startsWith('For a shared link or QR code,'))) {
       lines.splice(cursor,0,'',line);
     }

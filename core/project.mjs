@@ -1,3 +1,4 @@
+import { verifyOutcome } from './outcome.mjs';
 // Pure, stateless project checks. Never infer a project from a client's name.
 const CHANGE = /\b(?:redesign|revamp|rebuild|overhaul|moderni[sz]e|rework|replace|migrate|refactor|relaunch|refresh|restructure|rebrand|audit and improve)\b/i;
 const WEBSITE = /\b(?:web\s*site|homepage|home page|site|wordpress|shopfront|storefront|webshop|catalogue?|landing page|theme)\b/i;
@@ -10,7 +11,7 @@ const CONTINUE = /^(?:go|go ahead|continue|do it|proceed|keep going|make it bett
 const PLAN = {
   website: 'Inspect the old first screen with motion off. Keep every distinct audience’s successful entry points recognizable and directly actionable on phone and desktop. Start with the visitor’s words. Test a suitable result and carry the selection into the form. Distinguish a prepared message from confirmed receipt. Test actual clicks, crops, contrast, keyboard use and reduced motion.',
   campaign: 'Respect the campaign scope. Match the exact approved artwork, product, method and evidence to each claim. Check exclusions and relationships. Inspect the exported crop for obstruction, legibility and implied endorsements.',
-  software: 'Capture existing behavior and interfaces. Exercise the key workflow, compatibility, error handling, data integrity and rollback before and after the change.',
+  software: 'Capture existing behavior and interfaces. Exercise the key workflow, compatibility, error handling, data integrity and rollback before and after the change. For writes, bind a stable operation ID to the intended target and payload. Check one exact effect at the destination. Reconcile lost replies before retrying.',
   document: 'Compare the source and final export. Protect obligations, exceptions, names, units, citations, and approval conditions. Check readability and the intended decision.',
   release: 'Check the target, package contents, version, active dependencies, rollback and a distinctive marker. Compare the installed build with the approved one. Check every affected public entry independently for stale versions.',
 };
@@ -98,7 +99,7 @@ export function planProject(kind, context) {
 }
 
 // This reports the strength of host-supplied evidence, not an independent attestation.
-export function assessDelivery(input) {
+export function assessDelivery(input,policy={}) {
   const requested = input?.required ?? STAGES;
   if (!Array.isArray(requested) || !requested.length || requested.some(s => !STAGES.includes(s))) throw new Error('Invalid delivery stages');
   const version = value(input?.version), marker = value(input?.marker);
@@ -129,9 +130,19 @@ export function assessDelivery(input) {
     const worst=['failed','blocked','mismatch','unverified'].find(s=>states.includes(s));
     return {stage,status:worst || 'supported',targets:pages};
   });
+  let outcome;
+  if (policy.requireOutcome===true || Object.hasOwn(policy,'id') || Object.hasOwn(policy,'scope') || Object.hasOwn(policy,'intent') || Object.hasOwn(input,'outcome') || Object.hasOwn(input,'requireOutcome') && input.requireOutcome !== false) {
+    outcome=verifyOutcome(input.outcome,policy)
+    if(outcome.complete && (version!==input.outcome.intent.version || marker!==input.outcome.intent.marker))
+      outcome={...outcome,complete:false,status:'mismatch',next:'The outcome belongs to another delivery.'}
+    stages.push({stage:'outcome',status:outcome.complete?'supported':outcome.status})
+  }
+  if(policy.requireObservation===true||input.requireObservation===true)
+    stages.push({stage:'independent_observation',status:'unverified'})
+  if(input.requireJourney===true||policy.requireJourney===true)stages.push({stage:'user_journey',status:'unverified'})
   const gaps = stages.filter(x => x.status !== 'supported');
   const first = stages.findIndex(x => x.status !== 'supported');
-  return { basis:'reported evidence', complete:!gaps.length, stages, gaps,
+  return { ...(outcome?{outcome}:{}), basis:'reported evidence', complete:!gaps.length, stages, gaps,
     lastSupported:stages[first < 0 ? stages.length-1 : first-1]?.stage || null,
     publicSupported:checks.includes('public') && !gaps.length };
 }

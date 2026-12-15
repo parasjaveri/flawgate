@@ -7,6 +7,7 @@
  */
 
 import {
+  verifyOutcome,
   ENGINE_VERSION,
   listPacks,
   searchPacks,
@@ -230,6 +231,10 @@ export function handleMcpMessage(msg) {
       const name = params?.name;
       const args = params?.arguments || {};
 
+      if(name==='verify_outcome'){
+        const verdict=verifyOutcome(args)
+        return jsonRpcResult(id,{content:[{type:'text',text:JSON.stringify(verdict)}],structuredContent:verdict})
+      }
       if (name === 'preflight') {
         if (typeof args.query !== 'string' || !args.query.trim()) {
           return jsonRpcResult(id, {

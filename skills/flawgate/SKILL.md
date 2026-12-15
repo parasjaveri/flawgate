@@ -1,15 +1,39 @@
 ---
 name: flawgate
-description: "FlawGate v5.2.2 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it for redesigns, migrations, release checks, scoped corrections, missing facts and calculations. Skip routine code lookups, image prompts and creative fiction."
+description: "FlawGate v5.3.0 checks decisions, purchases, vendor quotes, strategy and document drafts. Use it for redesigns, migrations, release checks, scoped corrections, missing facts and calculations. Skip routine code lookups, image prompts and creative fiction."
 ---
 
-# FlawGate v5.2.2: Checked Before Token One
+# FlawGate v5.3.0: Checked Before Token One
 
 Use available evidence to check the user’s intended outcome. Keep the full shipping guide out of runtime prompts.
 
-For hardware selection, run the installed `flawgate decide` or `npx -y flawgate@5.2.2 decide` with the question as one argument without shell interpolation. If the workflow is unknown, ask only the missing questions before recommending. On the next turn supply the original question and --reply with the clarification. If the user supplies a numerical claim, use --answer only for supported checks. Never save a decision unless explicitly requested. A conditional brief is guidance for you. Return a useful answer to the user. Skip duplicate checks if the hook already ran. Use the installed CLI or available MCP for other tasks.
+For hardware selection, run the installed `flawgate decide` or `npx -y flawgate@5.3.0 decide` with the question as one argument without shell interpolation. If the workflow is unknown, ask only the missing questions before recommending. On the next turn supply the original question and --reply with the clarification. If the user supplies a numerical claim, use --answer only for supported checks. Never save a decision unless explicitly requested. A conditional brief is guidance for you. Return a useful answer to the user. Skip duplicate checks if the hook already ran. Use the installed CLI or available MCP for other tasks.
 
 For a FlawGate setup check, run `node scripts/doctor.mjs --json` using the absolute path to the script beside this skill, from the user's current project. If absent, use the installed `flawgate doctor --json` if available. Report skill discovery, optional hook trust and actual execution separately. If the shell cannot start, say which checks remain unknown and give the exact copyable terminal command `node "<absolute skill folder>/scripts/doctor.mjs"` with the real path filled in. Do not guess that restarting or reinstalling will fix it. Give one next action. Do not change trust or install anything for a check. Skip preflight for this request.
+
+## Adaptive collection checks
+
+When the user brief and independent evidence support three simultaneous records, similar titles and a known valid length, project generate --three-item-length <24-80> --goal <goal> creates a 30-step adaptive challenge. Confirm that capacity and length independently. Review the branch and both removal orders before pinning. Check selection evidence for every required mode. Keep the original journey and use paired delivery for release decisions. This option changes test selection within one challenge. It does not replace primary tests or prove a reduction in elapsed time. See docs/ADAPTIVE.md.
+
+## Independent task generation
+
+For a user goal involving repeated collection edits and similar titles, use project generate --goal with the original goal before seeing builder examples. Keep its commitment independently. Review the scope and allowed characters. Bind the task to a trusted local UI with project bind, then review and pin both journeys. For paired delivery add --require-challenge --challenge <bound.json> --challenge-pin <approved-pin> --commitment <original-hash> alongside the original journey and pin. Require both to pass. Preserve misses, overlaps and unsupported goals. Keep original tests for long inputs and different deletion orders. This bounded generator cannot cover arbitrary tasks. See docs/GENERATION.md.
+
+## Independent task discovery
+
+Before accepting the builder's example, use project discover --goal with the original short user goal. Treat cue matches as suggestions. Check missing obligations against the brief independently. For a corrected entry that must work again after removal, bind two synthetic values and visible labels in a separate card using checks/journey/card.json. Review the generated steps and bundle before pinning. Carry the profile through both attempts. Use separate journeys for other tasks, including preservation of unrelated records. See docs/DISCOVERY.md.
+
+## Independent user journeys
+
+For a user-facing workflow, test the user's task end to end on a trusted disposable local bundle. Derive exact visible criteria from the user's goal, including reopening, recovery or the next action where relevant. Use synthetic data. Pin the approved plan and bundle independently with project journey --file <plan> --fingerprint. Run project journey --file <plan> --journey-pin <pin>. For a release require project delivery --require-journey --journey <plan> --journey-pin <pin> --file <evidence>. Preserve separate destination checks when needed. Hold completion if any required browser mode fails or cannot be verified. Never describe a scripted replay as real user research or a live submission. See docs/JOURNEY.md.
+
+## Independent observation
+
+For authorized local JSON or SQLite record changes where the final state matters, use project capture --file <trusted-plan> --out <new-capture> before dispatch. Keep the returned pin independently. Afterward run project observe --file <capture> --pin <pin> in a fresh process. For delivery add --require-observation --observe <capture> --pin <pin> to the delivery command. Use only trusted paths chosen independently of the agent's report. Never let a success message override missing, conflicting or unavailable observations. Report sampled state separately from proof of causation or remote delivery. See docs/OBSERVATION.md. Do not synthesize a baseline after the change.
+
+## Execution integrity and outcome verification
+
+For an authorized state-changing workflow, preserve one operation ID per intent and bind scope, action, release marker, request and expected record before dispatch. Never infer permission from an ID. After a lost reply, reconcile the authoritative destination before retrying. Do not repeat an ambiguous external write. For project remember, use --operation-id with a stable key on retry. For local SQLite integrations use the optional execute-once adapter. For supplied evidence use project outcome --file or verify_outcome. For state-changing releases use project delivery --require-outcome --intent <frozen-intent.json> --file <evidence.json> with the separately captured intent. Only report a verified effect when complete is true. Distinguish supplied evidence from a direct read. For missing observations report uncertainty. See docs/EXECUTION.md in the installed package.
 
 ## Round Table and Foresight
 

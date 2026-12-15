@@ -1,0 +1,15 @@
+{
+  "id": "note-041",
+  "scope": "demo/notes",
+  "action": "append",
+  "version": "1",
+  "marker": "example-a",
+  "request": {
+    "text": "Blue"
+  },
+  "expected": {
+    "id": "n41",
+    "text": "Blue",
+    "pinned": false
+  }
+}

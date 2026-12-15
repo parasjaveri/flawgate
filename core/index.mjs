@@ -275,3 +275,5 @@ export { runUniversalKernel as understand } from './kernel.mjs';
 export { deriveRequirements, replayRequirements, preserve, verifyRequirements, verifyRequirements as verify } from './requirements.mjs';
 
 export { verifyContinuity } from './continuity.mjs';
+
+export { verifyOutcome, outcomeExample } from './outcome.mjs';

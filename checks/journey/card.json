@@ -1,0 +1,29 @@
+{
+  "version": "1",
+  "marker": "room-1",
+  "entry": "index.html",
+  "assets": [],
+  "modes": [
+    "desktop",
+    "touch",
+    "keyboard"
+  ],
+  "timeoutMs": 2000,
+  "reactionMs": 100,
+  "settleMs": 240,
+  "goal": "Correct a guest name before booking, reopen and check details, cancel, then book again for another guest and repeat.",
+  "values": [
+    "Mira",
+    "Lea"
+  ],
+  "labels": {
+    "field": "Guest name",
+    "create": "Reserve Cedar at 10:30",
+    "receipt": "Reservation confirmed",
+    "list": "My reservations",
+    "item": "Cedar at 10:30 for {value}",
+    "detail": "{value} · Cedar · 10:30",
+    "remove": "Cancel reservation",
+    "empty": "No reservations"
+  }
+}

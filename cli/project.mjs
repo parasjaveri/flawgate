@@ -1,5 +1,6 @@
+import {recordWrite,bindOperation,attachOperation} from './record-integrity.mjs';
 import { readFile, writeFile, lstat } from 'node:fs/promises';
-import { projectContext, projectGuidance, deriveRequirements, replayRequirements, verifyRequirements, preserve, assessDelivery, verifyContinuity } from '../core/index.mjs';
+import { verifyOutcome, outcomeExample, projectContext, projectGuidance, deriveRequirements, replayRequirements, verifyRequirements, preserve, assessDelivery, verifyContinuity } from '../core/index.mjs';
 
 const load = async p => JSON.parse((await readFile(p,'utf8')).replace(/^\uFEFF/,''));
 const valid = s => typeof s==='string' && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(s) && !Object.hasOwn(Object.prototype,s);
@@ -10,8 +11,67 @@ export async function readRecord({record,project,scope}) {
   return { projectRecord:data, projectId:project, projectScope:scope };
 }
 
-export async function projectCLI([action,...parts], flags) {
+export async function projectCLI(args,flags){
+  if(['remember','forget'].includes(args[0]) && !flags.dry_run && typeof flags.record==='string')
+    return recordWrite(flags.record,(commit,snapshot)=>runProject(args,flags,commit,snapshot))
+  return runProject(args,flags)
+}
+async function runProject([action,...parts], flags,commit,snapshot) {
   const {project,scope,id,kind,record,file}=flags;
+  if(action==='bind'){
+    const {labels,out,commitment}=flags
+    if(parts.length||[file,labels,out,commitment].some(s=>typeof s!=='string')||!out.endsWith('.json')||
+       Object.keys(flags).some(k=>!['file','labels','out','commitment'].includes(k)))throw Error('Use --file, --labels, --commitment and a new JSON --out path.')
+    const {readEvidence}=await import('./observe.mjs')
+    const {bindTasks}=await import('./generate.mjs')
+    const challenge=await readEvidence(file)
+    if(challenge?.commitment!==commitment)throw Error('Mismatch with independent task commitment.')
+    const binding=await readEvidence(labels)
+    if(!binding||Object.hasOwn(binding,'challenge'))throw Error('Do not supply a challenge through UI labels.')
+    const card={...binding,challenge}
+    const {plan}=bindTasks(card)
+    await writeFile(out,JSON.stringify(card,null,2),{flag:'wx',mode:0o600})
+    return console.log(JSON.stringify({executed:false,reviewRequired:true,steps:plan.steps.length,commitment},null,2))
+  }
+  if(action==='generate'){
+    if(parts.length||typeof flags.goal!=='string'||Object.keys(flags).some(k=>!['goal','seed','out','three_item_length'].includes(k)))throw Error('Use project generate --goal with a quoted goal and optional --seed and --out.')
+    const {generateTasks,generateAdaptive}=await import('./generate.mjs')
+    const challenge=flags.three_item_length===undefined?generateTasks(flags.goal,flags.seed):
+      generateAdaptive(flags.goal,flags.seed,/^[0-9]{2}$/.test(flags.three_item_length)?Number(flags.three_item_length):NaN)
+    const json=JSON.stringify(challenge,null,2)
+    if(flags.out!==undefined){
+      if(typeof flags.out!=='string'||!flags.out.endsWith('.json'))throw Error('Choose a new JSON file.')
+      await writeFile(flags.out,json,{flag:'wx',mode:0o600})
+    }
+    return console.log(json)
+  }
+  if(action==='discover'){
+    if(parts.length||typeof flags.goal!=='string'||Object.keys(flags).some(k=>k!=='goal'))throw Error('Use project discover --goal with one quoted user goal.')
+    const {discoverTasks}=await import('./discovery.mjs')
+    return console.log(JSON.stringify(discoverTasks(flags.goal),null,2))
+  }
+  if(action==='journey'){
+    if(parts.length||typeof file!=='string')throw Error('Use --file with a trusted local journey.')
+    const {journeyFingerprint,verifyJourney}=await import('./journey.mjs')
+    if(flags.fingerprint===true&&flags.journey_pin===undefined)return console.log(JSON.stringify(await journeyFingerprint(file),null,2))
+    if(flags.fingerprint!==undefined)throw Error('Use fingerprint or a pinned run separately.')
+    return report(await verifyJourney({file,pin:flags.journey_pin,claim:flags.claim}))
+  }
+  if(action==='capture'||action==='observe'){
+    const {captureObservation,observeOutcome}=await import('./observe.mjs')
+    if(parts.length||typeof file!=='string')throw Error('Supply --file with a trusted local plan or capture.')
+    if(action==='capture'){
+      if(typeof flags.out!=='string')throw Error('Provide a new capture file using --out.')
+      return console.log(JSON.stringify(await captureObservation({file,out:flags.out}),null,2))
+    }
+    return report(await observeOutcome({manifest:file,pin:flags.pin,claim:flags.claim}))
+  }
+  if(action==='outcome'){
+    if(!parts.length && flags.example===true && !file)return console.log(JSON.stringify(outcomeExample(),null,2))
+    if(parts.length || typeof file!=='string' || flags.example!==undefined)throw Error('Use project outcome --example or --file <trace.json>')
+    const entry=await lstat(file); if(!entry.isFile()||entry.size>8388608)throw Error('Expected a regular file up to 8 MiB.')
+    return report(verifyOutcome((await import('./trial.mjs')).parseTrialJSON(await readFile(file))))
+  }
   if (action === 'continuity') {
     if (flags.example !== undefined) {
       const doubleClick=flags.example === 'double-click';
@@ -73,7 +133,32 @@ export async function projectCLI([action,...parts], flags) {
     return report({...result,complete:result.state==='passed'});
   }
   if (action==='disarm') return console.log(JSON.stringify(await (await import('./codex-stop.mjs')).arm(null)));
-  if (action==='delivery') return report(assessDelivery(await load(file)));
+  if (action==='delivery') {
+    const independent=flags.require_observation!==undefined||flags.observe!==undefined||flags.pin!==undefined
+    const paired=flags.challenge!==undefined||flags.challenge_pin!==undefined||flags.commitment!==undefined||flags.require_challenge!==undefined
+    const trip=paired||flags.journey!==undefined||flags.journey_pin!==undefined||flags.require_journey!==undefined
+    const input=independent||trip?await (await import('./observe.mjs')).readEvidence(file):await load(file)
+    if(trip&&(typeof flags.journey!=='string'||typeof flags.journey_pin!=='string'))return report({complete:false,status:'journey_required',decision:'HOLD',retryAuthorized:false})
+    if(trip)delete input.requireJourney
+    const finish=async result=>{
+      if(!trip)return report(result)
+      const {gateJourney,gatePair}=await import('./journey.mjs')
+      const primary={file:flags.journey,pin:flags.journey_pin,claim:flags.claim}
+      if(paired)return report(await gatePair(result,input,primary,{file:flags.challenge,pin:flags.challenge_pin,commitment:flags.commitment,claim:flags.claim}))
+      return report(await gateJourney(result,input,primary))
+    }
+    const policy={}
+    if(flags.require_outcome!==undefined||flags.operation_id!==undefined||scope!==undefined)policy.requireOutcome=true
+    if(flags.operation_id!==undefined)policy.id=flags.operation_id
+    if(scope!==undefined)policy.scope=scope
+    if(flags.intent!==undefined)policy.intent=await load(flags.intent)
+    if(independent){
+      if(typeof flags.observe!=='string'||typeof flags.pin!=='string')return report({complete:false,status:'observation_required',retryAuthorized:false})
+      const {observeDelivery}=await import('./observe.mjs')
+      return finish(await observeDelivery(input,{manifest:flags.observe,pin:flags.pin,claim:flags.claim},policy))
+    }
+    return finish(assessDelivery(input,policy))
+  }
   if (![project,scope].every(valid) || typeof record!=='string') throw new Error('Specify --record, --project and --scope.');
   if (action==='show' || action==='export' || action==='forget') {
     const {projectRecord:data}=await readRecord(flags);
@@ -85,9 +170,11 @@ export async function projectCLI([action,...parts], flags) {
     }
     if (!valid(id)) throw Error('Specify the exact --id to forget.');
     if (!(await lstat(record)).isFile()) throw Error('Specify a regular file.');
+    const retired=scoped.filter(e=>e.id===id&&e.execution?.token).map(e=>e.execution.token)
+    if(retired.length)data.retiredOperations=[...new Set([...(data.retiredOperations||[]),...retired])]
     data.entries=data.entries.filter(e=>e.scope!==scope || e.id!==id || e.project!==project);
     data.scopes[scope].corrections=(data.scopes[scope].corrections||[]).filter(x=>x.id!==id);
-    if (!flags.dry_run) await writeFile(record,JSON.stringify(data,null,2)+'\n',{mode:0o600});
+    if (!flags.dry_run) await commit(data);
     return console.log(JSON.stringify({removed:scoped.filter(e=>e.id===id).length,dryRun:!!flags.dry_run}));
   }
   if (action==='inspect' || action==='arm') {
@@ -112,15 +199,20 @@ export async function projectCLI([action,...parts], flags) {
   if (!text || text.length>2000) throw new Error('Supply one correction up to 2000 characters.');
   const existing=await lstat(record).catch(e=>{ if (e.code!=='ENOENT') throw e; });
   if (existing && !existing.isFile()) throw new Error('Use a regular file for the project record.');
-  const data=await load(record).catch(e=>{
+  const data=commit ? (snapshot===undefined ? {project,scopes:{},entries:[]} : snapshot) : await load(record).catch(e=>{
     if (e.code!=='ENOENT') throw e;
     return {project, scopes:{},entries:[]};
   });
-  if (data.project!==project || !Array.isArray(data.entries) || !data.scopes || Array.isArray(data.scopes)) throw new Error('Invalid project record.');
+  if (!data || data.project!==project || !Array.isArray(data.entries) || !data.scopes || Array.isArray(data.scopes)) throw new Error('Invalid project record.');
+  const baseline=flags.baseline ? await load(flags.baseline) : {};
+  if(flags.operation_id!==undefined && flags.audience!==undefined && (typeof flags.audience!=='string'||flags.audience.length>180))throw Error('Use at most 180 characters for audience.')
+  if(flags.operation_id!==undefined && (flags.audience!==undefined || flags.objective!==undefined) && (flags.basis??'explicit')!=='explicit')throw Error('Audience and objective require explicit input for operation tracking.')
+  const operation=bindOperation(data,flags,text,baseline)
+  if(operation?.replayed)return console.log(JSON.stringify({project,scope,id,duplicate:true,replayed:true,complete:true}))
   const section=data.scopes[scope] ??= { kind, corrections:[] };
   if (section.kind!==kind) throw new Error('Use a separate scope for a different deliverable.');
+  const sameAudience=flags.audience===undefined || flags.audience===section.audience
   for (const k of ['objective','audience']) if ((flags.basis??'explicit')==='explicit' && typeof flags[k]==='string' && flags[k].length<=180) section[k]=flags[k];
-  const baseline=flags.baseline ? await load(flags.baseline) : {};
   const basis=flags.basis ?? 'explicit';
   if (!['explicit','observed','inferred','unknown'].includes(basis)) throw Error('Invalid source basis.');
   const priority=flags.priority??'required';
@@ -133,9 +225,9 @@ export async function projectCLI([action,...parts], flags) {
     if (flags[name]!==undefined && (typeof flags[name]!=='string' || flags[name].length>180)) throw Error('Use at most 180 characters for '+name+'.');
   }
   const previous=data.entries.filter(e=>e.project===project && e.scope===scope && e.id===id).at(-1);
-  if (previous && previous.text===text && previous.basis===basis && previous.priority===priority && previous.rationale===flags.rationale &&
+  if (!operation && previous && previous.text===text && previous.basis===basis && previous.priority===priority && previous.rationale===flags.rationale &&
       previous.flexibility===flags.flexibility && previous.objective===section.objective && previous.evidence===flags.evidence &&
-      !flags.withdraw && !previous.withdrawn && !flags.supersede && !flags.audience && JSON.stringify(previous.baseline)===JSON.stringify(baseline))
+      !flags.withdraw && !previous.withdrawn && !flags.supersede && sameAudience && JSON.stringify(previous.baseline)===JSON.stringify(baseline))
     return console.log(JSON.stringify({project,scope,id,duplicate:true}));
   const source=(basis==='explicit'?'user correction ':basis+' note ')+(1+Math.max(0,...data.entries.map(e=>Number(String(e.source).match(/\d+$/)?.[0])||0)));
   const requirements=basis==='explicit' && priority==='required' && !flags.withdraw ? deriveRequirements(text,baseline) : [];
@@ -145,8 +237,9 @@ export async function projectCLI([action,...parts], flags) {
     test:requirements[0]?.check || 'Manually inspect the final deliverable against this correction.' });
   data.entries.push({project,scope,id,text,baseline,source,basis,objective:flags.objective ?? section.objective,
     recordedAt:new Date().toISOString(),priority,evidence:flags.evidence,rationale:flags.rationale,flexibility:flags.flexibility,withdrawn:Boolean(flags.withdraw),supersedes:flags.supersede===true});
-  if (!flags.dry_run) await writeFile(record,JSON.stringify(data,null,2)+'\n',{mode:0o600,flag:existing?'w':'wx'});
-  console.log(JSON.stringify({project,scope,id,basis,requirements,manualReview:basis==="explicit" && priority==="required" && !flags.withdraw && !requirements.length,dryRun:Boolean(flags.dry_run)},null,2));
+  if(operation)attachOperation(data.entries.at(-1),section.corrections.at(-1),operation)
+  if (!flags.dry_run) await commit(data);
+  console.log(JSON.stringify({...(operation?{complete:!flags.dry_run,replayed:false}:{}),project,scope,id,basis,requirements,manualReview:basis==="explicit" && priority==="required" && !flags.withdraw && !requirements.length,dryRun:Boolean(flags.dry_run)},null,2));
 }
 
 export function trialReport(trace) {

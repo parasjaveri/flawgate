@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved titles</title>
+<style>
+body{font:18px system-ui;color:#173447;margin:2rem auto;padding:0 1rem;max-width:34rem}
+button,input{font:inherit;padding:.55rem;margin:.25rem;border:1px solid #48717d;border-radius:.45rem;max-width:90%}
+button{background:#165862;color:white;cursor:pointer}article{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #bed2d8;padding:.6rem 0}
+</style>
+<main><h1>Saved titles</h1><label>Title <input id="draft"></label><button id="save">Save</button>
+<p id="total" role="status"></p><section id="rows"></section></main>
+<script>
+let items=JSON.parse(localStorage.rows||'[]')
+function commit(){
+ localStorage.rows=JSON.stringify(items)
+ paint()
+}
+save.onclick=()=>{
+ if(!draft.value.trim())return
+ items.push(draft.value)
+ draft.value=''
+ commit()
+}
+function paint(){
+ rows.replaceChildren()
+ total.textContent=['Empty','One saved','Two saved'][items.length]||'More'
+ for(const value of items){
+  const row=document.createElement('article')
+  const title=document.createElement('span')
+  const button=document.createElement('button')
+  title.textContent=value
+  button.textContent='Remove '+value
+  button.onclick=()=>{
+   items=items.filter(x=>x!==value)
+   commit()
+  }
+  row.append(title,button)
+  rows.append(row)
+ }
+}
+paint()
+</script>
+</html>

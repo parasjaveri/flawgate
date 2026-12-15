@@ -59,6 +59,11 @@ import {
 import { formatLedgerBadge } from '../core/closing.mjs';
 
 const BOOLEAN_FLAGS = new Set([
+  'require_outcome',
+  'require_observation',
+  'require_journey',
+  'require_challenge',
+  'fingerprint',
   'funnel',
   'json',
   'compact',
@@ -353,7 +358,7 @@ Usage:
   flawgate marketing ["<copy>"] [--file <path>] [--x] [--prompt] [--json] [--guide]
                                       (Plain-English copy & X post gate; bare command or --guide prints quick reference)
   flawgate clarify "<short/vague brief>" [--arena <id>] [--doc <type>] [--json]
-  flawgate project remember "<correction>" --record <file> --project <id> --scope <id> --kind website --id <key> [--basis explicit|observed|inferred|unknown] [--rationale <why>] [--flexibility <limits>] [--supersede|--withdraw]
+  flawgate project remember "<correction>" --record <file> --project <id> --scope <id> --kind website --id <key> [--operation-id <stable-key>] [--basis explicit|observed|inferred|unknown] [--rationale <why>] [--flexibility <limits>] [--supersede|--withdraw]
   flawgate project verify --file <observations.json> --record <file> --project <id> --scope <id>
   flawgate project inspect|arm --file <local-plan.json> --record <file> --project <id> --scope <id>
   flawgate project show|export|forget --record <file> --project <id> --scope <id> [--file <new-export>] [--id <key>]
@@ -366,7 +371,16 @@ Usage:
   flawgate project disarm
   flawgate project follow --url <trusted-loopback-preview> | following | unfollow
   flawgate project compare --before <original.docx|xlsx|json> --after <export>
-  flawgate project delivery --file <evidence.json>
+  flawgate project bind --file <task.json> --commitment <sha256> --labels <mapping.json> --out <new.json>
+  flawgate project generate --goal <quoted-user-goal> [--seed <hex>] [--three-item-length <24-80>] [--out <new.json>]
+  flawgate project discover --goal <quoted-user-goal>
+  flawgate project journey --file <plan.json> --fingerprint | --journey-pin <sha256>
+  flawgate project delivery --file <claim.json> --require-journey --journey <plan.json> --journey-pin <sha256> [--require-challenge --challenge <bound.json> --challenge-pin <sha256> --commitment <sha256>]
+  flawgate project capture --file <plan.json> --out <before.json>
+  flawgate project observe --file <before.json> --pin <sha256> [--claim DONE|FAILED|UNKNOWN]
+  flawgate project delivery --require-observation --observe <before.json> --pin <sha256> --file <claim.json>
+  flawgate project delivery --file <evidence.json> [--require-outcome] [--intent <frozen-intent.json>] [--operation-id <id>] [--scope <target>]
+  flawgate project outcome --example | --file <trace.json>  (verify one intended effect)
   flawgate project continuity --example  (print a sample plan without running an app)
   flawgate project continuity --example double-click  (print a sample for a repeated Add click)
   flawgate project continuity --file <observations.json> | --trial <local-plan.json>
