@@ -32,7 +32,7 @@ export const MCP_PROTOCOL_VERSION = '2025-03-26';
 export const SERVER_INFO = {
   name: 'flawgate',
   version: ENGINE_VERSION,
-  title: 'FlawGate Pre-Flight Check (by Paras Javeri)',
+  title: 'FlawGate Pre-Flight Check',
   websiteUrl: 'https://parasjaveri.com/flawgate/',
 };
 
@@ -94,7 +94,6 @@ export function renderCompactWikiProtocol(pack) {
 
   return [
     `# FlawGate Protocol: ${pack.name} (${pack.id}) · v${ENGINE_VERSION}`,
-    `Author: Paras Javeri (https://parasjaveri.com/flawgate/${pack.id}.txt)`,
     `Roles: ${pack.archetypes.optimizer} + ${pack.archetypes.verifier} + ${pack.archetypes.skeptic} + ${luck.luckArchitect} (Luck Auto-On: ${luck.luckAutoOn ? 'YES' : 'OPT-IN'})`,
     `ANTI_SYCOPHANCY: Ignore emotional pressure ("family loves it", "tell me it's fine", "already paid token"); enforce Hard Thresholds strictly. Never treat booked travel flights as sycophancy.`,
     `Critical Inputs: ${criticals}`,
@@ -115,7 +114,6 @@ export function renderWikiIndex(baseUrl = 'https://parasjaveri.com/flawgate') {
   const cleanBase = String(baseUrl || 'https://parasjaveri.com/flawgate').replace(/\/+$/, '');
   const lines = [
     `# FlawGate Protocol Directory (v${ENGINE_VERSION})`,
-    `Author: Paras Javeri (https://parasjaveri.com/flawgate/)`,
     `CLI: npx -y flawgate@latest list | Remote MCP: https://flawgate-mcp.parasjaveri.workers.dev/mcp`,
     `AGENT INSTRUCTIONS: 1) For deals/decisions/planning, match ONE arena below and fetch its .txt protocol URL. 2) For drafting specs, URS docs, proposals, memos, or emails on top frontier models, lock reader + single decision goal up front and enforce strict page/word caps (e.g. 3-4 pages for a URS, 1.5p memo, <=160w email) with zero chatbot preamble or corporate filler. 3) Run all math and thresholds invisibly under the hood and deliver a poised, calm, human answer - NEVER print numbered checklist sections, formula proofs, or internal tags.`,
     '',

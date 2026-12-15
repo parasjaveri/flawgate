@@ -33,7 +33,7 @@ export function mergeTemplate(old,content,file) {
   const hash=createHash('sha256').update(current.replace(/4\.0\.[0-6]\b/g,'4.0.x')).digest('hex');
   if(legacy.has(hash))return bom+target.replaceAll('\n',eol);
   const match=current.match(/(?:FlawGate Always-On Layer \(|FlawGate(?: Marketing| Foresight)? )v(\d+\.\d+\.\d+(?:-[\w.-]+)?)(?![\d.-])/);
-  if(!match||!['5.0.0','5.1.0','5.2.0','5.2.1-preview.1',version].includes(match[1]))throw conflict(file);
+  if(!match||!['5.0.0','5.1.0','5.2.0','5.2.1-preview.1','5.2.1',version].includes(match[1]))throw conflict(file);
   const prior=match[1];
   const lines=current.split('\n');
   const expected=target.split('\n');
@@ -61,6 +61,11 @@ export function mergeTemplate(old,content,file) {
       }
     }
     let before=line.replaceAll(version,prior);
+    // Recognise the exact earlier marketing byline without overwriting custom descriptions.
+    if(line.startsWith('description: "FlawGate Marketing v') && !lines.includes(before)){
+      const previous=before.slice(0,-1)+' By Paras Javeri."';
+      if(lines.includes(previous))before=previous;
+    }
     if(line.startsWith('For hardware selection, run') && !lines.includes(before)){
       const prev=lines.find(v=>createHash('sha256').update(v).digest('hex')==='339efa284ce6e73d0408ee93a0573278439bb1bf2a6906b861147cd3707eac7b');
       before=prev??"Use the connected FlawGate MCP tools when available. Without MCP, use the installed FlawGate CLI or `npx -y flawgate@VERSION` with the run or grade command. Pass the user's text as a single argument without shell interpolation. Choose one route per request.".replace('VERSION',prior);

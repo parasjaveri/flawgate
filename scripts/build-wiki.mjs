@@ -44,8 +44,8 @@ function buildHtmlIndex(protocols) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FlawGate · Deterministic Decision-Audit Protocols · Paras Javeri</title>
-  <meta name="description" content="Token-saving, brutally rated decision-audit protocols, deterministic micro-calculators, and MCP/CLI tools by Paras Javeri." />
+  <title>FlawGate · Deterministic Decision-Audit Protocols</title>
+  <meta name="description" content="Token-saving, brutally rated decision-audit protocols, deterministic micro-calculators, and MCP/CLI tools." />
   <style>
     :root { --bg: #F6F6F3; --ink: #111317; --accent: #1B4378; --muted: #565E6B; --card: #FFFFFF; --line: rgba(17,19,23,0.14); }
     * { box-sizing: border-box; }
@@ -67,7 +67,7 @@ function buildHtmlIndex(protocols) {
 </head>
 <body>
   <main>
-    <p style="font-family: ui-monospace, monospace; font-size: 0.82rem; color: var(--accent); margin: 0 0 8px;">FLAWGATE v${escapeHtml(ENGINE_VERSION)} · BY PARAS JAVERI</p>
+    <p style="font-family: ui-monospace, monospace; font-size: 0.82rem; color: var(--accent); margin: 0 0 8px;">FLAWGATE v${escapeHtml(ENGINE_VERSION)}</p>
     <h1>Deterministic Decision-Audit Protocols</h1>
     <p class="lede">Paste any raw <code>.txt</code> link into ChatGPT, Claude, Gemini, or Perplexity—or connect the MCP / CLI—to run zero-fluff, brutally rated audits in &le;250 words.</p>
     <div class="install">
@@ -99,7 +99,7 @@ export async function buildWiki({ outDir = DEFAULT_OUT } = {}) {
   const llmsSnippet = [
     '## FlawGate Deterministic Decision-Audit Protocols',
     '',
-    '- [FlawGate Directory](https://parasjaveri.com/flawgate/): Open-source decision-audit engine, pre-LLM micro-calculators, and MCP/CLI rubrics by Paras Javeri (`npx flawgate`).',
+    '- [FlawGate Directory](https://parasjaveri.com/flawgate/): Open-source decision-audit engine, pre-LLM micro-calculators, and MCP/CLI rubrics (`npx flawgate`).',
     ...protocols.map(
       ({ pack }) =>
         `- [FlawGate · ${pack.name}](https://parasjaveri.com/flawgate/${pack.id}.txt): ${pack.tagline}`

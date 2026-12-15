@@ -341,7 +341,7 @@ function createStarterPackTemplate(id, category = 'dev-founder') {
 }
 
 function printHelp() {
-  console.log(`FlawGate v${ENGINE_VERSION} — Universal Bloat-Cutter, Output Rater & Decision Engine (by Paras Javeri · parasjaveri.com)
+  console.log(`FlawGate v${ENGINE_VERSION} — Universal Bloat-Cutter, Output Rater & Decision Engine
 
 Usage:
   flawgate decide "<question>" --remember NAME (local plaintext, seven days)

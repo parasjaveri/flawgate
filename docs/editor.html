@@ -63,7 +63,7 @@
         "name": "Paras Javeri",
         "url": "https://parasjaveri.com/"
       },
-      "softwareVersion": "5.2.1"
+      "softwareVersion": "5.2.2"
     }
   ]
 }
@@ -210,27 +210,27 @@
   <section id="comparison" aria-labelledby="comparison-title">
     <h2 id="comparison-title">What does FlawGate add to a prompt?</h2>
     <p>Take one AI chat with no tools connected. Add FlawGate to check the numbers, the decision and the finished work.</p>
-    <table aria-labelledby="comparison-title"><thead><tr><th scope="col">Task</th><th scope="col">Prompt alone</th><th scope="col">With FlawGate 5.2.1</th></tr></thead>
+    <table aria-labelledby="comparison-title"><thead><tr><th scope="col">Task</th><th scope="col">Prompt alone</th><th scope="col">With FlawGate 5.2.2</th></tr></thead>
       <tbody>
         <tr><th scope="row">Check a quote</th>
           <td><span aria-hidden="true">Prompt alone</span>Ask the AI to do the arithmetic.</td>
-          <td><span aria-hidden="true">With FlawGate 5.2.1</span>FlawGate extracts supported figures and calculates costs in code before the AI answers. Check the assumptions it used. <a href="https://github.com/parasjaveri/flawgate/blob/v5.2.1/core/packs/declarative/llm-api-cost.flawgate.json">See a formula ↗</a></td></tr>
+          <td><span aria-hidden="true">With FlawGate 5.2.2</span>FlawGate extracts supported figures and calculates costs in code before the AI answers. Check the assumptions it used. <a href="https://github.com/parasjaveri/flawgate/blob/v5.2.2/core/packs/declarative/llm-api-cost.flawgate.json">See a formula ↗</a></td></tr>
         <tr><th scope="row">Challenge a decision</th>
           <td><span aria-hidden="true">Prompt alone</span>Ask the AI to consider other viewpoints.</td>
-          <td><span aria-hidden="true">With FlawGate 5.2.1</span>One preflight can include Round Table. It asks the same AI to weigh four perspectives silently when a decision involves trade-offs. <a href="https://github.com/parasjaveri/flawgate/blob/v5.2.1/core/perspectives.mjs">Read the review rules ↗</a></td></tr>
+          <td><span aria-hidden="true">With FlawGate 5.2.2</span>One preflight can include Round Table. It asks the same AI to weigh four perspectives silently when a decision involves trade-offs. <a href="https://github.com/parasjaveri/flawgate/blob/v5.2.2/core/perspectives.mjs">Read the review rules ↗</a></td></tr>
         <tr><th scope="row">Verify a change</th>
           <td><span aria-hidden="true">Prompt alone</span>Ask what changed in the text you supplied.</td>
-          <td><span aria-hidden="true">With FlawGate 5.2.1</span>Compare Word paragraphs, Excel formulas or OpenAPI operations and response codes locally. Run a Playwright test to check gallery order on a local page or whether two tabs keep both edits after restart. <a href="https://github.com/parasjaveri/flawgate/blob/v5.2.1/docs/REQUIREMENT-INTEGRITY.md">Set up the tests ↗</a></td></tr>
+          <td><span aria-hidden="true">With FlawGate 5.2.2</span>Compare Word paragraphs, Excel formulas or OpenAPI operations and response codes locally. Run a Playwright test to check gallery order on a local page or whether two tabs keep both edits after restart. <a href="https://github.com/parasjaveri/flawgate/blob/v5.2.2/docs/REQUIREMENT-INTEGRITY.md">Set up the tests ↗</a></td></tr>
         <tr><th scope="row">See where it failed</th>
           <td><span aria-hidden="true">Prompt alone</span>Review one answer at a time, or keep your own scorecard.</td>
-          <td><span aria-hidden="true">With FlawGate 5.2.1</span>FlawGate 3.3.1 lost three of five blind rounds. The blind review and a separate 20-prompt stress test led to seven reported fixes. <a href="./stress-test.html#scoreboard">Read the losses ↗</a></td></tr>
+          <td><span aria-hidden="true">With FlawGate 5.2.2</span>FlawGate 3.3.1 lost three of five blind rounds. The blind review and a separate 20-prompt stress test led to seven reported fixes. <a href="./stress-test.html#scoreboard">Read the losses ↗</a></td></tr>
       </tbody></table>
     <details>
       <summary>See how 10% more API calls add $240 a month</summary>
       <p>At these example rates, assume 30 days and no caching. Each request costs $0.008. With 10% extra requests from retries, the monthly estimate rises from $2,400 to $2,640.</p>
       <p>Run this in a terminal with Node.js 18+. Look for <code>monthly_api_cost=2640</code> and <code>ROUND_TABLE_4</code>.</p>
-      <pre><code>npx -y flawgate@5.2.1 run "Should we launch? Our LLM API handles 10000 requests per day, 2000 input tokens and 500 output tokens per request. USD 2 per 1M input tokens and USD 8 per 1M output tokens. 10% retries."</code></pre>
-      <p>The <a href="https://github.com/parasjaveri/flawgate/blob/v5.2.1/core/dsl.mjs">expression evaluator</a> runs the pricing formula without a model call. Round Table asks one AI to consider a practitioner, a benchmark organisation, a specialist team and an outsider. No outside experts are contacted.</p>
+      <pre><code>npx -y flawgate@5.2.2 run "Should we launch? Our LLM API handles 10000 requests per day, 2000 input tokens and 500 output tokens per request. USD 2 per 1M input tokens and USD 8 per 1M output tokens. 10% retries."</code></pre>
+      <p>The <a href="https://github.com/parasjaveri/flawgate/blob/v5.2.2/core/dsl.mjs">expression evaluator</a> runs the pricing formula without a model call. Round Table asks one AI to consider a practitioner, a benchmark organisation, a specialist team and an outsider. No outside experts are contacted.</p>
     </details>
     <p class="scope">One preflight means one FlawGate tool call. File and browser tests run separately. For example, a formula check can pass even when an input cell changes.</p>
   </section>
